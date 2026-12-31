@@ -268,6 +268,7 @@ public static class Models
                 MarkGear(mesh);
                 if (!far) mesh.Add(CraftShapes.PlaneCockpit());
             }
+            if (spec.Family == VehicleFamily.Boat && !far) mesh.Add(CraftShapes.Gear(spec));
             Lamped(mesh, spec, far);
             return mesh;
         }

@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Poppen: de mouwen zitten weer aan de romp, zonder punten boven de schouder. Samen spelen: iedereen ziet dezelfde figuren, er gaat niets extra over de lijn.
+- Rugzak- en tasbanden liggen over de kleding in plaats van erdoorheen, de rugzak zit tegen de rug en onder een schort zit nu een T-shirt. Samen spelen: idem.
+- Het is zomer: op straat geen jassen, sjaals of laarzen meer, lagere halslijnen, en Tammo en Tessa beginnen in een T-shirt (Tessa op gympen). Een bestaande opslag houdt de eigen kleren. Samen spelen: ieder ziet de anderen in wat zij zelf dragen.
+- Een brede last draag je nu op je handen in plaats van ermee erdoorheen, en in de boten heeft de schipper een stuurwiel, peddel of roeiriemen vast; bij sloep, kajuitboot en politieboot zit hij achter de kajuit. Samen spelen: idem voor iedereen aan boord.
 - Een missie bleef openstaan als je boot, helikopter, vliegtuig of bakwagen kapot was (onder meer op het wad, in de lucht en op de vaart). Nu mislukt ze met een melding en begin je opnieuw bij je laatste punt. Samen spelen: de missie mislukt voor iedereen die meedoet.
 - Ging bij een vliegklus uit het verhaal je helikopter stuk, dan kwam er geen nieuwe. Na een paar tellen staat er nu een nieuwe klaar. Samen spelen: per speler, eigen toestel.
 - Samen spelen: kom je bij een ander meespelen, dan gaan je records, uitbetaalde medailles, vondsten, bijbaanniveaus, verzamelbeloningen en vliegboek mee. Eerder telde alles daar als nieuw: je begon je bijbanen op niveau 1 en kreeg beloningen nog een keer uitbetaald.

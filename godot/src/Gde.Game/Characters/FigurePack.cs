@@ -680,6 +680,11 @@ public sealed class FigurePack
                 neck = above.Where(p => p.Y < next + 0.005f).Max(p => MathF.Abs(p.Z - centre));
             }
             var end = wide + Cap;
+            // the bake runs the trunk of every top up round the neck as a high closed collar: it is summer
+            if (wide > 0)
+                foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source)))
+                    for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                        if (Heaviest(v) is Chest or Chest + 1 && _positions[v * 3 + 1] > neckHigh + Collar) _positions[v * 3 + 1] = neckHigh + Collar;
             if (wide == 0 || end - neck < 0.02f) return;
             foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source) || c.Source == under))
                 for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
@@ -802,7 +807,7 @@ public sealed class FigurePack
 
         // the bones of the two rigs that carry the chest and the upper arms
         private const int Chest = 5, ArmL = 9, ArmR = 13;
-        private const float Cap = 0.012f;
+        private const float Cap = 0.012f, Collar = 0.02f;
 
         private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);
 

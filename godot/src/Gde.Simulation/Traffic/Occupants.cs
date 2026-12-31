@@ -103,7 +103,9 @@ public static class Occupants
                 return [new(-len * 0.18, -0.33, 0.62)];
             // somebody at the helm; a ship's wheelhouse is too high up and too closed to show anybody
             case VehicleFamily.Boat:
-                return len < 20 ? [new(-len * 0.22, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];
+                // behind the wheelhouse of a boat that has one, not inside its wall
+                var aft = spec.Id switch { "sloep" or "politieboot" or "boot-sloepGrijs" => 0.34, "kajuitboot" => 0.36, _ => 0.22 };
+                return len < 20 ? [new(-len * aft, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];
             // in the cockpit that is open above the belly of the plane, one behind the other
             case VehicleFamily.Plane:
                 return [new(0.15, 0, 1.76), new(-0.65, 0, 1.76)];

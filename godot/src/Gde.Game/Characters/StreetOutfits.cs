@@ -286,11 +286,27 @@ public static class StreetOutfits
         var styles = kind == Kind.Elderly ? female ? OldWomanHair : OldManHair : female ? WomanHair : ManHair;
         // another step per pool, so that the same hair does not go with the same place in every list
         var hair = styles[(variant + (int)kind * 3) % styles.Length];
-        var pieces = line.Split(' ').Where(p => !(Big.Contains(hair) && Hats.Contains(p[..p.IndexOf('.')]))).ToArray();
+        var pieces = line.Split(' ').Select(Summer).OfType<string>().Where(p => !(Big.Contains(hair) && Hats.Contains(p[..p.IndexOf('.')]))).ToArray();
         // as the wardrobe has it: a few men have a beard or stubble
         if (!female && variant % 3 == 1)
             pieces = [.. pieces, (variant % 4) switch { 0 => "volbaard.natuur", 1 => "stoppels.natuur", 2 => "snor.natuur", _ => "sik.natuur" }];
         return new PersonStyle(female, hair, 0, 0, hair == "buzz" && !female ? HairCover.Buzz : HairCover.Full, 1, 1, pieces);
+    }
+
+    // it is always summer: no coats, scarves or boots in the street, whatever a line of the pool says
+    private static readonly string[] Warm =
+    [
+        "jack", "korte_jas", "lange_jas", "zomerjas", "trench", "regenjas", "leren_jack", "denim_jasje", "olijf_jasje", "werkjack",
+        "schipperjas", "colbert", "trackjacket", "trackjacket_dun", "trainingsjack", "cardigan", "vest_gebreid",
+        "gebreid_vest_kort", "vest_marine", "sjaal", "sjaaltje", "nekdoek", "mutsje", "zuidwester",
+    ];
+
+    private static readonly string[] Boots = ["laarzen", "enkellaars_blok_h4", "enkellaars_blok_h6", "chelsea_h0", "chelsea_h2", "chelsea_h4", "western_h4"];
+
+    private static string? Summer(string piece)
+    {
+        var item = piece[..piece.IndexOf('.')];
+        return Warm.Contains(item) ? null : Boots.Contains(item) ? "gympen.donkerbruin" : piece;
     }
 
     public static IEnumerable<Pick> All()
