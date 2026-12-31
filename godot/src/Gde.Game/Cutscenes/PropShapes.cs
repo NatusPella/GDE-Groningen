@@ -58,7 +58,7 @@ public static class PropShapes
         "bagageband" => [B(1.2f, 0.5f, 6f, 0.25f, Steel), B(1.0f, 0.06f, 5.8f, 0.53f, Black), B(0.3f, 0.55f, 0.6f, 0.84f, 0x1f6b3a, z: -1.6f), B(0.6f, 0.28f, 0.4f, 0.7f, 0x2a4f7a, z: 0.4f), B(0.5f, 0.1f, 0.7f, 0.6f, 0xe76fa0, z: 2.0f)],
         // the little lift of the flat, open at the top so that the daylight reaches in
         "lift" => [B(2.0f, 0.08f, 2.0f, -0.04f, Steel), B(0.08f, 2.6f, 2.0f, 1.3f, Metal, -1.04f), B(0.08f, 2.6f, 2.0f, 1.3f, Metal, 1.04f), B(2.16f, 2.6f, 0.08f, 1.3f, Metal, z: -1.04f), B(2.16f, 2.6f, 0.08f, 1.3f, Steel, z: 1.04f), B(0.03f, 2.2f, 0.02f, 1.1f, Dark, z: 0.99f), B(1.9f, 0.3f, 0.02f, 1.9f, Black, z: -0.99f), B(1.9f, 0.06f, 0.06f, 1.0f, Steel, z: -0.97f)],
-        "kaartje" => [B(0.02f, 0.2f, 0.28f, 0, White), B(0.025f, 0.07f, 0.22f, 0.04f, Blue), B(0.025f, 0.015f, 0.18f, -0.04f, Dark)],
+        "kaartje" => [B(0.02f, 0.2f, 0.28f, 0, Yellow), B(0.025f, 0.07f, 0.22f, 0.04f, Blue), B(0.025f, 0.015f, 0.18f, -0.04f, Dark)],
         "lampje" => [B(0.1f, 0.14f, 0.03f, 0, 0xffc23a)],
         "matrasstaand" => [B(0.24f, 2.0f, 0.9f, 1.0f, Cream), B(0.1f, 0.35f, 0.6f, 1.75f, White, 0.13f)],
         // the empty room eleven floors up: floor, walls, a wide window ahead, the sink on the left and the fridge on the right

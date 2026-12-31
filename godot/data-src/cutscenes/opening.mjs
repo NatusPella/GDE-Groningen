@@ -205,7 +205,7 @@ function flight() {
     { t: taxiAway, prop: 'taxi2', path: [at(527, 68), at(549, 68), at(575, 60)], dur: 4.5 },
     walk(thursday.at - 0.6, 'tammo', [[514, 70]], 1.1),
     // only once the camera is about to leave him, else he walks behind the end of the hall
-    walk(mine.at - 0.9, 'tammo', [[521, 70], [524.2, 69.2]], 3),
+    walk(mine.at - 0.35, 'tammo', [[521, 70], [524.2, 69.2]], 3),
     { t: round(mine.at), actor: 'tammo', anim: 'point' },
     { t: round(home.at - 0.4), actor: 'tammo', anim: 'shrug' },
     walk(down + 0.2, 'reiziger1', [[506, 73], [496, 68]]),
@@ -333,6 +333,12 @@ function taxi() {
     // at the red light the taxi only rolls up
     const path = stretch(from, red ? 9 : dur * speed);
     cues.push({ t: starts[i], prop: 'taxi', path, dur: red ? 2.5 : dur });
+    // a thing that has arrived turns back to its own facing: so it creeps on for as long as it waits
+    if (red) {
+      const [[ax, ay], [bx, by]] = path.slice(-2);
+      const d = Math.hypot(bx - ax, by - ay) || 1;
+      cues.push({ t: round(starts[i] + 2.5), prop: 'taxi', path: [[bx, by, 0], [round(bx + ((bx - ax) / d) * 0.05), round(by + ((by - ay) / d) * 0.05), 0]], dur: round(dur - 2.5) });
+    }
     // turned towards the thing he talks about, never further than over one's shoulder
     let yaw = target ? Math.max(-1, Math.min(1, turn(from, target))) : -0.2;
     if (red) {
@@ -612,8 +618,8 @@ function home() {
         ['matraskamer', 'matras', [0.4, 1.3, high]],
         ['mosterd', 'mosterdpot', [0.6, 2.12, high + 0.93]],
       ].map(([id, kind, at]) => prop(id, kind, at, 0, { hidden: true })),
-      prop('kaartje', 'kaartje', [1.2, -1.69, high + 1.45], 0, { hidden: true }),
-      prop('schelp', 'schelp', [1.0, -1.68, high + 1.35], 0, { hidden: true }),
+      prop('kaartje', 'kaartje', [1.38, -1.69, high + 1.45], 0, { hidden: true }),
+      prop('schelp', 'schelp', [1.17, -1.68, high + 1.35], 0, { hidden: true }),
     ],
     cues: [
       ...lamps.map((i) => ({ t: round(1 + i * rise), prop: `lamp${i}`, show: true })),
@@ -643,7 +649,7 @@ function home() {
       seat(card1.at - 0.2, 'lift', [1.6, 0.3, 1.6], [-0.3, -0.6, 1.35], 46),
       seat(lines[10].at - 0.2, 'lift', [1.9, -1.4, 1.65], [-0.2, 0.2, 1.3], 56),
       // the fridge: the card, and then the shell beside it
-      seat(last.at + last.dur + 0.4, 'lift', [1.1, -0.95, 1.47], [1.12, -1.75, 1.4], 42),
+      seat(last.at + last.dur + 0.4, 'lift', [1.25, -0.95, 1.47], [1.27, -1.75, 1.42], 42),
       seat(last.at + last.dur + 2.4, 'lift', [-2.3, 0.3, 1.7], [2.4, -0.2, 1.3], 58),
     ],
     fx: [
