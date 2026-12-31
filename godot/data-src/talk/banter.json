@@ -2832,10 +2832,77 @@
      "seconds": 1.66
     }
    ]
+  },
+  {
+   "id": "op-drive",
+   "trigger": "story:h1-vismarkt",
+   "needs": [],
+   "until": [],
+   "lines": [
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.op-drive.0",
+     "clip": "audio/voicelines/lines/anita/op_jij_rijdt_ik_heb_vandaag_al_een__5e735b8f.mp3",
+     "seconds": 3.59
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.op-drive.1",
+     "clip": "audio/voicelines/lines/anita/op_links_nee_mijn_links_9c2157d1.mp3",
+     "seconds": 2.08
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.op-drive.2",
+     "clip": "audio/voicelines/lines/tammo/op_we_zitten_naast_elkaar_we_hebben_48400173.mp3",
+     "seconds": 2.87
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.op-drive.3",
+     "clip": "audio/voicelines/lines/anita/op_heb_je_me_gemist_19d71a90.mp3",
+     "seconds": 2.12,
+     "gap": 1.2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.op-drive.4",
+     "clip": "audio/voicelines/lines/tammo/op_er_was_zoveel_strand_ik_had_wein_25eda7ee.mp3",
+     "seconds": 2.83,
+     "gap": 0.5
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.op-drive.5",
+     "clip": "audio/voicelines/lines/anita/op_dat_is_een_ja_08d3a32b.mp3",
+     "seconds": 1.18,
+     "gap": 0.2
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "banter.op-drive.6",
+     "clip": "audio/voicelines/lines/tammo/op_dat_is_een_strand_43fb6db3.mp3",
+     "seconds": 2,
+     "gap": 0.1
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "banter.op-drive.7",
+     "clip": "audio/voicelines/lines/anita/op_ik_had_je_koffer_niet_gemist_hoo_b1ca6913.mp3",
+     "seconds": 3.97,
+     "gap": 1.5
+    }
+   ]
   }
  ],
  "reactions": {
   "crash": [
+   {
+    "speaker": "speaker.tessa",
+    "text": "banter.op-crash.0",
+    "clip": "audio/voicelines/lines/anita/op_sympathiek_geparkeerd_8feb584a.mp3",
+    "seconds": 1.47
+   },
    {
     "speaker": "speaker.tammo",
     "text": "banter.react.crash.0",
@@ -2891,6 +2958,20 @@
     "text": "banter.react.stars.3",
     "clip": "audio/voicelines/banter/react-stars_3_t_46c0a9.mp3",
     "seconds": 1.91
+   }
+  ],
+  "resume": [
+   {
+    "speaker": "speaker.tessa",
+    "text": "banter.op-resume.0",
+    "clip": "audio/voicelines/lines/anita/op_goed_waar_waren_we_3d850d4e.mp3",
+    "seconds": 1.5
+   },
+   {
+    "speaker": "speaker.tammo",
+    "text": "banter.op-resume.1",
+    "clip": "audio/voicelines/lines/tammo/op_waar_was_ik_o_ja_22453314.mp3",
+    "seconds": 1.23
    }
   ]
  },

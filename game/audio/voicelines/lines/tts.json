@@ -2255,6 +2255,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
+"Anita|Als je lacht, ga je terug naar het strand.": {
+"src": "anita/op_als_je_lacht_ga_je_terug_naar_he_9c3adcfb.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Als je lacht, ga je terug naar het strand.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: gesmoord van onder een matras, dreigend. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Als koerier ken ik de snelste weg tussen twee adressen.": {
 "src": "anita/als_koerier_ken_ik_de_snelste_we_30ae87a2.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -5291,6 +5302,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Anita|Dat is een ja.": {
+"src": "anita/op_dat_is_een_ja_08d3a32b.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Dat is een ja.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: tevreden. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Er was zoveel strand, ik had weinig tijd.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Dat is een prijs, geen antwoord.": {
 "src": "anita/dat_is_een_prijs_geen_antwoord_d5c13eed.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -5763,6 +5785,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-27"
+},
+"Anita|Dat is van je vrienden.": {
+"src": "anita/op_dat_is_van_je_vrienden_5b551cec.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Dat is van je vrienden.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, over een duif. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Jij hebt een veer in je haar.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Anita|Dat is veel.": {
 "src": "anita/dat_is_veel_e8b75389.mp3",
@@ -25806,6 +25839,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-23"
 },
+"Anita|Een wat?": {
+"src": "anita/op_een_wat_8c7100bf.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Een wat?",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: snel, verrast. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Ik heb zesendertig cent en een schelp.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Een webbureau.": {
 "src": "anita/een_webbureau_014095b2.mp3",
 "model": "gemini-3.8-flash-lite-tts",
@@ -28710,6 +28754,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-28"
 },
+"Anita|Er is nú een lift. Ik hang op. Er valt iets.": {
+"src": "anita/op_er_is_nu_een_lift_ik_hang_op_er__3b00da21.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Er is nú een lift. Ik hang op. Er valt iets.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: gestrest, dan haastig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Er is een lift.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Er is ook niks om af te slaan.": {
 "src": "anita/er_is_ook_niks_om_af_te_slaan_55f542b7.mp3",
 "model": "gemini-3.8-flash-lite-tts",
@@ -29832,6 +29887,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
+"Anita|Goed. Waar waren we.": {
+"src": "anita/op_goed_waar_waren_we_3d850d4e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Goed. Waar waren we.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: pakt de draad weer op. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Goede dubbelspelers praten weinig en bewegen veel.": {
 "src": "anita/goede_dubbelspelers_praten_weini_1f556680.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -30073,6 +30139,28 @@
 "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Anita|Heb je het leuk gehad? Was het warm? Je klinkt bruin.": {
+"src": "anita/op_heb_je_het_leuk_gehad_was_het_wa_7570face.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Heb je het leuk gehad? Was het warm? Je klinkt bruin.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ratelt door, ontwijkt. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Dat is Evert. Hoe ging het bij de—\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Anita|Heb je me gemist?": {
+"src": "anita/op_heb_je_me_gemist_19d71a90.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Heb je me gemist?",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: luchtig, maar ze meent het. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"We zitten naast elkaar. We hebben hetzelfde links.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Anita|Heeft u het formulier in drievoud? Zonder drie handtekeningen is het een schenking.": {
 "src": "anita/heeft_u_het_formulier_in_drievou_a85e445e.mp3",
@@ -36080,6 +36168,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
 },
+"Anita|Honderdvijftig euro. Voor vrijdag.": {
+"src": "anita/op_honderdvijftig_euro_voor_vrijdag_2928f640.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Honderdvijftig euro. Voor vrijdag.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zakelijk, ineens ernstig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Hé. Ze hoort je.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Hoofd van de halte klinkt streng, maar ik glimlach vaker.": {
 "src": "anita/hoofd_van_de_halte_klinkt_streng_3cd743d7.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -37345,6 +37444,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
+"Anita|Ik had je koffer niet gemist, hoor. Ik zeg het maar.": {
+"src": "anita/op_ik_had_je_koffer_niet_gemist_hoo_b1ca6913.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Ik had je koffer niet gemist, hoor. Ik zeg het maar.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Dat is een strand.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Ik had mijn emmer vergeten, dus de vis ook.": {
 "src": "anita/ik_had_mijn_emmer_vergeten_dus_d_6e935da4.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -37641,6 +37751,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, in zichzelf mompelend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
+},
+"Anita|Ik heb een matras de trap op geduwd. Alleen. Dus eerst dát even.": {
+"src": "anita/op_ik_heb_een_matras_de_trap_op_ged_1ad80a01.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Ik heb een matras de trap op geduwd. Alleen. Dus eerst dát even.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: buiten adem, koppig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Tes. De bank.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Anita|Ik heb een prijs, een kleine, maar hij telt.": {
 "src": "anita/ik_heb_een_prijs_een_kleine_maar_37077e18.mp3",
@@ -46530,6 +46651,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Anita|Jij hebt een Escapade. Een auto is wat anders.": {
+"src": "anita/op_jij_hebt_een_escapade_een_auto_i_4e47d40d.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Jij hebt een Escapade. Een auto is wat anders.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Ik wel. De Escapade.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Jij houdt ze rustig.": {
 "src": "Anita_d2fbdc87.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -46573,6 +46705,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-23"
+},
+"Anita|Jij rijdt. Ik heb vandaag al een matras verslagen.": {
+"src": "anita/op_jij_rijdt_ik_heb_vandaag_al_een__5e735b8f.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Jij rijdt. Ik heb vandaag al een matras verslagen.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: moe maar vrolijk. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Anita|Jij rijdt. Ik zeg het wel als het fout gaat.": {
 "src": "Anita_e14484a8.mp3",
@@ -47619,6 +47762,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Anita|Links. Nee, mijn links.": {
+"src": "anita/op_links_nee_mijn_links_9c2157d1.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Links. Nee, mijn links.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: gehaast. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Jij rijdt. Ik heb vandaag al een matras verslagen.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Loonbedrijf Hooiland in het Oldambt zoekt een chauffeur voor de trekker: tien hooibalen op een wagen, door de bochten zonder er één te verliezen. Twee ritten, en het levert wat benzinegeld op.": {
 "src": "godot/anita/loonbedrijf_hooiland_in_het_olda_d34eab0c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -48135,6 +48289,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, in zichzelf mompelend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
+},
+"Anita|Mensen vinden jou bruin.": {
+"src": "anita/op_mensen_vinden_jou_bruin_f254dfe3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Mensen vinden jou bruin.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zonder pauze, droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Sympathiek is goed, toch? Mensen vinden mij sympathiek.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Anita|Mensen vragen wat het geheim is. Dat is de rem.": {
 "src": "anita/mensen_vragen_wat_het_geheim_is__b4c6c8f9.mp3",
@@ -56331,6 +56496,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
 },
+"Anita|Sympathiek geparkeerd.": {
+"src": "anita/op_sympathiek_geparkeerd_8feb584a.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Sympathiek geparkeerd.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ijzig droog, na een botsing. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Tafel zeven wilde zonder ui, dat onthoud ik nu.": {
 "src": "anita/tafel_zeven_wilde_zonder_ui_dat__fbb933ba.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -58564,6 +58740,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Anita|Waar ben je? Niet zeggen: in een taxi.": {
+"src": "anita/op_waar_ben_je_niet_zeggen_in_een_t_a3a8f2d6.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Waar ben je? Niet zeggen: in een taxi.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aan de telefoon, gehaast, streng. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"De helft met een taxi.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Anita|Waar eindigt eigenlijk het gras en begint de startbaan?": {
 "src": "anita/waar_eindigt_eigenlijk_het_gras__33a9a6c0.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -59630,6 +59817,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
+},
+"Anita|Wat kost dat, Tammo.": {
+"src": "anita/op_wat_kost_dat_tammo_6cd8fa8c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Wat kost dat, Tammo.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: vlak, geen vraag. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"In een taxi.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Anita|Wat kost het om het terug te krijgen?": {
 "src": "anita/wat_kost_het_om_het_terug_te_kri_97e56778.mp3",
@@ -60831,15 +61029,15 @@
 "date": "2026-11-29"
 },
 "Anita|Wie is dat?": {
-"src": "anita/wie_is_dat_a7528187.mp3",
-"model": "gemini-3.8-flash-lite-tts",
-"via": "google",
+"src": "anita/op_wie_is_dat_a7528187.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
 "lang": "own",
 "voice": "Callirrhoe",
 "input": "Wie is dat?",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: scherp. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Niks bijzonders, mevrouw!\".",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-27"
+"date": "2026-12-31"
 },
 "Anita|Wie is die vrouw met dat vergrootglas?": {
 "src": "anita/wie_is_die_vrouw_met_dat_vergroo_ae359816.mp3",
@@ -72214,6 +72412,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
 },
+"Evert|Dan zou ik hem onthouden.": {
+"src": "evert/op_dan_zou_ik_hem_onthouden_0759684b.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Dan zou ik hem onthouden.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Dat is hem. Dat is mijn taxi.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Evert|De Vismarkt. Vrijdag is het markt. Goeie plek voor een kraam, zeggen ze.": {
 "src": "evert/op_de_vismarkt_vrijdag_is_het_markt_d945cb44.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -72225,6 +72434,39 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
 },
+"Evert|De helft met een taxi.": {
+"src": "evert/op_de_helft_met_een_taxi_72f4e61e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "De helft met een taxi.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: zonder nadenken. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"En welke helft bent u?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Evert|Die bank heeft nee gezegd.": {
+"src": "evert/op_die_bank_heeft_nee_gezegd_c83c2775.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Die bank heeft nee gezegd.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: rustig, zeker. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Er is nú een lift. Ik hang op. Er valt iets.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Evert|En die schelp: gewoon geven. Niet zo’n hele toestand van maken.": {
+"src": "evert/op_en_die_schelp_gewoon_geven_niet__aa252693.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "En die schelp: gewoon geven. Niet zo’n hele toestand van maken.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: vertrouwelijk, langs zijn neus weg. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Paddepoel. Elf hoog en je ziet de zee, zegt de makelaar. De makelaar liegt.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Evert|En dit is nog maar een hoekje. Naar het noorden sta je aan het Wad, naar het oosten in Delfzijl. Allemaal op de meter.": {
 "src": "evert/op_en_dit_is_nog_maar_een_hoekje_na_cf47057b.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -72235,6 +72477,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: gezellig, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
+},
+"Evert|Jongen. Ik rij twintig jaar. Niemand begint over een matras als het ja was.": {
+"src": "evert/op_jongen_ik_rij_twintig_jaar_niema_958d1f05.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Jongen. Ik rij twintig jaar. Niemand begint over een matras als het ja was.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: vaderlijk, droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Dat weet u niet.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Evert|Moi! Evert, van taxi Gele Gans. Waar gaat de reis heen?": {
 "src": "evert/op_moi_evert_van_taxi_gele_gans_waa_1e683c19.mp3",
@@ -72258,6 +72511,28 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
 },
+"Evert|Nieuwe flat en geen koffer. Ruzie, of Tureluur Air?": {
+"src": "evert/op_nieuwe_flat_en_geen_koffer_ruzie_13f682b9.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Nieuwe flat en geen koffer. Ruzie, of Tureluur Air?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: gemoedelijk, plagend. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Paddepoel. Nieuwe flat.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Evert|Niks bijzonders, mevrouw!": {
+"src": "evert/op_niks_bijzonders_mevrouw_8346d02f.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Niks bijzonders, mevrouw!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: roept vrolijk door het gesprek heen. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Wat kost dat, Tammo.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Evert|Paddepoel. Elf hoog en je ziet de zee, zegt de makelaar. De makelaar liegt.": {
 "src": "evert/op_paddepoel_elf_hoog_en_je_ziet_de_efcac992.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -72268,6 +72543,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: gezellig, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
+},
+"Evert|Stap in, dan huil je zittend.": {
+"src": "evert/op_stap_in_dan_huil_je_zittend_5f6076d0.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Stap in, dan huil je zittend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: warm en droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Tureluur.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Evert|Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.": {
 "src": "evert/op_zie_je_dat_water_daar_leert_half_411117a4.mp3",
@@ -82089,6 +82375,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-02"
 },
+"Jelle Terpstra|Sorry, jonge. Wie eerst zit, die rijdt. Zegt Mem altijd.": {
+"src": "jelle_terpstra/op_sorry_jonge_wie_eerst_zit_die_ri_0eee3939.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Fenrir",
+"input": "Sorry, jonge. Wie eerst zit, die rijdt. Zegt Mem altijd.",
+"style": "spoken in Dutch with a proud Frisian accent; ijdele, charmante Friese ondernemer die Nederlands spreekt met een Fries accent. Tone: zelfvoldaan, charmant, gehaast. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Hé. Die is van mij, ik stond—\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Jelle Terpstra|Te betiid los. Dat zie ik van hier.": {
 "src": "jelle_terpstra/te_betiid_los_dat_zie_ik_van_hie_00c28cfe.mp3",
 "model": "google/gemini-3.8-flash-tts",
@@ -88725,6 +89022,50 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude buurvrouw van 81 met een vergrootglas, nauwkeurig en onverstoorbaar. Tone: onverstoorbaar, nuchter.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Mevrouw|Die waar u al boven Parijs tegen zat te oefenen.": {
+"src": "mevrouw/op_die_waar_u_al_boven_parijs_tegen_c60265b7.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Gacrux",
+"input": "Die waar u al boven Parijs tegen zat te oefenen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; vriendelijke vrouw van rond de zeventig met een breitas, scherp en geamuseerd. Tone: genietend, plagerig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Welke schelp.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Mevrouw|Ja, ja. Een huisgenoot.": {
+"src": "mevrouw/op_ja_ja_een_huisgenoot_11432e0f.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Gacrux",
+"input": "Ja, ja. Een huisgenoot.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; vriendelijke vrouw van rond de zeventig met een breitas, scherp en geamuseerd. Tone: gelooft er niets van, met een glimlach. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Voor een huisgenoot.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Mevrouw|Meneer. U snurkte.": {
+"src": "mevrouw/op_meneer_u_snurkte_99a84ab2.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Gacrux",
+"input": "Meneer. U snurkte.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; vriendelijke vrouw van rond de zeventig met een breitas, scherp en geamuseerd. Tone: zacht, vlak bij zijn oor, droog. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Mevrouw|Voor wie is die schelp?": {
+"src": "mevrouw/op_voor_wie_is_die_schelp_84117a22.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Gacrux",
+"input": "Voor wie is die schelp?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; vriendelijke vrouw van rond de zeventig met een breitas, scherp en geamuseerd. Tone: nieuwsgierig, onschuldig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Ik snurk niet. Ik rust hardop.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Mintje|Dat is een goede bank. Niet slecht.": {
 "src": "mintje/dat_is_een_goede_bank_niet_slech_6374cf17.mp3",
@@ -103151,6 +103492,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
 },
+"Tammo|Dat is Evert. Hoe ging het bij de—": {
+"src": "tammo/op_dat_is_evert_hoe_ging_het_bij_de_2e313392.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Dat is Evert. Hoe ging het bij de—",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sussend, dan voorzichtig, breekt midden in de zin af. Vlot gesprekstempo, niet voorgelezen. De zin breekt abrupt af, midden in het woord, zonder dalende toon.. Reageert direct op Tessa: \"Wie is dat?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Dat is Veendam. Bijna net zo groot als de Stad.": {
 "src": "tammo/dat_is_veendam_bijna_net_zo_groo_43a39943.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -103349,6 +103701,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|Dat is een strand.": {
+"src": "tammo/op_dat_is_een_strand_43fb6db3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Dat is een strand.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: koppig, lachend. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Dat is een ja.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Dat is een vliegtuig.": {
 "src": "tammo/dat_is_een_vliegtuig_ede311b5.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -103392,6 +103755,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-19"
+},
+"Tammo|Dat is hem. Dat is mijn taxi.": {
+"src": "tammo/op_dat_is_hem_dat_is_mijn_taxi_effdcb0b.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Dat is hem. Dat is mijn taxi.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: fel, wijst. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Rikus: \"Het is vrijdag 14 augustus. Een luisteraar meldt een Fries in een blauw colbert die Grunn aan het opkopen is. Ik zeg niks.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Dat is kort.": {
 "src": "tammo/dat_is_kort_6f32c4f2.mp3",
@@ -104008,6 +104382,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
+},
+"Tammo|Dat weet u niet.": {
+"src": "tammo/op_dat_weet_u_niet_25162eb4.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Dat weet u niet.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: koppig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Die bank heeft nee gezegd.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Dat weet ze.": {
 "src": "tammo/dat_weet_ze_5c3a8ab4.mp3",
@@ -114954,6 +115339,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|Donderdag. Mooi. Dan draag ik dit hemd tot donderdag.": {
+"src": "tammo/op_donderdag_mooi_dan_draag_ik_dit__2778b697.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Donderdag. Mooi. Dan draag ik dit hemd tot donderdag.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: gelaten, sarcastisch. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Gezagvoerder: \"Welkom op Eelde. Namens Tureluur Air: uw koffer komt morgen. Of donderdag.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Door mijn blik.": {
 "src": "Tammo_2f2a0bbe.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -124194,6 +124590,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-19"
 },
+"Tammo|En welke helft bent u?": {
+"src": "tammo/op_en_welke_helft_bent_u_1d9106e5.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "En welke helft bent u?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|En wist je het?": {
 "src": "tammo/en_wist_je_het_35831ad9.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -124303,6 +124710,17 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Tammo|Er is een lift.": {
+"src": "tammo/op_er_is_een_lift_9132cb00.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Er is een lift.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: voorzichtig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Ik heb een matras de trap op geduwd. Alleen. Dus eerst dát even.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Er is geen adres in Groningen dat mij nog verbaast.": {
 "src": "tammo/er_is_geen_adres_in_groningen_da_cbddbaa7.mp3",
@@ -124457,6 +124875,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
+},
+"Tammo|Er was zoveel strand, ik had weinig tijd.": {
+"src": "tammo/op_er_was_zoveel_strand_ik_had_wein_25eda7ee.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Er was zoveel strand, ik had weinig tijd.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: plagend. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Heb je me gemist?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Er zijn genoeg stoelen.": {
 "src": "tammo/er_zijn_genoeg_stoelen_deb18de5.mp3",
@@ -124919,6 +125348,17 @@
 "style": "mompelend, stiekem trots",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
+},
+"Tammo|Fijn. Gezellig. Welkom thuis, Tammo.": {
+"src": "tammo/op_fijn_gezellig_welkom_thuis_tammo_9aae7209.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Fijn. Gezellig. Welkom thuis, Tammo.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: alleen achtergebleven, droog tegen zichzelf. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Wie is Mem?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Flits. Daar gaat mijn geld.": {
 "src": "tammo/flits_daar_gaat_mijn_geld_89ba17ef.mp3",
@@ -130915,6 +131355,39 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-29"
 },
+"Tammo|Hé, ouwe.": {
+"src": "tammo/op_he_ouwe_36b1b73d.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Hé, ouwe.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: heel zacht, ontroerd, voor zichzelf. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Daar, de Martinitoren. Wij noemen hem d'Olle Grieze. We kijken elke dag even of hij er nog staat.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Tammo|Hé. Die is van mij, ik stond—": {
+"src": "tammo/op_he_die_is_van_mij_ik_stond_32f6347c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Hé. Die is van mij, ik stond—",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verontwaardigd, roept, breekt midden in de zin af. Vlot gesprekstempo, niet voorgelezen. De zin breekt abrupt af, midden in het woord, zonder dalende toon.. Reageert direct op Tammo: \"Donderdag. Mooi. Dan draag ik dit hemd tot donderdag.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Tammo|Hé. Ze hoort je.": {
+"src": "tammo/op_he_ze_hoort_je_87109b2b.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Hé. Ze hoort je.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: gekwetst fluisteren. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Jij hebt een Escapade. Een auto is wat anders.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Iedere brievenbus in Grunn heeft zijn eigen karakter.": {
 "src": "tammo/iedere_brievenbus_in_grunn_heeft_79817324.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -132993,6 +133466,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
+},
+"Tammo|Ik heb zesendertig cent en een schelp.": {
+"src": "tammo/op_ik_heb_zesendertig_cent_en_een_s_ba97a7f0.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Ik heb zesendertig cent en een schelp.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: eerlijk, klein. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Honderdvijftig euro. Voor vrijdag.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Ik heb zoveel haltes gehad dat ze mijn naam kennen.": {
 "src": "tammo/ik_heb_zoveel_haltes_gehad_dat_z_64f370a4.mp3",
@@ -137174,6 +137658,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|Ik snurk niet. Ik rust hardop.": {
+"src": "tammo/op_ik_snurk_niet_ik_rust_hardop_8d884b95.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Ik snurk niet. Ik rust hardop.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: net wakker, schor, verdedigend. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Mevrouw: \"Meneer. U snurkte.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Ik speel de bal al zo dat hij zichzelf uitput.": {
 "src": "tammo/ik_speel_de_bal_al_zo_dat_hij_zi_37501581.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -140166,6 +140661,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
 },
+"Tammo|In een taxi.": {
+"src": "tammo/op_in_een_taxi_0a1f8348.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "In een taxi.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: betrapt. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Waar ben je? Niet zeggen: in een taxi.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|In het Stadspark ken ik elke tak waar een disc in hangt.": {
 "src": "tammo/in_het_stadspark_ken_ik_elke_tak_4407ed34.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -141123,6 +141629,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
 },
+"Tammo|Jij hebt een veer in je haar.": {
+"src": "tammo/op_jij_hebt_een_veer_in_je_haar_6f4e1a0b.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Jij hebt een veer in je haar.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zacht, na de omhelzing. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Daar ben je. Bruin als een krentenbol.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Jij kende Mem.": {
 "src": "tammo/jij_kende_mem_528e38ea.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -141299,6 +141816,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
+"Tammo|Jíj.": {
+"src": "tammo/op_jij_8425e4ec.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Jíj.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: herkent iemand op een poster, verbluft. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Kaap hem: spring erin, of schiet of ram zijn banden stuk. Breng het vet naar de Oosterpoort.": {
 "src": "tammo/kaap_hem_spring_erin_of_schiet_o_5abb487c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -141375,6 +141903,17 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: gehaast, opgewonden.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
+},
+"Tammo|Kijk naar de weg.": {
+"src": "tammo/op_kijk_naar_de_weg_8f039072.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Kijk naar de weg.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: snel, gegeneerd. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"En die schelp: gewoon geven. Niet zo’n hele toestand van maken.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Kijk naar het sleuteltje, niet naar de bel.": {
 "src": "tammo/r16_kijk_naar_het_sleuteltje_niet_na_9e13bbfd.mp3",
@@ -147437,6 +147976,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|Niks. Doos.": {
+"src": "tammo/op_niks_doos_a5e5269c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Niks. Doos.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: te snel, gaat ervandoor. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Een wat?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Niks. Ik zeg het uit gewoonte.": {
 "src": "tammo/niks_ik_zeg_het_uit_gewoonte_7e8fbb47.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -149945,6 +150495,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Tammo|Sympathiek is goed, toch? Mensen vinden mij sympathiek.": {
+"src": "tammo/op_sympathiek_is_goed_toch_mensen_v_8ab978b3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Sympathiek is goed, toch? Mensen vinden mij sympathiek.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: hoopvol. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"\"Uw plan is sympathiek.\" Dat betekent nee, met een strikje.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Sympathiek is toch goed?": {
 "src": "tammo/sympathiek_is_toch_goed_5f906362.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -150198,6 +150759,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
+"Tammo|Tes. De bank.": {
+"src": "tammo/op_tes_de_bank_1e3feaae.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Tes. De bank.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: rustig en ernstig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Heb je het leuk gehad? Was het warm? Je klinkt bruin.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Tessa": {
 "src": "godot/tammo/tessa_6481d928.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -150450,6 +151022,17 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Tammo|Tureluur.": {
+"src": "tammo/op_tureluur_32499902.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Tureluur.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: kort, moe. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Nieuwe flat en geen koffer. Ruzie, of Tureluur Air?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Tussen de tassen en een lege fles. Pak hem als hij glinstert.": {
 "src": "tammo/r16_tussen_de_tassen_en_een_lege_fle_5c037857.mp3",
@@ -151430,6 +152013,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
+"Tammo|Voor een huisgenoot.": {
+"src": "tammo/op_voor_een_huisgenoot_50a7e88a.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Voor een huisgenoot.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: klein, ontwijkend. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Mevrouw: \"Die waar u al boven Parijs tegen zat te oefenen.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Voor een nieuwe collega teken ik de route op de achterkant.": {
 "src": "tammo/voor_een_nieuwe_collega_teken_ik_5996f1d9.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -152089,6 +152683,17 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Tammo|Waar was ik. O ja.": {
+"src": "tammo/op_waar_was_ik_o_ja_22453314.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Waar was ik. O ja.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: pakt de draad weer op. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Goed. Waar waren we.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Waar zet ik mijn tas neer tijdens de scène?": {
 "src": "tammo/waar_zet_ik_mijn_tas_neer_tijden_94544a3d.mp3",
@@ -153509,6 +154114,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|We zitten naast elkaar. We hebben hetzelfde links.": {
+"src": "tammo/op_we_zitten_naast_elkaar_we_hebben_48400173.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "We zitten naast elkaar. We hebben hetzelfde links.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Links. Nee, mijn links.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Weer die twee.": {
 "src": "tammo/weer_die_twee_ce636589.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -153916,6 +154532,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
 },
+"Tammo|Welke schelp.": {
+"src": "tammo/op_welke_schelp_1146d33e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Welke schelp.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: te snel, betrapt, geen vraag. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Mevrouw: \"Voor wie is die schelp?\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Welke torens?": {
 "src": "tammo/welke_torens_fb64d2a1.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -154225,15 +154852,15 @@
 "date": "2026-12-13"
 },
 "Tammo|Wie is Mem?": {
-"src": "tammo/wie_is_mem_fcda6f4c.mp3",
+"src": "tammo/op_wie_is_mem_fcda6f4c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
 "lang": "own",
 "voice": "Orus",
 "input": "Wie is Mem?",
-"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: oprecht verbaasd. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Man in het blauw: \"Sorry, jonge. Wie eerst zit, die rijdt. Zegt Mem altijd.\".",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-14"
+"date": "2026-12-31"
 },
 "Tammo|Wie is die bruine vent in het raampje?": {
 "src": "tammo/op_wie_is_die_bruine_vent_in_het_ra_da8eddd3.mp3",

@@ -1,9 +1,9 @@
 {
  "cutscenes.skip": "{action:dialogue_skip} vasthouden: overslaan",
- "cutscenes.card.1": "GDE Groningen: Zomer vol misdaad. Een zomer in Grunn. Kon minder.",
+ "cutscenes.card.1": "GDE Groningen: Zomer vol misdaad",
  "cutscenes.ride.hint": "Kijk rond met de muis. {action:vehicle_radio_prev} en {action:vehicle_radio_next}: de radio.",
  "cutscenes.card.2": "TAMMO. Kent elke auto. De duiven kennen hem.",
- "cutscenes.card.3": "TESSA. Zegt wat ze denkt. Meestal twee keer.",
+ "cutscenes.card.3": "Tessa",
  "cutscenes.card.4": "Paddepoel. House of Groningen. Elf hoog, de huur door twee.",
  "cutscenes.card.5": "Welkom in Grunn.",
  "cutscenes.card.6": "Berend Bos, Bommen Berend",

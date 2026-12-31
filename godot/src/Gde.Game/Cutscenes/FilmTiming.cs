@@ -34,7 +34,12 @@ public static class FilmTiming
             {
                 var written = cue.At - writtenEnd;
                 double gap;
-                if ((cue.Gap ?? line.Gap) is { } meant) gap = TalkTiming.Gap(("", ""), ("", ""), meant, "");
+                // a silence asked by the script gives way to a longer one with something to watch in it
+                if ((cue.Gap ?? line.Gap) is { } meant)
+                {
+                    gap = TalkTiming.Gap(("", ""), ("", ""), meant, "");
+                    if (written > Math.Max(gap, TalkTiming.Meant) && Happens(film, writtenEnd, cue.At)) gap = written;
+                }
                 else if (written < -0.01) gap = Math.Max(written, -TalkTiming.MostOverlap);
                 else if (written > TalkTiming.Meant && Happens(film, writtenEnd, cue.At)) gap = written;
                 else

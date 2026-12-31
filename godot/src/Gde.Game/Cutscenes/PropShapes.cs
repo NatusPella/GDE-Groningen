@@ -49,6 +49,14 @@ public static class PropShapes
     private static Part[]? Own(string kind) => kind switch
     {
         "fiets" => Bike(),
+        // the present from the beach: a shell with two googly eyes
+        "schelp" => [O(0.09f, 0.035f, 0xf2c9a8), B(0.11f, 0.02f, 0.07f, 0.012f, 0xe8a888), O(0.03f, 0.085f, White, -0.022f, 0.02f), O(0.03f, 0.085f, White, 0.022f, 0.02f), O(0.013f, 0.088f, Black, -0.018f, 0.033f), O(0.013f, 0.088f, Black, 0.026f, 0.033f)],
+        "koekdoos" => [B(0.3f, 0.12f, 0.22f, 0.06f, Blue), B(0.31f, 0.03f, 0.23f, 0.135f, Cream), B(0.14f, 0.002f, 0.1f, 0.152f, Yellow)],
+        "windzak" => [P(0.12f, 5f, 2.5f, Metal), B(0.45f, 0.45f, 0.5f, 4.85f, 0xff7a30, z: 0.3f), B(0.35f, 0.35f, 0.5f, 4.8f, White, z: 0.8f), B(0.25f, 0.25f, 0.5f, 4.72f, 0xff7a30, z: 1.3f)],
+        // a small arrivals building: brick ends, a long glass front with the doors in the middle, a flat roof
+        "terminal" => [B(5f, 3.6f, 22f, 1.8f, 0xdcd5c3), B(0.1f, 2.4f, 18f, 1.4f, Glass, 2.56f), B(0.12f, 2.6f, 2.4f, 1.3f, Dark, 2.58f), B(7f, 0.25f, 23f, 3.72f, 0x3b5a78, 0.8f), B(0.15f, 0.8f, 6f, 4.3f, Blue, 3.9f), .. Enumerable.Range(-4, 9).Select(i => B(0.14f, 2.4f, 0.12f, 1.4f, Steel, 2.6f, i * 2.2f))],
+        "bagageband" => [B(1.2f, 0.5f, 6f, 0.25f, Steel), B(1.0f, 0.06f, 5.8f, 0.53f, Black), B(0.3f, 0.55f, 0.6f, 0.84f, 0x1f6b3a, z: -1.6f), B(0.6f, 0.28f, 0.4f, 0.7f, 0x2a4f7a, z: 0.4f), B(0.5f, 0.1f, 0.7f, 0.6f, 0xe76fa0, z: 2.0f)],
+        "breitas" => [B(0.34f, 0.22f, 0.2f, 0.11f, 0x7a4a6a), O(0.12f, 0.24f, Red, -0.06f), O(0.1f, 0.24f, Green, 0.08f), B(0.015f, 0.3f, 0.015f, 0.34f, Wood, 0.03f)],
         "vliegtuig" or "lijnvliegtuig" or "lijnvliegtuig_vlucht" => [B(1.1f, 1.1f, 6.0f, 1.3f, White), B(8.5f, 0.12f, 1.4f, 1.9f, White, z: 0.6f), B(3.0f, 0.1f, 0.8f, 1.5f, Blue, z: -2.6f), B(0.1f, 1.1f, 0.8f, 2.1f, Blue, z: -2.6f), Wh(0.2f, 0.6f, -1.0f, 0.8f), Wh(0.2f, 0.6f, 1.0f, 0.8f)],
         "vliegtuigcabine" => PlaneCabin(),
         "zitbank" => Sofa(0x7a2f2a),

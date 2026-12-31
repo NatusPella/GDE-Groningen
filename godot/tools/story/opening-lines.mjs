@@ -1,6 +1,8 @@
-// The lines of the Godot opening (owner 30-12): Tammo flies home from his holiday, a taxi brings him to the city and
-// Tessa waits at the flat. convert.mjs lays these over C00 of the JavaScript game; apply-opening.mjs writes them into the
-// data without running the whole export. `file` under game/audio/voicelines/lines; `old` marks a line recorded before.
+// The lines of the Godot opening (owner 30-12 and 31-12, docs/OPENING-DRAAIBOEK-31-12.md, "Thuiskomen"): Tammo flies
+// home, loses the first taxi to a man in a blue jacket, rides with Evert while Tessa calls, and finds her under a
+// mattress at the flat. apply-opening.mjs writes them into the data, tts_jobs_opening_maak.mjs voices them.
+// `file` under game/audio/voicelines/lines; `old` marks a line recorded before. `gap` is the silence before a line
+// (negative talks into the one before); `how` is the acting direction for the recording.
 import crypto from 'node:crypto';
 
 const slug = (s) =>
@@ -18,86 +20,160 @@ export const VOICE_OF = {
   Rikus: 'Rikus',
   Gezagvoerder: 'Gezagvoerder',
   Evert: 'Evert',
+  Mevrouw: 'Mevrouw',
+  'Man in het blauw': 'Jelle Terpstra',
 };
 
-const line = (speaker, text, channel = 'stem', old = null) => {
+const line = (speaker, text, more = {}) => {
   const voice = VOICE_OF[speaker];
   const hash = crypto.createHash('sha1').update(`${voice}|${text}`).digest('hex').slice(0, 8);
-  const file = old ?? `${slug(voice)}/op_${slug(text).slice(0, 32)}_${hash}.mp3`;
-  return { speaker, voice, text, channel, file, old: old !== null };
+  const file = more.old ?? (more.silent ? null : `${slug(voice)}/op_${slug(text).slice(0, 32)}_${hash}.mp3`);
+  return { speaker, voice, text, channel: 'stem', ...more, file, old: more.old !== undefined };
 };
-const tammo = (text, old) => line('Tammo', text, 'stem', old);
-const tessa = (text, old) => line('Tessa', text, 'stem', old);
-const captain = (text) => line('Gezagvoerder', text, 'stem');
-const driver = (text) => line('Evert', text, 'stem');
-const radio = (text, old) => line('Rikus', text, 'radio', old);
+const say = (speaker) => (text, how, more) => line(speaker, text, { how, ...more });
+const before = (speaker) => (text, old, more) => line(speaker, text, { old, ...more });
+const tammo = say('Tammo');
+const tessa = say('Tessa');
+const lady = say('Mevrouw');
+const captain = say('Gezagvoerder');
+const driver = say('Evert');
+const man = say('Man in het blauw');
+const tammoOld = before('Tammo');
+const tessaOld = before('Tessa');
+const phone = { channel: 'telefoon' };
+const message = (text) => line('Tessa', text, { channel: 'bericht', silent: true });
 
 export const OPENING = {
-  // in the plane, before and after the reflection in the window
+  // in the plane: the shell, the lady in the next seat, the captain and the reflection
   'C00.1': [
+    lady('Meneer. U snurkte.', 'zacht, vlak bij zijn oor, droog'),
+    tammo('Ik snurk niet. Ik rust hardop.', 'net wakker, schor, verdedigend', { gap: 0.35 }),
+    lady('Voor wie is die schelp?', 'nieuwsgierig, onschuldig'),
+    tammo('Welke schelp.', 'te snel, betrapt, geen vraag', { gap: 0.05 }),
+    lady('Die waar u al boven Parijs tegen zat te oefenen.', 'genietend, plagerig', { gap: 0.15 }),
+    tammo('Voor een huisgenoot.', 'klein, ontwijkend', { gap: 0.7 }),
+    lady('Ja, ja. Een huisgenoot.', 'gelooft er niets van, met een glimlach', { gap: 0.2 }),
     captain(
       'Goedemiddag, dit is uw gezagvoerder. Over een kwartier landen we op Eelde. In Grunn is het twintig graden. Daar heet dat een hittegolf.',
+      'kalm over de omroep',
+      { gap: 0.6 },
     ),
-    tammo('Twee weken zon. Al mijn geld op, maar wel een kleurtje.'),
-    tammo('Wie is die bruine vent in het raampje?'),
-    tammo('O. Dat ben ik.'),
+    tammo('Wie is die bruine vent in het raampje?', 'verbaasd, hardop denkend', { gap: 0.8 }),
+    tammo('O. Dat ben ik.', 'droog, na een korte stilte', { gap: 1.2 }),
   ],
-  // the flight over the province
+  // the flight over the province, Eelde, the belt and the taxi that is taken from under him
   'C00.1b': [
-    captain('Links onder u het Wad. Er staat nu even geen water. Dat komt vanzelf terug.'),
-    captain('Dit is het Ommeland. Aardappels tot aan de horizon, en ergens een koe die u nakijkt.'),
-    captain('Daar staat de Martinitoren. Nu weet u dat u er bijna bent.'),
-    captain('Welkom op Eelde. Namens Tureluur Air: uw koffer komt morgen. Of donderdag.'),
+    captain('Links onder u het Wad. Er staat nu even geen water. Dat komt vanzelf terug.', 'kalm, droge humor'),
+    captain('Dit is het Ommeland. Aardappels tot aan de horizon, en ergens een koe die u nakijkt.', 'kalm, droge humor'),
+    captain('Daar staat de Martinitoren. Nu weet u dat u er bijna bent.', 'warm, even trots'),
+    message('Geland? Bel me. Niet eerder. Het is belangrijk.'),
+    message('Niet belangrijk belangrijk. Gewoon belangrijk.'),
+    captain('Welkom op Eelde. Namens Tureluur Air: uw koffer komt morgen. Of donderdag.', 'kalm, alsof het heel gewoon is'),
+    tammo('Donderdag. Mooi. Dan draag ik dit hemd tot donderdag.', 'gelaten, sarcastisch', { gap: 0.4 }),
+    tammo('Hé. Die is van mij, ik stond—', 'verontwaardigd, roept, breekt midden in de zin af', { gap: 1.6 }),
+    man('Sorry, jonge. Wie eerst zit, die rijdt. Zegt Mem altijd.', 'zelfvoldaan, charmant, gehaast'),
+    tammo('Wie is Mem?', 'oprecht verbaasd', { gap: 0.3 }),
+    tammo('Fijn. Gezellig. Welkom thuis, Tammo.', 'alleen achtergebleven, droog tegen zichzelf', { gap: 1.4 }),
   ],
-  // the taxi to the city
+  // the ride: Evert, the call from Tessa, the tower, the radio and the man at the light
   'C00.2': [
-    driver('Moi! Evert, van taxi Gele Gans. Waar gaat de reis heen?'),
-    tammo('Paddepoel. Nieuwe flat.'),
-    driver('Mooi. Kijk gerust rond, dat zit bij de prijs in. En de radio mag je zelf doen.'),
-    radio('Augustus. In Grunn heet dat zomer.', 'trailer:audio/voicelines/trailer/rikus_augustus.mp3'),
-    driver('Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.'),
-    driver(
-      'En dit is nog maar een hoekje. Naar het noorden sta je aan het Wad, naar het oosten in Delfzijl. Allemaal op de meter.',
+    before('Evert')('Moi! Evert, van taxi Gele Gans. Waar gaat de reis heen?', 'evert/op_moi_evert_van_taxi_gele_gans_waa_1e683c19.mp3'),
+    tammoOld('Paddepoel. Nieuwe flat.', 'tammo/op_paddepoel_nieuwe_flat_7ee42aad.mp3'),
+    driver('Nieuwe flat en geen koffer. Ruzie, of Tureluur Air?', 'gemoedelijk, plagend'),
+    tammo('Tureluur.', 'kort, moe', { gap: 0.3 }),
+    driver('Stap in, dan huil je zittend.', 'warm en droog', { gap: 0.15 }),
+    before('Evert')(
+      'Mooi. Kijk gerust rond, dat zit bij de prijs in. En de radio mag je zelf doen.',
+      'evert/op_mooi_kijk_gerust_rond_dat_zit_bi_ca42ffce.mp3',
+      { gap: 1.6 },
     ),
-    driver("Daar, de Martinitoren. Wij noemen hem d'Olle Grieze. We kijken elke dag even of hij er nog staat."),
-    driver('De Vismarkt. Vrijdag is het markt. Goeie plek voor een kraam, zeggen ze.'),
-    radio(
+    before('Rikus')('Augustus. In Grunn heet dat zomer.', 'trailer:audio/voicelines/trailer/rikus_augustus.mp3', {
+      channel: 'radio',
+      gap: 1.2,
+    }),
+    before('Evert')(
+      'Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.',
+      'evert/op_zie_je_dat_water_daar_leert_half_411117a4.mp3',
+      { gap: 1.8 },
+    ),
+    tammo('En welke helft bent u?', 'droog'),
+    driver('De helft met een taxi.', 'zonder nadenken', { gap: 0.1 }),
+    tessa('Waar ben je? Niet zeggen: in een taxi.', 'aan de telefoon, gehaast, streng', { ...phone, gap: 2.4 }),
+    tammo('In een taxi.', 'betrapt', { gap: 0.15 }),
+    tessa('Wat kost dat, Tammo.', 'vlak, geen vraag', { ...phone, gap: 0.05 }),
+    driver('Niks bijzonders, mevrouw!', 'roept vrolijk door het gesprek heen', { gap: -0.35 }),
+    tessa('Wie is dat?', 'scherp', phone),
+    tammo('Dat is Evert. Hoe ging het bij de—', 'sussend, dan voorzichtig, breekt midden in de zin af'),
+    tessa('Heb je het leuk gehad? Was het warm? Je klinkt bruin.', 'ratelt door, ontwijkt', { ...phone, gap: -0.2 }),
+    tammo('Tes. De bank.', 'rustig en ernstig'),
+    tessa('Ik heb een matras de trap op geduwd. Alleen. Dus eerst dát even.', 'buiten adem, koppig', { ...phone, gap: 0.4 }),
+    tammo('Er is een lift.', 'voorzichtig'),
+    tessa('Er is nú een lift. Ik hang op. Er valt iets.', 'gestrest, dan haastig', { ...phone, gap: -0.15 }),
+    driver('Die bank heeft nee gezegd.', 'rustig, zeker', { gap: 0.9 }),
+    tammo('Dat weet u niet.', 'koppig', { gap: 0.25 }),
+    driver('Jongen. Ik rij twintig jaar. Niemand begint over een matras als het ja was.', 'vaderlijk, droog'),
+    before('Evert')(
+      "Daar, de Martinitoren. Wij noemen hem d'Olle Grieze. We kijken elke dag even of hij er nog staat.",
+      'evert/op_daar_de_martinitoren_wij_noemen__a47f2e8e.mp3',
+      { gap: 1.8 },
+    ),
+    tammo('Hé, ouwe.', 'heel zacht, ontroerd, voor zichzelf', { gap: 0.8 }),
+    before('Rikus')(
       'Het is vrijdag 14 augustus. Een luisteraar meldt een Fries in een blauw colbert die Grunn aan het opkopen is. Ik zeg niks.',
       'rikus/het_is_vrijdag_14_augustus_een_l_14dd8ee4.mp3',
+      { channel: 'radio', gap: 1.8 },
     ),
-    driver('Paddepoel. Elf hoog en je ziet de zee, zegt de makelaar. De makelaar liegt.'),
+    tammo('Dat is hem. Dat is mijn taxi.', 'fel, wijst', { gap: 0.3 }),
+    driver('Dan zou ik hem onthouden.', 'droog', { gap: 0.4 }),
+    before('Evert')(
+      'Paddepoel. Elf hoog en je ziet de zee, zegt de makelaar. De makelaar liegt.',
+      'evert/op_paddepoel_elf_hoog_en_je_ziet_de_efcac992.mp3',
+      { gap: 2 },
+    ),
+    driver('En die schelp: gewoon geven. Niet zo’n hele toestand van maken.', 'vertrouwelijk, langs zijn neus weg', { gap: 0.8 }),
+    tammo('Kijk naar de weg.', 'snel, gegeneerd', { gap: 0.1 }),
   ],
-  // at the door, where Tessa waits with the boxes
+  // at the door: the mattress, the punch and the hug, the boxes
   'C00.3': [
-    tessa('Daar ben je. Bruin als een krentenbol.'),
-    tessa('Jij op het strand, ik met dozen sjouwen.'),
-    tammo('Moi. De bank?', 'tammo/moi_de_bank_4497e8ad.mp3'),
-    tessa(
-      '"Uw plan is sympathiek." Dat betekent nee, met een strikje.',
-      'anita/uw_plan_is_sympathiek_dat_beteke_58ba3a77.mp3',
-    ),
-    tessa(
-      'Een frietwagen is een auto met een luik, Tammo. En ik heb geen auto.',
-      'anita/een_frietwagen_is_een_auto_met_e_5c9e74bf.mp3',
-    ),
-    tammo('Ik wel. De Escapade.', 'tammo/ik_wel_de_escapade_8ce4f245.mp3'),
-    tessa(
-      'Vierentwintig, net afgestudeerd en samen nul banen. Na de studie gaat iedereen ergens anders heen. Wij niet.',
-      'anita/vierentwintig_net_afgestudeerd_e_4ef0b85a.mp3',
-    ),
-    tessa(
-      'Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.',
-      'anita/alleen_kan_ik_de_huur_niet_betal_82dcf0eb.mp3',
-    ),
-    tammo('…Samen.', 'tammo/samen_14256fe1.mp3'),
-    tessa('Als huisgenoten, Tammo. Teken nou maar.', 'anita/als_huisgenoten_tammo_teken_nou__42a4f20a.mp3'),
-    tammo('Elf hoog. Met een lift. Ik voel me rijk.', 'tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3'),
-    tessa('Je bent niet rijk, Tammo. Je bent huisgenoot.', 'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3'),
-    tessa(
-      'Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.',
-      'anita/eh_eerst_geld_voor_een_werkbewijs_v_e2d231a4.mp3',
-    ),
-    tammo('Honderdvijftig euro. Vandaag.', 'tammo/honderdvijftig_euro_vandaag_86b668e1.mp3'),
-    tessa('Kom. Werk.', 'anita/kom_werk_0f1c8fc9.mp3'),
+    tessa('Als je lacht, ga je terug naar het strand.', 'gesmoord van onder een matras, dreigend'),
+    tessaOld('Daar ben je. Bruin als een krentenbol.', 'anita/op_daar_ben_je_bruin_als_een_krente_2a652818.mp3', { gap: 1.6 }),
+    tammo('Jij hebt een veer in je haar.', 'zacht, na de omhelzing', { gap: 1.8 }),
+    tessa('Dat is van je vrienden.', 'droog, over een duif', { gap: 0.2 }),
+    tammoOld('Moi. De bank?', 'tammo/moi_de_bank_4497e8ad.mp3', { gap: 0.9 }),
+    tessaOld('"Uw plan is sympathiek." Dat betekent nee, met een strikje.', 'anita/uw_plan_is_sympathiek_dat_beteke_58ba3a77.mp3', { gap: 0.6 }),
+    tammo('Sympathiek is goed, toch? Mensen vinden mij sympathiek.', 'hoopvol'),
+    tessa('Mensen vinden jou bruin.', 'zonder pauze, droog', { gap: 0.1 }),
+    tessaOld('Een frietwagen is een auto met een luik, Tammo. En ik heb geen auto.', 'anita/een_frietwagen_is_een_auto_met_e_5c9e74bf.mp3', { gap: 0.7 }),
+    tammoOld('Ik wel. De Escapade.', 'tammo/ik_wel_de_escapade_8ce4f245.mp3'),
+    tessa('Jij hebt een Escapade. Een auto is wat anders.', 'droog'),
+    tammo('Hé. Ze hoort je.', 'gekwetst fluisteren', { gap: 0.15 }),
+    tessa('Honderdvijftig euro. Voor vrijdag.', 'zakelijk, ineens ernstig', { gap: 0.9 }),
+    tammo('Ik heb zesendertig cent en een schelp.', 'eerlijk, klein'),
+    tessa('Een wat?', 'snel, verrast', { gap: 0.05 }),
+    tammo('Niks. Doos.', 'te snel, gaat ervandoor', { gap: 0.1 }),
+    tessaOld('Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.', 'anita/alleen_kan_ik_de_huur_niet_betal_82dcf0eb.mp3', { gap: 1.2 }),
+    tammoOld('…Samen.', 'tammo/samen_14256fe1.mp3', { gap: 0.9 }),
+    tessaOld('Als huisgenoten, Tammo. Teken nou maar.', 'anita/als_huisgenoten_tammo_teken_nou__42a4f20a.mp3'),
+    tammoOld('Elf hoog. Met een lift. Ik voel me rijk.', 'tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3', { gap: 0.9 }),
+    tessaOld('Je bent niet rijk, Tammo. Je bent huisgenoot.', 'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3'),
+    tessaOld('Kom. Werk.', 'anita/kom_werk_0f1c8fc9.mp3', { gap: 0.7 }),
   ],
 };
+
+// talked on the way to the Vismarkt, and what is said when that talk is taken up again
+export const DRIVE = [
+  tessa('Jij rijdt. Ik heb vandaag al een matras verslagen.', 'moe maar vrolijk'),
+  tessa('Links. Nee, mijn links.', 'gehaast'),
+  tammo('We zitten naast elkaar. We hebben hetzelfde links.', 'droog'),
+  tessa('Heb je me gemist?', 'luchtig, maar ze meent het', { gap: 1.2 }),
+  tammo('Er was zoveel strand, ik had weinig tijd.', 'plagend', { gap: 0.5 }),
+  tessa('Dat is een ja.', 'tevreden', { gap: 0.2 }),
+  tammo('Dat is een strand.', 'koppig, lachend', { gap: 0.1 }),
+  tessa('Ik had je koffer niet gemist, hoor. Ik zeg het maar.', 'plagend', { gap: 1.5 }),
+];
+export const CRASH = [tessa('Sympathiek geparkeerd.', 'ijzig droog, na een botsing')];
+export const RESUME = [
+  tessa('Goed. Waar waren we.', 'pakt de draad weer op'),
+  tammo('Waar was ik. O ja.', 'pakt de draad weer op'),
+];
+export const POSTER = [tammo('Jíj.', 'herkent iemand op een poster, verbluft')];

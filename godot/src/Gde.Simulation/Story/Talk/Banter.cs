@@ -94,7 +94,11 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
         if (since >= AfterGap && _rest is { } rest)
         {
             _rest = null;
-            Start(rest.Exchange, rest.Lines, "after", say, resumed: true);
+            // taken up again with a "where was I" of one of the two who were talking
+            var voices = rest.Exchange.Lines.Select(l => l.Speaker).ToHashSet();
+            var bridges = talk.Banter.Reactions.GetValueOrDefault("resume", []).Where(l => voices.Contains(l.Speaker)).ToArray();
+            TalkLine[] lines = bridges.Length > 0 ? [bridges[random.Next(bridges.Length)], .. rest.Lines] : rest.Lines;
+            Start(rest.Exchange, lines, "after", say, resumed: true);
             return;
         }
         while (since >= AfterGap && _pending.Count > 0)
@@ -196,10 +200,10 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
         _lastEnd = _time;
     }
 
-    // a talk after a mission, and the ride talk of the opening, keeps the rest for later
+    // a talk after a mission, on a story ride and of the opening keeps the rest for later
     private void Interrupt(string? reaction, Action<SpokenLine> say)
     {
-        if (_talk is { Exchange: { } exchange, Resumed: false } cut && (cut.Kind == "after" || exchange.Soon) && _line < cut.Lines.Length)
+        if (_talk is { Exchange: { } exchange, Resumed: false } cut && (cut.Kind is "after" or "story" || exchange.Soon) && _line < cut.Lines.Length)
             _rest = (exchange, cut.Lines[Math.Max(0, _line)..], _time);
         End();
         if (reaction is not null && talk.Banter.Reactions.TryGetValue(reaction, out var pool) && pool.Length > 0)
