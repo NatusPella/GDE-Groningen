@@ -27,7 +27,7 @@ public partial class NavigationUi : CanvasLayer
     private double _clock, _rush;
     private MapRoutes? _routes;
     private MapScreen? _embedded;
-    private string _world = "";
+    private Func<Task<ProvinceRouter>>? _province;
     private readonly List<MapData.Tile> _ahead = [];
     private bool _arriving;
     private bool _mouse;
@@ -156,7 +156,9 @@ public partial class NavigationUi : CanvasLayer
     }
 
     /// <summary>Loads the map in the background from a built world (the directory with index.json).</summary>
-    public void LoadWorld(string worldDirectory, NavGraph? roads = null) => (_world, _loading) = (worldDirectory, MapData.LoadAsync(worldDirectory, roads));
+    /// <param name="province">The router of the session: a second one of its own was the whole province in memory again.</param>
+    public void LoadWorld(string worldDirectory, Func<Task<ProvinceRouter>> province, NavGraph? roads = null) =>
+        (_province, _loading) = (province, MapData.LoadAsync(worldDirectory, roads));
 
     /// <summary>The spec id of the boat this player sails, or null.</summary>
     public Func<string?>? Boat { get; set; }
@@ -178,8 +180,8 @@ public partial class NavigationUi : CanvasLayer
             else
             {
                 // outside the city the roads of the whole province, read only when they are needed
-                var world = _world;
-                _routes = new MapRoutes(_loading.Result.Router, () => ProvinceRouter.Load(WorldIndex.Open(world)));
+                var province = _province!;
+                _routes = new MapRoutes(_loading.Result.Router, () => province().GetAwaiter().GetResult());
                 (_state.Map, _state.Tracker, _state.Routes) = (_loading.Result, new RouteTracker(_routes), _routes);
                 _rush = 3;
                 _state.Images = new ProvinceImages(_state.Map.Province);
