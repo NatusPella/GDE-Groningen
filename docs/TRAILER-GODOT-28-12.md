@@ -67,9 +67,13 @@ Na het mergen van meer werk zijn deze shots het eerst aan de beurt:
 ## Stand op 31-12
 
 Alle shots zijn opgenomen en per shot op beelden bekeken; de trailer (72 s) is gemonteerd en geëxporteerd naar
-`.scr/trailer/GDE-trailer-godot-31-12.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
+`.scr/trailer/GDE-trailer-godot-31-12-v2.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
 (`01-trailer-edit-90s.m4a`, hetzelfde nummer met dezelfde timing als het bestand in de repo), aan `edit.mjs` mee te
 geven met `--music`.
+
+De opname tekent op echt 1920x1080 (venster zonder rand, `--quality=ultra --edges=extra`); eerder rekte Movie
+Maker een venster van 640x360 op. `record.mjs` stopt als de tekenmaat kleiner is en schrijft die naast elke clip,
+en `edit.mjs` weigert materiaal onder 1920x1080.
 
 Nog open:
 
