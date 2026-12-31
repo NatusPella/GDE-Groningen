@@ -84,6 +84,13 @@ public static class Models
         }
     }
 
+    private static readonly Dictionary<string, BodyShape> Bodies = [];
+
+    // Tuned cars of the traffic turn up while driving: the body of every car is kept, as building its geometry again
+    // held up the frame for some 30 ms.
+    internal static BodyShape Body(VehicleSpec spec) =>
+        Bodies.TryGetValue(spec.Id, out var body) ? body : Bodies[spec.Id] = new BodyShape(Geometry(spec, VehicleLod.Near));
+
     /// <summary>The shared mesh of a model. <paramref name="rider"/> puts someone on a two wheeler.</summary>
     public static ArrayMesh Mesh(VehicleSpec spec, VehicleLod lod = VehicleLod.Near, bool rider = false)
     {
@@ -93,6 +100,8 @@ public static class Models
             Audit.AuditProbe.Loads?.Add("model " + spec.Id);
             var data = Geometry(spec, lod, rider);
             Radii[spec.Id] = data.WheelRadius;
+            if (lod == VehicleLod.Near && !rider && PlateDraw.Carries(spec)) PlateDraw.Remember(spec, data);
+            if (lod == VehicleLod.Near && !rider && spec.Family == VehicleFamily.Car) Bodies[spec.Id] = new BodyShape(data);
             Meshes[(spec.Id, lod, rider)] = mesh = Upload(data, lod == VehicleLod.Near && Lined(spec) ? LinedMaterial : Material);
         }
         return mesh;

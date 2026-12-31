@@ -87,6 +87,25 @@ Op deze route is het doel (p50 16,8 ms, p99 20 ms, niets boven 100 ms) gehaald. 
 Niet gemeten: de spawnlus, tijd per verhaalstap, Samen spelen (ook niet over internet), andere hardware en
 beeldstanden, en het ingepakte programma met de datazips. De koude shadercache staat hieronder (#1993).
 
+### Na de reparaties (issue #2007)
+
+Stand 31-12-2026, zelfde pc, Release-export. De pc was niet stil (andere agents draaiden), dus alleen grote verschillen tellen.
+
+| | voor | na |
+|---|---|---|
+| Dagboek, tab Gedaan met alle stappen klaar: traagste beeld (ms) | 212 en 199 | onder 50 |
+| `Actors` op de vaste route: gemiddeld / p99 (ms) | 3,21 / 7,34 | 0,75 / 2,01 |
+| `Actors` boven het budget van 2,4 ms | 7009 van 9991 beelden | 86 beelden |
+| `Actors` traagste (ms) | 42 | 34 |
+
+- Dagboek: een lange lijst komt nu over een paar beelden binnen (24 regels, daarna 8 per beeld). Nameten:
+  `--open=story:all@5,sheet:journal/1@12 --audit-hitches`.
+- `Actors`: het meeste zat in de seinpalen (2,5 ms per beeld, elke 10 m van een blok tegen elke trein). De pieken waren de
+  geometrie van een automodel die opnieuw gebouwd werd bij de eerste kentekenplaat en bij elke opgevoerde auto.
+- Het eerste dagboek van een spel gaf nog een beeld van 53 tot 78 ms (met een GC). De eerste keer dat een automodel in
+  beeld komt kost het klaarzetten in de videokaart soms nog tot ongeveer 35 ms.
+- **Niet opgelost:** de GC-pauzes van ongeveer 40 ms tijdens bijbanen; niet opnieuw gemeten.
+
 ## Beeldregressie (issue #1301)
 
 `bash godot/scripts/image_regression.sh` speelt de gebouwde versie langs de dertien punten in `godot/regressie/camerapunten.json` (vaste dag, tijd en weer) en vergelijkt elk beeld (384x216) met de referentie in `godot/regressie/beelden/` (samen ongeveer 1,5 MB). Een afwijking is SSIM onder 0,90 of meer dan 2 procent slechte blokken; verschilbeelden komen in `diff/` in de uitvoermap.
