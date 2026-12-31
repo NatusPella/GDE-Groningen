@@ -4518,60 +4518,6 @@
    ]
   },
   {
-   "id": "h13-bankje",
-   "lines": [
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h13-bankje.0",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/ik_heb_thee_gezet_uit_haar_pot_94bf1c5c.mp3",
-     "seconds": 2.13
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h13-bankje.1",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ze_zette_hem_altijd_te_sterk_9531c661.mp3",
-     "seconds": 2.18
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h13-bankje.2",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/hij_is_te_sterk_9af3b579.mp3",
-     "seconds": 1.62
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h13-bankje.3",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dan_klopt_hij_df6c21bb.mp3",
-     "seconds": 0.93
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h13-bankje.4",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/ze_zei_zeg_het_niet_te_laat_824e4cf6.mp3",
-     "seconds": 1.83
-    },
-    {
-     "speaker": "speaker.tessa",
-     "text": "story.scene.h13-bankje.5",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/anita/wat_8e0c039a.mp3",
-     "seconds": 0.82
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.h13-bankje.6",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/dat_zei_ze_er_niet_bij_9b76c5d3.mp3",
-     "seconds": 1.78
-    }
-   ]
-  },
-  {
    "id": "T3",
    "lines": [
     {

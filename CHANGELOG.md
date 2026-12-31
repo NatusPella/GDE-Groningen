@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Verhaal: de missies staan weer in de goede volgorde. De kraak in het museum komt vroeg in het verhaal, vijf dubbele boodschappen zijn eruit, herhaalde zinnen en de losse "Doel:"-zin bij zijmissies ook. Je voortgang blijft: wat je al deed hoef je niet opnieuw. Samen spelen: iedere speler gaat verder vanaf het eigen punt.
 - Verhaal: doelteksten die niet klopten met wat je zag zijn rechtgezet (onder andere de kopieermachine van Sjabbe, de boerderij in Warffum, de voetbalschoenen, de jurylijst, de museumcamera's en de stempelroute), en de race van Sjoerd zegt nu waarom je hem rijdt. Samen spelen: iedereen ziet dezelfde teksten.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.

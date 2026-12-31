@@ -31,7 +31,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 4. **Spel**: `game/js/storytext.js` leest `game/storydata/script.json`;
    `game/js/storyarc.js` is de enige facade voor de rest van het spel (`:7`, `:16`).
 
-De data: 465 scènes, 3.866 regels in act 1 tot en met 6; 64 zijn stille appjes en 64 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
+De data: 463 scènes, 3.841 regels in act 1 tot en met 6; 64 zijn stille appjes en 64 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
 het spel als ondertitel met leestijd (`game/js/storytext.js:276`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
@@ -91,7 +91,7 @@ blijft als keeper en vriendin van Tessa in akte 4 (besluit coördinator 23-11).
   straten, plekken en gebouwen mogen als decor (`docs/personages.md:7`).
 - **Feitenblad** (`docs/verhaal/STIJLGIDS.md:102-115`): Tammo 24 (net afgestudeerd, zie docs/VERHAALCANON-21-11.md), Oma 92, Mem 91;
   vijf juryleden, drie stemmen beslissen; Hoving bewaart de bal sinds 1998, Berend is
-  jurylid sinds 1982; Jelle had de bal tien dagen vóór de kraak; de kraak (M06, stap 222) heeft geen datum; ankers blijven 14 en 28 augustus.
+  jurylid sinds 1982; Jelle had de bal tien dagen vóór de kraak; de kraak (M06, stap 43) valt in akte 1, direct na M05, en heeft geen datum; ankers blijven 14 en 28 augustus.
   Gevoelige cijfers alleen uit `docs/TESSA-CIJFERS.md`, met bron en jaar.
 - **Kanalen** strikt gescheiden: radio is wereld en dimt bij een missie, telefoon
   doet briefings en hints, het gesprek de relatie, appjes zijn stil
@@ -231,7 +231,7 @@ De kern (eigenaar, 21-11): twee net afgestudeerde vrienden zoeken een plekje in 
 |---|---|
 | `docs/verhaal/nieuw/00-OVERZICHT.md:118` | T1 heet daar "Station Groningen → Winsum", met een losse rit naar Warffum erna (`:119`); `docs/verhaal/nieuw/09-script-akte2.md:225` en `game/js/storyarc_nieuw.js:338` zeggen allebei dat T1 naar Warffum gaat. |
 | `docs/verhaal/nieuw/00-OVERZICHT.md:80` | De totaalrij zegt nog "26 missies, 4 reisbeats" (het plan van vóór Deel 4, `:82`); de code heeft er 30 en 5 door Deel 4 (`docs/verhaal/nieuw/DEEL4.md:21-25`). |
-| `docs/verhaal/nieuw/07-TTS-RAMING.md:24` | 172 scènes en 1.164 uitingen voor de vijf akten; `game/storydata/script.json` telt er 465 en 3866 |
+| `docs/verhaal/nieuw/07-TTS-RAMING.md:24` | 172 scènes en 1.164 uitingen voor de vijf akten; `game/storydata/script.json` telt er 463 en 3841 |
 
 Opgelost op 25-10: de dubbele kermisdatum, "KEI-week" op vier plekken, Tessa's
 stemprofiel, en de verouderde `built`-comment.
@@ -246,7 +246,7 @@ stemprofiel, en de verouderde `built`-comment.
 
 Deze canon wint van oudere afspraken (zoals het bijna van 29-11 als enige moment).
 
-- **Beppe** overlijdt na M06: `h16-oudwoude` staat direct na M06 (`storyarc_nieuw.js`; `LEGACY` in `storylegacy.js` zet hem op M06). Mem en Jelle staan niet meer in Oudwoude. Daarna is ze een herinnering: thee uit haar pot (`h13-bankje`), Tante Aaltje geeft Tammo haar soeppan (`h15-jas`), en die pan staat in het slot op de plank boven het luik (F5, `h16-vrijdag`). Een save die al voorbij M06 is, telt het afscheid als gepasseerd (geen migratie).
+- **Beppe** overlijdt laat: `h16-oudwoude` staat na de eierbalwedstrijd (`h11y-vergunning`) en vóór `h13-bankje`, na haar laatste levende scène (ADR [0127](adr/0127-canonvolgorde-van-de-missies.md)). Mem en Jelle staan niet meer in Oudwoude. Daarna is ze een herinnering: thee uit haar pot (`h13-bankje`), Tante Aaltje geeft Tammo haar soeppan (`h15-jas`), en die pan staat in het slot op de plank boven het luik (F5, `h16-vrijdag`). Een save die al voorbij M06 is, telt het afscheid als gepasseerd (geen migratie).
 - **Het slot** blijft M26 (feest en ontknoping), gevolgd door drie reisstappen als speelbare tussenstukken: F3 *Het recept op papier* (Oma Trijntje schrijft het recept van 1953 op en geeft het officieel door; de wagen Tam & Tes is hun zaak), F4 *Foar mem, achteraan de rij* (Mem: het gaat om de snacks, niet om winnen; Jelles goedmaker is de vergunning, die hij zelf heeft gestempeld; hij blijft een eerlijke concurrent) en F5 *Een avond voor twee* (bij de wagen bij zonsondergang: een korte kus, ze worden een stel, droog). Geen keuzes.
 - **Romantiek:** de vrije kus (K) opent na F5 (`romancepace.js`: `kus-vrij`, `kus-stel`); de hand in Oudwoude is troost tussen vrienden. Test: `romance_pace_test`.
 - **De speelbare epiloog** (dag 29): `h16-vrijdag` (een gewone vrijdag op de Vismarkt met Berend, Henk, Veldkamp en Hoofdagent Wolthuis; Jelle opent zijn kraam aan de overkant) en `h16-bankje` (Tammo alleen op het laatste bankje bij Beppe's huis). Daarna E (finalekaart, aftiteling, vrij spel).
