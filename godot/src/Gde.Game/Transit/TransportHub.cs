@@ -21,6 +21,12 @@ public sealed partial class TransportHub : Node
     private readonly LiveTransit? _live;
     private readonly PlayViews _play;
 
+    /// <summary>At a glider or a pigeon.</summary>
+    public bool Flying => _play.Flying;
+
+    /// <summary>In the cab of a train, or on a service.</summary>
+    public bool Cab => _play.Cab;
+
     /// <summary>The spot of a glider, a pigeon, the tower or a cab here.</summary>
     public string? Offer => _play.Offer;
     private readonly RideCard _ride;

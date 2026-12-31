@@ -1,7 +1,6 @@
 using Gde.Core;
 using Gde.Game.Driving;
 using Gde.Game.Photo;
-using Gde.Game.Touch;
 using Gde.Pedestrians;
 using Gde.Vehicles;
 using Godot;
@@ -28,58 +27,6 @@ public partial class Main
         _photo.Shot += Photograph;
         SetupLookout();
     }
-
-    private TouchControls? _touch;
-
-    // fingers and a pad: both after the input of this computer exists
-    private void SetupTouch(Dictionary<string, string> args)
-    {
-        AddChild(ScreenKeyboard.Create(_input, T));
-        if (!DisplayServer.IsTouchscreenAvailable() && !args.ContainsKey("--touch")) return;
-        AddTouch();
-    }
-
-    private void AddTouch()
-    {
-        var layer = new CanvasLayer { Layer = 5 };
-        AddChild(layer);
-        layer.AddChild(_touch = TouchControls.Create(T));
-        _touch.Looked += drag =>
-        {
-            _horizon.Looked();
-            _cameraYaw -= drag.X * 0.005;
-            _cameraPitch = Math.Clamp(_cameraPitch + drag.Y * 0.004, MinPitch, 1.2);
-        };
-        _touch.Pointed += drag =>
-        {
-            if (_wheel.Open) _wheel.Point(drag);
-            else if (_ring.Open) _ring.Point(drag);
-        };
-        _touch.Contexts = TouchContexts;
-        _touch.Sheet = TouchSheet;
-    }
-
-    private IReadOnlyList<string> TouchContexts()
-    {
-        var live = new List<string> { _driving ? "vehicle" : "foot", "global" };
-        if (_driving && MyVehicle is { Spec.HasImplements: true }) live.Add("tractor");
-        if (_craft?.Active ?? false) live.AddRange(["craft", "air"]);
-        if (_sideJobs?.Controller.Busy ?? false) live.Add("service");
-        if (_activities?.CapturesMovement ?? false) live.AddRange(["activity", "minigame", "football", "carillon", "pancake"]);
-        else if (_session.Activities.RunOf(Me) is { Done: false }) live.Add("activity");
-        if (Choices > 0) live.Add("choice");
-        if (_director?.Filming ?? false) live.Add("dialogue");
-        return live;
-    }
-
-    // the stick and the buttons in view cover the rest
-    private IReadOnlyList<(string Action, string Label)> TouchSheet(IReadOnlyList<string> live) =>
-        [.. _input.Profile.Bindings.Catalog.Actions
-            .Where(a => a.Group != "movement" && a.Id is not ("pause" or "map_self" or "foot_interact" or "vehicle_interact" or "foot_attack" or "foot_wheel" or "vehicle_wheel" or "vehicle_horn"))
-            // talking, answering and a choice may come at any time
-            .Where(a => live.Contains(a.Context) || a.Context == "dialogue")
-            .Where(a => a.Context != "choice" || a.Id[^1] - '0' <= Choices)
-            .Select(a => (a.Id, T(a.LabelKey)))];
 
     private void TakePhoto()
     {
@@ -120,10 +67,7 @@ public partial class Main
         if (_hud is null) return;
         var playing = _ready && !_hud.MenuOpen && !_photo.Active && !(_nav?.Capturing ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen
             && !(_director?.Filming ?? false);
-        // "Aan" also gives a screen without fingers the buttons
-        if (_touch is null && _options.Touch == Gde.Settings.TouchMode.On) AddTouch();
-        _touch?.Style(_options.TouchSize, _options.TouchFade);
-        _touch?.Mode(playing && _options.Touch != Gde.Settings.TouchMode.Off, _driving);
+        UpdateTouch(playing);
         UpdateWheels(delta, playing && !Capturing);
         var held = _input.Device == Controls.InputDevice.Pad && _input.Held("map_toggle") && !_photo.Active && !_hud.MenuOpen;
         _viewHeld = held ? Math.Max(0, _viewHeld) + delta : -1;

@@ -451,6 +451,7 @@ public sealed partial class ActivitiesView : Node3D
             if (_bannerLeft > 0 && _banner is { } shout) _card.Rows.Add(shout);
             if (_boardLeft > 0 && _frame.Kind == SceneKind.Football) _card.Rows.AddRange(_board);
             _card.Keys.AddRange(SportKeys.For(remote.Rules));
+            OfferTouch(remote.Rules);
         }
         else if (run is not null && _system.Data.Find(_running) is { } def)
         {
@@ -474,6 +475,7 @@ public sealed partial class ActivitiesView : Node3D
             if (_bannerLeft > 0 && _banner is { } shout) _card.Rows.Add(shout);
             if (_boardLeft > 0 && _frame.Kind == SceneKind.Football) _card.Rows.AddRange(_board);
             _card.Keys.AddRange(SportKeys.For(def.Rules));
+            OfferTouch(def.Rules);
         }
         else if (_resultLeft > 0 && _result is { } done && _system.Data.Find(done.Activity) is { } played)
         {
@@ -508,6 +510,19 @@ public sealed partial class ActivitiesView : Node3D
             layer.AddChild(_radar);
         }
         _radar.Show(_frame);
+    }
+
+    private string _touchRules = "";
+    private IReadOnlyList<(string Action, string Label)> _touchButtons = [];
+
+    /// <summary>The buttons of the game that is on, for a touch screen: what its card lists, the directions on the stick.</summary>
+    public IReadOnlyList<(string Action, string Label)> TouchButtons => CapturesMovement ? _touchButtons : [];
+
+    private void OfferTouch(string rules)
+    {
+        if (rules == _touchRules) return;
+        _touchRules = rules;
+        _touchButtons = [.. SportKeys.TouchActions(rules).Select(b => (b.Action, b.Number > 0 ? $"{T("activitiesui.key." + b.Word)} {b.Number}" : T("activitiesui.key." + b.Word)))];
     }
 
     private void Head(ActivityDefinition def) => (_card.Title, _card.Icon) = (T(def.Title), SportKeys.IconOf(def.Rules));

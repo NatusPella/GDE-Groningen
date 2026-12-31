@@ -291,7 +291,8 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         _content.AddChild(page);
 
         Clear(_bar);
-        _bar.AddChild(Padded(Cap("menu_prev", "Q"), 0, 0, 12, 0));
+        var keys = GameInput.Shared is not { Touching: true };
+        if (keys) _bar.AddChild(Padded(Cap("menu_prev", "Q"), 0, 0, 12, 0));
         Button? current = null;
         foreach (var tab in model.VisibleTabs)
         {
@@ -301,7 +302,7 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
             _bar.AddChild(button);
             if (on) current = button;
         }
-        _bar.AddChild(Padded(Cap("menu_next", "E"), 12, 0, 12, 0));
+        if (keys) _bar.AddChild(Padded(Cap("menu_next", "E"), 12, 0, 12, 0));
 
         Clear(_side);
         _railSheet.Visible = model.VisibleParts.Count > 1;
@@ -473,6 +474,10 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
     private void DrawHints()
     {
         Clear(_hints);
+        // a finger taps what it sees: a bar of buttons to press says nothing
+        var panel = _hints.GetParent<Control>();
+        panel.Visible = GameInput.Shared is not { Touching: true };
+        if (!panel.Visible) return;
         void Hint(string key, params Control[] caps)
         {
             var row = UiTheme.Row(9);

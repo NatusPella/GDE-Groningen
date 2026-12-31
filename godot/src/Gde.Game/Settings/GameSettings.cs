@@ -36,7 +36,11 @@ public sealed record GameSettings
 {
     public const double MinScale = 0.8, MaxScale = 1.4, DefaultSfx = 0.75;
 
-    public bool Fullscreen { get; init; }
+    /// <summary>
+    /// The player chose a window over the full screen. Stored as the choice against it: the old key "Fullscreen" was
+    /// false in every file, chosen or not.
+    /// </summary>
+    public bool Windowed { get; init; }
     public bool VSync { get; init; } = true;
     /// <summary>The master volume; the others are on top of it.</summary>
     public double Volume { get; init; } = 1;
@@ -183,7 +187,7 @@ public sealed record GameSettings
     public HeliStick HeliStick { get; init; }
     public HeliDeadZone HeliDeadZone { get; init; } = HeliDeadZone.Normal;
     public TouchMode Touch { get; init; }
-    public TouchSize TouchSize { get; init; }
+    public TouchSize TouchSize { get; init; } = Phone ? TouchSize.Large : TouchSize.Normal;
     public TouchFade TouchFade { get; init; }
     public bool FirstPerson { get; init; }
     /// <summary>The follow camera as before 0.75.0: higher, closer and looking at the player.</summary>

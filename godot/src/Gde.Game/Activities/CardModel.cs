@@ -109,6 +109,20 @@ public static class SportKeys
         return Games.GetValueOrDefault(rules, []).Append(K("x-circle", "stop", quit));
     }
 
+    /// <summary>
+    /// The buttons a game needs on a touch screen: every action of its hints but the directions, which the stick does.
+    /// Number is 0 where the word says enough, else it tells the buttons with one word apart.
+    /// </summary>
+    public static IEnumerable<(string Action, string Word, int Number)> TouchActions(string rules)
+    {
+        foreach (var key in For(rules))
+        {
+            var actions = key.Mark == "1-8" ? [.. Enumerable.Range(1, 8).Select(i => "carillon_bell_" + i)]
+                : key.Actions.Where(a => a is not ("minigame_up" or "minigame_down" or "minigame_left" or "minigame_right")).ToArray();
+            for (var i = 0; i < actions.Length; i++) yield return (actions[i], key.Word, actions.Length > 1 ? i + 1 : 0);
+        }
+    }
+
     public static string IconOf(string rules) => rules switch
     {
         "padel" => "racquet", "football" or "penalty" or "drill" => "soccer-ball", "discgolf" or "closest" or "pitchputt" or "range" or "midget" => "golf",
