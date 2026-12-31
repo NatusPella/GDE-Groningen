@@ -1,0 +1,58 @@
+[
+ {
+  "key": "Anita|Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.",
+  "speaker": "Anita",
+  "text": "Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.",
+  "file": "anita/eh_eerst_geld_voor_een_werkbewijs_v_e2d231a4.mp3",
+  "voice": "Callirrhoe",
+  "who": "",
+  "tag": "",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: praktisch, helder."
+ },
+ {
+  "key": "Anita|Honderdvijftig euro. Dat zijn precies de leges. Die betaal je bij het Loket, het stadsloket.",
+  "speaker": "Anita",
+  "text": "Honderdvijftig euro. Dat zijn precies de leges. Die betaal je bij het Loket, het stadsloket.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Honderdvijftig euro. Dat zijn precies de leges. Die betaal je bij het Loket, het stadsloket.",
+  "file": "anita/eh_honderdvijftig_euro_dat_zijn_pre_9a874f7e.mp3",
+  "voice": "Callirrhoe",
+  "who": "",
+  "tag": "",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend."
+ },
+ {
+  "key": "Anita|Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+  "speaker": "Anita",
+  "text": "Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+  "group": "opening",
+  "out": "hints",
+  "lang": "own",
+  "say": "Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+  "file": "anita/eh_alles_bij_elkaar_nu_de_leges_bet_48003bf0.mp3",
+  "voice": "Callirrhoe",
+  "who": "",
+  "tag": "",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: natuurlijk, in het moment."
+ },
+ {
+  "key": "Tammo|Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+  "speaker": "Tammo",
+  "text": "Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+  "group": "opening",
+  "out": "hints",
+  "lang": "own",
+  "say": "Alles bij elkaar: nu de leges betalen, honderdvijftig euro contant.",
+  "file": "tammo/eh_alles_bij_elkaar_nu_de_leges_bet_046160e3.mp3",
+  "voice": "Orus",
+  "who": "",
+  "tag": "",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: natuurlijk, in het moment."
+ }
+]

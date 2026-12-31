@@ -308,6 +308,20 @@
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: warm en droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Tureluur.\"."
  },
  {
+  "key": "Evert|Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.",
+  "speaker": "Evert",
+  "text": "Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.",
+  "file": "evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",
+  "voice": "Charon",
+  "who": "taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag",
+  "tag": "gemoedelijk, gastvrij. Vlot gesprekstempo, niet voorgelezen.",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: gemoedelijk, gastvrij. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Stap in, dan huil je zittend.\"."
+ },
+ {
   "key": "Tammo|En welke helft bent u?",
   "speaker": "Tammo",
   "text": "En welke helft bent u?",
@@ -574,6 +588,20 @@
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: droog. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Dat is hem. Dat is mijn taxi.\"."
  },
  {
+  "key": "Evert|Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.",
+  "speaker": "Evert",
+  "text": "Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.",
+  "file": "evert/op_paddepoel_daar_zie_je_de_zee_zeg_0020c479.mp3",
+  "voice": "Charon",
+  "who": "taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag",
+  "tag": "droog, gemoedelijk. Vlot gesprekstempo, niet voorgelezen.",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: droog, gemoedelijk. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Dan zou ik hem onthouden.\"."
+ },
+ {
   "key": "Evert|En die schelp: gewoon geven. Niet zo’n hele toestand van maken.",
   "speaker": "Evert",
   "text": "En die schelp: gewoon geven. Niet zo’n hele toestand van maken.",
@@ -585,7 +613,7 @@
   "voice": "Charon",
   "who": "taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag",
   "tag": "vertrouwelijk, langs zijn neus weg. Vlot gesprekstempo, niet voorgelezen.",
-  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: vertrouwelijk, langs zijn neus weg. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Paddepoel. Elf hoog en je ziet de zee, zegt de makelaar. De makelaar liegt.\"."
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: vertrouwelijk, langs zijn neus weg. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.\"."
  },
  {
   "key": "Tammo|Kijk naar de weg.",
@@ -642,6 +670,20 @@
   "who": "Nederlandse vrouw, lacherig en ad rem",
   "tag": "droog, over een duif. Vlot gesprekstempo, niet voorgelezen.",
   "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, over een duif. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Jij hebt een veer in je haar.\"."
+ },
+ {
+  "key": "Tammo|Moi! En, wat zei de bank?",
+  "speaker": "Tammo",
+  "text": "Moi! En, wat zei de bank?",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Moi! En, wat zei de bank?",
+  "file": "tammo/op_moi_en_wat_zei_de_bank_e1ee9b36.mp3",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "nieuwsgierig en hoopvol, vlot Nederlands. Vlot gesprekstempo, niet voorgelezen.",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: nieuwsgierig en hoopvol, vlot Nederlands. Vlot gesprekstempo, niet voorgelezen.."
  },
  {
   "key": "Tammo|Sympathiek is goed, toch? Mensen vinden mij sympathiek.",
@@ -711,7 +753,7 @@
   "voice": "Callirrhoe",
   "who": "Nederlandse vrouw, lacherig en ad rem",
   "tag": "zakelijk, ineens ernstig. Vlot gesprekstempo, niet voorgelezen.",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zakelijk, ineens ernstig. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tammo: \"Hé. Ze hoort je.\"."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zakelijk, ineens ernstig. Vlot gesprekstempo, niet voorgelezen.."
  },
  {
   "key": "Tammo|Ik heb zesendertig cent en een schelp.",
@@ -754,6 +796,20 @@
   "who": "dry, deadpan man in his thirties",
   "tag": "te snel, gaat ervandoor. Vlot gesprekstempo, niet voorgelezen.",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: te snel, gaat ervandoor. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Een wat?\"."
+ },
+ {
+  "key": "Tammo|Oké. Samen dan.",
+  "speaker": "Tammo",
+  "text": "Oké. Samen dan.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Oké. Samen dan.",
+  "file": "tammo/op_oke_samen_dan_fbb04fc7.mp3",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "aarzelend, zacht, een beetje ontroerd, gewoon Nederlands. Vlot gesprekstempo, niet voorgelezen.",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aarzelend, zacht, een beetje ontroerd, gewoon Nederlands. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.\"."
  },
  {
   "key": "Anita|Jij rijdt. Ik heb vandaag al een matras verslagen.",

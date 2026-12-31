@@ -63485,7 +63485,7 @@
 },
 "Anita|Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.": {
 "src": "anita/eh_eerst_geld_voor_een_werkbewijs_v_e2d231a4.mp3",
-"dur": 10.11
+"dur": 10.85
 },
 "Anita|Wij brengen hem, meneer Bos.": {
 "src": "anita/eh_wij_brengen_hem_meneer_bos_fba1e02d.mp3",
@@ -63497,7 +63497,7 @@
 },
 "Anita|Honderdvijftig euro. Dat zijn precies de leges. Die betaal je bij het Loket, het stadsloket.": {
 "src": "anita/eh_honderdvijftig_euro_dat_zijn_pre_9a874f7e.mp3",
-"dur": 5.54
+"dur": 6.61
 },
 "Anita|Dat zoeken we later uit. Eerst pinnen en dan naar het Loket.": {
 "src": "anita/eh_dat_zoeken_we_later_uit_eerst_pi_9dd66bee.mp3",
@@ -68866,5 +68866,21 @@
 "Tammo|Jíj.": {
 "src": "tammo/op_jij_8425e4ec.mp3",
 "dur": 0.62
+},
+"Evert|Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.": {
+"src": "evert/op_paddepoel_daar_zie_je_de_zee_zeg_0020c479.mp3",
+"dur": 4.0
+},
+"Tammo|Moi! En, wat zei de bank?": {
+"src": "tammo/op_moi_en_wat_zei_de_bank_e1ee9b36.mp3",
+"dur": 1.98
+},
+"Tammo|Oké. Samen dan.": {
+"src": "tammo/op_oke_samen_dan_fbb04fc7.mp3",
+"dur": 1.45
+},
+"Evert|Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.": {
+"src": "evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",
+"dur": 6.22
 }
 }

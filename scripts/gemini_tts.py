@@ -17,7 +17,7 @@
 # the same ("<speaker>|<text>", the text as shown): exactly how each clip was
 # made - file, model, voice, the input sent, the style, the post-processing
 # and the date. The game never loads it.
-import datetime, io, json, os, sys, threading, time, urllib.error, urllib.request
+import datetime, io, json, os, re, sys, threading, time, urllib.error, urllib.request
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # GDE_ENV points at a .env outside this checkout (an agent works in a worktree, the key lives in the
@@ -141,7 +141,15 @@ def _send(req, waits=20):
             raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(body))
 
 
+def spoken_hints(text):
+    """How to say the words the voices tend to get wrong (scripts/tts_uitspraak.json); the text itself stays."""
+    with open(os.path.join(REPO, 'scripts', 'tts_uitspraak.json'), encoding='utf-8') as f:
+        words = json.load(f)
+    return ''.join(f' {hint}' for word, hint in words.items() if re.search(rf'\b{re.escape(word)}\b', text, re.IGNORECASE))
+
+
 def speak(voice, text, style):
+    style += spoken_hints(text)
     """16-bit mono PCM via OpenRouter; the sample rate is SAMPLE_RATE.
 
     Tries flash-lite-tts first; on HTTP 429 from lite this one clip falls back to flash-tts (owner's

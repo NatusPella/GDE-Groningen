@@ -82,11 +82,8 @@ export const OPENING = {
     driver('Nieuwe flat en geen koffer. Ruzie, of Tureluur Air?', 'gemoedelijk, plagend'),
     tammo('Tureluur.', 'kort, moe', { gap: 0.3 }),
     driver('Stap in, dan huil je zittend.', 'warm en droog', { gap: 0.15 }),
-    before('Evert')(
-      'Mooi. Kijk gerust rond, dat zit bij de prijs in. En de radio mag je zelf doen.',
-      'evert/op_mooi_kijk_gerust_rond_dat_zit_bi_ca42ffce.mp3',
-      { gap: 1.6 },
-    ),
+    // the voice on the radio gets its name before it is heard
+    driver('Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.', 'gemoedelijk, gastvrij', { gap: 1.6 }),
     before('Rikus')('Augustus. In Grunn heet dat zomer.', 'trailer:audio/voicelines/trailer/rikus_augustus.mp3', {
       channel: 'radio',
       gap: 1.2,
@@ -125,11 +122,8 @@ export const OPENING = {
     ),
     tammo('Dat is hem. Dat is mijn taxi.', 'fel, wijst', { gap: 0.3 }),
     driver('Dan zou ik hem onthouden.', 'droog', { gap: 0.4 }),
-    before('Evert')(
-      'Paddepoel. Elf hoog en je ziet de zee, zegt de makelaar. De makelaar liegt.',
-      'evert/op_paddepoel_elf_hoog_en_je_ziet_de_efcac992.mp3',
-      { gap: 2 },
-    ),
+    // nothing about the flat or its floor before the player has seen it
+    driver('Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.', 'droog, gemoedelijk', { gap: 2 }),
     driver('En die schelp: gewoon geven. Niet zo’n hele toestand van maken.', 'vertrouwelijk, langs zijn neus weg', { gap: 0.8 }),
     tammo('Kijk naar de weg.', 'snel, gegeneerd', { gap: 0.1 }),
   ],
@@ -143,7 +137,8 @@ export const OPENING = {
   ],
   // carried in box by box, each with its own bit of talk (godot: Main.Boxes.cs)
   'h1x-doos1': [
-    tammoOld('Moi. De bank?', 'tammo/moi_de_bank_4497e8ad.mp3'),
+    // the very short takes sounded foreign: a little longer, recorded again (owner 31-12)
+    tammo('Moi! En, wat zei de bank?', 'nieuwsgierig en hoopvol, vlot Nederlands'),
     tessaOld('"Uw plan is sympathiek." Dat betekent nee, met een strikje.', 'anita/uw_plan_is_sympathiek_dat_beteke_58ba3a77.mp3', { gap: 0.6 }),
     tammo('Sympathiek is goed, toch? Mensen vinden mij sympathiek.', 'hoopvol'),
     tessa('Mensen vinden jou bruin.', 'zonder pauze, droog', { gap: 0.1 }),
@@ -165,7 +160,7 @@ export const OPENING = {
 // in the lift, before the talk in the empty room that was there already (scene h1x-flat)
 export const LIFT = [
     tessaOld('Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.', 'anita/alleen_kan_ik_de_huur_niet_betal_82dcf0eb.mp3'),
-    tammoOld('…Samen.', 'tammo/samen_14256fe1.mp3', { gap: 0.9 }),
+    tammo('Oké. Samen dan.', 'aarzelend, zacht, een beetje ontroerd, gewoon Nederlands', { gap: 0.9 }),
     tessaOld('Als huisgenoten, Tammo. Teken nou maar.', 'anita/als_huisgenoten_tammo_teken_nou__42a4f20a.mp3'),
     tammoOld('Elf hoog. Met een lift. Ik voel me rijk.', 'tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3', { gap: 0.9 }),
     tessaOld('Je bent niet rijk, Tammo. Je bent huisgenoot.', 'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3'),

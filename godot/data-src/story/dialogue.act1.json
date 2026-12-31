@@ -160,8 +160,8 @@
      "speaker": "speaker.tammo",
      "text": "story.scene.h1x-doos1.0",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/moi_de_bank_4497e8ad.mp3",
-     "seconds": 2.43
+     "clip": "audio/voicelines/lines/tammo/op_moi_en_wat_zei_de_bank_e1ee9b36.mp3",
+     "seconds": 1.98
     },
     {
      "speaker": "speaker.tessa",
@@ -316,8 +316,8 @@
      "speaker": "speaker.evert",
      "text": "story.scene.C00.2.5",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/evert/op_mooi_kijk_gerust_rond_dat_zit_bi_ca42ffce.mp3",
-     "seconds": 4.79,
+     "clip": "audio/voicelines/lines/evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",
+     "seconds": 6.22,
      "gap": 1.6
     },
     {
@@ -502,8 +502,8 @@
      "speaker": "speaker.evert",
      "text": "story.scene.C00.2.29",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/evert/op_paddepoel_elf_hoog_en_je_ziet_de_efcac992.mp3",
-     "seconds": 5.49,
+     "clip": "audio/voicelines/lines/evert/op_paddepoel_daar_zie_je_de_zee_zeg_0020c479.mp3",
+     "seconds": 4,
      "gap": 2
     },
     {
@@ -582,8 +582,8 @@
      "speaker": "speaker.tammo",
      "text": "story.scene.h1x-flat.lift1",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/samen_14256fe1.mp3",
-     "seconds": 0.78,
+     "clip": "audio/voicelines/lines/tammo/op_oke_samen_dan_fbb04fc7.mp3",
+     "seconds": 1.45,
      "gap": 0.9
     },
     {

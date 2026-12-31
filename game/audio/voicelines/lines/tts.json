@@ -26409,7 +26409,7 @@
 "input": "Eerst geld. Voor een werkbewijs van het stadsloket betaal je honderdvijftig euro leges, contant. Zonder dat bewijs geen Noordelijke Snackprijs. Liefst deze week.",
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: praktisch, helder.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-30"
+"date": "2026-12-31"
 },
 "Anita|Eerst het UMCG, dan Jelles ballon: Tessa vliegt, Tammo hangt aan het touw.": {
 "src": "anita/eerst_het_umcg_dan_jelles_ballon_9df04da3.mp3",
@@ -36166,7 +36166,7 @@
 "input": "Honderdvijftig euro. Dat zijn precies de leges. Die betaal je bij het Loket, het stadsloket.",
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-30"
+"date": "2026-12-31"
 },
 "Anita|Honderdvijftig euro. Voor vrijdag.": {
 "src": "anita/op_honderdvijftig_euro_voor_vrijdag_2928f640.mp3",
@@ -72511,6 +72511,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-30"
 },
+"Evert|Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.": {
+"src": "evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: gemoedelijk, gastvrij. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Stap in, dan huil je zittend.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Evert|Nieuwe flat en geen koffer. Ruzie, of Tureluur Air?": {
 "src": "evert/op_nieuwe_flat_en_geen_koffer_ruzie_13f682b9.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -72530,6 +72541,17 @@
 "voice": "Charon",
 "input": "Niks bijzonders, mevrouw!",
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: roept vrolijk door het gesprek heen. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Wat kost dat, Tammo.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
+"Evert|Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.": {
+"src": "evert/op_paddepoel_daar_zie_je_de_zee_zeg_0020c479.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Charon",
+"input": "Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; taxichauffeur van rond de vijftig uit Groningen, gemoedelijk en praatgraag. Tone: droog, gemoedelijk. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Evert: \"Dan zou ik hem onthouden.\".",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-31"
 },
@@ -147217,6 +147239,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Tammo|Moi! En, wat zei de bank?": {
+"src": "tammo/op_moi_en_wat_zei_de_bank_e1ee9b36.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Moi! En, wat zei de bank?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: nieuwsgierig en hoopvol, vlot Nederlands. Vlot gesprekstempo, niet voorgelezen..",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
+},
 "Tammo|Moi, Bert. Veldkamp stuurde ons.": {
 "src": "tammo/moi_bert_veldkamp_stuurde_ons_07801e72.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -148371,6 +148404,17 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Tammo|Oké. Samen dan.": {
+"src": "tammo/op_oke_samen_dan_fbb04fc7.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Oké. Samen dan.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aarzelend, zacht, een beetje ontroerd, gewoon Nederlands. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.\".",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-31"
 },
 "Tammo|Oldambt ligt vlak, maar mijn herinneringen liggen hoog.": {
 "src": "tammo/oldambt_ligt_vlak_maar_mijn_heri_aa71ee11.mp3",
