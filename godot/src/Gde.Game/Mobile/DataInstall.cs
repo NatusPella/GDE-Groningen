@@ -3,22 +3,83 @@ using System.IO.Compression;
 namespace Gde.Game.Mobile;
 
 /// <summary>
-/// The game data on a phone: a phone cannot put a folder next to the program, so the data is unpacked into the own
-/// storage of the app. The small part travels in the APK (base.zip); the world and the audio are zips the player
-/// picks (several GB). Engine free, so the tests run it.
+/// The data that does not travel with the program (ADR 0126): the world, and on a phone also the audio. It comes as
+/// zips of several GB. On a computer it may stand next to the program; else it is unpacked into a folder of the user,
+/// on a phone into the own storage of the app, where the small part from the APK (base.zip) goes too. Engine free,
+/// so the tests run it.
 /// </summary>
 public static class DataInstall
 {
     private const string Prefix = "gde/";
 
-    /// <summary>What the game cannot run without and the APK does not bring; the manifest comes in the last world part.</summary>
-    public static readonly string[] Needed =
-    [
-        "data/wereld/index.json", "data/wereld/manifest.json", "data/wereld/interiors/shapes.bin",
-        "game/audio/sfx/manifest.json", "game/audio/gmusic/manifest.json", "game/audio/voicelines/lines/manifest.json",
-    ];
+    /// <summary>What the game cannot run without; the manifest comes in the last world part.</summary>
+    public static readonly string[] World = ["data/wereld/index.json", "data/wereld/manifest.json", "data/wereld/interiors/shapes.bin"];
+    /// <summary>In the program on a computer, a zip of its own for a phone.</summary>
+    public static readonly string[] Audio =
+        ["game/audio/sfx/manifest.json", "game/audio/gmusic/manifest.json", "game/audio/voicelines/lines/manifest.json"];
+    public static readonly string[] Needed = [.. World, .. Audio];
 
-    public static IReadOnlyList<string> Missing(string root) => [.. Needed.Where(n => !File.Exists(Path.Combine(root, n)))];
+    /// <summary>
+    /// What is not there, or is there from another build: the program says which data it wants in data.id (and
+    /// audio.id), and the data says the same about itself.
+    /// </summary>
+    /// <param name="root">Holds data/ and game/.</param>
+    /// <param name="program">Holds what came with the program; the same as <paramref name="root"/> on a phone.</param>
+    /// <param name="audio">Whether the audio is part of the data: only on a phone.</param>
+    public static IReadOnlyList<string> Missing(string root, string? program = null, bool audio = true)
+    {
+        var missing = Gaps(root, program ?? root, World, "data.id", "data/data.id");
+        return audio ? [.. missing, .. Gaps(root, program ?? root, Audio, "audio.id", "game/audio/audio.id")] : missing;
+    }
+
+    private static string[] Gaps(string root, string program, string[] files, string wanted, string found)
+    {
+        var want = Path.Combine(program, wanted);
+        var have = Path.Combine(root, found);
+        var other = File.Exists(want) && (!File.Exists(have) || File.ReadAllText(have).Trim() != File.ReadAllText(want).Trim());
+        return other ? files : [.. files.Where(n => !File.Exists(Path.Combine(root, n)))];
+    }
+
+    private const string Records = "installed-data";
+
+    /// <summary>The SHA-256 of the zips that are installed in <paramref name="root"/>.</summary>
+    public static HashSet<string> Installed(string root)
+    {
+        var file = Path.Combine(root, Records);
+        return File.Exists(file) ? [.. File.ReadAllLines(file).Select(l => l.Split(' ')[^1])] : [];
+    }
+
+    public static void Record(string root, string sha, bool audio) =>
+        File.AppendAllText(Path.Combine(root, Records), $"{(audio ? "audio" : "world")} {sha}\n");
+
+    /// <summary>Forgets what is installed: the files were changed by hand, or something is missing.</summary>
+    public static void Forget(string root)
+    {
+        if (File.Exists(Path.Combine(root, Records))) File.Delete(Path.Combine(root, Records));
+    }
+
+    /// <summary>Throws away the world or the audio before another one comes: they are gigabytes.</summary>
+    public static void Clear(string root, bool world, bool audio)
+    {
+        foreach (var (wanted, folder, label) in new[] { (world, Path.Combine("data", "wereld"), Path.Combine("data", "data.id")),
+                     (audio, Path.Combine("game", "audio"), Path.Combine("game", "audio", "audio.id")) })
+        {
+            if (!wanted) continue;
+            var records = Path.Combine(root, Records);
+            if (File.Exists(records))
+                File.WriteAllLines(records, File.ReadAllLines(records)
+                    .Where(l => !l.StartsWith(folder.EndsWith("audio", StringComparison.Ordinal) ? "audio " : "world ", StringComparison.Ordinal)).ToArray());
+            if (File.Exists(Path.Combine(root, label))) File.Delete(Path.Combine(root, label));
+            if (Directory.Exists(Path.Combine(root, folder))) Directory.Delete(Path.Combine(root, folder), recursive: true);
+        }
+    }
+
+    /// <summary>Whether this zip begins the world: unpack it before the other parts, over nothing.</summary>
+    public static bool BeginsWorld(Stream zip)
+    {
+        using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
+        return archive.GetEntry(Prefix + World[0]) is not null;
+    }
 
     /// <summary>Bytes the files of a zip take once unpacked.</summary>
     public static long Size(Stream zip)
@@ -62,6 +123,8 @@ public static class DataInstall
         var wanted = $"{version} {zip.Length}";
         if (File.Exists(mark) && File.ReadAllText(mark) == wanted) return false;
         if (File.Exists(mark)) File.Delete(mark);
+        foreach (var label in new[] { "data.id", "audio.id" })
+            if (File.Exists(Path.Combine(root, label))) File.Delete(Path.Combine(root, label));
         foreach (var old in new[] { "data-src", "text", Path.Combine("game", "models"), Path.Combine("game", "data") })
             if (Directory.Exists(Path.Combine(root, old))) Directory.Delete(Path.Combine(root, old), recursive: true);
         Unpack(zip, root);

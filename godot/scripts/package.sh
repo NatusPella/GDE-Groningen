@@ -131,6 +131,11 @@ run mkdir -p "$pack/docs"
 run cp "$REPO_DIR/docs/LICENTIES.md" "$REPO_DIR/docs/AUDIO-LICENTIES.md" "$REPO_DIR/docs/ICONEN-LICENTIE.md" \
     "$REPO_DIR/docs/MODEL-LICENTIES.md" "$REPO_DIR/docs/ANIMATIE-LICENTIES.md" "$pack/docs/"
 run bash "$GODOT_DIR/scripts/licenses.sh" "$pack"
+# which data belongs to this build (ADR 0126): next to the program and inside the data, on a phone also for the audio
+run node "$GODOT_DIR/scripts/data_id.mjs" "$pack/data" "$pack/data.id" "$pack/data/data.id"
+if [ "$preset" = Android ]; then
+    run node "$GODOT_DIR/scripts/data_id.mjs" "$pack/game/audio" "$pack/audio.id" "$pack/game/audio/audio.id"
+fi
 # Everything the game reads at run time: some of it falls back to nothing without a word, so fail here.
 if [ "$DRY_RUN" != 1 ]; then
     missing=0
