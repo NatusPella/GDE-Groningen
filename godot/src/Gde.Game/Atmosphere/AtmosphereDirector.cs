@@ -501,7 +501,8 @@ public partial class AtmosphereDirector : Node3D
         // straw belongs to the hot days; a clear summer day after one stays mostly green
         RenderingServer.GlobalShaderParameterSet("gde_drought", (float)weather.Drought * (0.4f + 0.6f * Math.Min(1, heat * 2)));
         RenderingServer.GlobalShaderParameterSet("gde_soak", Indoors ? 0f : (float)weather.Wet);
-        _haze.Visible = heat > 0.2f && _level.HeatHaze && !Indoors;
+        // not over a film: through a long lens the shimmer reads as a broken picture
+        _haze.Visible = heat > 0.2f && _level.HeatHaze && !Indoors && !Filming;
         if (_haze.Visible)
         {
             _hazeMaterial.SetShaderParameter("heat", heat);
