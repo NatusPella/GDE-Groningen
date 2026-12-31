@@ -84,7 +84,7 @@ public partial class PhoneCard : PanelContainer
         if (_lastPlayer != Me) (_lastPlayer, _last, _seen) = (Me, newest, _phone.Version);
         if (_seen == _phone.Version) return;
         _seen = _phone.Version;
-        if (newest is null || ReferenceEquals(newest, _last) || newest.Read || newest.App == PhoneApp.Feed && !News)
+        if (newest is null || newest.SameAs(_last) || newest.Read || newest.App == PhoneApp.Feed && !News)
         {
             _last = newest;
             return;

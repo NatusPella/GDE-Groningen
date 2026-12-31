@@ -7,7 +7,7 @@
   "net.reject.full": "De sessie zit al vol.",
   "net.reject.password": "Deze sessie heeft een wachtwoord. Vraag het aan wie het spel opende en probeer het opnieuw.",
   "net.reject.banned": "Je bent uit deze sessie verwijderd. Over tien minuten kun je weer meedoen.",
-  "net.reject.timeout": "De ander antwoordt niet. Staat het spel open en is het klaar met laden? Probeer het over een halve minuut opnieuw.",
+  "net.reject.timeout": "Meedoen is niet gelukt: de andere kant antwoordde niet op tijd. Je bent nu in je eigen spel. Probeer het opnieuw.",
   "net.reject.closed": "De verbinding is gesloten. Zit het spel vol, of is het spel gestopt?",
   "net.name.tooLong": "De naam is te lang.",
   "net.name.characters": "In een naam passen letters, cijfers, spaties en . , ' ! ? & ( ) + -",

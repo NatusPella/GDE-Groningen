@@ -88,6 +88,8 @@ public partial class Main
     private void SetupScreen(string world)
     {
         (_world, _screenPlayer) = (world, Me);
+        // everything added below goes again when the seat changes; who gets in and out is drawn by others too
+        _ = Boarders;
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);

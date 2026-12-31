@@ -32,6 +32,8 @@ public sealed class ClientSession
     private ITransport _transport;
     private SecureTransport? _secure;
     private double _now, _lastReceived, _helloAt = double.NegativeInfinity, _connectingSince, _inputAccumulator, _readyAt = double.NaN;
+    // the time spent trying to connect: a frame that took long, such as while loading, counts for half a second at most
+    private double _trying;
     private uint _inputSeq;
     private HandoverPackage? _standby;
     private JsonObject? _state;
@@ -134,6 +136,7 @@ public sealed class ClientSession
         if (Status != ClientStatus.Connecting) _lostHost = Status == ClientStatus.Lost;
         Status = ClientStatus.Connecting;
         _connectingSince = _now;
+        _trying = 0;
         _helloAt = double.NegativeInfinity;
         Farewell = null;
     }
@@ -173,7 +176,7 @@ public sealed class ClientSession
             // the new connection may lead to the host that vanished: a living one welcomes well within LostAfter
             if (_lostHost && _standby is not null && _now - _lastReceived >= Protocol.TakeoverAfter && _now - _connectingSince >= Protocol.LostAfter)
                 (Offer, TakeOver) = (_standby, true);
-            else if (_now - _connectingSince >= Protocol.HelloTimeout) Reject(RejectReason.Timeout);
+            else if ((_trying += Math.Min(seconds, Protocol.SlowestStep)) >= Protocol.HelloTimeout) Reject(RejectReason.Timeout);
             else if (_now - _helloAt >= 1) Hello();
             return;
         }

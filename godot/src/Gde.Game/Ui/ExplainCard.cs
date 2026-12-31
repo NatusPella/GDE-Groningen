@@ -76,6 +76,9 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
         AddChild(_card);
     }
 
+    // the card stands in a zone of the HUD: it does not stay there without the view that times it
+    public override void _ExitTree() => Drop();
+
     private void Drop()
     {
         if (_card is not null && IsInstanceValid(_card)) _card.QueueFree();
