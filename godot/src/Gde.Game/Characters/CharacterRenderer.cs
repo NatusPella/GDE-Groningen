@@ -929,7 +929,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         }
         var rig = _rigs[person.Look.Rig];
         // drawn at the size of the rig, so that hands and feet are where the vehicle has them
-        var size = seat >= RideSeats.Wheel ? rig.Scale * RideSeats.CabScale : rig.Scale;
+        var size = rig.Scale * RideSeats.ScaleOf(seat);
         var range = rig.Rides[seat];
         var row = range.First;
         if (range.Frames > 1) row += (int)(Mathf.PosMod(ride.Spin * 0.5f, Mathf.Tau) / Mathf.Tau * range.Frames) % range.Frames;

@@ -55,9 +55,9 @@ public static class Boarding
         _ => spec.Id == "quad" ? BoardKind.Step : BoardKind.Door,
     };
 
-    /// <summary>A kick scooter is stood on, at this height, not sat on.</summary>
+    /// <summary>A kick scooter or a paddle board is stood on, at this height, not sat on.</summary>
     public const double BoardHeight = 0.18;
-    public static bool Stands(VehicleSpec spec) => spec.Id is "brommer" or "deelstep";
+    public static bool Stands(VehicleSpec spec) => spec.Id is "brommer" or "deelstep" or "boot-sup" or "boot-supWit";
 
     public static DoorSpec Door(VehicleSpec spec, int seat)
     {
@@ -90,14 +90,14 @@ public static class Boarding
     public static WorldPos Seat(BoardVehicle vehicle, int seat)
     {
         var places = Gde.Traffic.Occupants.Places(vehicle.Spec);
-        if (seat < places.Length)
+        if (seat < places.Length && !places[seat].Standing)
         {
             var place = places[seat];
             var at = vehicle.ToWorld((place.Along, place.Right));
             // a saddle is straddled, a chair is sat on
             return at with { Height = at.Height + place.Hip - (place.Astride ? 0.78 : SittingHip) };
         }
-        var middle = vehicle.ToWorld((0, 0));
+        var middle = vehicle.ToWorld((seat < places.Length ? places[seat].Along : 0, 0));
         if (Stands(vehicle.Spec)) return middle with { Height = middle.Height + BoardHeight };
         return middle with { Height = middle.Height + (KindOf(vehicle.Spec) == BoardKind.Step ? SaddleLift : 0) };
     }

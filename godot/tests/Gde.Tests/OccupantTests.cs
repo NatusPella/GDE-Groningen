@@ -44,6 +44,18 @@ public static class OccupantTests
     }
 
     [Test]
+    public static void APaddlerStandsAndAPedalBoatIsSatOnAChair()
+    {
+        foreach (var id in (string[])["boot-sup", "boot-supWit"])
+        {
+            Check.That(Occupants.Places(Catalog[id])[0].Standing, id + ": stands on the board");
+            Check.That(Boarding.Stands(Catalog[id]), id + ": stepped on, not sat on");
+        }
+        Check.That(Occupants.Places(Catalog["waterfiets"])[0].Right < -0.2, "on the left chair, not through the backrest between them");
+        Check.That(!Occupants.Places(Catalog["kano"])[0].Standing, "a canoe is sat in");
+    }
+
+    [Test]
     public static void ACarIsSometimesFullAndMostlyNot()
     {
         foreach (var id in (string[])["mug", "escapade", "klusbus", "bakwagen", "stadsbus"])
