@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - "Zit je vast?" springt niet meer vanzelf over het spel: een melding wijst naar "Zit vast" in het menu, en wie ver van het doel onderweg is, geldt niet als vastgelopen.
+- Oude computers (OpenGL): auto's zijn niet meer zwart maar hebben hun eigen kleur, met werkende lampen. Vuil, stickers en de laadarm ziet die weergave niet.
 - Ochtend en avond: wat in de schaduw van de lage zon ligt is niet meer bijna zwart. Midden op de dag blijft het beeld zoals het was.
 - Oude computers (OpenGL): de nacht is minder zwart, muren, straat en mensen zijn weer te zien. Overdag verandert er niets.
 - Zwemmen: de camera hangt niet meer achter de walkant of de kade, maar kijkt er overheen.
