@@ -19,7 +19,7 @@ public static class PoseBaker
 
     /// <summary>Where the palms hold a load: metres ahead, up and to each side.</summary>
     public static readonly (float Ahead, float Up, float Aside)
-        CarryFrontAt = (0.39f, 1.05f, 0.2f), CarryUpAt = (0.08f, 1.9f, 0.23f), CarryLowAt = (0.25f, 0.95f, 0.18f);
+        CarryFrontAt = (0.39f, 0.98f, 0.2f), CarryUpAt = (0.08f, 1.9f, 0.23f), CarryLowAt = (0.25f, 0.95f, 0.18f);
 
     /// <param name="from">Poses a skeleton as a source clip at a phase 0..1.</param>
     public static Made Of(Clip clip, Action<PoseSkeleton, Clip, float> from)

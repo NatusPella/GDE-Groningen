@@ -284,6 +284,7 @@ public static class Models
             }
             if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id, far);
             if (spec.Id == "maaidorser") WidenHeader(mesh);
+            if (spec.Family == VehicleFamily.Boat && !far) mesh.Add(CraftShapes.Gear(spec));
             Lamped(mesh, spec, far);
             return mesh;
         }

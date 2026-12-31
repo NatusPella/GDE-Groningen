@@ -22,7 +22,7 @@ public static class FigureTests
         var worn = new Dictionary<string, string>(catalog.Data.DefaultWorn["tammo"]) { ["hair"] = "bald.zwart" };
         var start = PersonStyle.From(catalog, Hero.Tammo, worn, null);
         Check.That(!start.Female && start.HairStyle == "bald", "man with a bald head");
-        Check.That(start.Pieces.Contains("jack.blauw"), "the jacket is on");
+        Check.That(start.Pieces.Contains("tshirt.blauw"), "the T-shirt is on");
         Check.That(start.Pieces.Contains("stadjerspet.roest"), "the cap is on");
 
         worn.Remove("hat");

@@ -149,6 +149,55 @@ internal static class CraftShapes
         NavLights(b, length, width, 0.76f);
     }
 
+    /// <summary>
+    /// What the one at the helm holds: a wheel, a paddle or the handles of the oars, just where the hands of the
+    /// seated or standing figure end up (RideSeats Wheel and Paddle).
+    /// </summary>
+    public static MeshData Gear(Gde.Vehicles.VehicleSpec spec)
+    {
+        var b = new MeshBuilder(false);
+        var places = Gde.Traffic.Occupants.Places(spec);
+        if (places.Length == 0) return b.Data;
+        var seat = places[0];
+        var (ahead, up, aside) = seat.Standing ? (0.34f, 0.09f, 0.12f) : (0.365f, 0.31f, 0.148f);
+        var at = new Vector3(-(float)seat.Right, (float)seat.Hip + up, (float)seat.Along + ahead);
+        Vector3 Hand(float s) => at + new Vector3(s * aside, 0, 0);
+        if (seat.Standing)
+        {
+            b.Beam(Hand(-1.3f), Hand(1.3f), 0.035f, Trim);
+            b.Beam(at, new Vector3(at.X, 0.2f, at.Z + 0.22f), 0.035f, Trim);
+            b.Box(new Vector3(0.17f, 0.3f, 0.03f), new Vector3(at.X, 0.08f, at.Z + 0.25f), Hex(0xd9822b));
+        }
+        else if (spec.Id is "kano" or "kajak")
+        {
+            b.Beam(at + new Vector3(-0.85f, -0.08f, 0), Hand(-1), 0.035f, Trim);
+            b.Beam(Hand(-1), Hand(1), 0.035f, Trim);
+            b.Beam(Hand(1), at + new Vector3(0.85f, 0.08f, 0), 0.035f, Trim);
+            foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Box(new Vector3(0.34f, 0.18f, 0.03f), at + new Vector3(s * 1.0f, s * 0.1f, 0), Hex(0xd9822b));
+        }
+        else if (spec.Id is "roeiboot" or "boot-skiff" or "boot-acht")
+            foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+            {
+                var lock_ = new Vector3(s * MathF.Max(0.6f, (float)spec.Width * 0.55f), 0.45f, at.Z + 0.05f);
+                b.Beam(Hand(s), lock_, 0.045f, Wood);
+                var blade = lock_ + new Vector3(s * 1.1f, -0.36f, -0.2f);
+                b.Beam(lock_, blade, 0.045f, Wood);
+                b.Box(new Vector3(0.4f, 0.05f, 0.16f), blade, White, Surface.Paint);
+            }
+        else
+        {
+            const float Ring = 0.165f;
+            for (var i = 0; i < 8; i++)
+            {
+                Vector3 Point(int k) => at + new Vector3(MathF.Cos(k * MathF.Tau / 8) * Ring, MathF.Sin(k * MathF.Tau / 8) * Ring, 0);
+                b.Beam(Point(i), Point(i + 1), 0.035f, Trim);
+            }
+            b.Beam(Hand(-1.1f), Hand(1.1f), 0.025f, Chrome, Surface.Chrome);
+            b.Beam(at, new Vector3(at.X, 0.2f, at.Z + 0.18f), 0.07f, Trim);
+        }
+        return b.Data;
+    }
+
     public static void Boat(MeshBuilder b, string id, float length, float width)
     {
         float hl = length / 2, hw = width / 2;
