@@ -65,6 +65,21 @@ public sealed class Downloads(Origin origin) : IDisposable
         }
     }
 
+    /// <summary>How big a file is, from the headers of a GET; its content is not read.</summary>
+    public async Task<long> Size(Uri url, CancellationToken cancel = default)
+    {
+        try
+        {
+            using var answer = await Send(url, 0, cancel).ConfigureAwait(false);
+            answer.EnsureSuccessStatusCode();
+            return answer.Content.Headers.ContentLength ?? throw new LauncherException("network");
+        }
+        catch (Exception e) when (Network(e, cancel))
+        {
+            throw new LauncherException("network", e);
+        }
+    }
+
     /// <summary>A whole file of which the size is not known beforehand; an APK, so never more than 2 GB.</summary>
     public async Task Save(Uri url, string path, Action<long>? progress, CancellationToken cancel)
     {

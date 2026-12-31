@@ -3,7 +3,7 @@
 - **Status:** besloten (28-12, bij het bouwen van de Android-versie van de port)
 - **Datum:** 2026-12-28
 - **Spec:** `godot/src/Gde.Game/Mobile/`, `godot/scripts/package.sh`, `godot/tests/Gde.Tests/MobileTests.cs`
-- **Gerelateerd:** [0111](0111-een-wereld.md)
+- **Gerelateerd:** [0111](0111-een-wereld.md); [0125](0125-spel-haalt-eigen-gegevens-op.md) vervangt "de speler downloadt ze zelf" (zelf kiezen blijft de terugval)
 
 ## Context
 

@@ -222,8 +222,11 @@ de coördinator en de eigenaar.
 ## Android
 
 `godot/scripts/package.sh --preset=Android <map>` levert een APK (arm64, `nl.natuspella.gde.groningen`, hetzelfde
-versienummer als de JavaScript-app), een `android-audio.zip` en de `data`-zips (ADR 0113). Op de telefoon kiest de
-speler die zips bij de eerste start. Tekenen gaat met de sleutel van de JavaScript-app uit
+versienummer als de JavaScript-app), een `android-audio.zip` en de `data`-zips (ADR 0113). Die zips haalt het spel op
+elk platform bij de eerste start zelf van de release van zijn eigen versie (ADR 0125, met `data.json` of
+`SHA256SUMS.txt`); zelf kiezen kan ook. Vanuit de repository is het scherm te zien met
+`-- --data-screen=<lege map>/gde` (`--data-phone` voor de telefoon, `--data-release=http://127.0.0.1:<poort>/`).
+Tekenen gaat met de sleutel van de JavaScript-app uit
 `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` en `_PASSWORD` (Godot kent een wachtwoord voor kluis en sleutel samen);
 zonder die variabelen ontstaat een debug-APK. Nodig, naast wat hierboven staat:
 

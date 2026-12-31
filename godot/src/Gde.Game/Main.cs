@@ -55,7 +55,7 @@ public partial class Main : Node3D
             return;
         }
         MouseGrab.Install(this);
-        if (!PhoneData())
+        if (!GameData(args))
         {
             SetProcess(false);
             SetPhysicsProcess(false);

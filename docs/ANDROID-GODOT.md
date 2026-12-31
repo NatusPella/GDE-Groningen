@@ -5,14 +5,8 @@ Bouwen: zie [godot/README.md](../godot/README.md), "Android". De APK van de Java
 
 ## Wat je nodig hebt
 
-Vier bestanden met dezelfde versie:
-
-- `GDE-Groningen-<versie>-android-debug.apk` (het spel, ca. 75 MB)
-- `GDE-Groningen-<versie>-android-audio.zip` (geluid, ca. 550 MB)
-- `GDE-Groningen-<versie>-data-1.zip` en `-data-2.zip` (wereld; neem alle `data`-zips; samen ca. 2,6 GB)
-
-Houd ongeveer 8 GB vrij op het toestel. Na het uitpakken mag je de zips weggooien.
-Alleen voor 64-bits ARM (arm64).
+Alleen `GDE-Groningen-<versie>-android-debug.apk` (het spel, ca. 75 MB). De wereld en het geluid (samen ruim 2 GB)
+haalt het spel zelf op; houd ongeveer 6 GB vrij, liefst op wifi. Alleen voor 64-bits ARM (arm64).
 
 **Let op bij een geïnstalleerde JavaScript-versie:** deze APK heeft dezelfde pakketnaam en een andere
 (debug-)handtekening. Installeren lukt dan alleen na verwijderen, en dat **wist je saves**. Exporteer ze eerst in het oude
@@ -20,12 +14,13 @@ spel en lees het bestand daarna in bij Opgeslagen spellen.
 
 ## Telefoon
 
-1. Zet de vier bestanden in de map Download (USB-kabel, "Bestandsoverdracht").
-2. Tik in de app Bestanden op de APK. Sta "onbekende apps installeren" toe voor die app en kies Installeren.
-3. Start GDE Groningen. Kies **Zips kiezen** en selecteer de audio-zip en alle data-zips (tegelijk of een voor een).
-4. Wacht tot het uitpakken klaar is; laat de app open staan. Daarna start het spel.
+1. Zet de APK in de map Download en tik er in de app Bestanden op. Sta "onbekende apps installeren" toe voor die app
+   en kies Installeren. Met `adb` kan het ook: `adb install GDE-Groningen-<versie>-android-debug.apk`.
+2. Start GDE Groningen en kies **Alles downloaden en installeren** (ADR 0125). Het spel laat zien hoeveel dat is;
+   bevestig. Een afgebroken download gaat later verder.
 
-Met `adb` kan het ook: `adb install GDE-Groningen-<versie>-android-debug.apk` en `adb push <zip> /sdcard/Download/`.
+Lukt het ophalen niet, dan met de hand: download `GDE-Groningen-<versie>-android-audio.zip` en alle
+`data`-zips van dezelfde release, en kies ze met **Zelf zips kiezen**.
 
 ## Quest 3
 

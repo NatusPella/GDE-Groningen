@@ -46,25 +46,59 @@ public static class GamePaths
 
     private static string? _data;
 
-    // The data comes in zips of its own, unpacked into the folder of the game. On macOS that is next to the .app:
-    // adding files inside it would break its signature. An AppImage is read-only: there it is next to the file.
     private static string DataFolder => _data ??= FindData();
+
+    /// <summary>
+    /// Where the game puts data it fetches on a computer (ADR 0125): a folder of the user, shared by every version
+    /// and always writable, also when the program is in /Applications or inside an AppImage. GDE_DATA_HOME for tests.
+    /// </summary>
+    public static string DataHome => System.Environment.GetEnvironmentVariable("GDE_DATA_HOME") is { Length: > 0 } set ? set
+        : Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData,
+            System.Environment.SpecialFolderOption.DoNotVerify), "GDE Groningen", "spelgegevens");
+
+    // next to the program, where the installer and a player who unpacks the zips himself put it. On macOS that is
+    // next to the .app (inside would break its signature), for an AppImage next to the file.
+    private static IEnumerable<string> Beside()
+    {
+        yield return Path.Combine(Root, "data");
+        var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
+        // program is GDE Groningen.app/Contents/MacOS
+        if (OS.GetName() == "macOS") yield return Path.GetFullPath(Path.Combine(program, "..", "..", "..", "gde", "data"));
+        // the runtime of an AppImage mounts the program elsewhere and names the file the player started in APPIMAGE
+        if (OS.GetName() == "Linux" && System.Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image)
+            yield return Path.Combine(Path.GetDirectoryName(image) ?? ".", "gde", "data");
+    }
+
+    // the folder above data/, as DataInstall asks for it
+    private static bool Complete(string data) =>
+        Mobile.DataInstall.Missing(Path.GetDirectoryName(data)!, Root, audio: false).Count == 0;
 
     private static string FindData()
     {
         var inside = Path.Combine(Root, "data");
-        if (!Packaged || Directory.Exists(inside)) return inside;
-        var program = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
-        // program is GDE Groningen.app/Contents/MacOS
-        var beside = Path.GetFullPath(Path.Combine(program, "..", "..", "..", "gde", "data"));
-        if (OS.GetName() == "macOS" && Directory.Exists(beside)) return beside;
-        // the runtime of an AppImage mounts the program elsewhere and names the file the player started in APPIMAGE
-        if (OS.GetName() == "Linux" && System.Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image)
+        if (!Packaged || OS.HasFeature("android")) return inside;
+        var home = Path.Combine(DataHome, "data");
+        return Beside().FirstOrDefault(Complete) ?? home;
+    }
+
+    /// <summary>
+    /// Once the game has its data: an older world next to the program is only in the way, and is thrown away. Only
+    /// the world of this program's own folders; where that is not allowed it stays.
+    /// </summary>
+    public static void DropOldData()
+    {
+        if (!Packaged || OS.HasFeature("android") || !File.Exists(Path.Combine(Root, "data.id")) || !Complete(DataFolder)) return;
+        foreach (var old in Beside().Where(f => f != DataFolder && File.Exists(Path.Combine(f, "wereld", "index.json")) && !Complete(f)))
         {
-            var next = Path.Combine(Path.GetDirectoryName(image) ?? ".", "gde", "data");
-            if (Directory.Exists(next)) return next;
+            try
+            {
+                Mobile.DataInstall.Clear(Path.GetDirectoryName(old)!, world: true, audio: false);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                GD.PushWarning(e.Message);
+            }
         }
-        return inside;
     }
 
     private const string QuestData = "/sdcard/Android/data/nl.natuspella.gde.groningen.quest/files/gde";

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Je hoeft alleen nog het spel te downloaden (Windows, macOS, Linux en Android). Met één knop haalt het zelf de wereld (op Android ook het geluid) van GitHub, laat vooraf zien hoeveel dat is en hoeveel ruimte je nodig hebt, gaat na een onderbreking verder waar hij was, controleert de bestanden, installeert ze en ruimt de zips op. Na een update haalt het alleen opnieuw op wat veranderd is en ruimt de oude wereld op. Zelf zips kiezen kan nog steeds. Samen spelen: alleen je eigen toestel.
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.

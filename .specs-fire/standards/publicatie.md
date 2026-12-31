@@ -114,7 +114,7 @@ signalering via openbare brokers, alleen na toestemming in het spel. De
 openbare sessielijst is opt-in en toont naam, aantal spelers, versie en een sessie-id,
 nooit een IP-adres, wachtwoord of kamercode (#583: een gast vraagt de kamercode eenmalig
 versleuteld op bij de host). Er is geen tekstchat en geen spraak. De
-desktopversie laadt na de build niets van internet (op de melding en telling van ADR 0058 en 0059 na; de launcher van ADR 0115 haalt releases op, en de Android-app na een tik de eigen APK); de webbuild levert three.js
+desktopversie laadt na de build niets van internet (op de melding en telling van ADR 0058 en 0059 na; de launcher van ADR 0115 haalt releases op, en de Android-app na een tik de eigen APK ; elk platform haalt na een klik de eigen gegevenszips op (ADR 0125)); de webbuild levert three.js
 en de lettertypen zelf mee. De build controleert dat ook: een externe load-time-URL
 in de stage laat hem falen (#593), en de binnengehaalde three.js en fonts moeten
 exact overeenkomen met de sha256-lock in `desktop/vendor-cache.lock.json` (bewust
