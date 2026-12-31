@@ -385,7 +385,7 @@ public partial class Main
         _director.WaitsForKey = () => _hud!.Untimed;
         _director.Finished += scene =>
         {
-            if (!scene.StartsWith("return.", StringComparison.Ordinal)) Send(new SceneFinished(Me, scene));
+            if (!scene.StartsWith("return.", StringComparison.Ordinal)) Choose(new SceneFinished(Me, scene));
         };
         _director.SoundRequested += (sound, at, gain) => _audio?.PlayFx(sound, at, gain);
         _director.FilmingChanged += filming =>
