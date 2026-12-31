@@ -585,7 +585,7 @@ public partial class Main
         _explore!.UpdateFrame(delta, _originX, _originY, Focus);
         _combat!.SlotKeys = Choices == 0;
         var screen = (_sheet?.Visible ?? false) || _room is { Open: true } || _counter.IsOpen || _rebind is not null;
-        _hud.Cover(screen && _room is not { Open: true } || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false));
+        _hud.Cover(screen && _room is not { Open: true } || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false) || _room is { Staging: true });
         // the minimap would stick out from under a screen
         if (_director?.Filming ?? false) _curtain.Hold();
         else if (_nav is not null) _nav.Visible = !screen && !_photo.Active && !(_lookout?.Active ?? false);

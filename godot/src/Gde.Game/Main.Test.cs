@@ -462,7 +462,11 @@ public partial class Main
             case "tower":
                 if (name == "lift") _room!.LiftPanel?.Invoke(_room.HallSpot is { } spot ? Gde.Economy.TowerBuilding.Level(spot.H) : 0);
                 else if (name == "lobby") _room!.EnterLobby(Me);
-                else if (name == "roof") OutOnRoof();
+                else if (name == "roof")
+                {
+                    _room!.Abort();
+                    OutOnRoof();
+                }
                 else if (name.Split('/') is { Length: 4 } xyz)
                     _room!.EnterHall(Me, new Gde.Economy.TowerSpot(double.Parse(xyz[0], CultureInfo.InvariantCulture), double.Parse(xyz[1], CultureInfo.InvariantCulture),
                         double.Parse(xyz[2], CultureInfo.InvariantCulture) * Gde.Economy.TowerBuilding.Storey), Mathf.DegToRad(double.Parse(xyz[3], CultureInfo.InvariantCulture)));
