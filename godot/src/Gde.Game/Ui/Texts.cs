@@ -30,7 +30,7 @@ public sealed class Texts
     {
         get
         {
-            var text = _texts.GetValueOrDefault(key.Id, key.Id);
+            var text = Raw(key);
             if (GameInput.Shared is not { } input || !text.Contains('{')) return text;
             if (_input != input)
             {
@@ -44,7 +44,7 @@ public sealed class Texts
     }
 
     /// <summary>The text with its {TOKEN}s still in it, for a line that draws its keys as caps.</summary>
-    public string Raw(TextKey key) => _texts.GetValueOrDefault(key.Id, key.Id);
+    public string Raw(TextKey key) => GameInput.Shared is { Touching: true } ? TouchText.Of(_texts, key.Id) : _texts.GetValueOrDefault(key.Id, key.Id);
 
     public string Word(string key) => _texts.GetValueOrDefault(key, key);
 

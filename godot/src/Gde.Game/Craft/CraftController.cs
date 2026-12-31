@@ -68,6 +68,9 @@ public partial class CraftController : Node3D
     private Driving.Pose? Risen => Balloon is not null && _risen.Holds(1) ? _risen.At(Blend) : null;
 
     /// <summary>The controller owns camera and keys while this is true: the game must not walk or drive.</summary>
+    /// <summary>The list of flying lessons is open.</summary>
+    public bool Choosing => _menu;
+
     public bool Active => _menu || Craft is not null || Balloon is not null;
 
     /// <summary>The player's own waypoint and how dark it is (0..1): the air line, the rings and the lights follow them.</summary>

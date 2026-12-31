@@ -32,6 +32,9 @@ public partial class Hud : CanvasLayer
     private Bearing? _bearing;
     private Control _root = null!;
     private HudView _view = null!;
+
+    /// <summary>See HudView.PromptUnder.</summary>
+    public string? PromptUnder(Vector2 at) => _view.PromptUnder(at);
     private PauseMenu _menu = null!;
     private TitleScreen? _title;
     /// <summary>Closes the screen that lies over the title screen.</summary>
@@ -79,6 +82,14 @@ public partial class Hud : CanvasLayer
 
     /// <summary>The player asked for reading time without a timer.</summary>
     public bool Untimed => _settings.Current.ReadingTime == ReadingTime.NoTimer;
+
+    /// <summary>Something that "back" closes: a menu or a sheet, not the bare title screen.</summary>
+    public bool Closable => _closeSheet is not null || _title is null && MenuOpen;
+
+    /// <summary>An invitation waits for yes or no.</summary>
+    public bool Invited => _title is null && _model.Invite is not null;
+
+    public bool PauseOpen => _menuModel.IsOpen;
 
     public bool MenuOpen => _menuModel.IsOpen || _title is not null || _sheet is not null || Reporting || _ownCreator is not null;
 

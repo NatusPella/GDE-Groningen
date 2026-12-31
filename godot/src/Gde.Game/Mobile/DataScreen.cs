@@ -50,7 +50,6 @@ public partial class DataScreen : CanvasLayer
         if (error is not null) GD.PushError(error.ToString());
         _bar.Visible = false;
         _pick.Disabled = false;
-        DisplayServer.ScreenSetKeepOn(false);
         if (error is null && DataInstall.Missing(GamePaths.Root).Count == 0) GetTree().ReloadCurrentScene();
         else Show(error);
     }
@@ -105,8 +104,6 @@ public partial class DataScreen : CanvasLayer
         _bar.Visible = true;
         _pick.Disabled = true;
         _status.Text = T("mobile.data.busy");
-        // unpacking takes minutes: the screen must not go to sleep
-        DisplayServer.ScreenSetKeepOn(true);
         _work = Task.Run(() =>
         {
             for (var i = 0; i < paths.Length; i++)

@@ -142,7 +142,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         var row = UiTheme.Row(P(18));
         row.AnchorTop = row.AnchorBottom = 1;
         row.OffsetLeft = P(56);
-        row.OffsetTop = row.OffsetBottom = -P(84);
+        row.OffsetTop = row.OffsetBottom = -P(Controls.GameInput.Shared is { Touching: true } ? 102 : 84);
         row.GrowVertical = GrowDirection.Begin;
         _menu.AddChild(row);
         var canContinue = summary.Line is not null;
@@ -188,6 +188,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         var hint = TitleArt.Plate(hints, P(12), P(5), P(3));
         hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         foot.AddChild(hint);
+        hint.Visible = Controls.GameInput.Shared is not { Touching: true };
 
         _last = Math.Min(_last, _items.Count - 1);
         if (focused) Focus();
@@ -201,6 +202,8 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     private void Caps()
     {
         if (_hints is not { } hints || !IsInstanceValid(hints)) return;
+        // keys and buttons to choose with say nothing to a finger
+        if (hints.GetParent() is Control plate) plate.Visible = Controls.GameInput.Shared is not { Touching: true };
         foreach (var child in hints.GetChildren())
         {
             hints.RemoveChild(child);
@@ -303,7 +306,9 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     private Button Round(Container row, string? icon, string key, Action chosen)
     {
         var button = Item(chosen, UiTheme.Paper, P(24), UiTheme.Yellow);
-        button.CustomMinimumSize = new Vector2(P(48), P(48));
+        // a thumb needs more than a mouse pointer
+        var side = P(Controls.GameInput.Shared is { Touching: true } ? 66 : 48);
+        button.CustomMinimumSize = new Vector2(side, side);
         button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         button.TooltipText = texts[new(key)];
         button.AccessibilityName = texts[new(key)];

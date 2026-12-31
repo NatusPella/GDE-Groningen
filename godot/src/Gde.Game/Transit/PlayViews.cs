@@ -31,6 +31,9 @@ public sealed partial class PlayViews(GameSession session, Texts texts, Func<Pla
     /// <summary>Something here moves the player, so walking keys must not.</summary>
     public bool Flying => session.Craft.Gliders.Of(me()) is not null || session.Craft.Pigeons.Of(me()) is not null;
 
+    /// <summary>In the cab of a train, or on a service of one's own.</summary>
+    public bool Cab => _driving;
+
     private bool Controlling => Flying || session.Craft.Atc.Of(me()) is not null;
 
     private string T(string key, params object[] args) => string.Format(texts[new TextKey(key)], args);
