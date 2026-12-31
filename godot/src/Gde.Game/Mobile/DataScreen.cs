@@ -57,7 +57,7 @@ public partial class DataScreen : CanvasLayer
         column.AddChild(why);
         column.AddChild(_status = UiTheme.Label("", UiTheme.ButtonSize, true, UiTheme.Green));
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        column.AddChild(_bar = new ProgressBar { MaxValue = 1, Visible = false, CustomMinimumSize = new Vector2(0, 32) });
+        column.AddChild(_bar = new ProgressBar { MaxValue = 1, Step = 0, Visible = false, CustomMinimumSize = new Vector2(0, 32) });
         var buttons = new HBoxContainer();
         buttons.AddThemeConstantOverride("separation", 24);
         column.AddChild(buttons);
