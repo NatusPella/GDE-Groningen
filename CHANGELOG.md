@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuw: de flat in Paddepoel. Het eerste gesprek tussen Tammo en Tessa speelt nu als filmpje in de flat zelf: ze lopen rond, kijken naar wat ze bespreken, en overslaan kan. Daarna loop je vrij rond: bij de koelkast en de frituur eet je een eierbal (gratis, je gezondheid weer vol), op de bank kun je zitten, en bij de voordeur kies je de gang of de lift naar beneden. Het aparte liftmenu op straat is weg. House of Groningen heeft nu 22 verdiepingen met 8 woningen, twee liften en een trappenhuis dat je helemaal kunt aflopen, en bovenop een dak met een helikopterdek: wat je daar neerzet blijft staan. Samen spelen: iedereen loopt en kijkt zelf, het filmpje neemt alleen jouw scherm over; wie in dezelfde flat of op dezelfde trap staat zie je, en de helikopter op het dak staat er voor iedereen.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.

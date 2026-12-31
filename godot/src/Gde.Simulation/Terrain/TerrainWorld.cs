@@ -161,6 +161,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
     /// </summary>
     public double GroundHeight(double x, double y, double from)
     {
+        if (RoofAt(x, y, from) is { } roof) return roof;
         if (NearForum(x, y))
         {
             var at = Gde.Forum.ForumPlan.ToLocal(x, y);
@@ -191,6 +192,28 @@ public sealed partial class TerrainWorld : IVehicleWorld
         }
         return best > double.NegativeInfinity ? best : lowest;
     }
+
+    /// <summary>The flat roof of the home tower, for whoever is up there already; else null.</summary>
+    public double? RoofAt(double x, double y, double from)
+    {
+        if (Math.Abs(x + 1289) > 25 || Math.Abs(y + 1083) > 25 || !Gde.World.HomeFootprint.InTower(x, y)) return null;
+        var roof = HomeRoof;
+        return from >= roof - StepUp - 1 ? roof : null;
+    }
+
+    /// <summary>The height of the roof of the home tower.</summary>
+    public double HomeRoof
+    {
+        get
+        {
+            var (x, y) = Gde.World.HomeFootprint.Centre;
+            var (i, j) = TileOf(x, y);
+            Need(i, j);
+            return TerrainHeight(x, y) + Gde.World.HomeFootprint.RoofAbove;
+        }
+    }
+
+    public double LandingHeight(double x, double y, double z) => RoofAt(x, y, z) ?? GroundHeight(x, y);
 
     // the car park and the bicycle store under the Forum, heights from the square
     private double? _forumFoot;

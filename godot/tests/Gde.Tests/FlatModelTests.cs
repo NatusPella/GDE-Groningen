@@ -39,6 +39,41 @@ public static class FlatModelTests
     }
 
     [Test]
+    public static void TheTalkInTheFlatNeverGoesThroughAWall()
+    {
+        // every flat one can start in
+        foreach (var id in new[] { "toren", "galerij", "hoek", "dak" }) Walked(id);
+    }
+
+    private static void Walked(string id)
+    {
+        var plan = HomeCatalog.Load(Data("home")).Plans[id];
+        var walk = new RoomWalk(plan.W, plan.D, plan.Walls, [.. plan.Solids.Select(s => new FloorBox(s[0], s[1], s[2], s[3]))]);
+        var (tammo, tessa) = (new FlatActor(FlatStaging.TammoStart), new FlatActor(FlatStaging.TessaStart));
+        foreach (var beat in FlatStaging.Beats)
+        {
+            (tammo.Looks, tessa.Looks) = (beat.TammoLooks, beat.TessaLooks);
+            tammo.Walk(beat.Tammo);
+            tessa.Walk(beat.Tessa);
+            for (var t = 0.0; t < 2; t += 0.05)
+            {
+                tammo.Step(0.05, FlatStaging.Pace);
+                tessa.Step(0.05, FlatStaging.Pace);
+                Check.That(walk.Free(tammo.At.X, tammo.At.Z), $"Tammo in {id} at {tammo.At}");
+                Check.That(walk.Free(tessa.At.X, tessa.At.Z), $"Tessa in {id} at {tessa.At}");
+            }
+        }
+        tammo.Arrive();
+        tessa.Arrive();
+        Check.Equal(FlatStaging.TammoEnd, tammo.At, "ends where play starts");
+        Check.Equal(FlatStaging.TessaEnd, tessa.At);
+    }
+
+    [Test]
+    public static void TheTalkHasAShotForEveryLine() =>
+        Check.Equal(File.ReadAllText(Data("story", "dialogue.act1.json")).Split("\"id\": \"h1x-flat\"")[1].Split("\"id\":")[0].Split("\"speaker\"").Length - 1, FlatStaging.Beats.Length);
+
+    [Test]
     public static void OnlyAWallBetweenCameraAndPlayerSinks()
     {
         float[] wall = [0, 5.2f, 6, 5.2f];

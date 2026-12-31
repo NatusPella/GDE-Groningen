@@ -87,7 +87,7 @@
     <GameSource Include="../../src/Gde.Game/Activities/RestartHold.cs;../../src/Gde.Game/Cutscenes/SkipHold.cs;../../src/Gde.Game/Cutscenes/SpokenLines.cs;../../src/Gde.Game/Map/AreaLabel.cs" />
     <Compile Include="../../src/Gde.Game/Cutscenes/PropShapes.cs;../../src/Gde.Game/Cutscenes/Carrying.cs;../../src/Gde.Game/Cutscenes/ActorNames.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Cutscenes/CutsceneData.cs;../../src/Gde.Game/Cutscenes/Coverage.cs;../../src/Gde.Game/Cutscenes/Recipes.cs;../../src/Gde.Game/Cutscenes/ReturnFilm.cs;../../src/Gde.Game/Cutscenes/TalkFilm.cs;../../src/Gde.Game/Cutscenes/Choreography.cs;../../src/Gde.Game/Cutscenes/FilmVehicles.cs;../../src/Gde.Game/Cutscenes/FilmBoarding.cs;../../src/Gde.Game/Cutscenes/FilmSight.cs;../../src/Gde.Game/Cutscenes/SpeakerShots.cs;../../src/Gde.Game/Cutscenes/SetSight.cs;../../src/Gde.Game/Cutscenes/DriveAhead.cs;../../src/Gde.Game/Cutscenes/FilmChain.cs" LinkBase="Cutscenes" />
-    <Compile Include="../../src/Gde.Game/Street/FlatModel.cs" LinkBase="Street" />
+    <Compile Include="../../src/Gde.Game/Street/FlatModel.cs;../../src/Gde.Game/Street/FlatStaging.cs" LinkBase="Street" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
     <Compile Include="../../src/Gde.Game/Cutscenes/FilmRules.cs" LinkBase="Cutscenes" />
     <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />

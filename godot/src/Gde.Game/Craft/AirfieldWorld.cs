@@ -26,6 +26,7 @@ public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicl
     public double? FloatHeight(double x, double y) => inner.FloatHeight(x, y);
 
     public double GroundHeight(double x, double y) => inner.GroundHeight(x, y);
+    public double LandingHeight(double x, double y, double z) => inner.LandingHeight(x, y, z);
     public double GroundHeight(double x, double y, double from) => inner.GroundHeight(x, y, from);
 
     public int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found) => inner.ObstaclesFor(x, y, z, radius, found);

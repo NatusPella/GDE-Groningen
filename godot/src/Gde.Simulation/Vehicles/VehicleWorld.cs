@@ -33,6 +33,9 @@ public interface IVehicleWorld
     /// <summary>The same for who knows its height already: it stays on a viaduct where a street runs underneath.</summary>
     double GroundHeight(double x, double y, double from) => GroundHeight(x, y);
 
+    /// <summary>What a helicopter at height z comes down on: the ground, or a roof with a landing deck under it.</summary>
+    double LandingHeight(double x, double y, double z) => GroundHeight(x, y);
+
     /// <summary>Like <see cref="Obstacles"/>, for something at height z: a level below the street has walls of its own.</summary>
     int ObstaclesFor(double x, double y, double z, double radius, Span<Obstacle> found) => Obstacles(x, y, radius, found);
 

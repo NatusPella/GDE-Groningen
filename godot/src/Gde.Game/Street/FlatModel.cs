@@ -17,13 +17,16 @@ public static class FlatModel
     public static readonly (string Id, double X, double Z)[] Uses =
     [
         ("bed", 5.65, 7.3), ("bed2", 8.75, 7.3), ("wardrobe", 4.7, 7.8), ("wardrobe2", 9.85, 6.2), ("fridge", 9.7, 1.9),
-        ("fryer", 8.4, 1.4), ("door", 1.7, 8.4), ("roof", 0.75, 6.6), ("desk", 1.6, 2.2),
+        ("fryer", 8.4, 1.4), ("door", 1.7, 8.4), ("desk", 1.6, 2.2), ("sofa", 3.9, 3.0),
     ];
 
     /// <summary>Just out of the lift, and where the companion sits on the couch (flatplan.js).</summary>
     public static readonly (double X, double Z) Entry = (1.7, 7.9), Couch = (3.15, 3.98);
 
     public const double CouchSeat = 0.46;
+
+    /// <summary>The place on the couch beside the companion.</summary>
+    public static readonly (double X, double Z) Seat = (4.3, 3.98);
 
     /// <summary>The nearest thing in reach, or null.</summary>
     public static string? UseAt(double x, double z)

@@ -241,7 +241,8 @@ public sealed partial class FlatScene : Node3D
     /// One frame: the camera behind the player at this yaw and pitch, the walls in its way down, the two of them drawn.
     /// </summary>
     public void Frame(PlayerId me, double x, double z, double heading, double speed, PersonStyle style, int? companion, double yaw, double pitch, double delta,
-        IReadOnlyList<(int Seed, string Figure, double X, double Z, double Heading, double Speed)>? folk = null, IReadOnlyList<RoomGuest>? guests = null)
+        IReadOnlyList<(int Seed, string Figure, double X, double Z, double Heading, double Speed)>? folk = null, IReadOnlyList<RoomGuest>? guests = null,
+        CharacterAction doing = CharacterAction.Move, FlatActor? mate = null)
     {
         var pivot = new Vector3((float)x, 1.3f, (float)z);
         // the same signs as the camera outside: yaw 0 looks along +z, a higher pitch looks further down
@@ -256,32 +257,84 @@ public sealed partial class FlatScene : Node3D
             near.Y += (float)Math.Max(0, 1.6 - new Vector2(near.X - (float)x, near.Z - (float)z).Length()) * 0.6f;
             wanted = near;
         }
+        if (_camera.Fov != 60) _camera.Fov = 60;
         _camera.Position = wanted;
         // straight above the player (at the glass) "up" has no direction: there the top of the picture is where the yaw looks
         var away = wanted - pivot;
         var up = new Vector2(away.X, away.Z).LengthSquared() > 0.001f ? Vector3.Up : new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw));
         if (away.LengthSquared() > 0.01f) _camera.LookAt(pivot, up);
-        for (var i = 0; i < _walls.Count; i++)
-        {
-            var (line, mesh, shown) = _walls[i];
-            // an outer wall of a home of the story goes down as soon as the camera is past it: a doorway must not keep it up
-            var target = FlatModel.Blocks(line, wanted.X, wanted.Z, x, z) || Beyond(line, wanted) ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
-            shown[0] = Mathf.MoveToward(shown[0], target, (float)delta * 6);
-            Raise(mesh, shown[0]);
-            if (i == _doorWall && _door is not null) _door.Scale = new Vector3(1, shown[0], 1);
-        }
-        FollowWalls();
+        Sink(wanted, delta, new FlatPoint(x, z));
         _people.Begin();
-        _people.Show(me, new WorldPos(x, z, Floor), heading, speed, style, CharacterAction.Move);
-        if (companion is { } mate)
-            _people.Set(Companion, new WorldPos(FlatModel.Couch.X, FlatModel.Couch.Z, Floor + FlatModel.CouchSeat - _people.SeatContact(mate)),
-                -Math.PI / 2, 0, mate, AgeGroup.Adult, CharacterAction.Sit);
+        _people.Show(me, new WorldPos(x, z, Floor), heading, speed, style, doing);
+        if (companion is { } seed)
+        {
+            // after the talk in the flat Tammo or Tessa stands where it left them; else they sit on the couch
+            if (mate is null)
+                _people.Set(Companion, new WorldPos(FlatModel.Couch.X, FlatModel.Couch.Z, Floor + FlatModel.CouchSeat - _people.SeatContact(seed)),
+                    -Math.PI / 2, 0, seed, AgeGroup.Adult, CharacterAction.Sit);
+            else _people.Set(Companion, new WorldPos(mate.At.X, mate.At.Z, Floor), mate.Heading, mate.Speed, seed);
+        }
         foreach (var person in folk ?? [])
         {
             _people.Set(Companion + 1 + person.Seed, new WorldPos(person.X, person.Z, Floor), person.Heading, person.Speed, person.Seed);
             if (CharacterRenderer.FigureOf(person.Figure) is { } figure) _people.Portray(Companion + 1 + person.Seed, figure);
         }
         Guests(guests ?? []);
+        _people.Draw(1, 0, 0, _camera, delta);
+    }
+
+    private void Sink(Vector3 camera, double delta, params ReadOnlySpan<FlatPoint> watched)
+    {
+        for (var i = 0; i < _walls.Count; i++)
+        {
+            var (line, mesh, shown) = _walls[i];
+            // an outer wall of a home of the story goes down as soon as the camera is past it: a doorway must not keep it up
+            var blocks = Beyond(line, camera);
+            foreach (var at in watched) blocks |= FlatModel.Blocks(line, camera.X, camera.Z, at.X, at.Z);
+            var target = blocks ? (float)(FlatModel.CutHeight / FlatModel.WallHeight) : 1;
+            shown[0] = Mathf.MoveToward(shown[0], target, (float)delta * 6);
+            Raise(mesh, shown[0]);
+            if (i == _doorWall && _door is not null) _door.Scale = new Vector3(1, shown[0], 1);
+        }
+        FollowWalls();
+    }
+
+    private Node3D? _talkedOf;
+    private FlatBeat? _shot;
+
+    // the mustard of Oma on the counter and the card on the fridge
+    private void Props()
+    {
+        if (_talkedOf is not null) return;
+        AddChild(_talkedOf = new Node3D());
+        var (mx, my, mz) = FlatStaging.Mustard;
+        Box(_talkedOf, (float)mx, (float)my, (float)mz, 0.11f, 0.15f, 0.11f, new Color("d9a53a"));
+        Box(_talkedOf, (float)mx, (float)my + 0.095f, (float)mz, 0.12f, 0.04f, 0.12f, new Color("a8452f"));
+        var (cx, cy, cz) = FlatStaging.Card;
+        Box(_talkedOf, (float)cx, (float)cy, (float)cz, 0.02f, 0.17f, 0.24f, new Color("f4f2ec"));
+        Box(_talkedOf, (float)cx - 0.012f, (float)cy, (float)cz, 0.006f, 0.1f, 0.18f, new Color("d8342c"));
+    }
+
+    /// <summary>One frame of the talk in the flat: both where the scene has them, the camera of the beat.</summary>
+    public void Stage(PlayerId me, FlatActor mine, PersonStyle style, int companion, FlatActor other, bool iSpeak, bool theySpeak, FlatBeat beat,
+        double delta, IReadOnlyList<RoomGuest> guests)
+    {
+        Props();
+        var (ex, ey, ez) = beat.Eye;
+        var (lx, ly, lz) = beat.Look;
+        var (eye, look) = (new Vector3((float)ex, (float)ey, (float)ez), new Vector3((float)lx, (float)ly, (float)lz));
+        // a cut to the new set up, then a slow push in
+        if (!ReferenceEquals(_shot, beat)) (_shot, _camera.Position) = (beat, eye);
+        else _camera.Position = _camera.Position.MoveToward(eye.Lerp(look, 0.12f), (float)delta * 0.12f);
+        _camera.Fov = beat.Fov;
+        _camera.LookAt(look, Vector3.Up);
+        Sink(_camera.Position, delta <= 0 ? 1 : delta, mine.At, other.At);
+        _people.Begin();
+        _people.Show(me, new WorldPos(mine.At.X, mine.At.Z, Floor), mine.Heading, mine.Speed, style,
+            iSpeak && mine.Speed == 0 ? CharacterAction.Talk : CharacterAction.Move);
+        _people.Set(Companion, new WorldPos(other.At.X, other.At.Z, Floor), other.Heading, other.Speed, companion,
+            action: theySpeak && other.Speed == 0 ? CharacterAction.Talk : CharacterAction.Move);
+        Guests(guests);
         _people.Draw(1, 0, 0, _camera, delta);
     }
 

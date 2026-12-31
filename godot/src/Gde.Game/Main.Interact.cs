@@ -337,9 +337,11 @@ public partial class Main
         }
         if (!Carried) CollectLiving(at);
         CollectHome(at);
-        // the lift of the tower hangs on the same front door as the own flat
-        if (!Carried && AtTowerDoor(at))
-            At(Site(HomeStart.DoorX, HomeStart.DoorY), HomeStart.DoorX, HomeStart.DoorY, 2.2).Add(Way((T("living.tower.open"), OpenTower), "use", "house-line"));
+        if (!Carried && AtHatch(at))
+        {
+            var (hx, hy) = Gde.World.HomeFootprint.HatchDoor;
+            At(Site(hx, hy), hx, hy, 1.6).Add(Way((T("street.tower.fromRoof"), () => _room!.EnterFromRoof(Me)), icon: "house-line"));
+        }
         if (_cityLife?.Action(at) is { Own: false } outing) At($"outing:{outing.At.X:0},{outing.At.Y:0}", outing.At.X, outing.At.Y, 1.6).Add(Way((outing.Prompt, outing.Do)));
         if (PartsAction(at) is { } part) At("part", ax, ay, 1.1).Add(Way(part, icon: "package"));
         if (ParkingAction(at) is { } parking) At("parking", ax, ay, 1.3).Add(Way(parking, icon: "coins"));
@@ -452,7 +454,7 @@ public partial class Main
             return;
         }
         var thing = At(Site(home.X, home.Y), home.X, home.Y, 2.2, name: T(home.Name));
-        // the front door of the own flat takes you straight upstairs (game/js/home.js canEnter)
+        // the front door of the tower leads into its lobby: from there by lift or stairs
         if (home != HomePages.Flat)
         {
             thing.Add(new Choice(T("interact.open"), () =>
@@ -463,7 +465,7 @@ public partial class Main
             return;
         }
         var wanted = _session.Police.Status(Me).Stars > 0 ? T("interact.wanted") : null;
-        thing.Add(Way((T("street.flat.enter"), () => _room!.Show(Me)), icon: "house-line", reason: wanted));
+        thing.Add(Way((T("street.flat.enter"), () => _room!.EnterLobby(Me)), icon: "house-line", reason: wanted));
     }
 
     // people, animals and whoever can use a hand
