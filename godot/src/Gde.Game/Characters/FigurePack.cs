@@ -162,6 +162,10 @@ public sealed class FigurePack
             if (dot < 1 || !_items.TryGetValue(piece[..dot], out var item)) continue;
             worn.Add((piece[..dot], item, Math.Max(0, Array.IndexOf(item.Colors, piece[(dot + 1)..]))));
         }
+        // an apron is baked as a top of its own: on bare skin it looked torn, so a T-shirt goes under it
+        var apron = worn.FindIndex(w => w.Id == "schort");
+        if (apron >= 0 && _items.TryGetValue("tshirt", out var shirt))
+            worn.Insert(apron, ("tshirt", shirt, Math.Max(0, Array.IndexOf(shirt.Colors, pieces.Contains("schort.wit") ? "blauw" : "wit"))));
         var (headId, hair) = Style(rig, hairStyle);
         var cap = worn.FirstOrDefault(w => w.Item.Cap is not null).Item?.Cap;
         var into = new Builder();
@@ -192,6 +196,8 @@ public sealed class FigurePack
 
         // before anything is tucked under anything: every layer gets the same shoulder
         into.Shoulders([.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)], "body");
+        foreach (var (id, _, _) in worn.Where(w => w.Id.StartsWith("rugzak", StringComparison.Ordinal) || w.Id == "schoudertas"))
+            into.Straps(id, [.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)]);
 
         var frame = _frames[rig].GetValueOrDefault(headId);
         foreach (var (id, item, _) in worn)
@@ -688,6 +694,110 @@ public sealed class FigurePack
                     _positions[v * 3 + 1] = MathF.Min(at.Y, roof - 0.003f);
                     _positions[v * 3 + 2] = middle + side * out_;
                 }
+        }
+
+        /// <summary>
+        /// Lays the straps of a bag over the clothes. The bake has them as a few long straight ribbons, which cut through
+        /// the shoulder and the chest: they are cut short and every point is put just outside the outermost layer, seen
+        /// from the spine.
+        /// </summary>
+        public void Straps(string bag, IReadOnlyList<string> over)
+        {
+            if (Chunk(bag) is not { } chunk) return;
+            var covers = _chunks.Where(c => over.Contains(c.Source)).ToList();
+            if (covers.Count == 0) return;
+            // the shapes of the bag: triangles that share a corner
+            var parent = new Dictionary<Vector3, Vector3>();
+            Vector3 Root(Vector3 p) => parent.TryAdd(p, p) || parent[p] == p ? p : parent[p] = Root(parent[p]);
+            var end = chunk.FirstIndex + chunk.Indices;
+            for (var i = chunk.FirstIndex; i + 2 < end; i += 3)
+                for (var k = 1; k < 3; k++) parent[Root(At(_indices[i + k]))] = Root(At(_indices[i]));
+            var straps = parent.Keys.ToList().GroupBy(Root)
+                .Where(shape => shape.Count() is > 8 and <= 40 && (shape.Max(p => p.Y) - shape.Min(p => p.Y)) > 0.2f)
+                .Select(shape => shape.Key).ToHashSet();
+            if (straps.Count == 0) return;
+            // the pack itself hangs a hand clear of the back: against it
+            if (bag.StartsWith("rugzak", StringComparison.Ordinal))
+            {
+                var pack = Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Where(v => !straps.Contains(Root(At(v)))).ToList();
+                var back = covers.SelectMany(c => Enumerable.Range(c.FirstVertex, c.Vertices)).Where(v => Heaviest(v) is 4 or Chest).Select(v => At(v).X).DefaultIfEmpty().Min();
+                if (pack.Count > 0 && back - pack.Max(v => At(v).X) is > 0.01f and var gap)
+                    foreach (var v in pack) _positions[v * 3] += gap - 0.004f;
+            }
+
+            var cut = new List<int>();
+            for (var i = chunk.FirstIndex; i + 2 < end; i += 3)
+                if (straps.Contains(Root(At(_indices[i]))))
+                {
+                    Cut(_indices[i], _indices[i + 1], _indices[i + 2], cut, 0);
+                    _indices[i + 1] = _indices[i + 2] = _indices[i];
+                }
+            foreach (var v in cut.Distinct()) Lay(v, covers);
+            _chunks.Add(new FigureChunk(bag + "-straps", 0, 0, _indices.Count, cut.Count));
+            _indices.AddRange(cut);
+        }
+
+        private void Cut(int a, int b, int c, List<int> into, int depth)
+        {
+            float ab = Vector3.Distance(At(a), At(b)), bc = Vector3.Distance(At(b), At(c)), ca = Vector3.Distance(At(c), At(a));
+            var longest = MathF.Max(ab, MathF.Max(bc, ca));
+            if (longest < 0.04f || depth > 8)
+            {
+                into.AddRange([a, b, c]);
+                return;
+            }
+            // turned so that the longest side is a to b
+            if (longest == bc) (a, b, c) = (b, c, a);
+            else if (longest == ca) (a, b, c) = (c, a, b);
+            var m = Between(a, b);
+            Cut(a, m, c, into, depth + 1);
+            Cut(m, b, c, into, depth + 1);
+        }
+
+        private readonly Dictionary<(int, int), int> _between = [];
+
+        private int Between(int a, int b)
+        {
+            var key = (Math.Min(a, b), Math.Max(a, b));
+            if (_between.TryGetValue(key, out var found)) return found;
+            var v = _positions.Count / 3;
+            for (var k = 0; k < 3; k++) _positions.Add((_positions[a * 3 + k] + _positions[b * 3 + k]) / 2);
+            for (var k = 0; k < 4; k++) _colors.Add(_colors[a * 4 + k]);
+            for (var k = 0; k < 4; k++) _bones.Add(_bones[a * 4 + k]);
+            for (var k = 0; k < 4; k++) _weights.Add(_weights[a * 4 + k]);
+            return _between[key] = v;
+        }
+
+        // to just outside the covers, on the line from the spine; it bends with the cloth it lies on
+        private void Lay(int v, List<FigureChunk> covers)
+        {
+            var at = At(v);
+            var spine = new Vector3(0.05f, Math.Clamp(at.Y, 1.05f, 1.36f), at.Z * 0.6f);
+            var far = Vector3.Distance(at, spine);
+            if (far < 1e-4f) return;
+            var way = (at - spine) / far;
+            var (most, on) = (0f, -1);
+            foreach (var cover in covers)
+                for (var i = cover.FirstIndex; i + 2 < cover.FirstIndex + cover.Indices; i += 3)
+                {
+                    var a = At(_indices[i]);
+                    Vector3 ab = At(_indices[i + 1]) - a, ac = At(_indices[i + 2]) - a;
+                    var p = Vector3.Cross(way, ac);
+                    var det = Vector3.Dot(ab, p);
+                    if (MathF.Abs(det) < 1e-9f) continue;
+                    var s = spine - a;
+                    var u = Vector3.Dot(s, p) / det;
+                    var q = Vector3.Cross(s, ab);
+                    var w = Vector3.Dot(way, q) / det;
+                    if (u < -0.02f || w < -0.02f || u + w > 1.02f) continue;
+                    var hit = Vector3.Dot(ac, q) / det;
+                    // the arm beside the trunk is not under a strap
+                    if (hit > most && hit < 0.36f && Heaviest(_indices[i]) is not (ArmL or ArmR or 10 or 14)) (most, on) = (hit, _indices[i]);
+                }
+            if (on < 0) return;
+            var to = spine + way * (most + 0.008f);
+            (_positions[v * 3], _positions[v * 3 + 1], _positions[v * 3 + 2]) = (to.X, to.Y, to.Z);
+            for (var k = 0; k < 4; k++) (_bones[v * 4 + k], _weights[v * 4 + k]) = (_bones[on * 4 + k], _weights[on * 4 + k]);
         }
 
         // the bones of the two rigs that carry the chest and the upper arms
