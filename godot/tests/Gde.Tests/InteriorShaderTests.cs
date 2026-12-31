@@ -46,6 +46,16 @@ public static class InteriorShaderTests
     }
 
     [Test]
+    public static void OnlyAStudyOrALibraryShowsBooks()
+    {
+        // shelves from wall to wall made every front read as a bookcase (#1973)
+        var shader = Shader("interior.gdshaderinc");
+        Check.That(Regex.IsMatch(shader, @"if \(style == 0\) \{\s*return room_display\("), "a shop without a trade shows no shelf wall");
+        Check.That(shader.Contains("kind == ROOM_HOME && plan == 3 && abs("), "the bookcase stands in a study only");
+        Check.That(shader.Contains("plan == 3 && p.y > 1.98"), "and so does the high shelf");
+    }
+
+    [Test]
     public static void AGuestSeesTheEveningOfTheHost()
     {
         var sim = new Simulation(1);

@@ -88,6 +88,8 @@ public partial class Main
     private void SetupScreen(string world)
     {
         (_world, _screenPlayer) = (world, Me);
+        // everything added below goes again when the seat changes; who gets in and out is drawn by others too
+        _ = Boarders;
         var before = GetChildCount();
         _hud = new Hud(_texts);
         AddChild(_hud);
@@ -419,7 +421,7 @@ public partial class Main
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;
-            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud);
+            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud, _touchLayer);
             else _curtain.Open();
         };
         AddChild(_director);

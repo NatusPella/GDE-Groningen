@@ -15,6 +15,21 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Gesprekken sluiten aan op de spraak zelf: antwoorden komen snel, mensen praten soms door elkaar, en in films knikken, wijzen, lachen en schouderophalen ze echt.
 - De tweede versie van het radionummer Tegenwind is weggehaald (ruimte voor de nieuwe stemmen).
 
+- Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
+- Samen spelen: neem je het spel over van degene die het opende, dan loopt jouw bezigheid uit het verhaal door.
+- Samen spelen: valt de opener van het spel weg tijdens een filmpje, dan komen de andere spelers, het verkeer en je scherm weer terug.
+- Op een telefoon start het spel sneller en met minder geheugen: de wereld in vol detail reikt er minder ver (kies een hoger grafisch niveau voor meer), er wordt vooraf minder klaargezet, de laadbalk schuift tijdens het klaarzetten vaker op (maar kan nog even stilstaan), gladde randen gebruiken er alleen 2x MSAA, en het beeld staat standaard vast op 30 per seconde (Instellingen, "Zuinige modus" uit voor meer). Op de computer verandert niets. Waar de starttijd zit, staat in een klein lokaal logboek dat "Meld dit" meeneemt. Samen spelen: ieder voor het eigen toestel (#2010).
+- De midgetgolfbaan ligt nu echt in het Noorderplantsoen in plaats van in een woonstraat ernaast, en de sjoelbak van Uithuizen staat in het dorp voor een winkel in plaats van in een wei bij een sloot. Samen spelen: voor iedereen op dezelfde plek.
+- Achter de ramen van huizen en winkels staat niet meer overal een boekenkast: winkels zonder eigen vak tonen een affiche, een tafel met spullen of een laag rek, en boeken staan alleen nog in een studeerkamer of bibliotheek. Samen spelen: iedereen ziet dezelfde kamers.
+- Je hoeft alleen nog het spel te downloaden (op de computer en op de telefoon). Met één knop haalt het zelf de wereld (op de telefoon ook het geluid) van GitHub, laat vooraf zien hoeveel dat is en hoeveel ruimte je nodig hebt, gaat na een onderbreking verder waar hij was, controleert de bestanden, installeert ze en ruimt de zips op. Na een update haalt het alleen opnieuw op wat veranderd is en ruimt de oude wereld op. Zelf zips kiezen kan nog steeds. Samen spelen: alleen je eigen toestel.
+- In de fotomodus vouwt de toetsenbalk nu over twee regels als het scherm te smal is, in plaats van rechts uit beeld te lopen.
+- In een klein venster passen winkels, de kledingkast en de grote schermen (dagboek, zaken, prestaties) en het toetsenscherm weer in beeld, in plaats van rechts en onder afgesneden te worden. Samen spelen: alleen je eigen scherm.
+- De kaart van werk of een spel valt niet meer over het geld en de klok rechtsboven. Samen spelen: alleen je eigen scherm.
+- Het kaartje bij iets in de wereld (met de toets) schuift onder of naast de doelbalk en de andere kaarten in plaats van eronder te verdwijnen. Samen spelen: alleen je eigen scherm.
+- Tekstballonnen en roepen op straat worden niet meer beeldvullend als je er vlak naast staat. Samen spelen: alleen je eigen scherm.
+- Samen spelen: had je een menuscherm geopend en verliet je daarna de sessie (of kwam je erin), dan kon het spel vastlopen. Dat is opgelost.
+- Samen spelen: parkeerde je als gast je eigen auto ergens anders, dan liep het meenemen van je voortgang vast en kon die bij het verlaten van de sessie verloren gaan. Dat werkt nu.
+- Bij omvallende figuren maakt het spel niet meer bij elk beeld een nieuw plaatje aan; bij een proef gaf dat een fout. Samen spelen: alleen je eigen scherm.
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.
@@ -24,7 +39,14 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Een tekstballon valt niet meer achter de kaart of het spelbord van het carillon (of een andere kaart op het scherm): hij gaat ernaast of erboven staan. Samen spelen: alleen je eigen scherm.
 - Geen hapering meer bij het openen van het dagboek en andere lange lijsten, en bij de eerste auto van een model in de buurt; langs het spoor kost elk beeld minder tijd. Samen spelen: alleen je eigen scherm.
 - Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
-- Van de ene film naar de volgende zie je het spel niet meer tussendoor, ook niet in de opening na Nieuw spel. Samen spelen: ieder ziet zijn eigen film.
+- Samen spelen: wie niet als eerste binnenkomt, ziet de wereld weer goed; het spel liep bij hen elk beeld vast op een onderdeel van het oude scherm, en een uitlegkaart kon blijven staan.
+- Samen spelen: een melding op je telefoon komt niet steeds opnieuw in beeld.
+- Samen spelen: een trage instapper wordt niet meer opgegeven terwijl het spel nog laadt, en meedoen begint pas als je eigen wereld er staat. Lukt het niet, dan zie je dat en kun je het opnieuw proberen.
+- In een klein venster passen de vraag over wachten en "Wie ben je?" op het scherm, en staan meldingen onderin niet meer over je gezondheid en passieve stand.
+- Van de ene film naar de volgende zie je het spel niet meer tussendoor, ook niet in de opening na Nieuw spel. Samen spelen: iedereen ziet de eigen film.
+- Op een telefoon kun je alles met je vingers doen: films overslaan, een keuze of uitnodiging beantwoorden, minigames, boot, vliegtuig, ballon, treincabine, en met Terug uit de kaart, de telefoon en de menu's. Tik op een aanwijzing om te doen wat er staat. Aanwijzingen noemen nu de knoppen op het scherm in plaats van toetsen, en schakelen terug zodra je een toetsenbord of controller gebruikt. De knoppen vallen ook goed op een scherm met een inkeping. Samen spelen: per apparaat, iedereen ziet de eigen eigen aanwijzingen.
+- Telefoon: het scherm gaat niet meer uit zolang het spel open is, ook niet tijdens het laden, het toevoegen van de gegevens en films. Samen spelen: per apparaat.
+- Het spel start op het volledige scherm (ook op de telefoon, zonder status- en navigatiebalk). Wil je op de computer liever een venster, zet Volledig scherm dan uit; die keuze wordt onthouden. Samen spelen: per apparaat.
 
 ## [0.75.0] - 2026-12-30
 

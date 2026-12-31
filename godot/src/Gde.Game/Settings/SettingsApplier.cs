@@ -10,11 +10,24 @@ public static class SettingsApplier
 {
     public static void Apply(GameSettings settings, Window root)
     {
-        var fullscreen = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen;
-        if (fullscreen != settings.Fullscreen)
-            DisplayServer.WindowSetMode(settings.Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        Screen(settings);
         DisplayServer.WindowSetVsyncMode(settings.VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
         Fit(settings, root);
+    }
+
+    /// <summary>
+    /// The game starts on the whole screen; a player may choose a window, a phone has none (and leaving full screen
+    /// there brings the system bars back). Test, picture and bot runs keep the window they were given.
+    /// </summary>
+    public static void Screen(GameSettings settings)
+    {
+        var phone = OS.HasFeature("mobile");
+        if (OS.HasFeature("quest") || !phone && (MouseGrab.Automated || OS.GetCmdlineArgs().Any(a => a is "--windowed" or "-w" or "--position" or "--resolution"))) return;
+        var full = DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;
+        // on a phone always again: the system may have brought its bars back
+        if (phone) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+        else if (full == settings.Windowed)
+            DisplayServer.WindowSetMode(settings.Windowed ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
     }
 
     /// <summary>After a change of the settings or the window size: the scale and the safe area.</summary>

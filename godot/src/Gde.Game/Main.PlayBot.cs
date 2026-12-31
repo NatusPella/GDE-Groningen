@@ -76,15 +76,21 @@ public partial class Main
         _noFilms = _audit is null;
         _session.Stepped += () =>
         {
-            foreach (var e in _session.Simulation.LastEvents)
-                if (e is SideJobRefused refused && refused.Player == Me) _botEvents.Add(T(refused.Why));
-                else if (e is Refused denied && denied.Player == Me) _botEvents.Add(T(denied.Why));
-                else if (e is JobStarted begun && begun.Starter == Me) _botEvents.Add(nameof(JobStarted));
-                else if (e is JobEnded ended && ended.Members.Contains(Me)) _botEvents.Add(T(ended.Reason));
-                else if (e is JobFailed) _botEvents.Add(nameof(JobFailed));
-                else if (e is StoryNotice notice && notice.Player == Me) _botEvents.Add(T(notice.Text));
+            foreach (var e in _session.Simulation.LastEvents) BotHears(e);
         };
+        // a guest never steps: its events come over the session
+        if (args.ContainsKey("--join") && _lan is not null) _lan.Happened += BotHears;
         _chores = Chores().GetEnumerator();
+    }
+
+    private void BotHears(IEvent e)
+    {
+        if (e is SideJobRefused refused && refused.Player == Me) _botEvents.Add(T(refused.Why));
+        else if (e is Refused denied && denied.Player == Me) _botEvents.Add(T(denied.Why));
+        else if (e is JobStarted begun && begun.Starter == Me) _botEvents.Add(nameof(JobStarted));
+        else if (e is JobEnded ended && ended.Members.Contains(Me)) _botEvents.Add(T(ended.Reason));
+        else if (e is JobFailed) _botEvents.Add(nameof(JobFailed));
+        else if (e is StoryNotice notice && notice.Player == Me) _botEvents.Add(T(notice.Text));
     }
 
     private void PlayBotFrame(double delta)
@@ -99,6 +105,7 @@ public partial class Main
         try
         {
             Watch(frame);
+            QaFrame();
             var running = _botClock < _botSeconds2 && _chores!.MoveNext();
             if (!running) FinishPlayBot();
         }
@@ -255,7 +262,7 @@ public partial class Main
             var chore = part switch
             {
                 "walk" => Walks(), "drive" => Rides(), "story" => Missions(), "jobs" => Jobs(), "activities" => Games(),
-                "menus" => ScreenTour(), "fuzz" => Fuzz(), "province" => ProvinceDrive(), "rooms" => Visits(), _ => [],
+                "menus" => ScreenTour(), "fuzz" => Fuzz(), "province" => ProvinceDrive(), "rooms" => Visits(), _ => QaPart(part),
             };
             CloseScreens();
             GD.Print($"playbot {_botClock:0}: part {part}");

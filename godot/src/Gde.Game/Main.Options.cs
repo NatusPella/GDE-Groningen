@@ -278,6 +278,7 @@ public partial class Main
             {
                 _loading?.Leave();
                 _loading = null;
+                if (JoinWhenReady()) return;
             }
             Arrive(x, y);
             StartIndoors(x, y);

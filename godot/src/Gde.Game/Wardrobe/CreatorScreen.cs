@@ -82,9 +82,12 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         reset.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         mirror.AddChild(reset);
 
+        // in a small window the parts scroll, so the buttons along the bottom stay on screen
+        var parts = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(150, 0) };
+        body.AddChild(parts);
         _nav = UiTheme.Column(3);
-        _nav.CustomMinimumSize = new Vector2(150, 0);
-        body.AddChild(_nav);
+        _nav.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        parts.AddChild(_nav);
 
         var right = UiTheme.Column(8);
         right.SizeFlagsHorizontal = SizeFlags.ExpandFill;

@@ -154,6 +154,7 @@ public sealed partial class LanGame
     /// <summary>Looks for the host with this code on the local network.</summary>
     public bool Join(string code, string name)
     {
+        _again = () => Join(code, name);
         // the longer code of a session over the internet
         if (RoomCipher.Parse(code) is not null) return JoinOnline(code, name);
         if (!Prepare(code, name)) return false;
@@ -163,9 +164,20 @@ public sealed partial class LanGame
         return true;
     }
 
+    private Func<bool>? _again;
+
+    /// <summary>Whether joining ran out of time: the same attempt can be made again.</summary>
+    public bool CanRetry => Role == LanRole.Offline && _again is not null && Message?.Id == Protocol.Text(RejectReason.Timeout).Id;
+
+    public void Retry()
+    {
+        if (CanRetry) _again!();
+    }
+
     /// <summary>"192.168.1.20" or "192.168.1.20:24640". The address is used once and not kept.</summary>
     public bool JoinAddress(string address, string code, string name)
     {
+        _again = () => JoinAddress(address, code, name);
         var port = EnetLink.DefaultPort;
         var colon = address.LastIndexOf(':');
         if (colon >= 0 && !int.TryParse(address[(colon + 1)..], out port)) return Fail("multiplayer.bad_address");
@@ -463,7 +475,7 @@ public sealed partial class LanGame
         _link?.Dispose();
         (_link, _spare) = (_spare, null);
         _ownToKeep = Returned();
-        _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
+        _host = Mirror!.HandOver(client.Offer!, _registry!, Options(), client.Player);
         (_own, _joined, _left) = (null, null, null);
         _sentOwn = false;
         _visit.Reset();
@@ -473,7 +485,6 @@ public sealed partial class LanGame
         _session.Simulation.Publish(new WorldHeld(client.Player, false));
         // the group's world is not this player's own game: it gets autosaves of its own
         _session.Identity.Renew();
-        Mirror?.Restore();
         (_client, Guest, Mirror) = (null, null, null);
         _guestSignal = null;
         StopSearch();

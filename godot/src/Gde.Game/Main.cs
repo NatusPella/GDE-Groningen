@@ -55,7 +55,9 @@ public partial class Main : Node3D
             return;
         }
         MouseGrab.Install(this);
-        if (!PhoneData())
+        // before the first picture: the whole screen, and a phone that does not lock itself while it waits
+        HoldScreen();
+        if (!GameData(args))
         {
             SetProcess(false);
             SetPhysicsProcess(false);
@@ -159,7 +161,12 @@ public partial class Main : Node3D
         // the launcher gives an older version a copy of the saves of its own (ADR 0115); the playbot keeps its own
         var saves = args.TryGetValue("--playbot", out var botDirectory) ? Path.Combine(Path.GetFullPath(botDirectory), "saves")
             : System.Environment.GetEnvironmentVariable("GDE_SAVES") is { Length: > 0 } own ? own : ProjectSettings.GlobalizePath("user://saves");
-        _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.SharedData);
+        // the long part of setting up: a line in the load log and a stamp further for each piece
+        _session = new GameSession(world, GamePaths.DataSource(), saves, GamePaths.SharedData, (part, share) =>
+        {
+            LoadClock.Step(part);
+            Stamp(0.1f + 0.15f * share);
+        });
         _session.Saves.Log = reason => GD.PushError(reason);
         LoadClock.Step("session");
         GuardSystems();
@@ -183,6 +190,7 @@ public partial class Main : Node3D
         // a film needs the screen as well
         // in VR there is no flat screen: the wrist panel stands in for the HUD
         if (!_vrAsked && (_manual || args.ContainsKey("--hud") || args.ContainsKey("--film") || _trailer is not null)) SetupScreen(world);
+        LoadClock.Step("screens");
         SetupVr();
         Stamp(0.5f);
         // the other half of the stamps fills while the world streams in
@@ -289,7 +297,7 @@ public partial class Main : Node3D
         PushGrass();
         WakeWater();
         _streamer.Ahead = _director?.Coming;
-        _streamer.Home = _director?.Home;
+        _streamer.Home = Device.Phone ? null : _director?.Home;
         _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Update(focusX, focusY, !_ready);
         _ground!.Update(focusX, focusY, !_ready);
@@ -333,6 +341,7 @@ public partial class Main : Node3D
         FrameProbe.EndFrame(GetViewport().GetViewportRid());
         _elapsed += delta;
         _stats?.Sample();
+        if (Device.Phone) LoadClock.Play(delta, GetViewport(), $"{_atmosphere.Quality}, {_streamer.LoadedTiles} tiles");
         // the settings of the player turn vsync on again; with a sleeping screen that holds a test run at 4 to 8 fps
         if (TestRun && !_benchVsync && DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled)
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
@@ -377,7 +386,11 @@ public partial class Main : Node3D
             if (!Guest) SaveNow();
         }
         // minimising takes the focus away; the window mode has changed a moment later
-        else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn) Callable.From(CapFrames).CallDeferred();
+        else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn)
+        {
+            Callable.From(CapFrames).CallDeferred();
+            if (what == NotificationApplicationFocusIn) HoldScreen();
+        }
     }
 
     private bool _saver;

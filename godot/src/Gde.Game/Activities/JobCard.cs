@@ -45,7 +45,8 @@ public sealed partial class JobCard : PanelContainer
     /// <summary>Starts under what the HUD shows in the same corner (wanted, money, clock).</summary>
     public void Below(float taken, Rect2 goal = default)
     {
-        var top = Top + (taken > 0 ? taken + HudStyle.Gap : 0);
+        // taken is where that corner ends on screen, which is lower than its height when the HUD stands in from the edge
+        var top = taken > 0 ? Math.Max(Top, taken + HudStyle.Gap) : Top;
         // with large text or a small window the goal bar reaches into this corner: then the card starts under it
         if (goal.HasArea() && goal.End.X + HudStyle.Gap > GetGlobalRect().Position.X) top = Math.Max(top, goal.End.Y + HudStyle.Gap);
         foreach (var node in GetTree().GetNodesInGroup(Gde.Game.Touch.TouchControls.TopButtons))
@@ -184,7 +185,7 @@ public sealed partial class JobCard : PanelContainer
         private VBoxContainer? _corner;
 
         public float Corner(Node from) => Find(from) && _corner is { } box && GodotObject.IsInstanceValid(box) && box.GetCombinedMinimumSize().Y > 0
-            ? box.GetCombinedMinimumSize().Y : 0;
+            ? box.GetGlobalRect().Position.Y + box.GetCombinedMinimumSize().Y : 0;
 
         public Rect2 Goal(Node from) => Find(from) && _bar is { } bar && GodotObject.IsInstanceValid(bar) && bar.IsVisibleInTree() ? bar.GetGlobalRect() : default;
 

@@ -7,6 +7,8 @@ namespace Gde.Game.Controls;
 /// <summary>Rebinding; the handling options are rows of the settings page. The menu adds it, and removes it on Closed.</summary>
 public partial class RebindScreen : PanelContainer
 {
+    private const int Edge = 60;
+
     private readonly GameInput _input;
     private readonly Texts _texts;
     private readonly List<(string Action, InputDevice Device, Button Button)> _cells = [];
@@ -43,12 +45,28 @@ public partial class RebindScreen : PanelContainer
     public override void _Ready()
     {
         if (Embedded) UiTheme.Panel(this, UiTheme.Nothing);
-        else SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 60);
+        else
+        {
+            var view = GetViewport();
+            view.SizeChanged += Fit;
+            TreeExiting += () => view.SizeChanged -= Fit;
+            Fit();
+        }
         _column = UiTheme.Column(15);
         AddChild(_column);
         // a screen that goes away stops waiting for a key
         TreeExiting += () => { if (_input.Capturing) _input._Input(new InputEventKey { Pressed = true, PhysicalKeycode = Godot.Key.Escape }); };
         Fill("first");
+    }
+
+    // over the screen it stands in from the edge; a small window shrinks it as a whole, so the list keeps its room
+    private void Fit()
+    {
+        var view = GetViewportRect().Size;
+        var (scale, left, width, height) = Gde.Ui.ScreenLayout.Stage(view.X, view.Y, 1600, 900);
+        Scale = new Vector2((float)scale, (float)scale);
+        Position = new Vector2((float)(left + Edge * scale), (float)(Edge * scale));
+        Size = new Vector2((float)width - 2 * Edge, (float)height - 2 * Edge);
     }
 
     // one kind of actions at a time

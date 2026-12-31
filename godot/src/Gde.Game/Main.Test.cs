@@ -83,7 +83,7 @@ public partial class Main
         // --demo-after=seconds: throttle only from then on, so a press can first get into a car
         if (args.TryGetValue("--demo-after", out var later)) _demoAfter = double.Parse(later, CultureInfo.InvariantCulture);
         _noFilms = args.ContainsKey("--no-films");
-        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality" or "--load-report");
+        _title = args.ContainsKey("--title") || args.Keys.All(k => k is "--data" or "--world" or "--quality" or "--load-report" or "--phone");
         _loadReport = args.ContainsKey("--load-report");
         if (args.TryGetValue("--shot-at", out var times))
             _shotAt = [.. times.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture))];
@@ -415,6 +415,16 @@ public partial class Main
         _session.Simulation.Publish(new Gde.Traffic.TrafficCarTaken(Me, where, heading + Math.PI / 2, variant));
     }
 
+    private void Finger(string kind, float[] at)
+    {
+        var from = new Vector2(at[0], at[1]);
+        var to = kind == "drag" ? from + new Vector2(at[2], at[3]) : from;
+        var seconds = kind == "tap" ? 0.1f : at[^1];
+        Input.ParseInputEvent(new InputEventScreenTouch { Index = 7, Position = from, Pressed = true });
+        if (to != from) GetTree().CreateTimer(0.05).Timeout += () => Input.ParseInputEvent(new InputEventScreenDrag { Index = 7, Position = to, Relative = to - from });
+        GetTree().CreateTimer(seconds).Timeout += () => Input.ParseInputEvent(new InputEventScreenTouch { Index = 7, Position = to, Pressed = false });
+    }
+
     private void OpenScreen(string screen)
     {
         var parts = screen.Split(':', 2);
@@ -431,6 +441,9 @@ public partial class Main
             case "story":
                 foreach (var step in _session.StoryContent.Steps) _session.Story.MarkDone(Me, step.Id);
                 return;
+            // --open=tap:x/y@5 puts a finger on that pixel of the window, hold:x/y/seconds keeps it there,
+            // drag:x/y/dx/dy/seconds moves it that far first: the way a phone is played
+            case "tap" or "hold" or "drag": Finger(parts[0], [.. name.Split('/').Select(v => float.Parse(v, CultureInfo.InvariantCulture))]); return;
             // --open=carjack@15: as if a car of the traffic with passengers is taken from its driver, right ahead
             case "carjack": StageCarjack(); return;
             // --open=inside:winkel@5 walks into the nearest building of that kind (inside:list prints them), inside:hall/forum into a hall

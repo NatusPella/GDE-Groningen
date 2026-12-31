@@ -36,6 +36,8 @@ public static class Protocol
     public const double LagAfter = 0.6;
     public const double LostAfter = 5;
     public const double HelloTimeout = 30;
+    /// <summary>The most one update counts towards <see cref="HelloTimeout"/> on the side that joins.</summary>
+    public const double SlowestStep = 0.5;
     public const double ResumeWindow = 120;
     public const double TakeoverAfter = 12;
     public const double HandoverTimeout = 15;

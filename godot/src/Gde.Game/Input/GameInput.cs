@@ -33,6 +33,45 @@ public partial class GameInput : Node
     public Glyphs Glyphs { get; }
     public InputDevice Device => _tracker.Current;
 
+    /// <summary>"Aanraakbediening": Aan keeps the buttons and their words whatever is used, Uit never shows them.</summary>
+    public Gde.Settings.TouchMode TouchChoice
+    {
+        get => _touchChoice;
+        set
+        {
+            if (value == _touchChoice) return;
+            _touchChoice = value;
+            Changed?.Invoke();
+        }
+    }
+
+    private Gde.Settings.TouchMode _touchChoice;
+    // the last thing used was a finger; a phone starts that way
+    private bool _finger = OS.HasFeature("mobile");
+
+    /// <summary>A desktop run that plays fingers with the mouse (--touch): the mouse then does not take over.</summary>
+    public bool Pretend
+    {
+        get => _pretend;
+        set
+        {
+            _pretend = value;
+            if (value) Finger(true);
+        }
+    }
+
+    private bool _pretend;
+
+    public bool Touching => TouchChoice != Gde.Settings.TouchMode.Off && (_finger || TouchChoice == Gde.Settings.TouchMode.On);
+
+    private void Finger(bool used)
+    {
+        if (used == _finger) return;
+        var was = Touching;
+        _finger = used;
+        if (was != Touching) Changed?.Invoke();
+    }
+
     /// <summary>The setting "Beweging beperken": no vibration either.</summary>
     public bool ReduceMotion { get; set; }
 
@@ -65,7 +104,7 @@ public partial class GameInput : Node
         Glyphs = new Glyphs(Profile.Bindings,
             () => Profile.Options.Hints switch { HintSource.Keys => InputDevice.Keyboard, HintSource.Pad => InputDevice.Pad, _ => Device },
             CurrentLayout)
-        { LocalLetter = LocalLetter };
+        { LocalLetter = LocalLetter, Touching = () => Touching };
         ProcessMode = ProcessModeEnum.Always;
     }
 
@@ -119,7 +158,7 @@ public partial class GameInput : Node
 
     /// <summary>The word on a key cap: what the pad shows for the action while a pad is in use, else <paramref name="keys"/>.</summary>
     public static string Cap(string action, string keys, Func<string, string> words) =>
-        Shared is { } input && input.Glyphs.Device == InputDevice.Pad && input.Glyphs.Of(action) is { } glyph ? Controls.Glyphs.Word(glyph, words) : keys;
+        Shared is { } input && (input.Touching || input.Glyphs.Device == InputDevice.Pad) && input.Glyphs.Of(action) is { } glyph ? Controls.Glyphs.Word(glyph, words) : keys;
 
     public bool Held(string action)
     {
@@ -270,6 +309,15 @@ public partial class GameInput : Node
 
     private void Track(InputEvent happened)
     {
+        if (happened is InputEventScreenTouch or InputEventScreenDrag)
+        {
+            Finger(true);
+            return;
+        }
+        // what the engine makes out of a finger, and the back button of a phone, say nothing about what is in the hand
+        if (happened is InputEventMouse or InputEventKey && happened.Device == InputEvent.DeviceIdEmulation || Pretend && happened is InputEventMouse) return;
+        if (happened is InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true } or InputEventJoypadButton { Pressed: true }
+            || happened is InputEventJoypadMotion { AxisValue: > 0.45f or < -0.45f }) Finger(false);
         var switched = false;
         switch (happened)
         {

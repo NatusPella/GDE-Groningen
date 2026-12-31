@@ -52,8 +52,45 @@ float room_box(vec3 o, vec3 id, vec3 from, vec3 to, out vec3 n) {
     return t > 0.0 && t < min(min(far.x, far.y), far.z) ? t : 1e9;
 }
 
+// The shop without a trade of its own: plain wall with a poster, a low table with goods or a short rack, per bay of
+// 1.4 m. Never shelves from wall to wall: from the street those read as a bookcase (#1973).
+vec3 room_display(vec2 c, float seed, float detail) {
+    float bay = floor(c.x / 1.4);
+    float x = fract(c.x / 1.4);
+    float kind = room_hash(bay + seed, 24.0);
+    float tone = room_hash(bay + seed, 25.0);
+    vec3 wall = ROOM_WALLS[int(room_hash(seed, 26.0) * 7.99)];
+    vec3 cloth = ROOM_FABRIC[int(tone * 7.99)] + 0.12;
+    vec3 col = wall;
+    if (kind < 0.35) {
+        // one large poster
+        if (abs(x - 0.5) < 0.24 && abs(c.y - 1.45) < 0.45) {
+            col = abs(x - 0.5) > 0.21 || abs(c.y - 1.45) > 0.4 ? vec3(0.2, 0.17, 0.14) : c.y < 1.3 + 0.3 * tone ? cloth : vec3(0.88, 0.85, 0.76);
+        }
+    } else if (kind < 0.7) {
+        // a table with a few large things on it
+        float item = floor(x * 3.0);
+        float h = room_hash(item + bay * 7.0 + seed, 27.0);
+        if (c.y < 0.8) {
+            col = c.y > 0.72 ? vec3(0.62, 0.46, 0.28) : abs(x - 0.5) < 0.42 ? vec3(0.34, 0.24, 0.15) : wall;
+        } else if (c.y < 0.95 + 0.4 * h && abs(fract(x * 3.0) - 0.5) < 0.18 + 0.14 * h) {
+            col = ROOM_FABRIC[int(h * 7.99)] + 0.18;
+        }
+    } else if (abs(x - 0.5) < 0.4 && c.y < 1.75) {
+        // a short rack: two boards with room between the goods
+        float row = floor(c.y / 0.62);
+        float fy = fract(c.y / 0.62);
+        float h = room_hash(floor(x * 2.5) + row * 13.0 + bay * 5.0 + seed, 28.0);
+        col = fy < 0.07 ? vec3(0.78, 0.75, 0.68) : h > 0.25 && fy < 0.3 + 0.4 * h && abs(fract(x * 2.5) - 0.5) < 0.3 ? mix(cloth, vec3(0.85, 0.78, 0.6), h) : wall * 0.9;
+    }
+    return mix(mix(wall, cloth, 0.15), col, detail);
+}
+
 // rows of goods on shelves; c in metres along the wall and above the floor
 vec3 room_goods(vec2 c, float seed, float detail, int style) {
+    if (style == 0) {
+        return room_display(c, seed, detail);
+    }
     if (style == STYLE_CLOTHES) {
         // garments on two rails
         float hanger = floor(c.x / 0.16);
@@ -180,8 +217,8 @@ vec3 room_view(vec3 ray, vec2 at, vec2 size, float seed, int kind, RoomFront fro
                 col = p.y > 1.55 ? (fract((p.x - cx) / 0.52) < 0.06 ? wood * 0.5 : mix(wood, vec3(0.86, 0.86, 0.82), step(0.5, h2)))
                     : fract(p.x / 0.15) < 0.08 || fract(p.y / 0.15) < 0.08 ? vec3(0.62) : vec3(0.87, 0.89, 0.86);
             }
-            // a shelf with books and vases high up, seen from the street below
-            if (plan != 1 && p.y > 1.98 && p.y < 2.34 && abs(p.x - cx) < 1.0) {
+            // a shelf with books and vases high up in a study, seen from the street below
+            if (plan == 3 && p.y > 1.98 && p.y < 2.34 && abs(p.x - cx) < 1.0) {
                 float thing = room_hash(floor(p.x / 0.11) + seed, 16.0);
                 if (p.y < 2.02) {
                     col = wood * 0.7;
@@ -232,7 +269,7 @@ vec3 room_view(vec3 ray, vec2 at, vec2 size, float seed, int kind, RoomFront fro
         }
         if (kind == ROOM_SHOP && p.y < 2.1) {
             col = room_goods(vec2(p.z, p.y), seed + 17.0, detail, front.style) * 0.9;
-        } else if (kind == ROOM_HOME && abs(p.z - depth * 0.6) < 0.45 && p.y < 2.0 && (d.x > 0.0) == (h2 > 0.5)) {
+        } else if (kind == ROOM_HOME && plan == 3 && abs(p.z - depth * 0.6) < 0.45 && p.y < 2.0 && (d.x > 0.0) == (h2 > 0.5)) {
             // bookcase
             float book = room_hash(floor(p.z / 0.07) + floor(p.y / 0.4) * 41.0 + seed, 11.0);
             col = fract(p.y / 0.4) < 0.1 || fract(p.y / 0.4) > 0.45 + 0.45 * book ? wood * 0.7 : mix(vec3(0.3), ROOM_FABRIC[int(book * 7.99)], detail);

@@ -63,7 +63,7 @@ public partial class CityView : Node3D
         AddChild(_arrest);
     }
 
-    private static Label3D Bubble() => new()
+    private static Label3D Bubble() => new WorldMarker(0.005f)
     {
         Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.005f, FontSize = 52, OutlineSize = 22, Font = UiTheme.BodyBold,
         Modulate = UiTheme.Ink, OutlineModulate = UiTheme.Paper, AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 520,

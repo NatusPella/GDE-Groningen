@@ -75,13 +75,34 @@ public partial class Main
         if (!host && !args.ContainsKey("--join")) return;
         var name = args.GetValueOrDefault("--name") ?? "";
         var code = args.GetValueOrDefault("--join") ?? "";
-        var ok = host ? args.ContainsKey("--online") ? _lan!.HostOnline(name) : _lan!.Host(name)
-            : args.TryGetValue("--address", out var address) ? _lan!.JoinAddress(address, code, name)
-            : _lan!.Join(code, name);
+        if (!host)
+        {
+            // joining waits for the own world: the other side does not wait for a game that stands still while loading
+            var address = args.GetValueOrDefault("--address");
+            _joinWhenReady = () =>
+            {
+                if (!(address is null ? _lan!.Join(code, name) : _lan!.JoinAddress(address, code, name)))
+                    Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
+            };
+            return;
+        }
+        var ok = args.ContainsKey("--online") ? _lan!.HostOnline(name) : _lan!.Host(name);
         // the waiting room, as with the switch on the screen
-        if (ok && host && args.ContainsKey("--lobby")) _lan.Gather();
+        if (ok && args.ContainsKey("--lobby")) _lan.Gather();
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");
         _hud?.Say("multiplayer.visible");
+    }
+
+    private Action? _joinWhenReady;
+
+    // the world of this game stands: now the game of the command line is joined
+    private bool JoinWhenReady()
+    {
+        if (_joinWhenReady is not { } join) return false;
+        _joinWhenReady = null;
+        join();
+        _hud?.Say("multiplayer.visible");
+        return true;
     }
 
     // null until it is clear whether there is anything to do; then the seconds spent looking at the public list
@@ -94,7 +115,7 @@ public partial class Main
     /// </summary>
     private void BootSession(double delta)
     {
-        if (_joinTried || _hud is null) return;
+        if (_joinTried || _hud is null || !_ready || _loading is not null) return;
         if (_joinLook is null)
         {
             if (!_hud.Settings.JoinAtStart || !_lan!.Agreed || _lan.Role != LanRole.Offline) { _joinTried = true; return; }
@@ -150,6 +171,8 @@ public partial class Main
             _lanMessage = message;
             _hud?.Say(message.Id);
             Godot.GD.Print($"multiplayer: {message.Id}");
+            // not silently on in the own game: the page that says why, with the button to try again
+            if (_lan.CanRetry) _hud?.OpenMenu("samen");
         }
         if (_publishAs is { } session && _lan.Role == LanRole.Hosting && _lan.OverInternet && _lan.MakePublic(session)) _publishAs = null;
         if (_lan.RoomCode.Length == 0 || _lan.RoomCode == _roomShown || _lan.Role != LanRole.Hosting) return;
@@ -249,9 +272,25 @@ public partial class Main
     private void RebindScreenToMe()
     {
         if (_hud is null || Me == _screenPlayer) return;
+        // a film or a talk ends with the screen it plays on: it puts back the others, the traffic and the layers
+        _director?.Reset();
+        _dialogue?.Reset();
         foreach (var node in _screenNodes)
-            if (GodotObject.IsInstanceValid(node)) node.QueueFree();
+            if (GodotObject.IsInstanceValid(node))
+            {
+                // they still have their turn in this frame: a card put up now would outlive the view that takes it away
+                node.ProcessMode = ProcessModeEnum.Disabled;
+                node.QueueFree();
+            }
         _screenNodes.Clear();
+        // built on first use and standing in a zone of the screen that just went, or guarded against building twice
+        _arrestMeter?.GetParent().QueueFree();
+        (_arrestMeter, _prompts, _stuckPage) = (null, null, null);
+        // an open page went with the screen
+        (_sheet, _sheetPages) = (null, null);
+        // made for the player it was first built for
+        _sponsorSigns?.QueueFree();
+        _sponsorSigns = null;
         // its readout stands in a zone of the screen that just went: a new one, or every frame of a guest fails
         _cockpit.QueueFree();
         AddChild(_cockpit = new Driving.CockpitView());
