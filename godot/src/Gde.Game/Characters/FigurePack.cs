@@ -450,6 +450,11 @@ public sealed class FigurePack
             {
                 var kind = (int)colors[v * 4 + 3];
                 if (stubble && kind == Skin && colors[v * 4 + 1] > 0.5f) colors[v * 4] *= 0.7f;
+                // under a cap the hair is pressed inside the skull: the bare back of the head with a fringe below it looked
+                // from behind like a face with a black beard, so the back of the head takes the colour of the hair
+                if (cap is not null && !shaved && kind == Skin && frame != default
+                    && head.Positions[v * 3] < frame.X - 0.045f && head.Positions[v * 3 + 1] > frame.Y - 0.035f)
+                    (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2], colors[v * 4 + 3]) = (1, 1, 1, Hair);
                 if (eyes is not { } iris || kind != Colour) continue;
                 // the iris of the face and its lighter lower half
                 var light = colors[v * 4] == CharacterRig.IrisRed * CharacterRig.IrisGlow ? CharacterRig.IrisGlow : 1;
@@ -660,42 +665,30 @@ public sealed class FigurePack
         /// </summary>
         public void Shoulders(IReadOnlyList<string> sources, string? under = null)
         {
-            // the widest trunk of all layers is the one that is seen
-            float wide = 0, high = 0, middle = 0, neck = 0, neckHigh = 0;
-            foreach (var source in sources)
-            {
-                if (Chunk(source) is not { } chunk) continue;
-                var chest = Enumerable.Range(chunk.FirstVertex, chunk.Vertices).Where(v => Heaviest(v) == Chest).Select(At).ToList();
-                if (chest.Count < 8) continue;
-                var centre = (chest.Min(p => p.Z) + chest.Max(p => p.Z)) / 2;
-                var widest = chest.MaxBy(p => MathF.Abs(p.Z - centre));
-                var half = MathF.Abs(widest.Z - centre);
-                // both sides are as wide: the upper of the two
-                widest = chest.Where(p => MathF.Abs(p.Z - centre) > half - 0.002f).MaxBy(p => p.Y);
-                if (half <= wide) continue;
-                var above = chest.Where(p => p.Y > widest.Y + 0.02f && p.Y < widest.Y + 0.06f).ToList();
-                if (above.Count == 0) continue;
-                var next = above.Min(p => p.Y);
-                (wide, high, middle, neckHigh) = (half, widest.Y, centre, next);
-                neck = above.Where(p => p.Y < next + 0.005f).Max(p => MathF.Abs(p.Z - centre));
-            }
-            var end = wide + Cap;
-            // the bake runs the trunk of every top up round the neck as a high closed collar: it is summer
-            if (wide > 0)
-                foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source)))
-                    for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
-                        if (Heaviest(v) is Chest or Chest + 1 && _positions[v * 3 + 1] > neckHigh + Collar) _positions[v * 3 + 1] = neckHigh + Collar;
-            if (wide == 0 || end - neck < 0.02f) return;
+            // the widest chest of all layers is the one that is seen; the heights are those of the two rigs
+            float left = float.MaxValue, right = float.MinValue;
+            foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source)))
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                    if (Heaviest(v) == Chest && _positions[v * 3 + 1] > ShoulderHigh - 0.06f)
+                        (left, right) = (MathF.Min(left, _positions[v * 3 + 2]), MathF.Max(right, _positions[v * 3 + 2]));
+            if (left >= right) return;
+            var middle = (left + right) / 2;
+            var end = (right - left) / 2 + Cap;
+            var neck = end * 0.55f;
+            // the bake runs the trunk of a top up round the neck as a high closed collar: it is summer
+            foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source)))
+                for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+                    if (Heaviest(v) is Chest or Chest + 1 && (int)_colors[v * 4 + 3] != Skin && _positions[v * 3 + 1] > Neckline) _positions[v * 3 + 1] = Neckline;
             foreach (var chunk in _chunks.Where(c => sources.Contains(c.Source) || c.Source == under))
                 for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
                 {
                     if (Heaviest(v) is not (ArmL or ArmR)) continue;
                     var at = At(v);
                     // the elbow is further down
-                    if (at.Y < high - 0.07f) continue;
+                    if (at.Y < ShoulderHigh - 0.07f) continue;
                     var side = MathF.Sign(at.Z - middle);
                     var out_ = MathF.Min(MathF.Abs(at.Z - middle), end);
-                    var roof = out_ <= neck ? neckHigh : neckHigh + (out_ - neck) / (end - neck) * (high - neckHigh);
+                    var roof = out_ <= neck ? NeckHigh : NeckHigh + (out_ - neck) / (end - neck) * (ShoulderHigh - NeckHigh);
                     _positions[v * 3 + 1] = MathF.Min(at.Y, roof - 0.003f);
                     _positions[v * 3 + 2] = middle + side * out_;
                 }
@@ -807,7 +800,7 @@ public sealed class FigurePack
 
         // the bones of the two rigs that carry the chest and the upper arms
         private const int Chest = 5, ArmL = 9, ArmR = 13;
-        private const float Cap = 0.012f, Collar = 0.02f;
+        private const float Cap = 0.012f, ShoulderHigh = 1.405f, NeckHigh = 1.448f, Neckline = 1.482f;
 
         private static float Flat(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Z * v.Z);
 

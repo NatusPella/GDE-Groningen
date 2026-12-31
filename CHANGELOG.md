@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Op de klimtoren klimt je eigen personage in plaats van een blokpop, en onder een pet zie je van achteren haar in plaats van een kale achterkant. Samen spelen: per speler, ieder ziet de eigen klim.
 - Poppen: de mouwen zitten weer aan de romp, zonder punten boven de schouder. Samen spelen: iedereen ziet dezelfde figuren, er gaat niets extra over de lijn.
 - Rugzak- en tasbanden liggen over de kleding in plaats van erdoorheen, de rugzak zit tegen de rug en onder een schort zit nu een T-shirt. Samen spelen: idem.
 - Het is zomer: op straat geen jassen, sjaals of laarzen meer, lagere halslijnen, en Tammo en Tessa beginnen in een T-shirt (Tessa op gympen). Een bestaande opslag houdt de eigen kleren. Samen spelen: ieder ziet de anderen in wat zij zelf dragen.

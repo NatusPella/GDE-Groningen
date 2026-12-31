@@ -94,7 +94,7 @@ public static class StreetOutfits
             "wielershirt.rood wielershort.zwart hardloopschoen.oranje fietshelm.rood sportbril.zwart",
             "technisch_shirt.zwart bikeshort.antraciet hardloopschoen.oranje sportsokken.wit heupgordel.zwart polsbandje.geel",
             "voetbalshirt_streep.groen voetbalbroekje.zwart voetbalsokken.groen noppen_semi.zwart scheenbeschermers.wit",
-            "trainingsjack.marine trainingsbroek.marine retro_sneakers.wit sporttas.zwart",
+            "technisch_shirt.blauw trainingsbroek.marine retro_sneakers.wit sporttas.zwart",
         ],
         [ // evening
             "overhemd.wit jeans.diepzwart loafers.schoenzwart",
@@ -201,7 +201,7 @@ public static class StreetOutfits
             "wielershirt.blauw wielerbroek.zwart hardloopschoen.mint fietshelm.geel fietshandschoen.blauw bidon.wit",
             "sportbh_racerback.zwart sportlegging.zwart hardloopschoen.blauw heupgordel.oranje polsbandje.groen",
             "voetbalshirt_hoepels.blauw voetbalbroekje.zwart voetbalsokken.blauw noppen_pro.wit scheenbeschermers.zwart",
-            "trainingsjack.felrood legging_hoog.zwart retro_sneakers.wit yogamat.mint",
+            "technisch_shirt.mint legging_hoog.zwart retro_sneakers.wit yogamat.mint",
         ],
         [ // evening
             "crop_cami.zwart rok.zwart pumps_h4.schoenzwart schoudertas.zwart",
