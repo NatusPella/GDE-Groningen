@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Gde.Baker;
 using Gde.World;
 
@@ -99,7 +100,7 @@ if (args is ["models", ..])
 {
     var flags = args.Skip(1).Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
     var frozen = flags.GetValueOrDefault("--landmarks")
-        ?? Path.Combine(FindGame() ?? throw new InvalidOperationException("game directory not found"), "..", "godot", "data-src", "landmarks", "landmarks.bin");
+        ?? DataSrc.Landmarks(FindGame() ?? throw new InvalidOperationException("game directory not found"), "landmarks.bin");
     return Gde.Baker.Models.ModelCheck.Run(frozen, flags.GetValueOrDefault("--only"), flags.ContainsKey("--list"));
 }
 
@@ -164,8 +165,10 @@ heroes.AddPlatformSets(perrons);
 // where the canopies stand, for the departure boards the game hangs under them (PlatformBoards.cs, #1740)
 File.WriteAllText(Path.Combine(output, "platforms.json"), JsonSerializer.Serialize(PlatformSets.On(perrons.Select(r => (r.Id, r.Line)))
     .Select(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2), Math.Round(p.Z, 2), Math.Round(p.Angle, 3) })));
+// the two large exports of the whole map read the world and nothing of each other: side by side
+var detailsTask = Task.Run(() => LoadDetails(game, jsWorld, output));
 var scenery = LoadScenery(options.GetValueOrDefault("--scenery"), game, jsWorld, input, output);
-var details = LoadDetails(game, jsWorld, output);
+var details = detailsTask.GetAwaiter().GetResult();
 // the parking bays along the street, in world metres: the kerb is flush there
 var streetParking = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
     : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
@@ -178,7 +181,7 @@ if (matrixFile is not null && File.Exists(matrixFile))
     matrixPortals.AddRange(msi.RootElement.GetProperty("portalen").EnumerateArray().Select(p => (p.GetProperty("x").GetDouble(), p.GetProperty("y").GetDouble())));
 }
 // where the land goes on beyond the province and the built world does not
-var worldEdge = Gde.Places.WorldEdge.Parse(File.ReadAllText(Path.Combine(input, "index.json")));
+var worldBorder = Gde.Places.BorderLines.Parse(File.ReadAllText(Path.Combine(input, "index.json"))).Border;
 var horizon = new ConcurrentDictionary<(int, int), (BakedMesh Land, BakedMesh Water)>();
 
 long treesInBuildings = 0, treesOverCuttings = 0;
@@ -206,7 +209,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldEdge,
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldBorder,
         StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
             .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };
     baker.Bake(tables);
@@ -351,7 +354,7 @@ static Heroes LoadLandmarks(string? file, string? game, string output)
 {
     var counts = Path.GetFullPath(Path.Combine(output, "heroes.counts.json"));
     File.Delete(counts);
-    file ??= game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "godot", "data-src", "landmarks", "landmarks.bin"));
+    file ??= game is null ? null : Path.GetFullPath(DataSrc.Landmarks(game, "landmarks.bin"));
     if (file is null || !File.Exists(file)) throw new InvalidOperationException("no landmark models (godot/data-src/landmarks; or pass --landmarks=)");
     if (File.Exists(file + ".counts.json")) File.Copy(file + ".counts.json", counts);
     return Heroes.Load(file);
@@ -368,8 +371,13 @@ static Scenery LoadScenery(string? file, string? game, string input, string worl
     Directory.CreateDirectory(output);
     try
     {
+        // the signs into a file of their own and after the street furniture into the one file: both at once
+        var signs = Task.Run(() => SignExport.Write(export + ".signs", input, world, game));
         StreetExport.Write(export, input, world, game);
-        SignExport.Write(export, input, world, game);
+        signs.GetAwaiter().GetResult();
+        var both = JsonNode.Parse(File.ReadAllBytes(export))!.AsObject();
+        foreach (var (name, value) in JsonNode.Parse(File.ReadAllBytes(export + ".signs"))!.AsObject()) both[name] = value?.DeepClone();
+        File.WriteAllText(export, both.ToJsonString());
         SceneryExport.Complete(export, world, game);
         return Scenery.Load(export);
     }
@@ -377,6 +385,7 @@ static Scenery LoadScenery(string? file, string? game, string input, string worl
     {
         File.Delete(export);
         File.Delete(export + ".street");
+        File.Delete(export + ".signs");
     }
 }
 
