@@ -12,7 +12,7 @@ internal static class TuningKit
     public static MeshData Geometry(VehicleSpec spec, TuningParts parts)
     {
         var b = new MeshBuilder(false);
-        var body = new BodyShape(Models.Geometry(spec, VehicleLod.Near));
+        var body = Models.Body(spec);
         if (spec.TwoWheeled) TwoWheels(b, body, spec, parts);
         else FourWheels(b, body, spec, parts);
         return b.Data;

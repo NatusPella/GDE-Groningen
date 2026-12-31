@@ -427,6 +427,10 @@ public partial class Main
             case "quit": Quit(); return;
             case "state": PrintState(name); return;
             case "title": ToTitle(); return;
+            // --open=story:all@3 marks every step of the story done, for a journal as full as it gets
+            case "story":
+                foreach (var step in _session.StoryContent.Steps) _session.Story.MarkDone(Me, step.Id);
+                return;
             // --open=carjack@15: as if a car of the traffic with passengers is taken from its driver, right ahead
             case "carjack": StageCarjack(); return;
             // --open=inside:winkel@5 walks into the nearest building of that kind (inside:list prints them), inside:hall/forum into a hall
@@ -488,6 +492,9 @@ public partial class Main
                 _hud.OpenMenu(tab, path.Length > 1 ? path[1] : null);
                 break;
             case "sheet":
+                // sheet:journal/1 opens the journal on that tab
+                if (name.StartsWith("journal/", StringComparison.Ordinal))
+                    (_journalTab, name) = (int.Parse(name["journal/".Length..], CultureInfo.InvariantCulture), "journal");
                 Open(name switch
                 {
                     "closet" => _closetPages, "barber" => _barberPages, "clothes" => _clothesPages, "business" => _businessPages,

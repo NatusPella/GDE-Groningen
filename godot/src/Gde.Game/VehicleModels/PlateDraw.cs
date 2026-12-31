@@ -29,7 +29,9 @@ internal sealed class PlateDraw
 
     private static readonly HashSet<string> Without = ["klusbus", "klusbus-ladders", "pakezel", "bezorgbus", "wendbus", "poen", "quad", "fjordfrituur", "ambulance", "trekkerlimo"];
 
-    private readonly Dictionary<string, (float Front, float Back, float Low, float High)> _places = [];
+    // of every car, found when its near mesh is built behind the loading screen: building the geometry of a model
+    // again at its first plate held up the frame for up to 45 ms
+    private static readonly Dictionary<string, (float Front, float Back, float Low, float High)> Places = [];
     private readonly MultiMesh _mesh;
     // the invented plates in the first half of the atlas, those of the players' own cars in the second
     private readonly SubViewport _atlas;
@@ -77,7 +79,11 @@ internal sealed class PlateDraw
     {
         // the room is fixed: a full street shows the plates of the nearest few dozen, which is what can be read anyway
         if (Count == _mesh.InstanceCount) return;
-        if (!_places.TryGetValue(spec.Id, out var place)) _places[spec.Id] = place = Place(spec);
+        if (!Places.TryGetValue(spec.Id, out var place))
+        {
+            Remember(spec, Models.Geometry(spec, VehicleLod.Near));
+            place = Places[spec.Id];
+        }
         _mesh.SetInstanceTransform(Count, pose);
         _mesh.SetInstanceCustomData(Count, new Color((own is { Length: > 0 } ? CellOf(own) : PlateText.IndexOf(id)) + place.High * 0.1f, place.Front, place.Back, place.Low));
         Count++;
@@ -95,12 +101,11 @@ internal sealed class PlateDraw
     }
 
     // over the blank plate the model already has; a model without one gets ours against its bumper
-    private static (float Front, float Back, float Low, float High) Place(VehicleSpec spec)
+    public static void Remember(VehicleSpec spec, MeshData data)
     {
         const float low = 0.42f;
         float half = (float)spec.Length / 2, seenFront = 0, seenBack = 0;
         Span<(float Bottom, float Top, float Out)> plate = [(9, 0, 0), (9, 0, 0)];
-        var data = Models.Geometry(spec, VehicleLod.Near);
         for (var i = 0; i < data.Vertices.Count; i++)
         {
             var v = data.Vertices[i];
@@ -113,7 +118,7 @@ internal sealed class PlateDraw
         (float Out, float Height) At((float Bottom, float Top, float Out) end, float seen) =>
             end.Out > 0 ? (end.Out + 0.008f, (end.Bottom + end.Top) / 2) : ((seen > 0 ? seen : half) + 0.012f, low);
         var (front, back) = (At(plate[0], seenFront), At(plate[1], seenBack));
-        return (front.Out, back.Out, front.Height, back.Height);
+        Places[spec.Id] = (front.Out, back.Out, front.Height, back.Height);
     }
 
     private static bool Yellow(Color c) => c.R > 0.6f && c.G > 0.55f * c.R && c.G < 0.9f * c.R && c.B < 0.35f * c.G;

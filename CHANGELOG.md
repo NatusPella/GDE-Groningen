@@ -16,6 +16,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Je kunt de kerk bij de start weer in lopen.
 - Winkels, huizen en andere panden waarvan de voordeur onder het pand ernaast zat, hebben nu waar het kan een deur die je kunt bereiken.
 - Een tekstballon valt niet meer achter de kaart of het spelbord van het carillon (of een andere kaart op het scherm): hij gaat ernaast of erboven staan. Samen spelen: alleen je eigen scherm.
+- Geen hapering meer bij het openen van het dagboek en andere lange lijsten, en bij de eerste auto van een model in de buurt; langs het spoor kost elk beeld minder tijd. Samen spelen: alleen je eigen scherm.
 - Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
 
 ## [0.75.0] - 2026-12-30

@@ -351,7 +351,16 @@ public partial class Main : Node3D
         foreach (var vehicle in _session.Traffic.Vehicles)
             if (vehicle.Kind == Gde.Traffic.VehicleKind.Bike) bikes++;
         GD.Print($"crowd: {_walkerCount} walkers, {bikes} bikes");
-        if (_report is not null) File.WriteAllText(_report, json);
+        // once: a report that cannot be written must not be tried (and complained about) every frame
+        _bench = 0;
+        try
+        {
+            if (_report is not null) File.WriteAllText(_report, json);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            GD.PushError($"cannot write the report {_report}: {e.Message}");
+        }
         Quit();
     }
 
