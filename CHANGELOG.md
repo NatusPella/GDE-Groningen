@@ -9,7 +9,6 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Na een korte hapering in de verbinding sprong bij wie meedeed ineens weer "Wie ben je?" over het beeld. Samen spelen: alleen bij de gast; je speelt gewoon door.
 - Bij de kledingkast, de kapper en de kledingwinkel stak achter het scherm nog een tweede, oud venster uit met dezelfde titel. Samen spelen: alleen je eigen scherm.
 - In het menu onder Systeem viel "terug" rechts buiten beeld; alle toetsen onderin passen weer. Na het wisselen tussen controller en toetsenbord kloppen ook de toetsen naast de tabbladen. Samen spelen: alleen je eigen scherm.
 - De tekst om een film over te slaan steekt niet meer achter een menu of het kledingscherm uit. Samen spelen: alleen je eigen scherm.

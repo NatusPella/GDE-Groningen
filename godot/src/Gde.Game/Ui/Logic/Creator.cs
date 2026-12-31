@@ -189,7 +189,7 @@ public sealed class Creator(WardrobeCatalog catalog)
 }
 
 /// <summary>What the game knows of somebody who joined another game, for <see cref="JoinerGate"/>.</summary>
-public readonly record struct JoinerMoment(bool Guest, bool Busy, bool Created, bool History, bool Reconnecting = false);
+public readonly record struct JoinerMoment(bool Guest, bool Busy, bool Created, bool History);
 
 /// <summary>
 /// When somebody who joins gets the creator: on their own screen, once per visit, after the films and whatever else
@@ -206,7 +206,7 @@ public sealed class JoinerGate
     /// <param name="arrived">Whether the seat holds the joiner's own game by now; asked only when all else is ready.</param>
     public bool Due(in JoinerMoment moment, Func<bool> arrived, double delta)
     {
-        if (!moment.Guest && !moment.Reconnecting) (_asked, _calm) = (false, 0);
+        if (!moment.Guest) (_asked, _calm) = (false, 0);
         if (!moment.Guest || _asked) return false;
         if (moment.Busy)
         {

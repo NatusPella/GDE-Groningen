@@ -21,19 +21,15 @@ public partial class Main
     {
         if (_hud is null) return;
         _hud.IsActivity ??= step => _session.StoryContent.Steps.Any(s => s.Id == step && s.Kind == StepKind.Activity);
-        // a hiccup in the connection is the same visit: the guest looks for the host and takes the seat again
-        var reconnecting = _wasGuest && _lan?.Role is LanRole.Searching or LanRole.Joining;
-        // then the shared save still stands here, which says nothing about the own game
-        if (!_guestEntered && !reconnecting) _ownHistory = HasHistory();
+        if (!_guestEntered) _ownHistory = HasHistory();
         // left a session with the creator still up
-        if (!Guest && !reconnecting && _wasGuest) _hud.CloseOwnCreator();
-        _wasGuest = Guest || reconnecting;
+        if (!Guest && _wasGuest) _hud.CloseOwnCreator();
+        _wasGuest = Guest;
         var moment = new JoinerMoment(Guest,
             Busy: !_guestEntered || _hud.MenuOpen || _loading is not null || _asking || _driving || (_lan?.InLobby ?? false)
                 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false) || (_counter?.IsOpen ?? false),
             Created: Guest && (_session.Wardrobe.Created(Me, Hero.Tammo) || _session.Wardrobe.Created(Me, Hero.Anita)),
-            History: Guest && (_ownHistory || HasHistory()),
-            Reconnecting: reconnecting);
+            History: Guest && (_ownHistory || HasHistory()));
         if (!_joiner.Due(moment, SeatHoldsOwnGame, delta)) return;
 
         var playing = _session.Wardrobe.HeroOf(Me);
