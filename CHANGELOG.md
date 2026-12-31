@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De N372 bij Hoogkerk hield op de provinciegrens op in een wei. De strook Drenthe in de wereld loopt nu verder, zodat de weg doorgaat. Zichtbaar na een nieuwe wereldbouw. Samen spelen: de wereld is voor iedereen dezelfde.
 - Een missie bleef openstaan als je boot, helikopter, vliegtuig of bakwagen kapot was (onder meer op het wad, in de lucht en op de vaart). Nu mislukt ze met een melding en begin je opnieuw bij je laatste punt. Samen spelen: de missie mislukt voor iedereen die meedoet.
 - Ging bij een vliegklus uit het verhaal je helikopter stuk, dan kwam er geen nieuwe. Na een paar tellen staat er nu een nieuwe klaar. Samen spelen: per speler, eigen toestel.
 - Samen spelen: kom je bij een ander meespelen, dan gaan je records, uitbetaalde medailles, vondsten, bijbaanniveaus, verzamelbeloningen en vliegboek mee. Eerder telde alles daar als nieuw: je begon je bijbanen op niveau 1 en kreeg beloningen nog een keer uitbetaald.
