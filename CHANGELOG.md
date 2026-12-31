@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Je kunt de kerk bij de start weer in lopen.
+- Winkels, huizen en andere panden waarvan de voordeur onder het pand ernaast zat, hebben nu waar het kan een deur die je kunt bereiken.
 - Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
 
 ## [0.75.0] - 2026-12-30

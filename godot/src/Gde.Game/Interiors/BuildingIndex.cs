@@ -153,10 +153,68 @@ public sealed class BuildingIndex
             double x = b.Ring.Average(p => p.X), y = b.Ring.Average(p => p.Y);
             if (Halls.At(x, y) is not null) plan = null;
             // a baked tile says which buildings can be entered; a tile that was not baked is planned here
-            else if (_baked.Contains(building)) plan = Baked!.Get(building) is { } baked ? InteriorPlanner.Of(building, baked).WithBackDoor(b.Ring) : null;
-            else plan = _planner.Plan(b with { Street = Street(x, y) });
+            else if (_baked.Contains(building)) plan = Baked!.Get(building) is { } baked ? OutInTheOpen(InteriorPlanner.Of(building, baked).WithBackDoor(b.Ring), b) : null;
+            else
+            {
+                plan = _planner.Plan(b with { Street = Street(x, y) });
+                if (plan is not null) plan = OutInTheOpen(plan, b);
+            }
         }
         return _plans[building] = plan;
+    }
+
+    // a front door that lies under the building next door cannot be walked to: the same rooms behind another wall, when
+    // one is free (rooms planned here, as the baked ones belong to their door)
+    private InteriorPlan OutInTheOpen(InteriorPlan plan, BuildingInfo b)
+    {
+        if (!Buried(plan.Frame, b.Id)) return plan;
+        double x = b.Ring.Average(p => p.X), y = b.Ring.Average(p => p.Y);
+        var moved = _planner.Plan(b with { Street = Street(x, y) }, frame => Open(frame, b.Id));
+        return moved?.Key == plan.Key ? moved : plan;
+    }
+
+    // the whole width of the doorway, a step out, stands in another building
+    private bool Buried(DoorFrame frame, long building)
+    {
+        foreach (var u in (ReadOnlySpan<double>)[-0.5, 0, 0.5])
+        {
+            var at = frame.ToWorld(u, -InteriorPlan.DoorStep);
+            if (!InAnother(at.X, at.Y, building)) return false;
+        }
+        return true;
+    }
+
+    // nothing of another building anywhere in the first metres before the door
+    private bool Open(DoorFrame frame, long building)
+    {
+        foreach (var u in (ReadOnlySpan<double>)[-0.5, 0, 0.5])
+        foreach (var out_ in (ReadOnlySpan<double>)[0.4, InteriorPlan.DoorStep, 2.5])
+        {
+            var at = frame.ToWorld(u, -out_);
+            if (InAnother(at.X, at.Y, building)) return false;
+        }
+        return true;
+    }
+
+    private bool InAnother(double x, double y, long building)
+    {
+        // by the centres of the buildings: two cells reaches the largest ones
+        for (var cx = Cell(x) - 2; cx <= Cell(x) + 2; cx++)
+        for (var cy = Cell(y) - 2; cy <= Cell(y) + 2; cy++)
+        {
+            if (!_cells.TryGetValue((cx, cy), out var list)) continue;
+            foreach (var id in list)
+                if (id != building && Inside(_buildings[id].Ring, x, y)) return true;
+        }
+        return false;
+    }
+
+    private static bool Inside(IReadOnlyList<(double X, double Y)> ring, double x, double y)
+    {
+        var inside = false;
+        for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+            if (ring[i].Y > y != ring[j].Y > y && x < (ring[j].X - ring[i].X) * (y - ring[i].Y) / (ring[j].Y - ring[i].Y) + ring[i].X) inside = !inside;
+        return inside;
     }
 
     private readonly Dictionary<long, (BakedFront Front, WindowFront Look)?> _fronts = [];

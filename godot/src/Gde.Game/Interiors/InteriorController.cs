@@ -412,8 +412,8 @@ public sealed partial class InteriorController : Node3D
             var layout = view.Layout;
             var (u, v) = plan.Frame.ToLocal(x + dx, y + dy);
             // the front door is on the ground floor only
-            var doorway = view.Level == 0 && Math.Abs(u) <= DoorHalf && v > -0.6 && v < layout.Hall.V0 + Layout.Radius;
-            if (inside is null && !(doorway || (v >= 0 && layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -0.6))) continue;
+            var doorway = view.Level == 0 && Math.Abs(u) <= DoorHalf && v > -InteriorPlan.DoorStep && v < layout.Hall.V0 + Layout.Radius;
+            if (inside is null && !(doorway || (v >= 0 && layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -InteriorPlan.DoorStep))) continue;
             if (!doorway && (!layout.Free(u, v) || view.Level > 0 && v < layout.Hall.V0 + Layout.Radius)) return true;
             (x, y) = (x + dx, y + dy);
             if (inside is null && v > 0) Post(new EnterBuilding(_me, plan.Building));
