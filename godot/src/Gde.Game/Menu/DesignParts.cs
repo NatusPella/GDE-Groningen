@@ -91,7 +91,7 @@ public sealed partial class DesignView(Pages pages, Func<Action, Control> build)
     }
 }
 
-/// <summary>Pieces the screens of Spelen, Bedrijven and Spullen share (route-b.js at one and a half times).</summary>
+/// <summary>Pieces the screens of Spelen, Bedrijven and Spullen share (route B of the design, at one and a half times).</summary>
 public static class Kit
 {
     /// <summary>The width of a detail column (330 in the design).</summary>

@@ -25,7 +25,7 @@ public static class SideJobRuleTests
     // the event names of the JavaScript rules
     private static readonly Dictionary<string, string> Original = new() { ["spilled"] = "knoei", ["boarded"] = "ingestapt", ["balelost"] = "baalweg", ["good"] = "goed", ["wrong"] = "fout", ["ride"] = "rit", ["hooked"] = "aangehaakt", ["call"] = "oproep", ["answered"] = "geholpen", ["missed"] = "gemist", ["toofast"] = "tehard", ["hardbrake"] = "hardremmen", ["halt"] = "halte", ["farm"] = "boerderij", ["complaint"] = "klacht", ["closed"] = "dicht", ["shipthrough"] = "bootdoor" };
 
-    // the same scripts as data-src/sidejobs/extract.mjs
+    // the same scripts the golden runs in data-src/sidejobs/golden.json were recorded with
     private static readonly Dictionary<string, (int Passes, Segment[] Segments)> Scripts = new()
     {
         ["calm"] = (40, [new(8, new(Speed: 0.3, Dist: 2), null)]),

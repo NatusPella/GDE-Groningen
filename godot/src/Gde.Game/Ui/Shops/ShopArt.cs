@@ -5,7 +5,7 @@ namespace Gde.Game.Ui.Shops;
 /// <summary>The pieces of the shop screens: a picture per product, the tile, the price plate, the count and the pips.</summary>
 public static class ShopArt
 {
-    /// <summary>The design's pictures of the game's own models (docs/ui-prototype-21-12/winkel.js).</summary>
+    /// <summary>The design's pictures of the game's own models.</summary>
     public const string Folder = "res://Ui/Shops/pictures/";
 
     /// <summary>

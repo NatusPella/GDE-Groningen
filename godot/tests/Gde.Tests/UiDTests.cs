@@ -8,7 +8,7 @@ using Gde.Ui;
 
 namespace Gde.Tests;
 
-/// <summary>Which loading screen a wait gets (group D, docs/ui-prototype-21-12 "laadschermen").</summary>
+/// <summary>Which loading screen a wait gets (group D, the design prototype of 21-12 "laadschermen").</summary>
 public static class UiDTests
 {
     private static readonly PlayerId Me = new(1), Other = new(2);

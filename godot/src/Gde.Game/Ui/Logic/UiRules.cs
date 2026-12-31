@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Gde.Ui;
 
-/// <summary>The countable rules of the design (docs/ui-prototype-21-12, "Acht regels om op te toetsen").</summary>
+/// <summary>The countable rules of the design (the design prototype of 21-12, "Acht regels om op te toetsen").</summary>
 public static partial class UiRules
 {
     public const int TileWords = 2, MenuWords = 60;

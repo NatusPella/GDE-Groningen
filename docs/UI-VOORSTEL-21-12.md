@@ -2,7 +2,7 @@
 
 > Naslag. De regels staan in [.specs-fire/standards/ui-taal.md](../.specs-fire/standards/ui-taal.md) en [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md). Dit is een voorstel en nog geen besluit.
 
-Open [ui-prototype-21-12/index.html](ui-prototype-21-12/index.html) in een browser voor het klikbare prototype en de volledige uitleg met beelden. Dit document bevat de afspraken en wat een bouwer nodig heeft.
+Het klikbare prototype met de volledige uitleg en beelden (`docs/ui-prototype-21-12`) is opgeruimd en staat in de git-geschiedenis (commit `27ee03512`). Dit document bevat de afspraken en wat een bouwer nodig heeft.
 
 ## Kern
 
@@ -78,7 +78,7 @@ Binnen Instellingen gaan Moeilijkheid op in Spelregels en Hints in Interface. Zo
 
 ## Route B: een tweede indeling
 
-Het spel heeft naast voetbal en de boerderij ook treinen, bussen, vracht en vliegen. Een eigen tab per systeem houdt niet op. Route B (`route-b.html`, ook via de knop bovenaan het prototype) lost dat anders op:
+Het spel heeft naast voetbal en de boerderij ook treinen, bussen, vracht en vliegen. Een eigen tab per systeem houdt niet op. Route B (in het prototype `route-b.html`) lost dat anders op:
 
 - zeven tabs: Nu, Kaart, Spelen, Bedrijven, Spullen, Samen en Systeem;
 - tijdens een rit of wedstrijd geeft Esc een klein pauzeblad, met het hele menu één knop verder;
@@ -124,14 +124,6 @@ Menu en HUD zijn van iedere speler zelf en tonen bij een medespeler precies hetz
 7. **Bewaken.** Woordgrens en procentregel in `scripts/ui/menumeting_scenes.js`.
 
 Stap 3 wijkt af van de huidige rail en vraagt een besluit van de eigenaar, een ADR en aanpassing van `ui-taal.md` en `DESIGN_SYSTEM.md`. Tests die de oude vorm vastleggen gaan per stap mee, waaronder de `hud_*`-, `hoofdmenu_*`-, `pauzemenu_*`- en `menu_*`-tests en `spelmenu_test`.
-
-## Controle van het prototype
-
-- `node docs/ui-prototype-21-12/controle.mjs [uitvoermap]` tekent elke stand en meldt tekst onder 13 px, tekst buiten beeld, overloop en fouten, en telt woorden.
-- `node docs/ui-prototype-21-12/bediening.mjs [uitvoermap]` bedient het met echte toetsen en muis en bekijkt de pagina op 1200 en 360 px.
-- `node docs/ui-prototype-21-12/controller.mjs [regex | tocht]` bedient alles met een nagebootste controller: elke knop bereikbaar, keuze zichtbaar en behouden na A, B leidt eruit, plus een tocht door menu, wiel, kaart, stemmen en winkel.
-- `maak_kleding.mjs`, `maak_winkel.mjs` en `maak_kaarten.mjs <game/world>` tekenen de plaatjes opnieuw uit de modellen en de wereld van het spel. `maak_winkel.mjs` haalt three.js van dezelfde CDN als het spel.
-- `node docs/ui-prototype-21-12/maak_iconen.mjs` maakt `iconen.js` opnieuw uit `game/js/icons.js`.
 
 ## Niet bewezen
 

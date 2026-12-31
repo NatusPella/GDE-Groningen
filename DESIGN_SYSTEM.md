@@ -420,7 +420,7 @@ Layouts are designed at couch distance and on the Steam Deck: large targets, d-p
 
 ## Version 2: picture first (22 December, ADR 0096)
 
-> **Status.** This chapter is the target for every menu, HUD, map, shop and load screen. The material (inks, print effects, type) stays the summer screen print above; version 2 changes *how much* a screen says and *where* things live. The clickable reference is [docs/ui-prototype-21-12](docs/ui-prototype-21-12/route-b.html), "Route B". Where a chapter below describes the older menu (a rail with groups, green primary buttons, 125 words), this chapter wins.
+> **Status.** This chapter is the target for every menu, HUD, map, shop and load screen. The material (inks, print effects, type) stays the summer screen print above; version 2 changes *how much* a screen says and *where* things live. The clickable reference was the prototype "Route B" of 21-12 (`docs/ui-prototype-21-12`, removed; it is in the git history at commit `27ee03512`). Where a chapter below describes the older menu (a rail with groups, green primary buttons, 125 words), this chapter wins.
 
 **Eight rules you can measure**
 
