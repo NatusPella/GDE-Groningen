@@ -1,0 +1,18 @@
+# the landing in the opening at the quality a player has
+until ready
+wait 30
+wait 3
+shot h01
+wait 3
+shot h02
+wait 3
+shot h03
+wait 3
+shot h04
+wait 3
+shot h05
+wait 3
+shot h06
+wait 3
+shot h07
+quit

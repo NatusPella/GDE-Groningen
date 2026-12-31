@@ -105,6 +105,7 @@ public partial class Main
         try
         {
             Watch(frame);
+        QaPerf(frame);
             QaFrame();
             var running = _botClock < _botSeconds2 && _chores!.MoveNext();
             if (!running) FinishPlayBot();

@@ -1,0 +1,11 @@
+# the first click the moment the title screen is there, as an eager player does it
+until title
+click Instellingen
+wait 3
+shot 60-eerste-klik
+state
+click ?Instellingen
+wait 3
+shot 61-tweede-klik
+state
+quit

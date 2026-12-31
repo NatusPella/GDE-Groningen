@@ -1,7 +1,7 @@
 // A shared session played by bots: a dedicated server and a few game windows with roles (Main.QaBot.cs), with a
 // timestamped log per process, a video of every window, frames and contact sheets, and a report of what went wrong.
 // Usage: node godot/scripts/qa/samen_qa.mjs --out=dir [--scenario=proef|kort|hostwissel] [--minutes=12] [--port=24655]
-//        [--world=dir] [--min-free=MB] [--report-only]
+//        [--world=dir] [--min-free=MB] [--report-only] [--net=slecht|erg|wisselend (net_relay.mjs)]
 // Needs a built game (dotnet build), imported assets, the baked world, ffmpeg (gfxcapture, ffmpeg 8 or newer) and
 // GODOT pointing at the Godot .NET program. Windows only for the videos; without ffmpeg there are no videos.
 // Never public: no --online, no internet in the server. Stops only the processes it started.
@@ -11,6 +11,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { startRelay } from './net_relay.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const godotDir = path.resolve(here, '..', '..');
@@ -38,7 +40,9 @@ const seconds = () => (Date.now() - start) / 1000;
 const stamp = () => `${new Date().toISOString().slice(11, 23)} +${seconds().toFixed(1).padStart(7)}`;
 const clients = new Map();
 const events = [];
-let server;
+let server, relay;
+// the windows join through the relay when a bad network is asked for
+const joinPort = args.net ? port + 100 : port;
 
 // who plays: from and to in seconds after the start; kill: stopped without a goodbye (a crash or a pulled cable)
 const all = minutes * 60;
@@ -58,6 +62,15 @@ const plans = {
     clients: [
       { name: 'verhaal', part: 'qa-story', from: 0, to: all },
       { name: 'mee', part: 'qa-mate', from: 10, to: all },
+    ],
+  },
+  // one window goes without a goodbye and comes back with the same profile; best together with --net=wisselend
+  net: {
+    server: true,
+    clients: [
+      { name: 'verhaal', part: 'qa-story', from: 0, to: all },
+      { name: 'mee', part: 'qa-mate', from: 10, to: all * 0.4, kill: true },
+      { name: 'mee-terug', profile: 'mee', part: 'qa-mate', from: all * 0.5, to: all },
     ],
   },
   // the first player hosts and leaves halfway: somebody else takes over
@@ -113,19 +126,20 @@ function userEnv(dir) {
 
 function startClient(plan, place) {
   const dir = path.join(out, plan.name);
+  const home = path.join(out, plan.profile || plan.name);
   fs.mkdirSync(dir, { recursive: true });
   const life = Math.max(60, plan.to - seconds());
   const game = [`--world=${world}`, `--data=${world}`, '--quality=Laag', `--playbot=${dir}`, `--playbot-name=${plan.name}`,
     `--playbot-parts=${plan.part}`, `--playbot-seconds=${Math.round(plan.kill ? life + 600 : life)}`, '--playbot-shots',
-    '--playbot-fuzz=30', '--qa-state', `--name=${plan.name}`];
+    '--playbot-fuzz=30', '--qa-state', `--name=${plan.profile || plan.name}`];
   if (plan.follow) game.push(`--qa-follow=${plan.follow}`);
   if (plan.host) game.push('--host', `--playbot-guests=1`, `--playbot-code=${path.join(out, 'code.txt')}`);
   else {
     const room = plans[scenario].server ? code : fs.readFileSync(path.join(out, 'code.txt'), 'utf8').trim();
-    game.push(`--join=${room}`, `--address=127.0.0.1:${plans[scenario].server ? port : 24640}`);
+    game.push(`--join=${room}`, `--address=127.0.0.1:${plans[scenario].server ? joinPort : 24640}`);
   }
   const child = spawn(windowGodot, ['--path', gameDir, '--position', place, '--resolution', `${size.w}x${size.h}`,
-    '--audio-driver', 'Dummy', '--log-file', path.join(dir, 'godot.log'), '--', ...game], { env: userEnv(dir) });
+    '--audio-driver', 'Dummy', '--log-file', path.join(dir, 'godot.log'), '--', ...game], { env: userEnv(home) });
   logged(child, path.join(out, `${plan.name}.log`));
   const client = { plan, child, started: seconds(), dir, videos: [] };
   client.done = new Promise((resolve) => child.on('exit', (c) => {
@@ -187,6 +201,7 @@ async function play() {
     for (let i = 0; i < 120 && !/GDE|poort|UITNODIGING/.test(read(path.join(out, 'server.log'))); i++) await sleep(1000);
     await sleep(5000);
     if (server.exitCode !== null) throw new Error('de server startte niet, zie server.log');
+    if (args.net) relay = startRelay({ listen: joinPort, target: port, net: args.net, log: (text) => note('net', text) });
   }
   const waiting = [...plan.clients];
   let next = 0, lastState = 0, low = 0;
@@ -234,6 +249,8 @@ async function play() {
 }
 
 async function stopAll() {
+  relay?.stop();
+  relay = undefined;
   for (const c of clients.values()) {
     if (c.child.exitCode !== null) continue;
     note(c.plan.name, 'liep nog aan het eind en wordt gestopt');

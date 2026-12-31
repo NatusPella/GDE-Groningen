@@ -1,0 +1,19 @@
+# the title screen with a mouse (a profile with a save): every card must answer a click
+until title
+wait 5
+click Spellen
+wait 3
+shot 40-spellen
+state
+key Escape
+wait 2
+click Instellingen
+wait 3
+shot 41-instellingen
+key Escape
+wait 2
+click Doorgaan
+wait 10
+shot 42-doorgaan
+state
+quit
