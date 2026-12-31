@@ -33,8 +33,8 @@ public static class TreeMeshes
     public static (Vector3 Scale, Color Tint) Shape(TreeSpec s, double x, double y, float baked)
     {
         float a = Roll(x, y), b = Roll(y, x);
-        // a mapped height gets a few per cent of play: an avenue of equal trees reads as copied
-        var height = baked * 10 * (0.94f + 0.12f * a);
+        // a mapped height gets play: with a few per cent an avenue of equal trees still read as copied (#1973)
+        var height = baked * 10 * (0.76f + 0.32f * a);
         var own = TreeSpecies.Dims(s, height, b);
         var reference = TreeSpecies.Dims(s, s.ReferenceHeight, 0.5f);
         var across = Math.Clamp(own.Radius / reference.Radius, 0.45f, 1.7f);

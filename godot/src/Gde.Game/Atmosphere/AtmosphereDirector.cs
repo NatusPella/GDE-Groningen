@@ -193,7 +193,10 @@ public partial class AtmosphereDirector : Node3D
             DrawPass1 = new BoxMesh
             {
                 Size = new Vector3(0.012f, 0.55f, 0.012f),
-                Material = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+                Material = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.35f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    // a drop right in front of the lens would be a thick white bar (#1973)
+                    DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha, DistanceFadeMinDistance = 1, DistanceFadeMaxDistance = 5,
+                },
             },
         };
         AddChild(_rain);
