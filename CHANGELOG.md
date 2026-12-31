@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het dagboek opent ook de eerste keer in een spel zonder merkbare hapering: het wordt al tijdens het laden klaargezet. Samen spelen: elke speler in het eigen spel.
 - Kleine vensters en telefoon: kaarten, meldingen, toetshints, het wapenkaartje en de stick liggen niet meer over de kaart, je gezondheid en elkaar. Wat het minst haast heeft wacht even tot er plek is; een uitlegkaart houdt dan zijn leestijd. De stemvraag staat tussen de hoeken in, in een klein venster onder de doelbalk (daar wijkt de kleine kaart zolang de vraag openstaat). In fotomodus loopt de toetsenbalk niet meer buiten beeld. Samen spelen: per scherm; de stemvraag zelf verandert niet.
 - Een missie bleef openstaan als je boot, helikopter, vliegtuig of bakwagen kapot was (onder meer op het wad, in de lucht en op de vaart). Nu mislukt ze met een melding en begin je opnieuw bij je laatste punt. Samen spelen: de missie mislukt voor iedereen die meedoet.
 - Ging bij een vliegklus uit het verhaal je helikopter stuk, dan kwam er geen nieuwe. Na een paar tellen staat er nu een nieuwe klaar. Samen spelen: per speler, eigen toestel.
