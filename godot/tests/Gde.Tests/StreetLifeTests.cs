@@ -23,7 +23,7 @@ public static class StreetLifeTests
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(dir.FullName, "Directory.Build.props"))) dir = dir.Parent!;
-        return Path.Combine(dir.FullName, "..", "game", "data", file);
+        return Gde.World.SharedData.File(Path.Combine(dir.FullName, ".."), "data", file);
     }
 
     private static NavGraph Street(double speed = 8.3)

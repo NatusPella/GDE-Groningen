@@ -18,7 +18,7 @@ internal sealed partial class DetailParts
         foreach (var s in map.Places("padel"))
             sites.Add(new PadelDef((double)s["x"]!, (double)s["y"]!, s.GetValueOrDefault("courts") is JsonElement { ValueKind: JsonValueKind.Array } c
                 ? c.EnumerateArray().Select(q => (Number(q, "x"), Number(q, "y"), Number(q, "rot"))).ToList() : []));
-        using var places = Json(Path.Combine(game, "echteplekken.json"));
+        using var places = Json(DataSrc.Shared(game, "echteplekken.json"));
         var rows = places.RootElement.GetProperty("padel").EnumerateArray()
             .Select(p => (X: Number(p, "x"), Y: Number(p, "y"), Court: p.GetProperty("soort").GetString() == "baan",
                 Turn: p.TryGetProperty("rot", out var r) ? r.GetDouble() : 0))

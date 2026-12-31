@@ -45,7 +45,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | # | Gereserveerd voor | Door |
 |---|---|---|
 | — | (0017 vervangen door 0027; 0025 openingsmontage, 0026 bootorde, 0027 taal, 0028 dev-tooling) | — |
-| 0100–0119 | Godot-port (`godot/main`); 0100–0122 gebruikt | port-docs |
+| 0100–0119 | Godot-port (`godot/main`); 0100–0123 gebruikt | port-docs |
 
 ## Lijst
 
@@ -161,4 +161,5 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0120](0120-shaders-van-anderen-in-de-port.md) | Elf shaderbestanden van anderen (CC0, MIT) in de Godot-port | besloten |
 | [0121](0121-echte-groningse-zon-godot.md) | Echte Groningse zon in de Godot-game, in zomertijd (met constitution 3) | besloten |
 | [0122](0122-ramen-volgen-het-pand.md) | Ramen tonen wat er echt achter zit (Godot) | voorgesteld |
+| [0123](0123-javascript-spel-uit-main.md) | Het JavaScript-spel gaat uit main | besloten |
 | [0124](0124-automatische-releases-vanaf-main.md) | Elke push naar main met nieuwe changelogregels wordt getest, gebouwd en uitgebracht | besloten |

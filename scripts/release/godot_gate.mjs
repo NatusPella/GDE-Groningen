@@ -119,7 +119,6 @@ function staticStage(dir, from) {
       node('scripts/ai_tells_scan_test.mjs'),
       node('scripts/godot_workflow_test.mjs'),
       node('scripts/godot_gate_test.mjs'),
-      node('scripts/release_docs_test.mjs'),
       node('scripts/release/rules_audit.mjs', `--from=${from}`, `--out=${path.join(dir, 'rules')}`),
       node('scripts/ci/branch_beelden_check.mjs', `--from=${from}`),
     ],

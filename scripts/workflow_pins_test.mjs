@@ -38,7 +38,7 @@ const dependabotEntries = updatesSection
     return ecosystem && directory ? `${ecosystem}:${directory}` : null;
   })
   .filter(Boolean);
-for (const required of ['npm:/desktop', 'npm:/android', 'cargo:/wasm', 'github-actions:/']) {
+for (const required of ['github-actions:/']) {
   assert.ok(dependabotEntries.includes(required), `dependabot.yml mist update-regel voor ${required}`);
 }
 

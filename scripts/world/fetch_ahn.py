@@ -195,7 +195,7 @@ def read_tiff(buf):
 # --------------------------------------------------------------- main
 
 def map_tiles():
-    with open(os.path.join(ROOT, "game", "stad.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "godot", "data-src", "shared", "stad.json") if os.path.isdir(os.path.join(ROOT, "godot", "data-src", "shared")) else os.path.join(ROOT, "game", "stad.json"), encoding="utf-8") as f:
         data = json.load(f)
     x0, y0, x1, y1 = data["meta"]["bounds"]
     i0, j0 = math.floor((x0 - GRID_X0) / TILE_M), math.floor((y0 - GRID_Y0) / TILE_M)

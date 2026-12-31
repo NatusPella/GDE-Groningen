@@ -121,3 +121,5 @@ game/audio/voicelines/lines/activities.json
 game/audio/voicelines/lines/rest.json
 game/audio/voicelines/lines/career-barks.json
 
+
+# the frozen JavaScript game the world is built with (godot/scripts/legacy_js.mjs)

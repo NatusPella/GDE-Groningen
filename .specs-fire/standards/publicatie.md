@@ -22,67 +22,25 @@ controles in Actions groen zijn en de repovariabele `GDE_AUTO_RELEASE` `true` is
 daar niet; de releasegate hieronder geldt voor de route met de hand. Zie
 [ADR 0124](adr/0124-automatische-releases-vanaf-main.md).
 
-### 1. Stage en changelog
+### 1. Changelog en versie
 
-Spelerzichtbare regels komen onder `## [Unreleased]` in `CHANGELOG.md`. Vóór een
-release verhuizen ze naar `## [X.Y.Z] - <datum>`; zonder die sectie weigert het
-script. De werkboom moet schoon zijn (`desktop/release.sh:45`) en de tag
-`vX.Y.Z` mag nog niet bestaan (`:64`).
+Spelerzichtbare regels komen onder `## [Unreleased]` in `CHANGELOG.md`. Voor een release met de hand zet
+`node scripts/release/bump_version.mjs minor|patch` de versie (bron: `godot/VERSION`, ook in de `project.godot`-bestanden);
+de regels verhuizen naar `## [X.Y.Z] - <datum>`. Zonder die sectie faalt `scripts/release/ci_checks.mjs`.
 
-### 2. Lokaal: `npm run release`
+### 2. Met de hand: een tag
 
-Vanuit `desktop/`, in een POSIX-shell (Git Bash op Windows; `npm run release` is
-`sh release.sh`, `desktop/package.json:18`):
-
-```
-cd desktop && npm run release -- minor|patch --world
-```
-
-Vóór deze stap draait de coördinator de releasegate
-(`node scripts/release_gate.mjs --stage=auto --from=<vorige tag>`) inclusief de
-verplichte AI-code-review; `release.sh` verifieert het bewijs en weigert zonder
-groen rapport. Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md).
-
-`minor` is een nieuwe functie, `patch` een bugfix, `current` houdt de versie.
-`--world` is verplicht voor de Actions-stap hierna: zonder `gde-world.tgz` stopt
-`scripts/release_builds.mjs:1`. `release.sh` zoekt `gh` (`:25`), bumpt de
-versie (`:51`), leest de changelog via
-`node scripts/changelog_section.cjs "$VERSION"` (`:58`), draait `npm run stage`
-en `npx electron-builder --win --x64` (`:81`, `:83`; een dmg bouwt alleen op
-macOS, `:77`), tagt en pusht (`:124`), maakt de release (`:176`) met
-`--prerelease` voor `0.*` (`:129`), uploadt (`:177`), comment op #116 (`:187`)
-en wist `dist/` en `build/` (`:193`). Optioneel: `--linux`, `--web` en
-`--steam`.
-
-### 3. Actions: `node scripts/release_builds.mjs`
-
-Vanuit de repo-root, na de lokale release:
-
-```
-node scripts/release_builds.mjs
-```
-
-De tag is `v<versie in desktop/package.json>`, of meegegeven (`v0.38.1`).
-Opties: `--only`, `--arm64`, `--notes-only`, `--droog` en `--ref <branch>`
-(`scripts/release_builds.mjs:5-14`). Het script start per build
-`gh workflow run <workflow> -f tag=<tag>` (`dispatch`, `:184`), wacht tot de run klaar is
-(`wait`, `:199`), start een geannuleerde run één keer opnieuw (`:221`), rekent de gebruikte minuten
-uit (`billable`, `:97`; alleen informatief, de repo is publiek) en zet een beheerd blok installatieregels onderaan de
-notities (`applyBlock`, `:84`). Alleen bijlagen die er echt staan komen erin
-(`notesFor`, `:43`).
-
-De vier workflows in `.github/workflows/` (`windows-release.yml`,
-`mac-release.yml`, `linux-release.yml`, `android-release.yml`) starten alleen
-met `workflow_dispatch`, en bouwen in `*-build.yml` met alleen `contents: read`; een aparte taak `publiceren` heeft `contents: write`, `id-token: write` en `attestations: write` (alleen Android kent geheimen: de ondertekensleutels). Ze bouwen
-uit de tag met de wereld uit `gde-world.tgz` (`GDE_PREBUILT_WORLD`); de
-provinciekaart komt dus lokaal. Bijlagen: `GDE-Groningen-<v>-windows-setup.exe`, `-windows.zip` en `-windows-portable.exe` (ADR 0061),
-`-mac.dmg`, `-x86_64.AppImage` (met `.zsync`), `-linux.tar.gz`, `-android-debug.apk` en
-`gde-world.tgz` (`scripts/release_builds.mjs:19`).
+Vóór de tag draait de coördinator de Godot-gate (`scripts/release/godot_gate.mjs`, met de verplichte AI-code-review) en
+commit `release/gate-bewijs.json`. Een push van de tag `vX.Y.Z` start `godot-release.yml`, die het bewijs keurt, de
+pakketten en de launcher bouwt en de pre-release maakt. Een droogloop is een push naar `ci/godot-release-proef`.
+Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md) en [docs/RELEASEN.md](../../docs/RELEASEN.md).
 
 **Launcher en bijwerken (ADR 0115).** Een Godot-release die de launcher kan installeren heeft `GDE-Groningen-<v>-windows.zip`,
 `-mac.tar.gz`, `-linux.tar.gz`, `-data-N.zip` en `SHA256SUMS.txt`, plus `launcher.json` (`godot/scripts/launcher_manifest.mjs`)
 voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
 `GDE-Groningen-Launcher-<v>-<systeem>` mee; `update_manifest.mjs` slaat die namen over.
+
+De oude webversie (0.74.x) komt uit de tag (`pages-deploy.yml`); zie [ADR 0123](adr/0123-javascript-spel-uit-main.md).
 
 Agents pushen, mergen,
 taggen en releasen nooit; dat doet de coördinator na de tests. Een agent werkt in
@@ -94,57 +52,18 @@ een eigen worktree en draait alleen zijn eigen checks.
 (GitHub → Settings → Environments → release). `scripts/publish_check.mjs` keurt
 een workflow die een release uploadt zonder environment én owner-guard af
 (`release-zonder-eigenaar`, FAIL), zodat een nieuwe workflow die fout niet stil
-kan invoeren. De lokale route (`desktop/release.sh`) draait met het account van
-de gebruiker: playtesters pull-only maken en immutable releases aanzetten is
-daarom een eigenaarsbesluit, geen code.
+kan invoeren.
 
 ## Checks
 
 | Moment | Commando | Wat het doet |
 | --- | --- | --- |
-| elke wijziging | `node --check <gewijzigd bestand>` | syntax van de gewijzigde JS |
-| elke wijziging | de `scripts/*_test.mjs` die de code dekt | pure regeltests |
-| elke stage | `scripts/lib/stagecheck.mjs` (via `desktop/build.mjs`) | elk pack uit de wereldindex bestaat met de juiste grootte en elk muziekbestand uit `js/audio.js` staat in de stage; anders stopt de stage (#496) |
-| vóór merge | `node scripts/test_all.mjs --fase=licht` | module-check, `import_check`, `undef_check`, `voice_coverage`, `text_audit`, dode-code en alle `scripts/*_test.mjs` |
-| vóór release | `node scripts/test_all.mjs --fase=zwaar` | wereldchecks en audits (`ring_probe`, `seat_audit`, `province_test`, `drive_audit`, spoor en water) |
-| vóór release | `node scripts/test_all.mjs --fase=electron` | smoke-run, verhaaltest, `geocheck`, spelbot en beeldrondes |
-| vóór release | `node scripts/release_gate.mjs --stage=auto --from=<vorige tag>` | de vijf releasepoorten met bewijs: static, world (indien geraakt), perf, visual en de verplichte AI-code-review; rapport in `%TEMP%/gde-release` |
-| alles | `node scripts/test_all.mjs --fase=alles` | de drie fasen achter elkaar |
+| elke wijziging | `node --check <gewijzigd bestand>` en de `scripts/*_test.mjs` die de code dekt | scripts |
+| elke wijziging | `dotnet build godot/Gde.slnx` en `bash godot/scripts/test.sh` | de port; wereldtests alleen met `GDE_BAKED` |
+| pull request | `godot.yml` | geheimenscan, specs, workflowtests, bouw en tests |
+| vóór release met de hand | `node scripts/release/godot_gate.mjs --stage=static\|world\|perf\|visual\|review` | de vijf releasepoorten met bewijs (ADR [0034](adr/0034-ai-releasegate-met-bewijs.md)) |
 
-`zwaar` en `electron` hebben `game/world` nodig (`cd desktop && npm run stage`),
-`electron` ook `desktop/node_modules`; ontbreekt dat, dan heet een item **niet
-gedraaid**, niet geslaagd. De coördinator draait bij een release de volledige
-suite, `province_test`, de zware audits en de verhaaltest
-(`--story-test=<dir>`); nooit twee Electron-instanties tegelijk.
-
-Sinds ADR [0034](adr/0034-ai-releasegate-met-bewijs.md) is de **releasegate** de
-poort: `scripts/release_gate.mjs` draait de vijf fasen met bewijs (static, world
-indien geraakt, perf tegen norm en baseline, visual met AI-beeldreview en de
-verplichte AI-code-review op de diff), schrijft één rapport en heet een niet
-gedraaide fase onvolledig (exit 3). `desktop/release.sh` verifieert dat rapport
-met `--verify` vóór de build en stopt zonder groen bewijs; de nooduitgang
-`GDE_RELEASE_SKIP_GATE=1` staat luid in de uitvoer en is een eigenaarsbesluit.
 Draaiboek: [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md).
-
-**Twee runners (#481, opgelost 25-10).** `scripts/test_all.mjs` is de standaard uit
-AGENTS.md: fasen `licht`, `zwaar` en `electron`, met rapport en trend.
-`scripts/run_tests.mjs` is de snelle selectie die CI draait; hij deelt zijn lijsten
-(`EXCLUDED`, `SLOW`, `MISSING_DATA`, `listFiles`) met `test_all`, zodat CI niets
-anders meet dan de lichte fase. Sinds #482 draait hij ook `undef_check` en
-`text_audit` — de twee poorten die een echte fout vingen die CI miste — en sinds
-#593 ook `world_eigenaar`, de veldkeuring op het gedeelde World uit #498.
-Wat hij niet kent: de zware en de Electron-fase, dode-code-bewaking en het rapport
-met trend. Die draait de coördinator lokaal.
-
-**CI draait** `.github/workflows/test.yml` (beleid: alleen op `main`, `ci/integratie`,
-`ci/release-proef` en `ci/zware-audits`, bij fork-PR's en met de hand; niet op elke
-squadbranch, vanwege de limiet van 20 gelijktijdige jobs, zie docs/ACTIONS.md
-"Limieten en beleid"), op Linux en Windows: `npm ci --ignore-scripts`,
-`npm run stage` en `node scripts/run_tests.mjs`, plus drie Python-tests in
-`scripts/world/`. De checkout haalt de volle geschiedenis op (`fetch-depth: 0`),
-zodat de geheimenscan over alle commits echt iets ziet (#593); die stap draait met
-`--require-history` en weigert een shallow kloon. De zware fasen en de
-verhaaltest draaien lokaal.
 
 ## Publicatiestatus
 
@@ -154,19 +73,11 @@ verhaaltest draaien lokaal.
   secret scanning/push protection en Dependabot-alerts staan aan; de
   workflow-rechten zijn read-only en er zijn 0 self-hosted runners. Posts en
   uploads blijven eigenaarshandelingen.
-- **Versie:** `0.75.0` in `desktop/package.json:4`, met `## [0.75.0] - 2026-12-30`
-  als nieuwste changelogsectie; elke versie die met `0.` begint, wordt een
-  pre-release (`desktop/release.sh:175`).
-- **Ondertekening:** niets is ondertekend. Windows `signExecutable: false`,
-  macOS `identity: null` en `hardenedRuntime: false`
-  (`desktop/package.json:62-64`, `:79`); de APK gebruikt de debug-keystore van
-  Gradle, geen eigen sleutel en geen Play Console.
-- **Platforms:** Windows lokaal (de exe bouwt uit de kaart op deze machine),
-  macOS, Linux en Android via Actions; Linux kan ook lokaal met `--linux`.
-- **Nog niet getest of niet mogelijk:** de exe uit Actions is nooit gestart;
-  AppImage en tar niet op een echte Linux-machine of Steam Deck; de APK niet op
-  een toestel; de ARM64-paden niet op echte ARM-hardware; de webversie wordt
-  alleen lokaal gemaakt; Steam heeft geen account, app-id of upload.
+- **Versie:** `0.75.0` in `godot/VERSION` (een automatische release zet de versie alleen in zijn eigen run);
+  elke versie die met `0.` begint, wordt een pre-release.
+- **Ondertekening:** niets is ondertekend met een betaald certificaat (macOS alleen ad hoc); de APK gebruikt de vaste
+  sleutel uit environment `release` als die er is.
+- **Platforms:** Windows, macOS, Linux en Android uit Actions.
 
 ## Wettelijk
 
@@ -182,7 +93,7 @@ instelling "Geweld en bloed tonen" verlaagt de leeftijd niet.
 
 ### Licenties
 
-- Code GPL-3.0-or-later (`LICENSE`, `desktop/package.json:7`); eigen inhoud
+- Code GPL-3.0-or-later (`LICENSE`); eigen inhoud
   (stemmen, muziek, verhaal, dialogen, eigen beelden en modellen) CC BY-NC-SA
   4.0 (`LICENSE-CONTENT.md`); naam en logo alle rechten voorbehouden. Het
   Martinitoren-model is met Claude Design gemaakt.
@@ -249,12 +160,7 @@ Uit de docs:
 
 ## Open punten (met issue)
 
-1. **#483** — opgelost op 25-10: `android/scripts/version.mjs` schrijft
-   `android/android/version.properties` uit `desktop/package.json` (0.53.0 → `versionCode`
-   5300) en `build.gradle` leest dat; `desktop/release.sh` schrijft en uploadt
-   `SHA256SUMS.txt` via `scripts/release_hashes.mjs`. Wat open blijft: de APK is hier niet
-   gebouwd (geen Android-SDK) en de release is niet gedraaid, dus de eerste echte APK en
-   de eerste echte release moeten het bewijzen.
+1. **#483** — opgelost op 25-10 (versie en controlesommen van de APK).
 2. **#484** — de drie bekende juridische feiten zijn op 25-10 rechtgezet
    (`docs/LICENTIES.md` noemt nu online samen spelen, 34 nummers en 15 loops;
    `docs/PRIVACY-EN-CREDITS.md` noemt de Freesound-opnames). Wat overblijft: de

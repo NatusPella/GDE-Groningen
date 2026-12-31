@@ -2,9 +2,7 @@ using Gde.WorldBuilder.Derive;
 namespace Gde.WorldBuilder.City;
 
 /// <summary>
-/// The data files of the city build. They live under godot/data-src/city, outside game/, which goes away with the
-/// JavaScript game; a file the JavaScript game still reads itself (stad.json, mapextras.json) is taken from game/
-/// until it moves there too.
+/// The data files of the city build: godot/data-src/city, else the shared data of the game (stad.json, mapextras.json).
 /// </summary>
 internal static class DataFiles
 {
@@ -13,7 +11,7 @@ internal static class DataFiles
     public static string Game(string root, string name)
     {
         var moved = Path.Combine(Dir(root), name);
-        return File.Exists(moved) ? moved : Path.Combine(root, "game", name);
+        return File.Exists(moved) ? moved : Gde.World.SharedData.File(root, name);
     }
 
     private static Row Read(string file) => (Row)Typed(Json.Parse(File.ReadAllBytes(file)))!;

@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 # south, west, north, east: the province plus a strip of about 15 km
 BBOX = (52.72, 5.85, 53.62, 7.70)
 CACHE = os.path.join(ROOT, "data", "cache", "border_places_overpass.json")
-OUT = os.path.join(ROOT, "game", "borderplaces.json")
+OUT = os.path.join(ROOT, "godot", "data-src", "shared", "borderplaces.json") if os.path.isdir(os.path.join(ROOT, "godot", "data-src", "shared")) else os.path.join(ROOT, "game", "borderplaces.json")
 KINDS = ("city", "town", "village")
 
 

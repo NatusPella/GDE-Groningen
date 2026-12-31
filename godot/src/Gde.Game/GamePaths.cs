@@ -4,7 +4,7 @@ namespace Gde.Game;
 
 /// <summary>
 /// Where the loose data is. In a package: a folder "gde" next to the program (on macOS in Contents/Resources), or
-/// the folder named by GDE_PACKAGE. On Android: user://gde. In the repository: godot/ and the assets of the JavaScript game.
+/// the folder named by GDE_PACKAGE. On Android: user://gde. In the repository: godot/ and the assets in game/.
 /// </summary>
 public static class GamePaths
 {
@@ -13,8 +13,18 @@ public static class GamePaths
     /// <summary>Holds data-src/, text/ and data/.</summary>
     public static string Root => _root ??= Find();
 
-    /// <summary>Audio, models, fonts and the JSON files shared with the JavaScript game.</summary>
+    /// <summary>Audio, models, fonts and pictures.</summary>
     public static string Assets => Shared("game");
+
+    /// <summary>The JSON data of the game (roads, sluices, timetables, measured places): see <see cref="Gde.World.SharedData"/>.</summary>
+    public static string SharedData
+    {
+        get
+        {
+            var root = Root;
+            return Packaged ? Assets : Gde.World.SharedData.Folder(Path.Combine(root, ".."));
+        }
+    }
 
     /// <summary>A folder of the repository that a package holds next to data-src/.</summary>
     public static string Shared(string folder)

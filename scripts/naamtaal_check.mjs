@@ -70,6 +70,7 @@ export function fautenVoor(rel, src = '') {
 }
 
 function alleBestanden(dir, uit = [], ext = /\.js$/) {
+  if (!fs.existsSync(dir)) return uit; // game/js is gone (ADR 0123)
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== 'fixtures') alleBestanden(p, uit, ext); }

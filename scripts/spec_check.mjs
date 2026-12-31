@@ -11,6 +11,7 @@
 //      poort die teller over met een SKIP-regel in plaats van te falen.
 // Een nieuwe teller in een spec hoort in TELLERS te staan; een patroon dat niets meer vindt is een
 // fout, zodat een herschreven spec de controle niet stil uitzet.
+import { sharedData } from './lib/shareddata.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -41,7 +42,7 @@ const moduleAt = async (repo, f) => {
 };
 
 const scriptData = (repo) => {
-  const t = read(repo, 'game/storydata/script.json');
+  const t = read(repo, sharedData('storydata/script.json', repo));
   if (t === null) return null;
   try {
     const d = JSON.parse(t);
@@ -196,6 +197,10 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
     texts.set(name, fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split(/\r?\n/) : null);
   }
 
+  // the JavaScript game left the tree (ADR 0123): its specs stay as the record of what was ported
+  const jsGone = !fs.existsSync(path.join(repo, 'game/js'));
+  const LEFT = /^(game\/(js\/|[\w-]+\.html)|desktop\/|android\/|web\/|server\/|wasm\/|scripts\/|steam\/|\.github\/workflows\/)/;
+
   // 1. regelverwijzingen
   for (const name of specFiles) {
     const lines = texts.get(name);
@@ -204,6 +209,7 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
       for (const m of line.matchAll(REF)) {
         const target = m[1];
         if (!target.includes('/')) continue;
+        if (jsGone && LEFT.test(target) && !fs.existsSync(path.join(repo, target))) continue;
         refs++;
         const start = Number(m[2]);
         const end = m[3] ? Number(m[3]) : start;
@@ -266,15 +272,13 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
   // Adminstratieve drift die geen teller is: de versie in publicatie.md, de spelersteller in
   // AGENTS.md en de CI-trigger in testing-standards.md. Ze komen uit de bron, niet uit proza.
   const drift = (where, message) => problems.push({ where, message });
-  const pkg = read(repo, 'desktop/package.json');
+  const versionFile = read(repo, 'godot/VERSION');
   const pub = texts.get('publicatie.md');
-  if (pkg && pub) {
-    try {
-      const versie = JSON.parse(pkg).version;
-      const gevonden = [...pub.join('\n').matchAll(/`(\d+\.\d+\.\d+)` in `desktop\/package\.json/g)];
-      if (!gevonden.length) drift(`${SPECS}/publicatie.md`, 'de versieregel "`x.y.z` in `desktop/package.json`" ontbreekt');
-      for (const m of gevonden) if (m[1] !== versie) drift(`${SPECS}/publicatie.md`, `spec zegt versie ${m[1]}, desktop/package.json zegt ${versie}`);
-    } catch { /* kapotte package.json: geen uitspraak */ }
+  if (versionFile && pub) {
+    const versie = versionFile.trim();
+    const gevonden = [...pub.join('\n').matchAll(/`(\d+\.\d+\.\d+)` in `godot\/VERSION/g)];
+    if (!gevonden.length) drift(`${SPECS}/publicatie.md`, 'de versieregel "`x.y.z` in `godot/VERSION`" ontbreekt');
+    for (const m of gevonden) if (m[1] !== versie) drift(`${SPECS}/publicatie.md`, `spec zegt versie ${m[1]}, godot/VERSION zegt ${versie}`);
   }
   const agents = read(repo, 'AGENTS.md');
   const baseline = read(repo, 'scripts/player_singleton_baseline.json');
@@ -285,7 +289,7 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
       if (m && getal(m[1]) !== totaal) drift('AGENTS.md', `AGENTS.md zegt ${m[1]} verwijzingen naar world.player, de baseline zegt ${totaal}`);
     } catch { /* geen uitspraak */ }
   }
-  const ci = read(repo, '.github/workflows/test.yml');
+  const ci = read(repo, '.github/workflows/godot.yml');
   const testdoc = texts.get('testing-standards.md');
   if (ci && testdoc) {
     const tekst = testdoc.join('\n');

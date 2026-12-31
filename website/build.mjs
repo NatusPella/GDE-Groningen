@@ -24,7 +24,7 @@ const BESTANDEN = [
   // Zelf gehoste lettertypen (OFL, ADR 0040): geen Google Fonts, geen extern verzoek.
   ...['AtkinsonHyperlegible-Regular.ttf', 'AtkinsonHyperlegible-Bold.ttf', 'BarlowCondensed-SemiBold.ttf', 'BarlowCondensed-ExtraBold.ttf', 'LICENSE.md']
     .map((naam) => ['fonts/' + naam, path.join(WEBSITE, 'fonts', naam)]),
-  ['favicon.svg', path.join(ROOT, 'desktop', 'resources', 'icon.svg')], // het eigen app-icoon uit de repo
+  ['favicon.svg', path.join(WEBSITE, 'brand', 'app-icon.svg')], // het eigen app-icoon uit de repo
   ['img/stad-nacht.webp', path.join(ROOT, 'docs', 'screenshots', 'stad-nacht.webp')],
   ['img/kaart-provincie.webp', path.join(ROOT, 'docs', 'screenshots', 'kaart-provincie.webp')],
   ['img/kaart-stad.webp', path.join(ROOT, 'docs', 'screenshots', 'kaart-stad.webp')],

@@ -181,9 +181,9 @@ public static class GapActivityTests
     public static void TheProvinceNetJoinsTheCityToTheSea()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "game", "vaarnet.json"))) root = root.Parent;
-        if (root is null) throw new Skip("no game/vaarnet.json");
-        var net = VaarNet.Load(Path.Combine(root.FullName, "game", "vaarnet.json"));
+        while (root is not null && !File.Exists(Gde.World.SharedData.File(root.FullName, "vaarnet.json"))) root = root.Parent;
+        if (root is null) throw new Skip("no vaarnet.json");
+        var net = VaarNet.Load(Gde.World.SharedData.File(root.FullName, "vaarnet.json"));
         // the hubs "Binnenstad Groningen" and "Zoutkamp"
         var way = net.Route(new Point(48, -302), new Point(-17862, -12747), BoatShape.Of("sloep"));
         Check.That(way is { LengthM: > 20000 }, "no way from the city to Zoutkamp");

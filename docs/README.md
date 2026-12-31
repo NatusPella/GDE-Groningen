@@ -12,7 +12,7 @@ verwijst bovenaan naar zijn spec. Wijkt een doc af van de code, dan is de doc de
 | Wil je... | Lees |
 |---|---|
 | weten wat je in het spel kunt doen (voor spelers) | [SPELERSGIDS.md](SPELERSGIDS.md) |
-| weten hoe je het spel bouwt en draait | [ONTWIKKELEN.md](ONTWIKKELEN.md) |
+| weten hoe je het spel bouwt en draait | [../godot/README.md](../godot/README.md) (de oude versie: [ONTWIKKELEN.md](ONTWIKKELEN.md)) |
 | weten hoe je test | [TESTEN.md](TESTEN.md) en [AGENTS.md](../AGENTS.md#testen) |
 | een release maken | [RELEASEN.md](RELEASEN.md), [PUBLICATIECHECKLIST.md](PUBLICATIECHECKLIST.md) |
 | de publicatie of 1.0 voorbereiden | [1.0-TRACK.md](1.0-TRACK.md), de actuele checklist van de eigenaar in [PUBLICEREN.md](PUBLICEREN.md#checklist-10-wat-de-eigenaar-nog-zelf-doet-stand-13-12-2026-0700) |
@@ -23,6 +23,10 @@ verwijst bovenaan naar zijn spec. Wijkt een doc af van de code, dan is de doc de
 | iets uit het verleden terugzoeken | [archief/](archief/) (met archiefkop en "vervangen door") |
 
 De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wint bij twijfel.
+
+**Het JavaScript-spel is uit main** ([ADR 0123](../.specs-fire/standards/adr/0123-javascript-spel-uit-main.md)); het spel
+staat in [../godot/](../godot/README.md). Documenten over `game/js`, `desktop/`, `android/`, Electron of de oude
+webversie zijn geschiedenis; de code daarvan staat in de git-geschiedenis.
 
 ## Mappen
 

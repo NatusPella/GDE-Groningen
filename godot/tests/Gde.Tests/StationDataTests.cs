@@ -84,7 +84,7 @@ public static class StationDataTests
     [Test]
     public static void EveryStationBoardHasAShelterAndDepartures()
     {
-        var real = Gde.Transit.RealTimetable.Load(Path.Combine(Repo(), "game/data/dienstregeling_groningen.json"));
+        var real = Gde.Transit.RealTimetable.Load(Gde.World.SharedData.File(Repo(), "data", "dienstregeling_groningen.json"));
         var sites = File.ReadAllText(JavaScriptGame.File("landmarks/herostations_sites.js"));
         var names = Regex.Matches(sites, "\"board\":\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
         Check.That(names.SequenceEqual(StationBoards.All.Select(b => b.Stop)), "the stop names of the JavaScript game");

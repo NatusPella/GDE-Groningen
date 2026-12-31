@@ -13,7 +13,7 @@ internal sealed partial class DetailParts
 
     private static List<Lock> Locks(string game)
     {
-        using var file = Json(Path.Combine(game, "sluizen.json"));
+        using var file = Json(DataSrc.Shared(game, "sluizen.json"));
         static double Optional(JsonElement e, string key, double fallback) =>
             e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number && v.GetDouble() != 0 ? v.GetDouble() : fallback;
         return file.RootElement.GetProperty("sluizen").EnumerateArray()

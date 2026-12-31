@@ -28,7 +28,7 @@ OUT = os.path.join(HERE, "..", "..", "godot", "data-src", "city", "binnenplaatse
 
 
 def main():
-    with open(os.path.join(ROOT, "game", "stad.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "godot", "data-src", "shared", "stad.json") if os.path.isdir(os.path.join(ROOT, "godot", "data-src", "shared")) else os.path.join(ROOT, "game", "stad.json"), encoding="utf-8") as f:
         cover = json.load(f)["cover"]
     x0, y0 = cover["x0"], cover["y0"]
     x1, y1 = x0 + cover["w"] * cover["cell"], y0 + cover["h"] * cover["cell"]

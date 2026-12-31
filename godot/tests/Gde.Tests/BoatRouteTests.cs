@@ -8,8 +8,8 @@ public static class BoatRouteTests
     private static string Game()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "game", "vaarnet_fixes.json"))) root = root.Parent;
-        return root is null ? throw new Skip("no game/vaarnet_fixes.json") : Path.Combine(root.FullName, "game");
+        while (root is not null && !File.Exists(Gde.World.SharedData.File(root.FullName, "vaarnet_fixes.json"))) root = root.Parent;
+        return root is null ? throw new Skip("no vaarnet_fixes.json") : Gde.World.SharedData.Folder(root.FullName);
     }
 
     [Test]

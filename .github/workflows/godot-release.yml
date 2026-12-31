@@ -1,4 +1,4 @@
-# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game. release.yml (JavaScript) start niet meer op een tag.
+# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game.
 #
 #   automatisch     elke push naar main met nieuwe regels onder [Unreleased] in CHANGELOG.md (ADR 0124): de run kiest de
 #                   versie, zet die alleen in zijn eigen checkout en maakt de tag zelf, als alle controles groen zijn.
@@ -8,7 +8,7 @@
 #   proef           tag vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): het automatische pad, niets publiceren
 #
-# Versie: desktop/package.json (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android, de launcher voor de
+# Versie: godot/VERSION (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android, de launcher voor de
 # drie desktopsystemen (ADR 0115); geen Pages.
 # Uitleg: docs/RELEASEN.md.
 # Geheimen: de standaard GITHUB_TOKEN, de Android-sleutel en optioneel GDE_RELEASE_TOKEN (environment release): de regelset
@@ -126,7 +126,7 @@ jobs:
             if [ "$EVENT" = "push" ] || [ "$DRY_RUN" = "false" ]; then PUBLICEREN=true; fi
           fi
           [ "$PUBLICEREN" = "false" ] && SOORT_RUN=droog || SOORT_RUN="$SOORT"
-          # een lagere versie dan 0.75.0 is het JavaScript-spel: dat brengt release.yml uit (met de hand)
+          # een lagere versie dan 0.75.0 is het JavaScript-spel: dat is niet meer uit main te bouwen (ADR 0123)
           if [ "$PUBLICEREN" = "true" ] && [ "$(printf '%s\n' 0.75.0 "$VERSIE" | sort -V | head -1)" != "0.75.0" ]; then
             echo "versie $VERSIE is van voor de Godot-releaselijn (ADR 0114)"; exit 1
           fi
@@ -144,7 +144,7 @@ jobs:
           if [ "$BRON" = "auto" ]; then
             BRON=vorige
             if { [ "$SOORT" = "echt" ] || [ "$MODUS" = "auto" ]; } && [ -n "$VORIGE_SPEL" ]; then
-              if git diff --name-only "$VORIGE_SPEL" HEAD | grep -E '^(game/js/(worldbuilder|gdt|derive|mapdata|elevation)\.js|game/stad\.json|game/mapextras\.json|godot/tools/Gde\.WorldBuilder/|godot/data-src/(city|world)/|godot/scripts/build_world\.sh|scripts/world/|desktop/build\.mjs|data/world/)' > aangeraakt.txt; then
+              if git diff --name-only "$VORIGE_SPEL" HEAD | grep -E '^(godot/data-src/(city|world)/|godot/data-src/shared/(stad|mapextras)\.json|godot/tools/Gde\.WorldBuilder/|godot/scripts/build_world\.sh|scripts/world/|data/world/)' > aangeraakt.txt; then
                 echo "de wereldbouw is aangeraakt sinds $VORIGE_SPEL:"; head -20 aangeraakt.txt
                 BRON=bouwen
               fi
@@ -238,29 +238,10 @@ jobs:
 
       - name: Releasedocumentatie en -scripts
         run: |
-          node scripts/release_docs_test.mjs
-          node scripts/release_builds_test.mjs
-          node scripts/release_workflow_test.mjs
-          node scripts/auto_release_test.mjs
-          node scripts/workflow_yaml_test.mjs
-          node scripts/workflow_inputs_test.mjs
-          node scripts/workflow_pins_test.mjs
-          node scripts/godot_workflow_test.mjs
-          node scripts/godot_gate_test.mjs
-          node scripts/pages_deploy_test.mjs
-          node scripts/pages_downloadpagina_test.mjs
-
-  # de suite van het JavaScript-spel (de port leest zijn gegevens) en de bouw en tests van de port
-  tests:
-    name: Tests
-    needs: plan
-    if: github.actor == github.repository_owner
-    uses: ./.github/workflows/test.yml
-    with:
-      # an automatic run without a release checks the push itself, like test.yml did on main
-      rules_base: ${{ needs.plan.outputs.bouwen == 'true' && needs.plan.outputs.vorige || '' }}
-    permissions:
-      contents: read
+          for t in scripts/*_test.mjs; do echo "== $t"; node "$t"; done
+          python3 -I scripts/world/rdnew_test.py
+          python3 -I scripts/world/extract_province_test.py
+          python3 -I scripts/world/fetch_ahn_test.py
 
   godot-tests:
     name: Godot-tests
@@ -278,7 +259,6 @@ jobs:
     if: github.actor == github.repository_owner && needs.plan.outputs.bouwen == 'true' && needs.plan.outputs.wereld_bron != 'vorige'
     uses: ./.github/workflows/world-build.yml
     with:
-      testen: false
       wereld_run: ${{ inputs.wereld_run }}
     permissions:
       contents: read
@@ -411,8 +391,8 @@ jobs:
   # notities en controlesommen; de pakketten zelf (samen ca. 6 GB) worden niet nog eens als artifact opgeslagen
   notities:
     name: Releasenotities en controlesommen
-    needs: [plan, bewijs, tests, godot-tests, wereld, pakket, launcher]
-    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.tests.result == 'success' && needs.plan.outputs.bouwen == 'true' && contains(fromJSON('["success","skipped"]'), needs.godot-tests.result) && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
+    needs: [plan, bewijs, godot-tests, wereld, pakket, launcher]
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.plan.outputs.bouwen == 'true' && contains(fromJSON('["success","skipped"]'), needs.godot-tests.result) && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -443,11 +423,6 @@ jobs:
           name: release-wereld
           path: bijlagen
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: testrapport
-          path: rapport
-
       - name: Notities, SHA256SUMS en de volledige log
         run: |
           set -euo pipefail
@@ -462,7 +437,7 @@ jobs:
           node godot/scripts/launcher_manifest.mjs bijlagen
           cp bijlagen/launcher.json uit/
           node scripts/release/release_notes.mjs --godot --tag="$TAG" --dist=bijlagen "${POORT[@]}" \
-            --rapport=rapport --repo="$GITHUB_REPOSITORY" --opmerking="$OPM" \
+            --tests="Godot-tests in Actions geslaagd (godot.yml)" --repo="$GITHUB_REPOSITORY" --opmerking="$OPM" \
             --out=uit/releasenotities.md --sums-uit=uit/SHA256SUMS.txt --log-uit=uit
           (cd bijlagen && sha256sum -c ../uit/SHA256SUMS.txt)
           # een debug-APK kan de oude app niet vervangen: geen echte release zonder de vaste sleutel
