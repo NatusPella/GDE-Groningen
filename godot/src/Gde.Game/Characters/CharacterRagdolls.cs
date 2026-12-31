@@ -36,6 +36,8 @@ public sealed class CharacterRagdolls
     public readonly float[][] Rows;
     public readonly ImageTexture[] Textures;
     private readonly byte[][] _bytes;
+    // one picture per rig, written again every upload: no new engine object each frame a body moves
+    private readonly Image[] _images;
     private readonly bool[] _changed;
 
     public CharacterRagdolls(CharacterRig[] rigs)
@@ -45,7 +47,8 @@ public sealed class CharacterRagdolls
         Rows = rigs.Select(r => new float[AllRows * r.BoneCount * CharacterRig.TexelsPerBone * 4]).ToArray();
         _bytes = Rows.Select(r => new byte[r.Length * sizeof(float)]).ToArray();
         _changed = new bool[rigs.Length];
-        Textures = rigs.Select((r, i) => ImageTexture.CreateFromImage(Image.CreateFromData(r.BoneCount * CharacterRig.TexelsPerBone, AllRows, false, Image.Format.Rgbaf, _bytes[i]))).ToArray();
+        _images = rigs.Select((r, i) => Image.CreateFromData(r.BoneCount * CharacterRig.TexelsPerBone, AllRows, false, Image.Format.Rgbaf, _bytes[i])).ToArray();
+        Textures = _images.Select(i => ImageTexture.CreateFromImage(i)).ToArray();
     }
 
     private static Vector3N N(Vector3 v) => new(v.X, v.Y, v.Z);
@@ -162,7 +165,8 @@ public sealed class CharacterRagdolls
             if (!_changed[r]) continue;
             _changed[r] = false;
             System.Buffer.BlockCopy(Rows[r], 0, _bytes[r], 0, _bytes[r].Length);
-            Textures[r].Update(Image.CreateFromData(_rigs[r].BoneCount * CharacterRig.TexelsPerBone, AllRows, false, Image.Format.Rgbaf, _bytes[r]));
+            _images[r].SetData(_rigs[r].BoneCount * CharacterRig.TexelsPerBone, AllRows, false, Image.Format.Rgbaf, _bytes[r]);
+            Textures[r].Update(_images[r]);
         }
     }
 }

@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: had je een menuscherm geopend en verliet je daarna de sessie (of kwam je erin), dan kon het spel vastlopen. Dat is opgelost.
+- Samen spelen: parkeerde je als gast je eigen auto ergens anders, dan liep het meenemen van je voortgang vast en kon die bij het verlaten van de sessie verloren gaan. Dat werkt nu.
+- Bij omvallende figuren maakt het spel niet meer bij elk beeld een nieuw plaatje aan; in een test op Linux gaf dat een fout. Samen spelen: alleen je eigen scherm.
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.

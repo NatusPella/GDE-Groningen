@@ -283,6 +283,8 @@ public partial class Main
         // built on first use and standing in a zone of the screen that just went, or guarded against building twice
         _arrestMeter?.GetParent().QueueFree();
         (_arrestMeter, _prompts, _stuckPage) = (null, null, null);
+        // an opened menu sheet went with its layer too, and a freed one that stays behind fails every frame
+        (_sheet, _sheetPages) = (null, null);
         // its readout stands in a zone of the screen that just went: a new one, or every frame of a guest fails
         _cockpit.QueueFree();
         AddChild(_cockpit = new Driving.CockpitView());
