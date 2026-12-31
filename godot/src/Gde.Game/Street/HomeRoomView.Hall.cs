@@ -35,6 +35,9 @@ public sealed partial class HomeRoomView
 
     public TowerSpot? HallSpot => _hallAt is null ? null : _at;
 
+    /// <summary>In the tower one walks and leaves by a door, on touch too; other homes keep their back button.</summary>
+    public bool Walkable => Open && _tower && !Guesting;
+
     /// <summary>In through the front door of the tower.</summary>
     public void EnterLobby(PlayerId me) => EnterHall(me, TowerBuilding.StreetDoor with { X = 1.0 }, Math.PI / 2);
 

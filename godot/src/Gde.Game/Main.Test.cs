@@ -469,6 +469,8 @@ public partial class Main
                 else _room!.EnterHall(Me, Gde.Economy.TowerBuilding.AtLift(int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0, 0), Math.PI / 2);
                 return;
             case "stairs": _room!.Climb(name != "down"); return;
+            // --open=flat@5,talk@7 plays the first talk in the flat
+            case "talk": _room!.Stage(_session.StoryContent.Scene(Gde.Rooms.FlatStaging.Scene)!); return;
             case "apartment":
                 _sheet?.Close();
                 _room!.ToApartment(Me, "tower:" + name, false);

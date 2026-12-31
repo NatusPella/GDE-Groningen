@@ -104,6 +104,7 @@ public partial class Main
             // indoors one walks too; while the talk in the flat plays there is only the button to skip it
             : _room is { Staging: true } ? TouchControls.Layout.Film
             : playing && _warm <= SettleFrames && !(_credits?.Playing ?? false) && !(_lookout?.Active ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen && _rebind is null
+                && _room is not { Open: true, Walkable: false }
                 ? TouchControls.Layout.Play : TouchControls.Layout.Hidden;
         // the skip button of a film lies over its black fades and loading cards, or nobody finds it
         _touchLayer!.Layer = layout == TouchControls.Layout.Film ? FilmLayer : _touch.SheetOpen || _room is { Open: true } ? SheetLayer : PlayLayer;
