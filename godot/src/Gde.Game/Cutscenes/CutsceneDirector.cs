@@ -236,6 +236,9 @@ public partial class CutsceneDirector : Node3D
     /// <summary>The film on screen waits for ground: before a jump, or in black after one.</summary>
     public bool Waiting => _film is not null && (_lingered > 0 || _time > 0 && Unloaded);
 
+    /// <summary>The wait screen before a film is up: nothing is heard until its first picture.</summary>
+    public bool Veiled => _film is not null && _waited && _time <= 0;
+
     private bool Lingers(double delta)
     {
         if (Elsewhere is null || _view!.Coming(_time) is not var (at, x, y) || _time + delta < at || !(Loading?.Invoke(x, y) ?? false))
@@ -528,7 +531,7 @@ public partial class CutsceneDirector : Node3D
         _plates.Credit("", _time < _creditUntil ? Math.Min(_time - _creditFrom, _creditUntil - _time) / 0.6 : 0);
         var start = 1 - _time / FadeIn;
         _plates.Wait(_waited ? start : 0);
-        var alpha = Math.Max(_waited ? 0 : start, 1 - (_film.Duration - _time) / FadeOut);
+        var alpha = Math.Max(_waited ? 0 : start, Seamless ? 0 : 1 - (_film.Duration - _time) / FadeOut);
         if (_view.Black(_time)) alpha = 1;
         _black.Color = new Color(0, 0, 0, (float)Math.Clamp(alpha, 0, 1));
     }
@@ -688,6 +691,9 @@ public partial class CutsceneDirector : Node3D
     private double _overFor;
     private int _overFrames;
 
+    // the arrival ends in the very view the game goes on with: neither a fade nor black in between
+    private bool Seamless => _film is { Id: "opening-4" };
+
     private void End()
     {
         var watched = _playing;
@@ -695,7 +701,7 @@ public partial class CutsceneDirector : Node3D
         _audio.SpeechPaused = false;
         _audio.StopSpeech();
         _hud.Subtitle("");
-        _black.Color = Colors.Black;
+        if (!Seamless) _black.Color = Colors.Black;
         _plates.Update(false);
         _plates.Credit("", 0);
         _plates.Wait(0);
@@ -717,9 +723,10 @@ public partial class CutsceneDirector : Node3D
                 Open(next!);
                 break;
             case FilmChain.Step.Leave:
+                var seamless = Seamless;
                 Close();
                 _held = 0;
-                Darken(1);
+                if (!seamless) Darken(1);
                 break;
             default:
                 (_overFor, _overFrames) = (_overFor + delta, _overFrames + 1);

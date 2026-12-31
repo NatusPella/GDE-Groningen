@@ -270,8 +270,8 @@ public partial class Main
     private void UpdateLoading(double x, double y)
     {
         // the screen of the start of the app as much as that of a new or other game
-        if (_loading is { } up && (up.Boot || up.Trip.Kind == LoadKind.Game)) _cover = up;
-        if (_audio is not null) _audio.Curtained = Covered;
+        if (_loading is { } up && (up.Boot || up.Trip.Kind == LoadKind.Game || (_director?.Playing ?? false) || OpeningAhead)) _cover = up;
+        if (_audio is not null) _audio.Curtained = Covered || (_director?.Veiled ?? false);
         UpdateJoining();
         var slept = _trips.TakeSleep();
         // a night loads nothing, and still has its picture

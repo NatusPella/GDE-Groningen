@@ -21,6 +21,9 @@ public static class PropShapes
     private static Part O(float d, float y, int rgb, float x = 0, float z = 0) => new(Solid.Ball, d, d, d, x, y, z, rgb);
 
     // four legs under a top
+    // one round lump of a cloud, flatter than it is wide
+    private static Part Puff(float d, float h, float y, float x = 0, float z = 0) => new(Solid.Ball, d, h, d, x, y, z, 0xf4f3ee);
+
     private static IEnumerable<Part> Legs(float w, float l, float h, int rgb, float thick = 0.06f)
     {
         foreach (var x in new[] { -w / 2 + thick, w / 2 - thick })
@@ -152,7 +155,7 @@ public static class PropShapes
         "vliegtuig" or "lijnvliegtuig" or "lijnvliegtuig_vlucht" => [B(1.1f, 1.1f, 6.0f, 1.3f, White), B(8.5f, 0.12f, 1.4f, 1.9f, White, z: 0.6f), B(3.0f, 0.1f, 0.8f, 1.5f, Blue, z: -2.6f), B(0.1f, 1.1f, 0.8f, 2.1f, Blue, z: -2.6f), Wh(0.2f, 0.6f, -1.0f, 0.8f), Wh(0.2f, 0.6f, 1.0f, 0.8f)],
         "vliegtuigcabine" => PlaneCabin(),
         // a small heap of a cloud under the plane
-        "wolk" => [B(85f, 17f, 55f, 8f, 0xf4f3ee), B(50f, 22f, 40f, 24f, 0xf4f3ee, -20f, 8f), B(40f, 17f, 35f, 22f, 0xf4f3ee, 22f, -10f), B(65f, 12f, 45f, 7f, 0xf4f3ee, 36f, 20f), B(45f, 10f, 30f, 5f, 0xf4f3ee, -40f, -18f)],
+        "wolk" => [Puff(70f, 30f, 17f), Puff(52f, 34f, 24f, -34f, 8f), Puff(46f, 28f, 20f, 32f, -10f), Puff(34f, 18f, 13f, 60f, 14f), Puff(36f, 17f, 12f, -62f, -14f)],
         "zitbank" => Sofa(0x7a2f2a),
         "fietsenrek" => [B(1.8f, 0.05f, 0.05f, 0.4f, Steel), .. Enumerable.Range(-2, 5).Select(i => B(0.05f, 0.45f, 0.5f, 0.23f, Steel, i * 0.4f))],
         "matras" => [B(1.5f, 0.22f, 2.0f, 0.11f, Cream), B(0.6f, 0.1f, 0.35f, 0.27f, White, z: 0.75f)],
