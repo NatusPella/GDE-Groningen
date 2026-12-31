@@ -31,6 +31,9 @@ public sealed partial class DayEventDecorView(
         ["kermis"] = [("kraam", -8, -6, 0), ("kraam", 8, -6, 0), ("kraam", 0, 9, Mathf.Pi), ("parasol", -9, 6, 0), ("vlaggetjes", 9, 6, 0), ("vlaggetjes", -12, 0, 0)],
     };
 
+    // the cloths of the stalls, as on the stalls of the tiles
+    private static readonly Color[] Cloths = [new("8f2f2a"), new("2f5a3f"), new("23428a"), new("c99a3a")];
+
     private readonly Dictionary<string, Node3D> _out = [];
     private double _wait;
 
@@ -49,10 +52,11 @@ public sealed partial class DayEventDecorView(
                 if (on && !_out.ContainsKey(e.Id))
                 {
                     var root = new Node3D();
+                    var stalls = 0;
                     foreach (var (prop, x, y, turn) in set)
                         root.AddChild(new MeshInstance3D
                         {
-                            Mesh = ServiceMeshes.Get(prop, new Color(prop == "parasol" ? "c8102e" : "1e9e56")), Position = new Vector3(x, 0, y), Rotation = new Vector3(0, turn, 0),
+                            Mesh = ServiceMeshes.Get(prop, prop == "kraam" ? Cloths[stalls++ * 3 % 4] : new Color(prop == "parasol" ? "c8102e" : "1e9e56")), Position = new Vector3(x, 0, y), Rotation = new Vector3(0, turn, 0),
                         });
                     AddChild(_out[e.Id] = root);
                 }

@@ -86,6 +86,15 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Op een telefoon kun je alles met je vingers doen: films overslaan, een keuze of uitnodiging beantwoorden, minigames, boot, vliegtuig, ballon, treincabine, en met Terug uit de kaart, de telefoon en de menu's. Tik op een aanwijzing om te doen wat er staat. Aanwijzingen noemen nu de knoppen op het scherm in plaats van toetsen, en schakelen terug zodra je een toetsenbord of controller gebruikt. De knoppen vallen ook goed op een scherm met een inkeping. Samen spelen: per apparaat, iedereen ziet de eigen eigen aanwijzingen.
 - Telefoon: het scherm gaat niet meer uit zolang het spel open is, ook niet tijdens het laden, het toevoegen van de gegevens en films. Samen spelen: per apparaat.
 - Het spel start op het volledige scherm (ook op de telefoon, zonder status- en navigatiebalk). Wil je op de computer liever een venster, zet Volledig scherm dan uit; die keuze wordt onthouden. Samen spelen: per apparaat.
+- Markten zien er weer uit als een markt: kramen met een gestreept zeil op vier staanders en een tafel vol kisten, in plaats van een houten blok met een groen deksel. Samen spelen: voor iedereen hetzelfde.
+- De Martinitoren is nu tot de grond van lichte zandsteen, zonder rode onderkant. Op de Grote Markt ligt een waterbak met een stenen rand in plaats van losse vlekken en rietpollen. Samen spelen: voor iedereen hetzelfde.
+- Daken in de stad: torentjes staan alleen nog op kerken en op daken waar ze passen, en achter de halsgevels steken geen witte schijven meer uit. Straatnaamborden en uithangborden van cafés zitten recht en vrij op de gevel. Samen spelen: voor iedereen hetzelfde.
+- Wegen: geen putdeksels en roosters meer in en langs de rijstroken van de ringweg, en parkeervakken langs de straat liggen op verharding in plaats van op gras. Samen spelen: voor iedereen hetzelfde.
+- Regen valt in dunne strepen en niet meer als witte balken vlak voor je gezicht. Samen spelen: alleen je eigen scherm.
+- Voertuigen: een rijdende oplegger heeft zijn steunpoten omhoog, de rotor van een vliegende helikopter vervaagt, en de maaidorser heeft een breder maaibord met de bestuurder in de cabine. Samen spelen: iedereen ziet hetzelfde.
+- Waterkanten: er ligt geen strook bestrating of gras meer over het water van vijvers en grachten met eilandjes. Geparkeerde fietsen vlak voor de camera hebben hun volle vorm, ook in films, en kerken in de verte hebben de kleur van hun muur in plaats van roze. Samen spelen: voor iedereen hetzelfde.
+- Museum: de ramen van het paviljoen zitten niet meer achter de kademuur. Samen spelen: voor iedereen hetzelfde.
+- Zwanen en ganzen hebben een gebogen hals en een rond lijf, treurwilgen hebben geen ijspegels meer, op de reclamezuil hangen affiches, er drijft geen gazon meer in de gracht en windmolens staan niet meer door een dak. Samen spelen: voor iedereen hetzelfde.
 
 ## [0.75.0] - 2026-12-30
 

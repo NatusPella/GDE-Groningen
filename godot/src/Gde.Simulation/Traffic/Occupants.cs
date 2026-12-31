@@ -84,7 +84,10 @@ public static class Occupants
                     places[i] = new(half - 3.1 - (i - 1) / 2 * 1.35 - (i % 2 == 0 ? 0 : 0.2), i % 2 == 0 ? -0.65 : 0.65, 1.55);
                 return places;
             }
-            case VehicleFamily.Tractor when spec.Id is "maaidorser" or "bietenrooier":
+            // on the chair of the cab, not in the grain tank behind it
+            case VehicleFamily.Tractor when spec.Id == "maaidorser":
+                return [new(half - 1.95, 0, 2.5)];
+            case VehicleFamily.Tractor when spec.Id == "bietenrooier":
                 return [new(half - 2.6, 0, 2.3)];
             case VehicleFamily.Tractor when spec.Id == "laadmachine":
                 return [new(-0.5, 0, 1.15)];

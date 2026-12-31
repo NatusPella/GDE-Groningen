@@ -100,6 +100,9 @@ internal sealed partial class DetailParts
         var pond = Ponds.IsMatch(poly.Name);
         // a province polygon says what its shore is (waterlevels.js): a natural bank or a quay
         var province = poly.Bank is not null;
+        // its edge is drawn with the ground; no reed, and too small for mooring rings and ladders
+        if (StoneEdges.Has(poly.Kind, points, water.Where(w => w.Bank == "kade").Select(w => w.Points),
+            map.RoadsNear(points[0].X, points[0].Y, 1).Where(r => r.Type == "pedestrian").Select(r => r.Points))) return [];
         var runs = new List<ShoreRun>();
         ShoreRun? current = null;
         void Close()

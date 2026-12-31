@@ -19,15 +19,16 @@ public static class ServiceMeshes
         private readonly List<Vector3> _positions = [], _normals = [];
         private readonly List<Color> _colors = [];
 
-        private Builder Append(PrimitiveMesh part, Vector3 at, Color color)
+        private Builder Append(PrimitiveMesh part, Vector3 at, Color color, float tilt = 0)
         {
             var arrays = part.GetMeshArrays();
             var positions = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var turn = new Basis(Vector3.Right, tilt);
             foreach (var i in arrays[(int)Mesh.ArrayType.Index].AsInt32Array())
             {
-                _positions.Add(positions[i] + at);
-                _normals.Add(normals[i]);
+                _positions.Add(turn * positions[i] + at);
+                _normals.Add(turn * normals[i]);
                 _colors.Add(color);
             }
             return this;
@@ -35,6 +36,10 @@ public static class ServiceMeshes
 
         public Builder Box(float x, float y, float z, float width, float height, float depth, Color color) =>
             Append(new BoxMesh { Size = new Vector3(width, height, depth) }, new Vector3(x, y, z), color);
+
+        /// <summary>A box turned about the X axis: positive lets the +Z side hang down.</summary>
+        public Builder Slope(float x, float y, float z, float width, float height, float depth, float tilt, Color color) =>
+            Append(new BoxMesh { Size = new Vector3(width, height, depth) }, new Vector3(x, y, z), color, tilt);
 
         public Builder Cone(float x, float y, float z, float bottom, float top, float height, Color color) =>
             Append(new CylinderMesh { TopRadius = top, BottomRadius = bottom, Height = height, RadialSegments = 10, Rings = 0 }, new Vector3(x, y, z), color);
@@ -53,6 +58,34 @@ public static class ServiceMeshes
         }
     }
 
+    // a market stall like those of the tiles (Props.Street.cs): posts, a striped cloth that slopes to the customer in front
+    // (+Z), and a table with crates of fruit and vegetables on trestles
+    private static void MarketStall(Builder b, Color cloth)
+    {
+        foreach (var x in (ReadOnlySpan<float>)[-1.5f, 1.5f])
+            b.Box(x, 1.15f, -0.95f, 0.05f, 2.3f, 0.05f, Metal).Box(x, 1, 0.95f, 0.05f, 2, 0.05f, Metal);
+        const int strips = 8;
+        const float wide = 3.3f / strips;
+        for (var i = 0; i < strips; i++)
+        {
+            var (x, colour) = (-1.65f + (i + 0.5f) * wide, i % 2 == 0 ? cloth : White);
+            b.Slope(x, 2.17f, 0.05f, wide, 0.03f, 2.35f, 0.15f, colour).Box(x, 1.88f, 1.21f, wide, 0.24f, 0.02f, colour);
+        }
+        b.Box(0, 0.8f, 0.35f, 2.9f, 0.05f, 0.95f, Wood).Box(0, 0.5f, 0.8f, 2.9f, 0.58f, 0.02f, cloth);
+        foreach (var x in (ReadOnlySpan<float>)[-1.3f, 0, 1.3f])
+            foreach (var z in (ReadOnlySpan<float>)[-0.05f, 0.7f]) b.Box(x, 0.39f, z, 0.06f, 0.78f, 0.06f, Wood);
+        ReadOnlySpan<Color> goods = [Red, new("6f9a3a"), new("d98a2b"), Yellow, new("7a3a6a"), new("4f8a3a")];
+        for (var i = 0; i < 10; i++)
+        {
+            var (x, z) = (-1.16f + i % 5 * 0.58f, i < 5 ? 0.58f : 0.12f);
+            var y = i < 5 ? 0.9f : 0.98f;
+            b.Box(x, y, z, 0.52f, 0.14f, 0.38f, new Color("9a7048"));
+            for (var k = 0; k < 6; k++) b.Cone(x - 0.16f + k % 3 * 0.16f, y + 0.09f, z - 0.09f + k / 3 * 0.18f, 0.08f, 0.04f, 0.09f, goods[i * 7 % goods.Length]);
+        }
+        // empty crates behind the trader
+        b.Box(-1.1f, 0.16f, -0.6f, 0.52f, 0.28f, 0.38f, new Color("9a7048")).Box(-1.08f, 0.45f, -0.62f, 0.52f, 0.28f, 0.38f, new Color("8a6440"));
+    }
+
     public static Mesh Get(string id, Color accent = default)
     {
         if (id == "hond") return ModelRegister.Herd(Gde.Countryside.AnimalKind.Dog);
@@ -62,7 +95,7 @@ public static class ServiceMeshes
         switch (id)
         {
             case "kraam":
-                b.Box(0, 0.5f, 0, 3, 1, 1.6f, Wood).Box(0, 2.3f, 0, 3.4f, 0.15f, 2.2f, accent).Box(-1.5f, 1.1f, 0, 0.1f, 2.2f, 0.1f, Wood).Box(1.5f, 1.1f, 0, 0.1f, 2.2f, 0.1f, Wood);
+                MarketStall(b, accent);
                 break;
             case "parasol": b.Cone(0, 2.4f, 0, 1.6f, 0, 0.6f, accent).Box(0, 1.2f, 0, 0.08f, 2.4f, 0.08f, White); break;
             case "pinautomaat":

@@ -20,6 +20,8 @@ internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float 
     public float[] Above { get; init; } = [];
     /// <summary>Where each vertex of the map ended up in Points.</summary>
     public int[] Original { get; init; } = [];
+    /// <summary>Drawn by the game itself (the leaf of a movable bridge, the deck of the museum), so in no tile.</summary>
+    public bool Elsewhere { get; init; }
 }
 
 internal sealed partial class TileBaker
@@ -54,7 +56,7 @@ internal sealed partial class TileBaker
                 RoadHeights.Reach(half, t.Number("kom", row, 0), t.Text("cat", row), t.Number("sw", row, 0)), ground);
             var points = Array.ConvertAll(line.Points, Local);
             var road = new Road(points, line.Height, line.Structure, half, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row) };
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row), Elsewhere = onLeaf[row] || MuseumDeck.Carries(bridge, source) };
             var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
             bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
                 && v.ValueKind is not (System.Text.Json.JsonValueKind.False or System.Text.Json.JsonValueKind.Null);
@@ -176,15 +178,20 @@ internal sealed partial class TileBaker
 
     private void Roads()
     {
+        static bool Square(Road road) => !road.Elsewhere && road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1];
+        var squares = _roads.Where(Square).Select(r => (Road: r, Ring: Ring(r.Points))).ToList();
         foreach (var road in _roads)
         {
-            if (!road.Draw) continue;
-            if (road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1])
+            // a square is cut to the tile, so every tile it touches paves its own part; a street belongs to the tile of its first point
+            if (!road.Draw && !Square(road)) continue;
+            if (Square(road))
             {
-                foreach (var (a, b, c) in Polygons.Triangulate(Ring(road.Points)))
-                    // not cut to the tile: a square is stored in the tile of its first point only, so the part over the
-                    // border would be left bare (the Grote Markt crosses y 75)
-                    Flat(a, b, c, 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground, clip: false);
+                // a paved area inside a larger square lies on top of it: at one height the two pavings showed through each other in patches
+                var ring = Ring(road.Points);
+                var inner = squares.Exists(s => s.Road != road && MathF.Abs(Polygons.Area(s.Ring)) > MathF.Abs(Polygons.Area(ring)) && InRing(s.Ring, ring[0]) && InRing(s.Ring, ring[ring.Count / 2]));
+                foreach (var (a, b, c) in Polygons.Triangulate(ring))
+                    // cut to the tile: a square is stored in every tile it touches, and only the tile itself knows its water
+                    Flat(a, b, c, inner ? 0.022f : 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground);
                 continue;
             }
             Road(road);

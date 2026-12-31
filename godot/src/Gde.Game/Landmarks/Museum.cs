@@ -76,10 +76,10 @@ internal sealed partial class Museum : Landmark
         var seed = 17;
         double Next() => (seed = (int)((seed * 16807L) % 2147483647)) / 2147483647.0;
 
-        // brick pavilion in the water: arched openings just above it, a stone rim
+        // brick pavilion in the water: a row of small arched openings above the quay wall that stands against half of it, a stone rim
         Block(kit, fine, Lucci, 2.2, Brick, Skin.Brick, rooms, (face, holes) =>
         {
-            for (var s = 2.5; s < face.Length - 2; s += 4.6) holes.Add(new(s - 0.55, s + 0.55, -1.6, 0.6, true));
+            for (var s = 2.5; s < face.Length - 2; s += 4.6) holes.Add(new(s - 0.55, s + 0.55, 0.5, 1.6, true));
         }, 0x6f6a63);
 
         // the aluminium disc: panel joints, a slanted band of glass, a row of urns and a thin lid

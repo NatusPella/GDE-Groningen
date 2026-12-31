@@ -248,6 +248,6 @@ internal static class HeritageChurches
         if (t is not null) tw = ((t[0] + t[1]) / 2, (t[2] + t[3]) / 2, MinSide(t));
         else if (row.Tower is { } tp) tw = (Clamp(tp.X * (p.Len / row.Len), -p.Len / 2 + 3, p.Len / 2 - 3), tp.Y * (p.Wid / row.Wid), Math.Min(6, mW * 0.5));
         else tw = (WideEnd(row) * (p.Len / 2 - 3), (main[2] + main[3]) / 2, Math.Min(6, mW * 0.5));
-        FarRects(b, rs.Where(r => r != t), eave, Math.Min(mW * 0.62, p.H * 0.42), none ? null : tw, p.H);
+        FarRects(b, rs.Where(r => r != t), eave, Math.Min(mW * 0.62, p.H * 0.42), none ? null : tw, p.H, (int)(spec.Num("wall") ?? HeroKit.BrickColour));
     }
 }
