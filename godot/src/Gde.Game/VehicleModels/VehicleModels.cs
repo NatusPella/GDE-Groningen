@@ -108,9 +108,9 @@ public static class Models
     }
 
     /// <summary>A shared mesh built once under a key of its own.</summary>
-    internal static ArrayMesh Cached(string key, Func<MeshData> make)
+    internal static ArrayMesh Cached(string key, Func<MeshData> make, Material? body = null)
     {
-        if (!Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) Meshes[(key, VehicleLod.Near, false)] = mesh = Upload(make());
+        if (!Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) Meshes[(key, VehicleLod.Near, false)] = mesh = Upload(make(), body);
         return mesh;
     }
 
@@ -252,11 +252,38 @@ public static class Models
 
     private const float GearTop = 0.86f;
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DoorPlan[]> Plans = new();
+
+    /// <summary>The doors of a model, read from its mesh.</summary>
+    internal static DoorPlan[] Doors(VehicleSpec spec) =>
+        Plans.TryGetValue(spec.Id, out var plans) ? plans : Plans.GetOrAdd(spec.Id, DoorShapes.Plan(spec, Raw(spec, VehicleLod.Near, false)));
+
+    /// <summary>The model without the doors that stand open (a bit per door of <see cref="Doors"/>).</summary>
+    public static ArrayMesh Opened(VehicleSpec spec, int open) =>
+        Cached($"{spec.Id}|open{open}", () => DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open), Lined(spec) ? LinedMaterial : Material);
+
+    /// <summary>One door of a model as a mesh of its own, placed by <see cref="DoorShapes.Swung"/>.</summary>
+    public static ArrayMesh Leaf(VehicleSpec spec, int door) => Cached($"{spec.Id}|leaf{door}", () =>
+    {
+        var plans = Doors(spec);
+        var leaf = DoorShapes.Leaf(Raw(spec, VehicleLod.Near, false), plans, door);
+        DoorShapes.Lines(leaf, [plans[door]]);
+        return leaf;
+    }, Material);
+
+    /// <summary>The triangles of a model as it is drawn: the shut lines and handles of its doors included.</summary>
+    public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
+    {
+        var data = Raw(spec, lod, rider);
+        if (lod == VehicleLod.Near && Doors(spec) is { Length: > 0 } plans) DoorShapes.Lines(data, plans);
+        return data;
+    }
+
     /// <summary>
     /// The triangles of a model, without touching the engine: that of the JavaScript game, and for the few the
     /// JavaScript game does not have (kipper, speedboat) built here.
     /// </summary>
-    public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
+    private static MeshData Raw(VehicleSpec spec, VehicleLod lod, bool rider)
     {
         if (Pack3D.Models.TryGetValue(spec.Id, out var entry))
         {

@@ -352,6 +352,7 @@ public partial class Main
         {
             var (act, pace) = VehicleDoorView.ActionOf(pose);
             _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
+            _people.Limbs(Me, pose.Body);
         }
         // behind the wheel the vehicle draws who sits in it
         else if (_driving || _trailer is not null || FirstPerson || (_lookout?.Active ?? false) || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);

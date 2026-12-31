@@ -436,6 +436,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     {
         var (action, speed) = VehicleDoorView.ActionOf(pose);
         people.Set(person, grounded(pose.At), pose.Heading, speed, seed, action: action);
+        people.Limbs(person, pose.Body);
     }
 
     private void CrewCars(CrewDoors crew, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded, double now, double originX, double originY)
