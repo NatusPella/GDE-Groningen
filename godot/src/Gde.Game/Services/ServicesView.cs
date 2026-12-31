@@ -95,7 +95,7 @@ public sealed partial class ServicesView : Node3D
             case CityEventVisited visit when visit.Player == _me:
                 Notice(T(visit.Name) + "\n" + T(visit.Body));
                 break;
-            case EmergencyCallStarted call when FromFocus(call.Where) < CallNoticeRange:
+            case EmergencyCallStarted call when call.Service != ServiceKind.Ambulance && FromFocus(call.Where) < CallNoticeRange:
                 Notice(T(call.Text));
                 break;
             case SirenToggled siren when siren.Player == _me:

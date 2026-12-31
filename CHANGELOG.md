@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
 - Samen spelen: neem je het spel over van degene die het opende, dan loopt jouw bezigheid uit het verhaal door.
 - Samen spelen: valt de opener van het spel weg tijdens een filmpje, dan komen de andere spelers, het verkeer en je scherm weer terug.
