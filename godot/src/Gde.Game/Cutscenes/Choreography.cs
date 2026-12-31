@@ -165,7 +165,12 @@ public sealed class Choreography
         if (c.Gaze.ValueKind != JsonValueKind.Undefined)
             k.Gazes.Add((c.T, c.Gaze.ValueKind == JsonValueKind.Null ? null : c.Gaze.Deserialize<Ref>()));
         if (c.Face is not null) k.Faces.Add(new Key(c.T, c.Face, 0));
-        if (c.Carry is not null) k.Carries.Add((c.T, c.Carry));
+        if (c.Carry is not null)
+        {
+            // empty hands until the cue: without this the first thing taken up is held from the start
+            if (k.Carries.Count == 0) k.Carries.Add((0, null));
+            k.Carries.Add((c.T, c.Carry));
+        }
         if (c.Drop is not null) k.Carries.Add((c.T, null));
         if (c.Sit is { } sit) k.Sits.Add((c.T, sit));
         if (c.Show is not null) k.Visible.Add((c.T, true));

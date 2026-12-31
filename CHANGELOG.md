@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+### Nieuw
+- De opening is opnieuw opgezet: een mevrouw en een schelp in het vliegtuig, Eelde met een terminal en een man in het blauw die je taxi neemt, onderweg tegenliggers en fietsers en een telefoontje van Tessa, en bij de flat een matras, een stomp, een omhelzing en dozen. Onderweg naar de Vismarkt praten Tammo en Tessa door en pakken ze na een botsing de draad weer op. Samen spelen: ieder ziet zijn eigen opening.
+- Gesprekken sluiten aan op de spraak zelf: antwoorden komen snel, mensen praten soms door elkaar, en in films knikken, wijzen, lachen en schouderophalen ze echt.
+- De tweede versie van het radionummer Tegenwind is weggehaald (ruimte voor de nieuwe stemmen).
+
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.

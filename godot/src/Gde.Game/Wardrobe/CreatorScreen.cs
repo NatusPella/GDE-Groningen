@@ -39,12 +39,22 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private string T(string key) => texts[new(key)];
     private string T(TextKey key) => texts[key];
 
+    /// <summary>It lies over a film that waits for it.</summary>
+    public bool OverFilm { get; init; }
+
     public PersonStyle Figure() => PersonStyle.From(creator.Catalog, creator.Hero, creator.Worn(), creator.Look());
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 24);
-        UiTheme.Panel(this, UiTheme.Sheet(UiTheme.Paper, 5));
+        var sheet = UiTheme.Sheet(UiTheme.Paper, 5);
+        // over a film on a wide screen the picture it was asked in stays in view beside it (#2015)
+        if (OverFilm && GetViewportRect().Size.X >= 1100)
+        {
+            AnchorLeft = 0.3f;
+            sheet.BgColor = new Color(sheet.BgColor, 0.95f);
+        }
+        UiTheme.Panel(this, sheet);
         var column = UiTheme.Column(8);
         AddChild(column);
         column.AddChild(UiTheme.Title("t-shirt", T(Single ? $"wardrobeui.creator.title.{creator.Hero.Id()}" : "wardrobeui.creator.title")));

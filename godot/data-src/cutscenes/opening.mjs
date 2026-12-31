@@ -13,8 +13,8 @@ const ACTOR = {
   'speaker.tammo': 'tammo',
   'speaker.tessa': 'tessa',
   'speaker.evert': 'evert',
-  'speaker.mevrouw': 'mevrouw',
-  'speaker.man-blauw': 'man',
+  'speaker.mevrouw': 'mevrouw-sikkema',
+  'speaker.man-blauw': 'jelle',
 };
 
 // lines one after the other: before line i the silence of waits[i], else what the story asks, else a quick answer.
@@ -92,7 +92,7 @@ function plane() {
     lines,
     actors: [
       actor('tammo', [-0.8, 0.62, 0], 0, { on, sit: 0.48, gaze: null }),
-      actor('mevrouw', [-0.8, 0.12, 0], 0, { on, sit: 0.48, shirt: '#7a4a6a', female: true }),
+      actor('mevrouw-sikkema', [-0.8, 0.12, 0], 0, { on, sit: 0.48, shirt: '#7a4a6a', female: true }),
       // a few others on their way home, each in a seat of the cabin
       ...[
         [0.1, -0.74, '#b8433a', true],
@@ -113,10 +113,8 @@ function plane() {
       { t: 0, prop: 'cabine', path: fly(0, 0, 190), dur: duration },
       { t: 0, prop: 'schelp', path: fly(-0.48, 0.56, 190.74), dur: duration },
       { t: 0, prop: 'breitas', path: fly(-0.35, 0.05, 190.45), dur: duration },
-      { t: round(snore.at - 0.2), actor: 'mevrouw', face: 70 },
-      // the shell goes under his hand when she asks
-      { t: round(which.at), prop: 'schelp', hide: true },
-      { t: round(captain.at), actor: 'mevrouw', face: 0 },
+      { t: round(snore.at - 0.2), actor: 'mevrouw-sikkema', face: 70 },
+      { t: round(captain.at), actor: 'mevrouw-sikkema', face: 0 },
       { t: round(who.at - 0.6), actor: 'tammo', face: 75 },
       { t: round(me.at + me.dur), actor: 'tammo', face: 0 },
     ],
@@ -195,8 +193,8 @@ function flight() {
   );
   cues.push(
     // he takes the taxi and is gone
-    walk(welcome.at, 'man', [[523, 70.5], [526, 69.2]], 1.4),
-    { t: round(his.at + his.dur + 0.2), actor: 'man', hide: true },
+    walk(welcome.at, 'jelle', [[523, 70.5], [526, 69.2]], 1.4),
+    { t: round(his.at + his.dur + 0.2), actor: 'jelle', hide: true },
     { t: round(his.at + his.dur + 0.2), prop: 'koekdoos', hide: true },
     { t: taxiAway, prop: 'taxi2', path: [at(527, 68), at(549, 68), at(575, 60)], dur: 4.5 },
     walk(thursday.at - 0.6, 'tammo', [[514, 70]], 1.1),
@@ -210,7 +208,7 @@ function flight() {
   );
   const people = [
     person('tammo', 509.5, 70.2, 0),
-    person('man', 517, 74.5, 0, { shirt: '#1f4fb0' }),
+    person('jelle', 517, 74.5, 0, { shirt: '#1f4fb0' }),
     person('reiziger1', 515, 72.5, 180, { shirt: '#b8433a', female: true }),
     person('reiziger2', 518.5, 72.8, 0, { shirt: '#3f6b4a' }),
     person('reiziger3', 510.5, 72.4, -90, { shirt: '#c9a23a', female: true }),
@@ -237,8 +235,8 @@ function flight() {
       // the belt, going round with one thing left on it
       dolly(down, view(505, 64, 2.2), view(509, 63, 1.9), view(513, 71, 0.9), 46),
       cut(thursday.at - 0.2, view(512.6, 66.8, 1.65), 'tammo', 34),
-      cut(mine.at - 0.4, view(521, 63.5, 1.6), view(523, 69.5, 1.1), 44),
-      cut(his.at - 0.1, view(528.5, 71.5, 1.55), 'man', 34),
+      cut(mine.at - 0.4, view(523.5, 61.5, 1.7), view(523, 70, 1.1), 40),
+      cut(his.at - 0.1, view(528.5, 71.5, 1.55), 'jelle', 34),
       cut(his.at + his.dur + 0.3, view(515, 62, 2.6), view(528, 68, 0.8), 48),
       // a breath on his face after the car is gone
       { t: round(home.at - 1.2), shot: 'reaction', target: 'tammo', dist: 1.8, fov: 36 },
@@ -437,11 +435,28 @@ function arrival() {
   const lift = round(smothered.at + smothered.dur + 1.2);
   const [punch, hug] = [round(there.at + there.dur + 0.2), round(there.at + there.dur + 1.5)];
   // the two stand a step apart on the pavement: a camera beside the other one's shoulder, never behind a head
-  const who = (t, n) =>
-    lines[n].actor === 'tammo' ? cut(t, [3.0, -0.9, 1.65], 'tammo', 34) : cut(t, [5.9, -0.8, 1.65], 'tessa', 34);
+  const angles = {
+    tammo: [
+      [[3.0, -0.9, 1.65], 34],
+      [[4.2, -2.2, 1.5], 30],
+    ],
+    tessa: [
+      [[5.9, -0.8, 1.65], 34],
+      [[5.4, -2.4, 1.75], 28],
+    ],
+  };
+  const who = (t, n, turn = 0) => {
+    const name = lines[n].actor === 'tammo' ? 'tammo' : 'tessa';
+    const [eye, fov] = angles[name][turn % 2];
+    return cut(t, eye, name, fov);
+  };
   const talkShots = [];
   for (let i = 4; i < lines.length; i++) {
-    talkShots.push(i % 5 === 3 ? cut(lines[i].at - 0.15, [0.6, -3.4, 2], 'mid:tammo,tessa', 46) : who(lines[i].at - 0.15, i));
+    const t = lines[i].at - 0.15;
+    const both = 'mid:tammo,tessa';
+    if (i % 6 === 3) talkShots.push(cut(t, [0.6, -3.4, 2], both, 46));
+    else if (i % 6 === 0) talkShots.push(cut(t, [1.6, -4.4, 2.6], both, 40));
+    else talkShots.push(who(t, i, Math.floor(i / 3)));
   }
   talkShots.sort((a, b) => a.t - b.t);
   return film('opening-4', 'C00.3', {
@@ -480,7 +495,7 @@ function arrival() {
       },
       { t: 0, actor: 'tammo', hide: true },
       { t: 2.6, actor: 'tammo', show: true },
-      { t: 3.0, actor: 'tammo', walk: [[7.2, 3.1], [4.6, 0.9]], speed: 1.6 },
+      { t: 3.0, actor: 'tammo', walk: [[7.2, 3.1], [5.6, 0.2]], speed: 1.6 },
       // he lifts the mattress off her
       {
         t: lift,
@@ -494,7 +509,7 @@ function arrival() {
       },
       { t: round(lift + 0.3), actor: 'tessa', show: true },
       { t: punch, actor: 'tessa', anim: 'punch' },
-      { t: hug, actor: 'tessa', walk: [[4.15, 1.05]], speed: 0.9 },
+      { t: hug, actor: 'tessa', walk: [[4.9, 0.55]], speed: 1.1 },
       { t: round(hug + 0.5), actor: 'tessa', anim: 'hug' },
       { t: round(hug + 0.5), actor: 'tammo', anim: 'behind' },
       { t: round(feather.at - 0.3), actor: 'tessa', walk: [[3.6, 1.2]], speed: 0.9 },

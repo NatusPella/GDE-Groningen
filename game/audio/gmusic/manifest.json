@@ -57,7 +57,6 @@
     { "file": "Eierbal_Express.mp3", "stations": ["gmusic"], "artist": "Gabber Gerrit", "nieuw": true, "lufs": -13.9, "peak": -1.3, "end": 179.65 },
     { "file": "Er_Gaat_Niks_Boven_Feestversie.mp3", "stations": ["gmusic"], "time": "day", "artist": "Hakkie Hardcore", "nieuw": true, "lufs": -15.2, "peak": -1.1, "end": 174.5 },
     { "file": "Tegenwind.mp3", "stations": ["gmusic", "nachtstreek"], "time": "night", "artist": "Fluweel Fiete", "nieuw": true, "lufs": -16.2, "peak": -1.6, "end": 179.55 },
-    { "file": "Tegenwind_Tweede_Versie.mp3", "stations": ["gmusic", "nachtstreek"], "time": "night", "artist": "Fluweel Fiete", "nieuw": true, "lufs": -15.6, "peak": -1.3, "end": 179.3 },
     { "file": "Groninger_Storm.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true, "lufs": -14.3, "peak": -1.5, "end": 168.2 },
     { "file": "Groninger_Storm_Tweede_Versie.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true, "lufs": -14.6, "peak": -1, "end": 150.15 },
     { "file": "Moi_op_de_dijk.mp3", "stations": ["gmusic"], "artist": "Wadwind Wouter", "nieuw": true, "lufs": -16.1, "peak": -1.5, "end": 167.35 },
