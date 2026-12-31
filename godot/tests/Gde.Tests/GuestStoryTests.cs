@@ -155,6 +155,22 @@ public static class GuestStoryTests
     }
 
     [Test]
+    public static void ARunningActivityComesAlongWhenTheGuestTakesOver()
+    {
+        var game = new Game();
+        game.Reach("h1-vismarkt");
+        for (var i = 0; i < 40 && game.Activity is { Stage: 0 } run; i++) game.Play(run);
+        Check.That(game.Activity?.Stage == 1, $"the guest is at {game.Activity?.Step.Id}:{game.Activity?.Stage}");
+        var table = game.Table;
+        Check.That(table.Host.BeginHandover(game.Guest), "handover refused");
+        for (var i = 0; i < 100 && table.Client.Offer is null; i++) table.Run(0.1);
+        Check.That(table.Client.Offer is not null, "no offer");
+        table.Mirror!.HandOver(table.Client.Offer!, Replication.Create(table.Mine), new HostOptions(new HandshakeInfo("test")), game.Guest);
+        var now = table.Mine.Story.ActivityOf(game.Guest);
+        Check.That(now is { Step.Id: "h1-vismarkt", Stage: 1 }, $"after the takeover: {now?.Step.Id ?? "nothing"}:{now?.Stage}");
+    }
+
+    [Test]
     public static void GuestSeesWhatIsChased()
     {
         var game = new Game();

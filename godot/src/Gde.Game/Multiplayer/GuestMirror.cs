@@ -365,6 +365,16 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         buses.Live = _buses;
     }
 
+    /// <summary>
+    /// This side becomes the host. The picture of the old one goes first: taking it away after the group's world is
+    /// loaded would take the running mission and activity out of that world.
+    /// </summary>
+    public HostSession HandOver(HandoverPackage package, NetRegistry registry, HostOptions options, PlayerId me)
+    {
+        Restore();
+        return HostSession.Resume(package, session.Simulation, registry, options, me);
+    }
+
     /// <summary>The session is over for this side: its own live source again.</summary>
     public void Restore()
     {

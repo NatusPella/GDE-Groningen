@@ -272,6 +272,9 @@ public partial class Main
     private void RebindScreenToMe()
     {
         if (_hud is null || Me == _screenPlayer) return;
+        // a film or a talk ends with the screen it plays on: it puts back the others, the traffic and the layers
+        _director?.Reset();
+        _dialogue?.Reset();
         foreach (var node in _screenNodes)
             if (GodotObject.IsInstanceValid(node))
             {
@@ -283,6 +286,11 @@ public partial class Main
         // built on first use and standing in a zone of the screen that just went, or guarded against building twice
         _arrestMeter?.GetParent().QueueFree();
         (_arrestMeter, _prompts, _stuckPage) = (null, null, null);
+        // an open page went with the screen
+        (_sheet, _sheetPages) = (null, null);
+        // made for the player it was first built for
+        _sponsorSigns?.QueueFree();
+        _sponsorSigns = null;
         // its readout stands in a zone of the screen that just went: a new one, or every frame of a guest fails
         _cockpit.QueueFree();
         AddChild(_cockpit = new Driving.CockpitView());
