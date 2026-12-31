@@ -115,7 +115,8 @@ cachegrens van 10 GB en het ophalen van GitHub is snel.
 
 **Automatisch (ADR 0124).** Een push naar `main` draait `godot-release.yml`, met daarin de controles en de Godot-tests (`godot.yml`
 start niet meer los op `main`). Met nieuwe changelogregels volgt een release; zie [RELEASEN.md](RELEASEN.md). De tegels
-staan in de Actions-cache (sleutel: de wereld en alles wat de baker leest).
+staan in de Actions-cache (sleutel: de wereld, de code die de baker compileert volgens MSBuild en de data uit
+`godot/tools/Gde.Baker/data-inputs.txt`; `node scripts/ci/bake_key.mjs --list` toont de bestanden, ADR 0125).
 
 **Release (ADR 0114).** Een tag `vX.Y.Z` start `godot-release.yml`. Poorten:
 versie uit `godot/VERSION` (gelijk in `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,

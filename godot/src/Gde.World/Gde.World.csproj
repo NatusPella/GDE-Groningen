@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="../Gde.Core/Gde.Core.csproj" />
     <!-- the corrections of single bridges are the JavaScript game's own file -->
     <EmbeddedResource Include="../../data-src/shared/bridge_fixes.json" Condition="Exists('../../data-src/shared/bridge_fixes.json')" LogicalName="bridge_fixes.json" />
     <EmbeddedResource Include="../../../game/bridge_fixes.json" Condition="!Exists('../../data-src/shared/bridge_fixes.json')" LogicalName="bridge_fixes.json" />

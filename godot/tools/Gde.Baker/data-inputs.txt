@@ -1,0 +1,15 @@
+# What the bake may read from godot/data-src (ADR 0125). DataSrc refuses everything else, and
+# scripts/ci/bake_key.mjs puts exactly these files in the key of the baked tiles. A line ending in / is a folder.
+places/
+scenery/
+landmarks/
+shared/data/
+shared/stad.json
+shared/vaarnet_fixes.json
+shared/vliegplekken.json
+shared/sluizen.json
+shared/echteplekken.json
+shared/horecazaken.json
+shared/voetbalvelden.json
+shared/streekplekken.json
+shared/waterplekken.json

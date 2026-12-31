@@ -29,14 +29,14 @@ internal static class SignExport
     public static void Write(string file, string jsWorld, string world, string game, bool firstBlockJunctions = false, bool thin = true)
     {
         var scenery = File.Exists(file) && new FileInfo(file).Length > 0 ? JsonNode.Parse(File.ReadAllBytes(file))!.AsObject() : [];
-        var catalog = JsonNode.Parse(File.ReadAllBytes(Path.Combine(game, "..", "godot", "data-src", "scenery", "signs.json")))!.AsObject()
+        var catalog = JsonNode.Parse(File.ReadAllBytes(DataSrc.Scenery(game, "signs.json")))!.AsObject()
             .Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
         var map = new DetailMap(jsWorld);
         var towns = Towns(world);
         var crossings = Crossings(world);
         var lights = map.Places("trafficLights").Select(l => (Number(l["x"]), Number(l["y"]), l.GetValueOrDefault("bike") is true or JsonElement { ValueKind: JsonValueKind.True })).ToList();
         var facilities = new Facilities(game, map.Bounds, Built(world));
-        var real = Mapillary.Load(Path.Combine(game, "..", "godot", "data-src", "scenery", "mapillary_borden.json.gz"));
+        var real = Mapillary.Load(DataSrc.Scenery(game, "mapillary_borden.json.gz"));
 
         var all = map.AllTiles().ToHashSet();
         var blocks = map.AllTiles().Select(t => (I: (int)Math.Floor(t.I / (double)Block), J: (int)Math.Floor(t.J / (double)Block))).Distinct().ToList();

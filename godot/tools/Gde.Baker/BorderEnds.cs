@@ -12,11 +12,11 @@ internal sealed partial class TileBaker
 {
     private const double PastBorder = 30;
 
-    public WorldEdge? Border { get; init; }
+    public IReadOnlyList<EdgeLine>? Border { get; init; }
 
     private void BorderEnds()
     {
-        if (Border is not { } edge) return;
+        if (Border is not { } border) return;
         foreach (var road in _roads)
         {
             // through roads only: a cul-de-sac in a street really ends where it ends
@@ -27,7 +27,7 @@ internal sealed partial class TileBaker
             {
                 var p = road.Points[end];
                 if (p.X < 0 || p.Y < 0 || p.X >= 1000 || p.Y >= 1000) continue;
-                if (edge.PastLandBorder(originX + p.X, originY + p.Y) < PastBorder || GoesOn(road, p)) continue;
+                if (BorderLines.PastLandBorder(border, originX + p.X, originY + p.Y) < PastBorder || GoesOn(road, p)) continue;
                 var back = road.Points[before] - p;
                 if (back.LengthSquared() < 0.01f) continue;
                 back = Vector2.Normalize(back);
