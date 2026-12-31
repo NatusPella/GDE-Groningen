@@ -158,7 +158,7 @@ public sealed record GameSettings
     public Upscaler Upscaling { get; init; }
     public bool TemporalSmoothing { get; init; }
     /// <summary>Thirty pictures a second, for the battery and the heat.</summary>
-    public bool Saver { get; init; }
+    public bool Saver { get; init; } = Phone;
     public bool FarSkyline { get; init; } = !Phone;
     public WorldColourMode WorldColour { get; init; } = WorldColourMode.Subtle;
 
@@ -197,7 +197,7 @@ public sealed record GameSettings
     /// <summary>The camera leans and sways with speed and bends; shaking is its own choice.</summary>
     public bool CameraSway { get; init; } = true;
     /// <summary>How much traffic and how many walkers, where the world is simulated: with others, on the computer that runs it.</summary>
-    public StreetDensity StreetDensity { get; init; } = StreetDensity.Busy;
+    public StreetDensity StreetDensity { get; init; } = Phone ? StreetDensity.Normal : StreetDensity.Busy;
     public double StreetShare => StreetDensity switch { StreetDensity.Quiet => 0.6, StreetDensity.Normal => 0.8, _ => 1 };
     /// <summary>Pictures that took long are written down on this computer.</summary>
     public bool HitchLog { get; init; } = true;
@@ -244,7 +244,7 @@ public sealed record GameSettings
         Voice = Clamp(Voice, 0, 1, 1),
         SeenLessons = SeenLessons ?? "",
         SeenNews = SeenNews ?? "",
-        StreetDensity = Known(StreetDensity, StreetDensity.Busy),
+        StreetDensity = Known(StreetDensity, Phone ? StreetDensity.Normal : StreetDensity.Busy),
         FootballCuts = Known(FootballCuts, Gde.Football.CameraCuts.DeadBall),
         UiScale = Clamp(UiScale, MinScale, MaxScale, 1),
         HudMargin = Enum.IsDefined(HudMargin) ? HudMargin : HudMargin.Normal,

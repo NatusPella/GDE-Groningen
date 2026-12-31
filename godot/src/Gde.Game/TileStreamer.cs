@@ -16,20 +16,26 @@ namespace Gde.Game;
 /// </summary>
 public sealed class TileStreamer(World3D world, string directory, BakedManifest manifest)
 {
-    private const double LoadRadius = 1600, UnloadRadius = 1900, SignRadius = 130, TreeSwitch = 1050, FarRadius = 5000, FarUnloadRadius = 5600,
-        HorizonMargin = 4000;
+    private const double SignRadius = 130, FarRadius = 5000, FarUnloadRadius = 5600, HorizonMargin = 4000;
     // the clumps of the finer rings end at Props.Range(FarTree) + 150 from the camera; the crowns of the horizon take over
     private const double CrownsFrom = 3100;
-    private const float TreeDetail = 260;
     // The full facades and the small parts are drawn to some 500 m, and are most of the video memory of a near tile:
     // only tiles this close hold them. In from further than they are seen, so that they are there in time.
-    private const double DetailRadius = 750, DetailUnloadRadius = 1000;
+    private readonly bool _phone = Device.Phone;
+    private TileRings Rings => TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
+    // where the single trees of a near tile stop (their reach plus 150, see Upload) and the clumps take over
+    private double TreeSwitch => Props.Range(InstanceKind.Tree) * Rings.Props + 150;
+    private double LoadRadius => Rings.Load;
+    private double UnloadRadius => Rings.Unload;
+    private double DetailRadius => Rings.Detail;
+    private double DetailUnloadRadius => Rings.DetailUnload;
     // Walls are only in the physics server for the camera, whose arm reaches some 25 m. Measured to the box of the
     // walls themselves, not to their cell: a building may stick a long way out of the cell it was baked in.
     private const float SolidReach = 40, SolidDrop = 60;
     private const int Readers = 3, UploadBacklog = 48;
     private const double Block = 1000.0 * BakedTileFile.HorizonBlock;
-    private const ulong BudgetMicroseconds = 2000;
+    private const ulong BudgetMicroseconds = 2000, PhoneLoadingBudget = 60_000;
+    private const int PhoneLoadingVertices = 400_000;
     /// <summary>
     /// The render server takes a surface over on the game thread: this many vertices at most, so that one mesh is a few
     /// milliseconds. Only one cell mesh in sixty of the city is larger and gets split.
@@ -238,7 +244,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (loading) _lookAhead.Reset();
         _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
         _looked = now;
-        Volatile.Write(ref _meshRoom, loading ? int.MaxValue : MeshVerticesPerFrame);
+        Volatile.Write(ref _meshRoom, !loading ? MeshVerticesPerFrame : _phone ? PhoneLoadingVertices : int.MaxValue);
         Unload(x, y);
         FreeDropped(loading);
         for (var i = _reading.Count - 1; i >= 0; i--)
@@ -253,10 +259,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var started = Time.GetTicksUsec();
         // behind the loading screen there is no frame to protect; during play a further part only starts while there is
         // half of the budget left, as one part can take longer than all of it
-        var limit = BudgetMicroseconds;
-        while (_uploads.Count > 0 && (loading || Time.GetTicksUsec() - started < limit))
+        // (on a phone it has one all the same: a frame of seconds is a game that does not respond)
+        var limit = loading && _phone ? PhoneLoadingBudget : BudgetMicroseconds;
+        while (_uploads.Count > 0 && (loading && !_phone || Time.GetTicksUsec() - started < limit))
         {
-            limit = BudgetMicroseconds / 2;
+            if (!loading) limit = BudgetMicroseconds / 2;
             var (tile, part) = _uploads.Dequeue();
             if (tile.Gone || part.Detail != 0 && part.Detail != tile.Detail)
             {
@@ -431,7 +438,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var bestDistance = double.MaxValue;
         if (best is not null) return (Level.Near, best, 330 + 1000.0 * best.I, 75 + 1000.0 * best.J, 1000, default);
 
-        if (NextBlock(x, y, FarRadius * Reach) is { } close) return close;
+        if ((_skyline || !_phone) && NextBlock(x, y, FarRadius * Reach) is { } close) return close;
 
         if (_hasFar)
             foreach (var (entry, d) in Around(x, y, FarRadius * Reach))
@@ -743,10 +750,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             // boxes round one middle per cell, so that near and far buildings switch at the same distance
             if (kind is MeshKind.BuildingNear or MeshKind.BuildingFar or MeshKind.Detail or MeshKind.BuildingDetail)
                 RenderingServer.InstanceSetCustomAabb(instance, Around(mesh.GetAabb(), cell.Centre));
-            if (kind == MeshKind.BuildingNear) Range(instance, 0, 450);
-            if (kind == MeshKind.BuildingFar) Range(instance, 450, 2200);
-            if (kind == MeshKind.Detail) Range(instance, 0, 500);
-            if (kind == MeshKind.BuildingDetail) Range(instance, 0, 300);
+            var rings = Rings;
+            if (kind == MeshKind.BuildingNear) Range(instance, 0, rings.Facades);
+            if (kind == MeshKind.BuildingFar) Range(instance, rings.Facades, 2200);
+            if (kind == MeshKind.Detail) Range(instance, 0, rings.Parts);
+            if (kind == MeshKind.BuildingDetail) Range(instance, 0, rings.Trim);
             return;
         }
 
@@ -775,8 +783,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (TreeSpecies.Of(part.Kind) is { } species)
         {
             // the full tree close by, a few faces further off
-            var near = UploadTrees(cell, species, items, true, 0, TreeDetail);
-            var far = UploadTrees(cell, species, items, false, TreeDetail, Props.Range(part.Kind) + 150);
+            var (trees, reach) = (Rings.Trees, Rings.Props);
+            var near = UploadTrees(cell, species, items, true, 0, trees);
+            var far = UploadTrees(cell, species, items, false, trees, Props.Range(part.Kind) * reach + 150);
             if (tile.Level == Level.Near) RegisterTrees(cell, part.Kind, items, far, near);
             return;
         }
@@ -803,7 +812,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var from = part.Kind == InstanceKind.FarTree && tile.Level == Level.Near ? TreeSwitch : 0;
         var added = Add(cell, multi);
         if (part.Kind is InstanceKind.FarTree or InstanceKind.Reed || Props.Shadowless(part.Kind)) RenderingServer.InstanceGeometrySetCastShadowsSetting(added, RenderingServer.ShadowCastingSetting.Off);
-        Range(added, (float)from, Props.Range(part.Kind) + 150);
+        // the clumps of far trees are the view itself and keep their reach
+        Range(added, (float)from, Props.Range(part.Kind) * (part.Kind == InstanceKind.FarTree ? 1 : Rings.Props) + 150);
         Clear(cell, multi);
     }
 

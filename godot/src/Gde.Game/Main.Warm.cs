@@ -84,7 +84,7 @@ public partial class Main
         layer.AddChild(aside);
         AddChild(_previews = layer);
         var jobs = _session.SideJobs.Data.Vehicles;
-        var views = Warmup.Views(_session.VehicleCatalog, jobs, _session.CombatCatalog.Weapons.Where(w => w.Id != "fists").Select(w => w.Id)).ToList();
+        var views = Warmup.Views(_session.VehicleCatalog, jobs, _session.CombatCatalog.Weapons.Where(w => w.Id != "fists").Select(w => w.Id), Device.Phone).ToList();
         _toMake = new Queue<Func<Control>>(views);
         _toMakeAtStart = views.Count;
         _pictureHost = aside;
