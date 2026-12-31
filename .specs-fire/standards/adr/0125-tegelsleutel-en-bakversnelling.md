@@ -38,7 +38,7 @@ wijziging bakte alles opnieuw (bakstap 1174 s in run 52908319300). Van die tijd 
   invoer per tegel (buren, hoogteprofielen van alle wegen, borden, details, horizon, route) zou met de hand bijgehouden
   moeten worden, en een vergeten invoer levert stil verouderde tegels in een release.
 
-## Ook gemeten en niet gebouwd: de rest van de release (runs 52834280217 en 52908319300)
+## Ook gemeten en niet gebouwd: de rest van de release (runs 52834280217, 52908319300 en 52926613081)
 
 De eigenaar keurde op 31-12 ook drie versnellingen van de release goed. Na meting leveren ze (bijna) niets op:
 
@@ -48,6 +48,6 @@ De eigenaar keurde op 31-12 ook drie versnellingen van de release goed. Na metin
   zoeken de data-zips bij de release zelf (`Releases.cs`, `Installer.cs`, `gde.iss`, `ApkUpdate.cs`). Weglaten breekt
   ze, en de hele upload van alle bijlagen is ca. 2,5 minuut. Downloaden wordt wel overgeslagen: de launcher hergebruikt
   een deel met dezelfde sha256, en dat lukt vaker nu `counts.json` geen looptijd meer heeft.
-- **Per platform publiceren:** geen platform mag uit vóór de Godot-tests, en die zijn pas ongeveer tegelijk met macOS
-  en de Windows-installer klaar (16 à 17 minuten na de start van de pakketten). Winst: minder dan een minuut, met halve
-  releases en een manifest dat tussendoor verandert als prijs.
+- **Per platform publiceren:** geen platform mag uit vóór de Godot-tests, en die zijn pas 16 à 17 minuten na de start
+  van de pakketten klaar. Windows kon daarmee 1 tot 4 minuten eerder uit dan alles samen (het wachten is dan op macOS
+  en de beeldproef van Linux), met halve releases en een manifest dat tussendoor verandert als prijs.
