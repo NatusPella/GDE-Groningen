@@ -157,6 +157,7 @@ public static partial class AudioCues
             case PhoneMessage e when e.Player == me: Add("phone_message_0"); break;
             case StoryMessage e when e.Player == me: Add("phone_message_1"); break;
             case StageStarted e when e.Player == me && e.Stage > 0: Add("ui_notify_pop"); break;
+            case StepCompleted e when e.Player == me: Add("sport_stinger_0"); break;
             case MissionFailed e when e.Player == me: Add("ui_cancel_0"); break;
             case ActivityFinished e when e.Player == me: Add(e.Medal > 0 || e.NewRecord ? "sport_stinger_1" : "ui_confirm_0"); break;
             case ActivityCue e when e.Player == me:

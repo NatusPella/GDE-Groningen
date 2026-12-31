@@ -135,6 +135,7 @@ public static partial class AudioCues
             case ActivityInvited e when e.Player == me: Add("phone_ringtone"); break;
             case JobInvited e when e.Player == me: Add("phone_vibrate"); break;
             case StageStarted e when e.Player == me && e.Stage == 0: Add("cutscene_riser"); Add("synth_sting_start", delay: 0.3); break;
+            case StepCompleted e when e.Player == me: Add("synth_sting_step"); break;
             case MissionFailed e when e.Player == me: Add("synth_sting_fail"); break;
             case Refused e when e.Player == me: Add("synth_ui_deny"); break;
             case StoryNotice e when e.Player == me: Add("synth_ui_toast"); break;
