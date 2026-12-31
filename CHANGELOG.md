@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Op een telefoon start het spel sneller en met minder geheugen: de wereld in vol detail reikt er minder ver (kies een hoger grafisch niveau voor meer), er wordt vooraf minder klaargezet, de laadbalk loopt door gladde randen gebruiken er alleen 2x MSAA, en het beeld staat standaard vast op 30 per seconde (Instellingen, "Zuinige modus" uit voor meer). Op de computer verandert niets. Waar de starttijd zit, staat in een klein lokaal logboek dat "Meld dit" meeneemt. Samen spelen: ieder voor het eigen toestel (#2010).
+- Op een telefoon start het spel sneller en met minder geheugen: de wereld in vol detail reikt er minder ver (kies een hoger grafisch niveau voor meer), er wordt vooraf minder klaargezet, de laadbalk schuift tijdens het klaarzetten vaker op (maar kan nog even stilstaan), gladde randen gebruiken er alleen 2x MSAA, en het beeld staat standaard vast op 30 per seconde (Instellingen, "Zuinige modus" uit voor meer). Op de computer verandert niets. Waar de starttijd zit, staat in een klein lokaal logboek dat "Meld dit" meeneemt. Samen spelen: ieder voor het eigen toestel (#2010).
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.
