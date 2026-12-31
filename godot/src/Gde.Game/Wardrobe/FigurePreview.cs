@@ -43,6 +43,7 @@ public sealed partial class FigurePreview : SubViewportContainer
         if (pages is not FigurePages figure || sheet is not Business.SheetScreen screen) return;
         // the list of the plain sheet makes way
         screen.GetChild<Control>(0).Visible = false;
+        screen.GetChild<Control>(1).Visible = false;
         var frame = new ShopFrame(key => figure.Word(key.Id), screen.Close);
         screen.AddChild(frame);
         frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

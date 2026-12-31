@@ -59,6 +59,8 @@ public static class OpeningMenuTests
         Check.That(!gate.Due(ready, Arrived, 1), "at once again");
         Check.That(gate.Due(ready, Arrived, JoinerGate.Calm), "not offered");
         Check.That(!gate.Due(ready, Arrived, 100), "offered twice");
+        Check.That(!gate.Due(ready with { Guest = false, Reconnecting = true }, Arrived, 100), "while reconnecting");
+        Check.That(!gate.Due(ready, Arrived, JoinerGate.Calm), "offered again after a hiccup in the connection");
         Check.That(!gate.Due(ready with { Guest = false }, Arrived, 100), "alone");
         Check.That(gate.Due(ready, () => true, JoinerGate.Calm), "not offered at the next visit");
     }

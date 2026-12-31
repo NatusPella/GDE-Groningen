@@ -387,6 +387,7 @@ public partial class CutsceneDirector : Node3D
             return;
         }
         _plates.Hold(_hold.Progress);
+        _plates.Offer(!paused);
         if (paused)
         {
             // the next place of a film over the province is still loading: black, not the old place falling apart

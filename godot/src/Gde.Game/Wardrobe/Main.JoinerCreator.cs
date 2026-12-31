@@ -22,14 +22,17 @@ public partial class Main
         if (_hud is null) return;
         _hud.IsActivity ??= step => _session.StoryContent.Steps.Any(s => s.Id == step && s.Kind == StepKind.Activity);
         if (!_guestEntered) _ownHistory = HasHistory();
+        // a hiccup in the connection is the same visit: the guest looks for the host and takes the seat again
+        var reconnecting = _wasGuest && _lan?.Role is LanRole.Searching or LanRole.Joining;
         // left a session with the creator still up
-        if (!Guest && _wasGuest) _hud.CloseOwnCreator();
-        _wasGuest = Guest;
+        if (!Guest && !reconnecting && _wasGuest) _hud.CloseOwnCreator();
+        _wasGuest = Guest || reconnecting;
         var moment = new JoinerMoment(Guest,
             Busy: !_guestEntered || _hud.MenuOpen || _loading is not null || _asking || _driving || (_lan?.InLobby ?? false)
                 || (_director?.Playing ?? false) || (_sheet?.Visible ?? false) || (_nav?.Capturing ?? false) || (_counter?.IsOpen ?? false),
             Created: Guest && (_session.Wardrobe.Created(Me, Hero.Tammo) || _session.Wardrobe.Created(Me, Hero.Anita)),
-            History: Guest && (_ownHistory || HasHistory()));
+            History: Guest && (_ownHistory || HasHistory()),
+            Reconnecting: reconnecting);
         if (!_joiner.Due(moment, SeatHoldsOwnGame, delta)) return;
 
         var playing = _session.Wardrobe.HeroOf(Me);
