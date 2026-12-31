@@ -78,9 +78,12 @@ const rows = parseRegister(md);
 ok(rows.length === 1 && rows[0].naam === 'Pang & Zo' && rows[0].bron === 'game/js/shops.js' && rows[0].beoordeling === 'ok', 'parseRegister');
 const h = harvest("chain: 'Nait Duur', chain: 'Knip & Kuif'", "['Dollard', 'Knakker'], ['Hunze', 'Mug'], ['Dollard', 'Roestbak']");
 ok(h.chains.length === 2 && h.makes.length === 2, 'harvest');
-const c = check();
-ok(c.rows > 30, 'register heeft rijen');
-assert.deepEqual(c.problems, [], 'register klopt met de code: ' + c.problems.join('; '));
-n++;
+// the register points into the JavaScript game: only while it is in the tree (ADR 0123)
+if (fs.existsSync(new URL('../game/js', import.meta.url))) {
+  const c = check();
+  ok(c.rows > 30, 'register heeft rijen');
+  assert.deepEqual(c.problems, [], 'register klopt met de code: ' + c.problems.join('; '));
+  n++;
+}
 
 console.log(`secrets_scan_test ok (${n} checks)`);

@@ -66,7 +66,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public GameSession(string worldDirectory, string dataDirectory, string saveDirectory, string? gameDirectory = null)
     {
         WorldDirectory = worldDirectory;
-        GameDirectory = gameDirectory ?? Path.GetFullPath(Path.Combine(dataDirectory, "..", "..", "game"));
+        GameDirectory = gameDirectory ?? Gde.World.SharedData.Folder(Path.GetFullPath(Path.Combine(dataDirectory, "..", "..")));
         World = new GameWorld { Terrain = TerrainWorld.Open(worldDirectory) };
         var fixes = Path.Combine(GameDirectory, "vaarnet_fixes.json");
         if (File.Exists(fixes)) World.Terrain.AddWaterFixes(WaterFixes.Read(fixes));

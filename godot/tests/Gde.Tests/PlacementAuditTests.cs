@@ -14,7 +14,7 @@ namespace Gde.Tests;
 /// </summary>
 public static class PlacementAuditTests
 {
-    private static string Data(string file) => Path.Combine(RulesSource.Godot, "..", "game", "data", file);
+    private static string Data(string file) => Gde.World.SharedData.File(RulesSource.Repo, "data", file);
 
     private static double Distance(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 

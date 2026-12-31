@@ -14,7 +14,7 @@ internal sealed partial class DetailParts
 
     private static List<Spot> Spots(string game, string name)
     {
-        using var file = Json(Path.Combine(game, name));
+        using var file = Json(DataSrc.Shared(game, name));
         static double Optional(JsonElement e, string key) =>
             e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
         return file.RootElement.GetProperty("plekken").EnumerateArray()

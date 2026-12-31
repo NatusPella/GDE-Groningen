@@ -41,7 +41,8 @@ internal static class RulesSource
     public static List<(string File, string Text)> Data()
     {
         var all = new List<(string, string)>();
-        foreach (var file in Files("data-src", "*.json"))
+        // data-src/shared and facilities.json are measured map data (real places, OpenStreetMap), never part of this check
+        foreach (var file in Files("data-src", "*.json").Where(f => !f.Replace('\\', '/').Contains("/data-src/shared/") && !f.EndsWith("facilities.json", StringComparison.Ordinal)))
         {
             using var json = JsonDocument.Parse(File.ReadAllText(file));
             Walk(json.RootElement, Relative(file));

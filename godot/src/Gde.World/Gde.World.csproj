@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <!-- the corrections of single bridges are the JavaScript game's own file -->
-    <EmbeddedResource Include="../../../game/bridge_fixes.json" LogicalName="bridge_fixes.json" />
+    <EmbeddedResource Include="../../data-src/shared/bridge_fixes.json" Condition="Exists('../../data-src/shared/bridge_fixes.json')" LogicalName="bridge_fixes.json" />
+    <EmbeddedResource Include="../../../game/bridge_fixes.json" Condition="!Exists('../../data-src/shared/bridge_fixes.json')" LogicalName="bridge_fixes.json" />
     <EmbeddedResource Include="../../data-src/roads/osm-road-features.json" LogicalName="osm-road-features.json" />
     <EmbeddedResource Include="../../data-src/roads/roadside.json" LogicalName="roadside.json" />
     <EmbeddedResource Include="../../data-src/roads/ring-observed.json" LogicalName="ring-observed.json" />

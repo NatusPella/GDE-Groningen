@@ -9,11 +9,11 @@ public static class TransitTests
     public static string Root()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "game", "trainschedule.json"))) dir = dir.Parent;
+        while (dir is not null && !File.Exists(Gde.World.SharedData.File(dir.FullName, "trainschedule.json"))) dir = dir.Parent;
         return dir?.FullName ?? throw new Skip("game data not found");
     }
 
-    private static string Data(string file) => Path.Combine(Root(), "game", file);
+    private static string Data(string file) => Gde.World.SharedData.File(Root(), file);
 
     [Test]
     public static void BoardShowsTheNextDeparturesInOrderAndOverMidnight()

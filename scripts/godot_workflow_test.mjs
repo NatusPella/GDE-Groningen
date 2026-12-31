@@ -22,7 +22,6 @@ assert.ok(
   release.includes("tags: ['v*.*.*']") && release.includes("branches: [main, 'ci/godot-release-proef']"),
   'release op een versietag, vanaf main of als droogloop op de proefbranch (ADR 0114, 0124)',
 );
-assert.ok(!/^ {4}tags:/m.test(code(workflow('release'))), 'het JavaScript-spel start niet op een tag');
 for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url))) {
   if (n !== 'godot-release.yml')
     assert.ok(!/^ {4}tags:/m.test(code(workflow(n.replace(/\.yml$/, '')))), `${n} start op een tag`);
@@ -240,7 +239,8 @@ assert.ok(
   'het pakket neemt de dienstregeling mee (#1731)',
 );
 // godot-release.yml geeft de tag vX.Y.Z door (ADR 0114), ook die van een proef of droogloop
-const pkg = JSON.parse(read('desktop/package.json'));
+const versionFile = new URL('../godot/VERSION', import.meta.url);
+const pkg = fs.existsSync(versionFile) ? { version: read('godot/VERSION').trim() } : JSON.parse(read('desktop/package.json'));
 for (const tag of [`v${pkg.version}`, `v${pkg.version}-proef.1`, `v${pkg.version}-droog`, `godot-v${pkg.version}`])
   assert.equal(
     notities(['--godot', `--tag=${tag}`, `--out=${path.join(os.tmpdir(), 'gde-notities-test.md')}`]),

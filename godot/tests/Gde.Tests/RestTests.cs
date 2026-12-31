@@ -44,7 +44,7 @@ public static class RestTests
     [Test]
     public static void TheNoiseMapKnowsTheRoadsOfTheProvince()
     {
-        var map = Gde.Linked.Audio.NoiseMap.Load(Path.Combine(RulesSource.Repo, "game", "data", "geluid_lden.bin"))!;
+        var map = Gde.Linked.Audio.NoiseMap.Load(Gde.World.SharedData.File(RulesSource.Repo, "data", "geluid_lden.bin"))!;
         var loudest = 0.0;
         for (var x = -5000; x <= 5000; x += 250)
             for (var y = -5000; y <= 5000; y += 250)

@@ -231,7 +231,7 @@ public static class WorkAndCrimeTests
     public static void TheKadedienstIsStartedWithGAndPaysForThreeQuays()
     {
         var g = new Game(water: true);
-        var route = KadeRoute.Load(Path.Combine(Root(), "..", "game", "vaarnet.json"));
+        var route = KadeRoute.Load(Gde.World.SharedData.File(Path.Combine(Root(), ".."), "vaarnet.json"));
         var marinas = new[] { (-376.8, 456.6) };
         var kade = new KadeSystem(g.Vehicles, g.Economy.Wallet, route, marinas, (_, _) => true, g.Economy.Career);
         g.Sim.Add(kade);

@@ -155,7 +155,7 @@ internal sealed partial class DetailParts
     {
         foreach (var name in (ReadOnlySpan<string>)["groningen", "osm", "bgt"])
         {
-            var file = Path.Combine(game, "data", $"parkeren_{name}.json.gz");
+            var file = DataSrc.Shared(game, "data", $"parkeren_{name}.json.gz");
             if (!File.Exists(file)) continue;
             using var stream = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
             using var document = JsonDocument.Parse(stream);

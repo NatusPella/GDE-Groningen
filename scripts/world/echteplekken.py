@@ -31,7 +31,7 @@ from rdnew import wgs_to_world  # noqa: E402
 
 PBF = os.path.join(ROOT, "data", "cache", "groningen-latest.osm.pbf")
 PLACES = os.path.join(ROOT, "data", "cache", "province", "province.json.gz")
-OUT = os.path.join(ROOT, "game", "echteplekken.json")
+OUT = os.path.join(ROOT, "godot", "data-src", "shared", "echteplekken.json") if os.path.isdir(os.path.join(ROOT, "godot", "data-src", "shared")) else os.path.join(ROOT, "game", "echteplekken.json")
 PP_NAME = re.compile(r"pitch\s*(&|en|and|\+)?\s*putt|par\s*3", re.I)
 
 
