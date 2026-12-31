@@ -4,9 +4,9 @@ namespace Gde.Traffic;
 
 /// <summary>
 /// A place in or on a vehicle as it is drawn. Along towards the nose, Right to the right (negative is the driver's
-/// side), Hip above the ground. Astride sits on a saddle instead of on a chair.
+/// side), Hip above the ground. Astride sits on a saddle instead of on a chair, Standing stands on a board.
 /// </summary>
-public readonly record struct CabSeat(double Along, double Right, double Hip, bool Astride = false);
+public readonly record struct CabSeat(double Along, double Right, double Hip, bool Astride = false, bool Standing = false);
 
 /// <summary>
 /// Who sits in a vehicle (game/js/occupants.js): where the places are and how many of them are taken. Everything follows
@@ -93,6 +93,14 @@ public static class Occupants
                 var k = len / 4.3;
                 return [new(-0.68 * k, 0, 1.66 * k)];
             }
+            // a paddler stands on the board
+            case VehicleFamily.Boat when spec.Id is "boot-sup" or "boot-supWit":
+                return [new(-0.2, 0, 1.13, Standing: true)];
+            // on the chairs of the model, not between them
+            case VehicleFamily.Boat when spec.Id == "waterfiets":
+                return [new(-0.3, -0.33, 0.68)];
+            case VehicleFamily.Boat when spec.Id == "speedboot":
+                return [new(-len * 0.18, -0.33, 0.62)];
             // somebody at the helm; a ship's wheelhouse is too high up and too closed to show anybody
             case VehicleFamily.Boat:
                 return len < 20 ? [new(-len * 0.22, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];

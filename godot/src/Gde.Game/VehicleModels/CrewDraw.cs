@@ -45,10 +45,10 @@ internal sealed class CrewDraw
         float distance, in RiderWho who)
     {
         var seat = places[place];
-        var figure = seat.Astride ? place == 0 ? Characters.RideSeats.Saddle : Characters.RideSeats.Pillion
+        var figure = seat.Standing ? Characters.RideSeats.Paddle : seat.Astride ? place == 0 ? Characters.RideSeats.Saddle : Characters.RideSeats.Pillion
             : place == 0 ? Characters.RideSeats.Wheel : Characters.RideSeats.Chair;
         // +X of a model is its left
-        var at = pose * new Vector3(-(float)seat.Right, (float)seat.Hip - Characters.RideSeats.HipOf(figure) * Characters.RideSeats.CabScale, (float)seat.Along);
+        var at = pose * new Vector3(-(float)seat.Right, (float)seat.Hip - Characters.RideSeats.HipOf(figure) * Characters.RideSeats.ScaleOf(figure), (float)seat.Along);
         if (riders is not null && distance < VehicleFleet.RiderDistance * VehicleFleet.RiderDistance)
             riders.Ride(_salt | (long)place << 52 | id, spec.Id, at, heading, 0, who, figure);
         else insides.Figure(pose, seat, who.Seed);

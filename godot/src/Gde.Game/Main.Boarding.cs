@@ -73,6 +73,7 @@ public partial class Main
             {
                 AddChild(_boarding = new VehicleDoorView());
                 _boarding.Watch.Blocked = (vehicle, spot) => _session.Vehicles.Blocked(vehicle, spot);
+                _boarding.Watch.Where = VehicleAt;
             }
             return _boarding;
         }
@@ -89,6 +90,13 @@ public partial class Main
         if (player == Me && _lan.Mirror!.Boarding(seated) is { } asked) seated = _lan.Guest.TryGetVehicle(asked, out seen);
         return seated
             ? (new BoardVehicle(seen.Id.Value, _session.VehicleCatalog[seen.Spec], Grounded(seen.Position), seen.Heading, seen.Speed), seen.Seat) : null;
+    }
+
+    private WorldPos? VehicleAt(long id)
+    {
+        var key = new EntityId(id);
+        if (!Guest) return _session.Vehicles.Find(key)?.Position;
+        return _lan!.Guest!.TryGetVehicle(key, out var seen) ? seen.Position : null;
     }
 
     // no pulling away while somebody is still getting in by a door

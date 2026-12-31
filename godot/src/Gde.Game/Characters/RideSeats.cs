@@ -50,9 +50,11 @@ public static class RideSeats
         // astride a saddle, as on a quad
         new(new(0, SaddleHip, 0), new(0.5f, 1.14f, 0.3f), new(0.22f, 0.5f, 0.34f), 0.3f, 0.45f),   // 16 quad rider
         new(new(0, SaddleHip, 0), new(0.26f, 1.14f, 0.14f), new(0.02f, 0.52f, 0.36f), 0.12f, 0.45f), // 17 pillion
+        // standing on a paddle board, both hands out in front
+        new(new(0, 1.03f, 0), new(0.34f, 1.12f, 0.12f), new(0.02f, 0.1f, 0.17f), 0.12f, 0.12f, Stands: true), // 18 paddle board
     ];
 
-    public const int Horse = 12, Rack = 13, Wheel = 14, Chair = 15, Saddle = 16, Pillion = 17;
+    public const int Horse = 12, Rack = 13, Wheel = 14, Chair = 15, Saddle = 16, Pillion = 17, Paddle = 18;
     public const float ChairHip = 0.62f, SaddleHip = 0.98f;
     /// <summary>Who sits in a cab is drawn a size smaller: the low-poly bodies are roomier inside than real ones.</summary>
     public const float CabScale = 0.87f;
@@ -82,4 +84,7 @@ public static class RideSeats
 
     /// <summary>The height of the hip of the pose of a seat in a vehicle.</summary>
     public static float HipOf(int seat) => All[seat].Hip.Y;
+
+    /// <summary>How large the figure of a seat is drawn: smaller in a cab or a boat, full size out in the open.</summary>
+    public static float ScaleOf(int seat) => seat is >= Wheel and not Paddle ? CabScale : 1;
 }

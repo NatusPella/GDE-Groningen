@@ -7,6 +7,8 @@ varying flat vec3 paint;
 varying flat int surface;
 varying flat int lights;
 varying flat int wear;
+// how badly dented, 0 to 3: the panes crack from 2 on
+varying flat int dented;
 // the broken lamps (LampParts)
 varying flat int broken;
 varying vec3 model_at;
@@ -46,6 +48,7 @@ void vertex() {
 	float open = float(packed_parts / 16) / 15.0;
 	model_at = VERTEX;
 	int dents = (lights / 32) & 3;
+	dented = dents;
 	if (dents > 1 && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
 		// by place alone, so faces that share a corner stay together
 		vec3 cell = VERTEX * 3.1;

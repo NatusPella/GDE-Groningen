@@ -8,7 +8,9 @@ namespace Gde.Game;
 /// <summary>
 /// The review sheets of every vehicle (--voertuigen=dir, #1893): front and rear three quarter view with what shows
 /// through the glass, and with --only=mods the parts of the workshop on the cars, with
-/// --only=deuren somebody getting in by the door (#1533). No world is loaded.
+/// --only=deuren somebody getting in by the door (#1533),
+/// --only=nacht, --only=regen and --only=schade who shows through the glass at night, in the rain and with the panes
+/// cracked (#1996). No world is loaded.
 /// </summary>
 public partial class VehicleSheet(string output, string only) : Node3D
 {
@@ -38,7 +40,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "klim" or "spring") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -46,12 +48,12 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             Environment = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.72f, 0.8f, 0.9f),
-                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.8f, 0.83f, 0.9f), AmbientLightEnergy = 0.65f,
+                BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = only == "nacht" ? new Color(0.07f, 0.09f, 0.16f) : new Color(0.72f, 0.8f, 0.9f),
+                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.8f, 0.83f, 0.9f), AmbientLightEnergy = only == "nacht" ? 0.2f : 0.65f,
                 TonemapMode = Godot.Environment.ToneMapper.Filmic,
             },
         });
-        _view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.8f, 0.6f, 0), LightEnergy = 1.2f, ShadowEnabled = true });
+        _view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.8f, 0.6f, 0), LightEnergy = only == "nacht" ? 0.15f : 1.2f, ShadowEnabled = true });
         _view.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(200, 200), Material = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.45f, 0.47f) } } });
         _view.AddChild(_camera = new Camera3D { Current = true, Fov = 24 });
         _view.AddChild(_stage = new Node3D());
@@ -75,6 +77,20 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
 
         var wanted = only.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (wanted is ["nacht" or "regen" or "schade"])
+        {
+            // the kinds of glass, everybody aboard, under the weather that changes it
+            if (wanted[0] == "nacht") Models.SetNight(1);
+            else if (wanted[0] == "regen")
+            {
+                RenderingServer.GlobalShaderParameterSet("gde_soak", 1f);
+                RenderingServer.GlobalShaderParameterSet("gde_rain", 1f);
+            }
+            string[] ids = ["escapade", "klusbus", "poen", "ambulance", "fjordfrituur", "taxi", "politie", "stadsbus", "streekbus", "bakwagen", "trekker", "maaidorser", "sloep", "wiekenwubbo", "kist"];
+            var look = wanted[0] == "schade" ? "gebarsten" : "bezet";
+            Page(wanted[0], ids.SelectMany(id => new[] { (id + " voor", catalog[id], look, TuningParts.None, 40f), (id + " zij", catalog[id], look, TuningParts.None, -90f) }));
+            return;
+        }
         if (wanted is ["lampen", ..])
         {
             // every lamp at dusk: front and rear with everything burning, then with the left side broken
@@ -212,7 +228,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             var node = new MeshInstance3D { Mesh = mesh };
             _stage.AddChild(node);
-            var lights = cell.Look is not ("lamp" or "stuk") ? VehicleLights.None
+            var lights = cell.Look == "gebarsten" ? VehicleLights.Dented1 | VehicleLights.Dented2
+                : cell.Look is not ("lamp" or "stuk") ? VehicleLights.None
                 : VehicleLights.Braking | VehicleLights.Reversing | VehicleLights.Left | VehicleLights.Right | VehicleLights.Siren;
             if (cell.Look == "stuk") lights = Models.With(lights, LampParts.HeadLeft | LampParts.TailLeft | LampParts.BrakeLeft | LampParts.IndicatorRearLeft);
             Models.Apply(node, paint, lights);
@@ -222,7 +239,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var body = _carriage is null ? Models.Mesh(cell.Spec) : Models.Extra(_carriage);
         if (_carriage is null) Add(body);
         _pose = null;
-        (_manned, _sitting) = (cell.Look == "bezet" ? cell.Spec : null, -1);
+        (_manned, _sitting) = (cell.Look is "bezet" or "gebarsten" ? cell.Spec : null, -1);
         if (cell.Look is ['d', 'e', 'u', 'r', var s] || cell.Look is ['u', 'i', 't', _])
         {
             var seat = cell.Look[^1] - '0';

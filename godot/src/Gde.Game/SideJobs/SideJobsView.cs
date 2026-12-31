@@ -40,6 +40,9 @@ public sealed partial class SideJobsView : Node3D
     /// <summary>What the player drives, for the passenger getting in.</summary>
     public Func<BoardVehicle?>? Car { get; set; }
 
+    /// <summary>Where a vehicle is now, so a door does not stay behind when it drives off.</summary>
+    public Func<long, WorldPos?>? VehicleAt { get; set; }
+
     public SideJobsView() => throw new NotSupportedException();
 
     public SideJobsView(SideJobController controller, Func<TextKey, string> translate) => (_controller, _translate) = (controller, translate);
@@ -336,6 +339,7 @@ public sealed partial class SideJobsView : Node3D
             AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.SideJobs));
         }
         _people.Begin();
+        _fare.Where ??= id => VehicleAt?.Invoke(id);
         var now = Time.GetTicksMsec() / 1000.0;
         var (car, angle) = _controller.Pose;
         // the passenger uses the right rear door of whatever the player drives, when the job has a vehicle

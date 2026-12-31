@@ -452,7 +452,7 @@ public partial class Main
     // from the city through villages and past fields and water, by car, a stretch of each leg
     private static readonly WorldPos[] ProvinceStops =
     [
-        new(190, 30), new(-5140, -8131), new(-14186, -7197), new(-9652, -2189), new(154, 6546), new(66, 800),
+        new(190, 30), new(-4903, -9437), new(-13285, -7755), new(-9652, -2189), new(154, 6546), new(66, 800),
     ];
 
     private IEnumerable<bool> ProvinceDrive()
