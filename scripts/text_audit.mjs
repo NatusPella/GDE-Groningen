@@ -11,6 +11,7 @@
 // Regel `inclusief`: kwetsende of verouderde woorden, mannelijk-als-standaard en machtstermen; zie 'Inclusieve taal' in docs/WOORDENLIJST.md.
 // Lines that are already voiced are flagged `ingesproken`: report them, do not change them
 // (re-recording needs the owner's go-ahead). Intentional cases go in ALLOW below, with a reason.
+import { sharedData } from './lib/shareddata.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +88,7 @@ export function jsStrings(code, lineBase = 1) {
 }
 
 function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out; // the JavaScript game left the tree (ADR 0123)
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out); else if (e.name.endsWith('.js')) out.push(p);
@@ -112,7 +114,7 @@ export function collectTexts() {
   }
   // index.html: inline scripts through the JS reader, the rest as text and attributes
   const htmlFile = path.join(REPO, 'game', 'index.html');
-  const html = fs.readFileSync(htmlFile, 'utf8');
+  const html = fs.existsSync(htmlFile) ? fs.readFileSync(htmlFile, 'utf8') : '';
   const lineAt = (idx) => html.slice(0, idx).split('\n').length;
   for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script[^>]*>/gi)) {
     const base = lineAt(m.index + m[0].indexOf(m[1]));
@@ -123,7 +125,7 @@ export function collectTexts() {
   for (const m of bare.matchAll(/(?:title|aria-label|placeholder|alt|content)="([^"]*)"/g)) push('game/index.html', lineAt(m.index), m[1], 'html-attr');
   for (const m of bare.matchAll(/>([^<>]+)</g)) { const t = m[1].replace(/\s+/g, ' ').trim(); if (t) push('game/index.html', lineAt(m.index + m[0].search(/\S/, 1)), t, 'html'); }
   // story script
-  const sf = path.join(REPO, 'game', 'storydata', 'script.json');
+  const sf = path.join(REPO, sharedData('storydata/script.json', REPO));
   if (fs.existsSync(sf)) {
     const sl = readLines(sf);
     const where = new Map();

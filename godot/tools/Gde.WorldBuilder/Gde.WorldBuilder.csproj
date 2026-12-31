@@ -9,4 +9,8 @@
     <!-- the legal limit of a road, for the beacons before a level crossing -->
     <Compile Include="../Gde.Baker/SpeedLimit.cs" LinkBase="Js" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- where the shared data of the game is (ADR 0123) -->
+    <Compile Include="../../src/Gde.World/SharedData.cs" Link="SharedData.cs" />
+  </ItemGroup>
 </Project>

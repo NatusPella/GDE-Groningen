@@ -41,7 +41,7 @@ public static class RestParityTests
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(dir.FullName, "Directory.Build.props"))) dir = dir.Parent!;
-        return Path.Combine(dir.FullName, "../game/data", name);
+        return Gde.World.SharedData.File(Path.Combine(dir.FullName, ".."), "data", name);
     }
 
     [Test]

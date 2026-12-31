@@ -6,6 +6,7 @@
 // Geen TTS-aanroepen, geen netwerk, geen sleutel: dit is alleen de lijst.
 //   node scripts/tts_opnamelijst.mjs            schrijft beide bestanden
 //   node scripts/tts_opnamelijst.mjs --check    faalt als ze achterlopen op de bronnen
+import { sharedData } from './lib/shareddata.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -41,7 +42,7 @@ const isGronings = (t) => GRO_WORDS.test(t || '');
 
 const jobs = json('scripts/tts_lines.json');
 const spoken = json('scripts/gronings_spoken.json');
-const script = json('game/storydata/script.json');
+const script = json(sharedData('storydata/script.json'));
 const stepOf = (sc) => sc.step || (/^C00\./.test(sc.id) ? 'M00' : sc.id.split('.')[0]);
 
 // The exact request the route gets, from gemini_tts.speak(); printed without a key.

@@ -47,7 +47,7 @@ internal sealed class Spots
     /// <param name="built">The tiles of the world that are built from OSM (flag 4 in its index).</param>
     public Spots(string gameDir, IReadOnlySet<string> built)
     {
-        JsonDocument Read(string name) => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(gameDir, name)));
+        JsonDocument Read(string name) => JsonDocument.Parse(File.ReadAllBytes(DataSrc.Shared(gameDir, name)));
         using var city = Read("stad.json");
         var bounds = city.RootElement.GetProperty("meta").GetProperty("bounds").EnumerateArray().Select(v => v.GetDouble()).ToArray();
         bool InCity(Pt p) => p.X > bounds[0] && p.X < bounds[2] && p.Y > bounds[1] && p.Y < bounds[3];

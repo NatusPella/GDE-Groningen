@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Smoke test of an unpacked release package on a CI runner (godot-rook.yml). It opens game windows: never run it on
 # the owner's PC.
-# Usage: smoke_desktop.sh game|launcher <program> <output directory>
+# Usage: smoke_desktop.sh game|title|launcher <program> <output directory>
 # game: title screen and a new game, with the test arguments the release build reads (--title --shots --press --open).
+# title: only the title screen, for the release itself (godot-pakket.yml).
 # launcher: starts it, takes a picture of the screen after a minute and stops it.
 set -euo pipefail
 
-mode="${1:?game|launcher}"
+mode="${1:?game|title|launcher}"
 program="${2:?program}"
 out="${3:?output directory}"
 os="${RUNNER_OS:?RUNNER_OS}"
@@ -157,6 +158,7 @@ fi
 
 grep -q 'title True' "$out/titel-$working/alles.log" || { echo "::error::het titelscherm stond niet voor"; exit 1; }
 note "titelscherm bereikt (renderer: $working)"
+[ "$mode" != title ] || { [ -z "$quit_crash" ] || exit 1; exit 0; }
 
 # Enter takes the yellow card of the title screen and the difficulty in focus; the creator after that opens on its
 # first tab, so its skip button is pressed by its words

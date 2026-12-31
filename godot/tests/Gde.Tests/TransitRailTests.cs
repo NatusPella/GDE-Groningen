@@ -340,7 +340,7 @@ public static class TransitRailTests
     {
         var rails = RailData.Load(Check.World());
         var root = TransitTests.Root();
-        var plan = TrainPlan.Build(rails, TrainTimetable.Load(Path.Combine(root, "game", "trainschedule.json")),
+        var plan = TrainPlan.Build(rails, TrainTimetable.Load(Gde.World.SharedData.File(root, "trainschedule.json")),
             File.ReadAllText(Path.Combine(root, "godot", "data-src", "transit", "network.json")));
         Check.Equal("", string.Join("; ", plan.Problems));
         foreach (var type in Enum.GetValues<DayType>()) Check.Equal(plan.Timetable.Runs(type).Count, plan.Legs(type).Count, $"{type}");

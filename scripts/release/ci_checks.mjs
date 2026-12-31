@@ -18,12 +18,14 @@ export function parseTag(tag) {
 }
 
 /** Geeft een lijst problemen (leeg = in orde). */
-export function checkRelease({ tag, desktop, desktopLock, android, androidLock, changelog, project = null, presets = null }) {
+export function checkRelease({ tag, version = null, desktop, desktopLock, android, androidLock, changelog, project = null, presets = null }) {
   const p = [];
   const t = parseTag(tag);
   if (!t.ok) return [`tag "${tag}" is geen vX.Y.Z (proef: vX.Y.Z-proef.N, droog: vX.Y.Z-droog)`];
   const v = t.version;
-  if (!desktop || desktop.version !== v) p.push(`desktop/package.json heeft versie ${desktop && desktop.version}, de tag is ${v}`);
+  // godot/VERSION once the JavaScript game is gone, its package files before that
+  if (version !== null) { if (version !== v) p.push(`godot/VERSION heeft versie ${version}, de tag is ${v}`); }
+  else if (!desktop || desktop.version !== v) p.push(`desktop/package.json heeft versie ${desktop && desktop.version}, de tag is ${v}`);
   if (desktopLock && (desktopLock.version !== v || (desktopLock.packages && desktopLock.packages[''] && desktopLock.packages[''].version !== v))) p.push(`desktop/package-lock.json loopt niet gelijk met ${v}`);
   if (android && android.version !== v) p.push(`android/package.json heeft versie ${android.version}, de tag is ${v}`);
   if (androidLock && (androidLock.version !== v || (androidLock.packages && androidLock.packages[''] && androidLock.packages[''].version !== v))) p.push(`android/package-lock.json loopt niet gelijk met ${v}`);
@@ -43,6 +45,7 @@ export function main(argv = process.argv.slice(2)) {
   const godot = argv.includes('--godot');
   const problemen = checkRelease({
     tag,
+    version: fs.existsSync(path.join(ROOT, 'godot/VERSION')) ? tekst('godot/VERSION').trim() : null,
     project: godot ? tekst('godot/src/Gde.Game/project.godot') : null,
     presets: godot ? tekst('godot/src/Gde.Game/export_presets.cfg') : null,
     desktop: lees('desktop/package.json'), desktopLock: lees('desktop/package-lock.json'),

@@ -8,26 +8,19 @@ De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux,
 
 ## Overzicht
 
+Sinds ADR [0123](../.specs-fire/standards/adr/0123-javascript-spel-uit-main.md) staan in main alleen `godot*.yml`,
+`world-build.yml`, `pages.yml`, `pages-deploy.yml` en `pr-beelden.yml`. Wat verderop over `test.yml`, `release.yml`, de
+platformworkflows, audits, beeld- en meetmachines staat, hoort bij het JavaScript-spel (tags `v0.74.x`).
+
 | Workflow | Start | Doet | Duur (gemeten) |
 |---|---|---|---|
-| `test.yml` (Tests) | nu: elke push (`**`), fork-PR's en met de hand (doelbeleid: `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits`) | de volledige testsuite in 4 delen + rapport | zie onder |
-| `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
+| `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt; door `godot-release.yml` | ruwe OSM-data, wereld bouwen, `gde-world.tgz` | zie onder |
 | `godot.yml` | PR naar `main` en `godot/main`, push naar `main`, `godot/main` en `ci/godot-test-*`; met de hand; door `godot-release.yml` | Godot-port: geheimenscan, `spec_check`, `godot_workflow_test`, `dotnet build` en de tests op Linux, zonder wereld | ca. 1,5 min zonder de repocontroles (26-12); daarmee nog niet gemeten |
 | `godot-beelden.yml` | push naar `ci/godot-beeld-*`; met de hand (pas op `main`) | screenshots van de Godot-port onder Xvfb, artifact `godot-beelden` | ca. 60 min (27-12) |
 | `godot-release.yml` | tag `vX.Y.Z` (of `-proef.N`), push naar `ci/godot-release-proef`, met de hand (pas op `main`) | release van de Godot-port, zie "Godot-port" | droogloop eerst op 27-12; publiceren nog nooit gedraaid |
-| `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
-| `beeld.yml` | met de hand; beleid: push naar `ci/beeld-*` en `ci/integratie` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
-| `samen-vensters.yml` | met de hand; push naar `ci/samen-**` | de Samen-spelen-testbank (`scripts/coop/testbank.mjs`) met een host en 1 of 2 gasten als echte Electron-vensters onder Xvfb, per suite een keuring en beelden, artifact `samen-vensters` (zie Samen spelen in vensters) | nog niet gemeten |
-| `release.yml` (Release) | een tag `vX.Y.Z` (echt), `vX.Y.Z-proef.N` (proef), een push naar `ci/release-proef` (droogloop), of met de hand | de hele release: controles, gate-bewijs, tests, wereld, vier platformbuilds, notities, pre-release, updatebestand, comment op #116, Pages | zie "Release" |
-| `zware-audits.yml` (Zware audits) | push naar `main` en met de hand | `drive_audit`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit` en de Electron-verhaaltest onder Xvfb, niet-blokkerend | zie "Zware audits" |
-| `perf-laadmeting.yml` | push naar `ci/**` die de workflow raakt; met de hand | A/B-laadmeting van bouwvarianten (`base`, `min`, `bun`) met `scripts/perf/loadcheck.mjs` in Electron onder Xvfb, niet-blokkerend (exit 1), artifact `perf-laadmeting` | nog niet gemeten |
-| `perf-metingen.yml` | push naar `ci/**` die de workflow of `scripts/perf/metingen_alles.txt` raakt; met de hand | prestatiemetingen (`soak`, `haperen`, `shaders`, `popin`, `verkeer`, `bench`) in Electron onder Xvfb, niet-blokkerend (exit 1), artifacts `perf-metingen-*` | nog niet gemeten |
-| `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
-| `windows-build.yml`, `mac-build.yml`, `linux-build.yml`, `android-build.yml` | alleen aangeroepen (`workflow_call`) | de platformbouw zonder schrijfrechten | zie "Release" |
 | `godot-pakket.yml` | push naar `ci/godot-pakket-*`; met de hand (pas op `main`); door `godot-release.yml` | pakketten van de Godot-port (Windows, Linux, macOS, Android) als artifact, rookproef op Linux; geen release | ca. 20 min met een bestaande wereld (27-12: bakken 10, pakken 8) |
 | `godot-rook.yml` | push naar `ci/godot-android-proef`; met de hand (pas op `main`) | rooktest van de pakketten: Windows (zip en installer), Linux, macOS, de launchers en de Android-APK in een emulator; artifacts `rook-*` (3 dagen) | nog niet gedraaid |
-| `world-publish.yml` | met de hand (eigenaar) | `gde-world.tgz` aan een bestaande release hangen | zie "Wereld bouwen" |
-| `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
+| `pages-deploy.yml`, `pages.yml` | met de hand | publicatie van de webversie en de marketingpagina | zie RELEASEN.md |
 
 ## Limieten en beleid
 
@@ -118,13 +111,15 @@ cachegrens van 10 GB en het ophalen van GitHub is snel.
 | `godot-release.yml` (droogloop) | `ci/godot-release-proef` |
 | `godot-rook.yml` | `ci/godot-android-proef` |
 
-Elke push naar zo'n branch start ook `test.yml` en `klein.yml`.
-
 **Rooktest (`godot-rook.yml`).** Bouwt de pakketten met `godot-pakket.yml`, pakt ze uit of installeert ze zoals een speler en start ze: `godot/scripts/smoke_desktop.sh` (titelscherm, nieuw spel, launcher) en `smoke_android.sh`. De APK is een debug-APK met x86_64 erbij; de release-APK blijft arm64. De runners hebben geen grafische kaart: de rooktest zegt niets over snelheid, beeldkwaliteit of gedrag op een echte telefoon, en ook niet over het kiezen van de zips op Android (de gegevens worden met `adb` neergezet). De macOS-jobs, ook het macOS-pakket in `godot-pakket.yml`, draaien op `macos-15-intel` (de arm64-runners van `macos-latest` gaven zes runs lang niet op tijd een runner); ze bewijzen alleen de x86_64-helft van het universele pakket. Android draait twee keer: op OpenGL (Vulkan uit in de emulator, `-gpu swangle`: de oude OpenGL ES van SwiftShader zelf kan de scèneshader van Godot niet linken), dat oordeelt, en op de software-Vulkan van de emulator, dat alleen waarschuwt. Na een mislukking start Android nog een keer met `godot/scripts/android_exit_trap.c` voorgeladen om vast te leggen wie het proces beëindigt (`*-exit-stack.txt`). Elke `adb`-aanroep heeft een tijdslimiet. De Android-emulator krijgt 6 GB en drie cores en de runner 8 GB extra wisselgeheugen; bij een mislukking zet de stap "Diagnose bij mislukking" `emulator.log` en het geheugen van runner en toestel in de joblog. Op Windows mag de laatste opname van het nieuwe spel nog het openingsgordijn zijn (waarschuwing). Geeft Windows of macOS geen beeld, dan draait het spel alleen zonder venster en staat dat als waarschuwing bij de run.
 
-**Release (ADR 0114).** Een tag `vX.Y.Z` start `godot-release.yml`; `release.yml` start niet meer op een tag. Poorten:
-versie uit `desktop/package.json` (gelijk in `android/` en `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,
-een Android-preset, `release/gate-bewijs.json` van `scripts/release/godot_gate.mjs` en de eigenaar-review, de suite en de
+**Automatisch (ADR 0124).** Een push naar `main` draait `godot-release.yml`, met daarin de controles en de Godot-tests (`godot.yml`
+start niet meer los op `main`). Met nieuwe changelogregels volgt een release; zie [RELEASEN.md](RELEASEN.md). De tegels
+staan in de Actions-cache (sleutel: de wereld en alles wat de baker leest).
+
+**Release (ADR 0114).** Een tag `vX.Y.Z` start `godot-release.yml`. Poorten:
+versie uit `godot/VERSION` (gelijk in `project.godot`), de sectie `## [X.Y.Z]` in `CHANGELOG.md`,
+een Android-preset, `release/gate-bewijs.json` van `scripts/release/godot_gate.mjs` en de eigenaar-review en de
 Godot-tests. Daarna: wereld, pakketten, Windows-installer, APK, Nederlandse notities (`release_notes.mjs --godot`),
 `SHA256SUMS.txt`, pre-release met `gde-world.tgz`, `update/latest.json`, comment op #116. Draaiboek:
 [RELEASEN.md](RELEASEN.md).

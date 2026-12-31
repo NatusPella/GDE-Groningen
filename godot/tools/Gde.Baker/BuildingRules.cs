@@ -54,7 +54,7 @@ internal sealed class BuildingRules
     public BuildingRules(string? gameDirectory)
     {
         if (gameDirectory is null) return;
-        var data = Path.Combine(gameDirectory, "data");
+        var data = DataSrc.Shared(gameDirectory, "data");
         LoadLandmarks(Path.Combine(data, "gevelkleuren_landmarks.json"));
         LoadDistricts(Path.Combine(data, "gevelkleuren_buurten.json"));
         LoadStreetView(Path.Combine(data, "gevelkleuren_straatbeeld.json.gz"));

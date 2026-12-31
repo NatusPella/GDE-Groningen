@@ -73,7 +73,7 @@ internal sealed partial class DetailParts
         bool Present(double x, double y) => has.Contains(((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM)));
         var sea = Sea.From(land.RootElement.GetProperty("global"));
 
-        using var fields = Json(Path.Combine(game, "voetbalvelden.json"));
+        using var fields = Json(DataSrc.Shared(game, "voetbalvelden.json"));
         var pitches = fields.RootElement.GetProperty("velden").EnumerateArray()
             .Select(v => new Pitch(Number(v, "x"), Number(v, "y"), Number(v, "L"), Number(v, "B"), Number(v, "a"), (int)Number(v, "k")))
             .ToList();

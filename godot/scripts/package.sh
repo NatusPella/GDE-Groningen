@@ -21,8 +21,8 @@ need_godot
 # the program for macOS can only be signed on a Mac
 [ "$preset" != macOS ] || [ "$GDE_OS" = macos ] || die "de macOS-versie maak je op een Mac."
 # the version of the release: for the handshake of playing together and the update notice
-version="$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
-[ -n "$version" ] || die "geen versienummer in desktop/package.json."
+version="$(cat "$GODOT_DIR/VERSION" 2>/dev/null || sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
+[ -n "$version" ] || die "geen versienummer in godot/VERSION."
 [ -f "$WORLD_DIR/manifest.json" ] || die "geen gebakken wereld; draai eerst bake.sh."
 ! grep -q '"TestArea":true' "$WORLD_DIR/manifest.json" || die "data/wereld is een proefgebied; bak eerst de hele wereld met bake.sh."
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
@@ -98,8 +98,12 @@ elif [ "$preset" != Android ]; then
     fi
 fi
 
+# the JSON data of the game (Gde.World.SharedData); a package keeps it in game/, so installed players keep their layout
+shared="$GODOT_DIR/data-src/shared"
+[ -d "$shared" ] || shared="$REPO_DIR/game"
 run mkdir -p "$pack/data" "$pack/game/models" "$pack/game/data" "$pack/game/img"
 run cp -R "$GODOT_DIR/data-src" "$GODOT_DIR/text" "$pack/"
+run rm -rf "$pack/data-src/shared"
 if [ "$DRY_RUN" = 1 ]; then echo "+ schrijf $pack/VERSION ($version)"; else printf '%s\n' "$version" > "$pack/VERSION"; fi
 # -L: the data folders may be links
 run cp -RL "$WORLD_DIR" "$pack/data/wereld"
@@ -108,14 +112,14 @@ run cp -R "$REPO_DIR/game/audio" "$REPO_DIR/game/fonts" "$pack/game/"
 run mkdir -p "$pack/game/img"
 run cp -R "$REPO_DIR/game/img/laad" "$pack/game/img/"
 run cp -R "$REPO_DIR/game/models/mensen" "$REPO_DIR/game/models/dieren" "$pack/game/models/"
-run cp "$REPO_DIR/game/sluizen.json" "$REPO_DIR/game/vaarnet.json" "$REPO_DIR/game/vaarnet_fixes.json" "$REPO_DIR/game/trainschedule.json" "$pack/game/"
+run cp "$shared/sluizen.json" "$shared/vaarnet.json" "$shared/vaarnet_fixes.json" "$shared/trainschedule.json" "$pack/game/"
 # the parking bays and the real bus timetable: without them the game silently has no parking rules and no real buses
-run cp "$REPO_DIR/game/data/parkeren_groningen.json.gz" "$REPO_DIR/game/data/parkeren_osm.json.gz" "$REPO_DIR/game/data/parkeren_bgt.json.gz" \
-    "$REPO_DIR/game/data/dienstregeling_groningen.json" "$pack/game/data/"
+run cp "$shared/data/parkeren_groningen.json.gz" "$shared/data/parkeren_osm.json.gz" "$shared/data/parkeren_bgt.json.gz" \
+    "$shared/data/dienstregeling_groningen.json" "$pack/game/data/"
 # the motorway signs and which animals live where
-run cp "$REPO_DIR/game/data/msi_groningen.json" "$REPO_DIR/game/data/fauna_grid.json" "$REPO_DIR/game/data/geluid_lden.bin" "$pack/game/data/"
+run cp "$shared/data/msi_groningen.json" "$shared/data/fauna_grid.json" "$shared/data/geluid_lden.bin" "$pack/game/data/"
 # how busy it is, what the neighbourhoods are like and when businesses open
-run cp "$REPO_DIR/game/data/drukte_profielen.json" "$REPO_DIR/game/data/buurtprofielen.json" "$REPO_DIR/game/data/openingstijden.json" "$pack/game/data/"
+run cp "$shared/data/drukte_profielen.json" "$shared/data/buurtprofielen.json" "$shared/data/openingstijden.json" "$pack/game/data/"
 # the recordings of a child are not used (no minors), so they do not travel either
 run rm -rf "$pack/game/audio/voicelines/lines/kind"
 # GDE_AUDIO_SMALL=1: smaller music in this copy only (needs ffmpeg and node; listen before using it for a release, #1644)

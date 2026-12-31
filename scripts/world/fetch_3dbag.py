@@ -511,7 +511,7 @@ def merge_province(ex_dir, tiles, rings, version):
 # --------------------------------------------------------------- main
 
 def map_bbox_rd():
-    with open(os.path.join(ROOT, "game", "stad.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "godot", "data-src", "shared", "stad.json") if os.path.isdir(os.path.join(ROOT, "godot", "data-src", "shared")) else os.path.join(ROOT, "game", "stad.json"), encoding="utf-8") as f:
         b = json.load(f)["meta"]["bounds"]
     corners = [world_to_rd(x, y) for x in (b[0], b[2]) for y in (b[1], b[3])]
     xs, ys = [c[0] for c in corners], [c[1] for c in corners]

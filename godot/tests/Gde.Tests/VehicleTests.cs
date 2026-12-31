@@ -741,7 +741,7 @@ public static class VehicleTests
         Check.Equal(Gde.Parking.Ticket.None, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Paid, zone, 2, 12, 70, 200, 100));
         Check.Equal(Gde.Parking.Ticket.BlueZone, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Paid, zone, 2, 22, 130, 0, 100));
         Check.Equal(Gde.Parking.Ticket.Loading, Gde.Parking.ParkingRules.Assess(Gde.Parking.BayGroup.Loading, zone, 2, 22, 25, 0, 100));
-        var map = Gde.Parking.ParkingMap.Load(Path.Combine(Root(), "../game/data/parkeren_groningen.json.gz"));
+        var map = Gde.Parking.ParkingMap.Load(Gde.World.SharedData.File(Path.Combine(Root(), ".."), "data", "parkeren_groningen.json.gz"));
         Check.That(map.Meters.Count > 100, "meters read");
         var meter = map.Meters[0];
         Check.That(map.Near(meter.X, meter.Y, 200) is not null, "bays read");

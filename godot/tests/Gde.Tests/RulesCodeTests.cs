@@ -269,6 +269,8 @@ public static class RulesCodeTests
     public static void NoDutchFileNames() => RulesSource.NoFindings(
         new[] { "src", "tools", "tests", "data-src", "text" }.SelectMany(d => RulesSource.Files(d, "*"))
             .Select(RulesSource.Relative)
+            // the data moved over from game/ keeps its names (ADR 0027): it was never part of this check
+            .Where(path => !path.StartsWith("data-src/shared/", StringComparison.Ordinal))
             .Where(path => path.Split('/').Any(part => DutchParts(part.Split('.')[0].Replace('_', ' ')).Any())),
         "Nederlandse of coop-bestandsnaam (ADR 0027)");
 

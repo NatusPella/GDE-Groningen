@@ -29,7 +29,7 @@ internal sealed partial class DetailParts
 
     private static List<Business> Businesses(string game)
     {
-        using var file = Json(Path.Combine(game, "horecazaken.json"));
+        using var file = Json(DataSrc.Shared(game, "horecazaken.json"));
         return file.RootElement.GetProperty("zaken").EnumerateArray()
             .Select(z => new Business(z[0].GetDouble(), z[1].GetDouble(), z[2].GetDouble(), z[3].GetDouble(), (int)z[4].GetDouble(), (int)z[5].GetDouble(), z[6].GetDouble() == 1))
             .ToList();

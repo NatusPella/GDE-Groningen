@@ -2,7 +2,7 @@
 
 Alle iconen in het spel zijn van **Phosphor Icons** (`@phosphor-icons/core` 2.1.1, https://phosphoricons.com), MIT-licentie, © 2023 Phosphor Icons. Zie ADR 0041.
 
-Alleen de gebruikte iconen zitten in de repo, gebundeld in `game/js/phosphordata.js` door `scripts/ui/phosphor_kies.mjs`. De volledige licentietekst staat in `licenses/MIT-phosphor-icons.txt`; de vermelding staat in de credits van het spel (`game/js/credits.js`) en in `NOTICE.md`.
+Alleen de gebruikte iconen zitten in de repo, gebundeld in `godot/data-src/ui/phosphordata.mjs` door `scripts/ui/phosphor_kies.mjs`. De volledige licentietekst staat in `licenses/MIT-phosphor-icons.txt`; de vermelding staat in de credits van het spel (`game/js/credits.js`) en in `NOTICE.md`.
 
 ## Licentietekst
 

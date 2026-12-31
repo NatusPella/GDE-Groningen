@@ -1,8 +1,7 @@
 # De wereld bouwen in Actions (#1505): game/world (de tegels van de stad en de provincie) uit de
-# ruwe OSM-gegevens, met de wereld- en provinciatests, en gde-world.tgz plus SHA256SUMS als artifact.
-# Tot nu toe bouwde release.sh --world dit lokaal op de Windows-pc; de release-workflows (windows, mac,
-# linux, android, pages) nemen gde-world.tgz van een release. Deze workflow is de reproduceerbare route
-# zonder pc: dezelfde stap als lokaal (godot/scripts/build_world.sh, C#; desktop/build.mjs roept dezelfde bouwer aan).
+# ruwe OSM-gegevens, en gde-world.tgz plus SHA256SUMS als artifact. godot-release.yml en
+# pages-deploy.yml nemen gde-world.tgz van een release. Deze workflow is de reproduceerbare route
+# zonder pc: dezelfde stap als lokaal (godot/scripts/build_world.sh, C#).
 #
 # Drie stappen:
 #   1. ruwe-data    De OSM-caches (data/cache/province en province-drenthe, uit de Geofabrik-extracten van
@@ -12,9 +11,8 @@
 #                   c) vers uit Geofabrik. Het resultaat staat ook als artifact gde-province-cache, zodat de
 #                   eigenaar het als release-asset kan vastpinnen (zie docs/ACTIONS.md). De bouwstappen
 #                   halen niets live op: alleen stap 1c gaat naar het netwerk, en alleen bij een koude cache.
-#   2. bouwen       build_world.sh, gde-world.tgz (zoals desktop/release.sh --world) en SHA256SUMS.
-#   3. testen       province_test, world_eigenaar, prop_conflict_audit --strict, ring_probe en de
-#                   wereldtests van run_tests.mjs op die wereld.
+#   2. bouwen       build_world.sh, gde-world.tgz en SHA256SUMS.
+# De wereldtests van het JavaScript-spel zijn met dat spel vervallen; de Godot-tests draaien lokaal op de gebakken wereld.
 # Gratis op een publieke repo (besluit eigenaar, 12-12); de grens is het aantal gelijktijdige jobs (docs/ACTIONS.md). Een job mag 6 uur duren.
 name: world-build
 
@@ -31,17 +29,12 @@ on:
         required: false
         default: ''
         type: string
-      testen:
-        description: 'Ook de wereld- en provinciatests draaien'
-        required: false
-        default: true
-        type: boolean
       wereld_run:
-        description: 'Run-ID van een eerdere world-build-run: sla het bouwen over en test de wereld (artifact gde-world) van die run'
+        description: 'Run-ID van een eerdere world-build-run: sla het bouwen over en gebruik de wereld (artifact gde-world) van die run'
         required: false
         default: ''
         type: string
-  # aangeroepen door release.yml en zware-audits.yml (#1505): dezelfde invoer; wat leeg is, is zoals bij de standaard
+  # aangeroepen door godot-release.yml: dezelfde invoer; wat leeg is, is zoals bij de standaard
   workflow_call:
     inputs:
       ruwe_sleutel:
@@ -52,10 +45,6 @@ on:
         required: false
         default: ''
         type: string
-      testen:
-        required: false
-        default: false
-        type: boolean
       wereld_run:
         required: false
         default: ''
@@ -69,10 +58,9 @@ on:
       - 'godot/data-src/city/**'
       - 'godot/data-src/world/**'
       - 'godot/scripts/build_world.sh'
-      - 'game/stad.json'
-      - 'game/mapextras.json'
+      - 'godot/data-src/shared/stad.json'
+      - 'godot/data-src/shared/mapextras.json'
       - 'scripts/world/**'
-      - 'desktop/build.mjs'
       - 'data/world/**'
       - '.github/workflows/world-build.yml'
 
@@ -82,10 +70,6 @@ permissions:
 concurrency:
   group: world-build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  # de wereldtests draaien in Node en houden veel in het geheugen (runner: 16 GB)
-  NODE_OPTIONS: --max-old-space-size=12288
 
 jobs:
   ruwe-data:
@@ -220,7 +204,7 @@ jobs:
           (cd "$RUNNER_TEMP/ruw" && sha256sum -c gde-province-cache.sha256)
           tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
 
-      # de bronwereld van de bake; het terrein van het JavaScript-spel bakt de release zelf (desktop/build.mjs)
+      # de bronwereld van de bake (godot/data/bron); in gde-world.tgz heet die map world/
       - name: De wereld bouwen
         id: stage
         run: |
@@ -250,104 +234,3 @@ jobs:
           path: uit/*
           retention-days: 7
           compression-level: 0
-
-  testen:
-    name: ${{ matrix.taak }}
-    needs: [ruwe-data, bouwen]
-    # bouwen mag overgeslagen zijn (invoer wereld_run): dan test deze job de wereld van die eerdere run
-    if: github.actor == github.repository_owner && !cancelled() && needs.ruwe-data.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.bouwen.result) && toJSON(inputs.testen) != 'false'
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    # de wereldtests van run_tests melden alleen (zacht): op de verse Geofabrik-extract van vandaag wijken ca. 14
-    # dataafhankelijke controles af van de lokale bouw (een pand of weg die niet in de nieuwe extract zit). Zodra de ruwe
-    # data is vastgepind (release-asset) en de basislijnen daarop staan, haal je 'zacht' weg. Het rapport laat ze wel zien.
-    continue-on-error: ${{ matrix.zacht == true }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - taak: province_test
-            cmd: node scripts/province_test.mjs
-          - taak: world_eigenaar en prop_conflict_audit
-            cmd: node scripts/world_eigenaar.mjs && node scripts/world/prop_conflict_audit.mjs --strict && node scripts/prop_conflict_audit_test.mjs
-          - taak: ring_probe
-            cmd: node scripts/ring_probe.mjs
-          - taak: wereldtests deel 1
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=1/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-1.json
-          - taak: wereldtests deel 2
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=2/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-2.json
-          - taak: wereldtests deel 3
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=3/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-3.json
-          - taak: wereldtests deel 4
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=4/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-4.json
-          - taak: wereldtests deel 5
-            zacht: true
-            cmd: node scripts/run_tests.mjs --shard=5/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-5.json
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: npm ci en stage (three.js, zonder wereld)
-        working-directory: desktop
-        run: |
-          npm ci --ignore-scripts
-          npm run stage -- --no-world
-
-      - name: De ruwe data
-        uses: actions/download-artifact@v8
-        with:
-          name: gde-province-cache
-          path: ${{ runner.temp }}/ruw
-
-      - name: De gebouwde wereld
-        uses: actions/download-artifact@v8
-        with:
-          name: gde-world
-          path: ${{ runner.temp }}/wereld
-          run-id: ${{ inputs.wereld_run || github.run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Uitpakken
-        run: |
-          mkdir -p data/cache
-          tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
-          (cd "$RUNNER_TEMP/wereld" && sha256sum -c SHA256SUMS-wereld.txt)
-          tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
-          test -f desktop/build/game/world/index-provincie.json
-
-      # de stadsbouw-cache (os.tmpdir()/gde-stad-cache) kost bij een koude start ca. 5 min en laat drie tegelijk gestarte
-      # tests alle drie de bouw doen en op de tijdslimiet stukgaan (eerste proefrun): eerst een keer vullen, dan pas parallel
-      - name: Stadscache opwarmen
-        if: startsWith(matrix.taak, 'wereldtests')
-        continue-on-error: true
-        run: node scripts/stad_test.mjs
-
-      - name: ${{ matrix.taak }}
-        env:
-          GDE_PROVINCE_SRC: ${{ github.workspace }}/data/cache/province
-        run: |
-          mkdir -p rapport
-          ${{ matrix.cmd }}
-
-      - name: Rapport
-        if: always() && hashFiles('rapport/*.json') != ''
-        run: node scripts/ci/test_summary.mjs rapport --titel="${{ matrix.taak }}" >> "$GITHUB_STEP_SUMMARY" || true
-
-      - uses: actions/upload-artifact@v7
-        if: always() && hashFiles('rapport/*.json') != ''
-        with:
-          name: wereldrapport-${{ strategy.job-index }}
-          path: rapport/*.json
-          retention-days: 7
