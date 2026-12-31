@@ -53,6 +53,7 @@ public partial class Main
                 _trailerRoutes[i] = _session.ProvinceRoutes.ContinueWith(router =>
                     router.Result.Find(new Point(x1, y1), new Point(x2, y2), Gde.World.TravelMode.Car)?.Points);
         }
+        if (_director is not null) _director.Clean = true;
         _director?.Reset();
         _trailerFilmAsked = false;
     }
@@ -98,8 +99,9 @@ public partial class Main
 
     private void HideOtherLayers()
     {
-        foreach (var layer in GetChildren().OfType<CanvasLayer>())
-            if (layer != _trailerLayer) layer.Visible = false;
+        // at any depth: the card of an activity hangs on a layer of its own view
+        foreach (var layer in FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>())
+            if (layer != _trailerLayer && layer != _director?.Overlay && layer != _director?.Veil) layer.Visible = false;
         if (_activities is not null) _activities.Visible = false;
         if (_sideJobs is not null) _sideJobs.Visible = false;
         if (_beacon is not null) _beacon.Visible = false;
