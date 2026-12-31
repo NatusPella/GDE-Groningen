@@ -61,6 +61,9 @@ public sealed partial class NoticeQueue
         _log.Add((notice, Clock));
     }
 
+    /// <summary>For the log only: something else on screen says it already.</summary>
+    public void Record(Notice notice) => Keep(notice);
+
     public void Add(Notice notice, int characters)
     {
         // the briefing and the stage can give the same instruction: once is enough

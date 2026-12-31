@@ -85,7 +85,6 @@ public sealed partial class AudioDirector
                 if (e.Label is { } label && _catalog.Hints.TryGetValue(_texts[label], out var hint)) (_hint, _hintSpeaker, _hintAt) = (hint, Companion, _now + 2.5);
                 break;
             case StepCompleted e when e.Player == _me:
-                Shout("missie_gelukt");
                 _banter.StepDone(e.Step);
                 _routine.StepDone(e.Step);
                 break;

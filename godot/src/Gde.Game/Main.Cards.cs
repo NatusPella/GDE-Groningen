@@ -27,6 +27,10 @@ public partial class Main
                 _choice = null;
                 return ResultCard.Result(content.Steps[at], done, T, choice, next,
                     area is null ? null : Focus.DistanceTo(new WorldPos(area.X, area.Y)));
+            // the banner of a failure says which mission it was
+            case MissionFailed lost when content.IndexOf(lost.Step) is >= 0 and var which:
+                var failed = BigMoment.Of(MomentKind.Failed, T(content.Steps[which].Title)).AsOutcomeOf(content.Steps[which]);
+                return lost.Reason is { } why ? failed with { Line = why } : failed;
             default:
                 return null;
         }

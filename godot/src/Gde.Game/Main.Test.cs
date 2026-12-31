@@ -668,7 +668,11 @@ public partial class Main
                 HandleMoves(new Gde.Combat.CyclistDown(1, ahead, 0, Math.PI / 2 - _cameraYaw, 5, 9, false, Me, 3));
                 break;
             // --open=moment:passed@5 queues a popup of that kind; --open=overlap@8 prints what on the HUD lies over something
-            case "moment": _hud.Show(Gde.Ui.BigMoment.Of(Enum.Parse<Gde.Ui.MomentKind>(name, true), name is "milestone" or "newarea" ? "Zuidhorn" : null, 250)); break;
+            case "moment":
+                // passed and failed show as the banner of a mission
+                _hud.Show(Gde.Ui.BigMoment.Of(Enum.Parse<Gde.Ui.MomentKind>(name, true), name is "milestone" or "newarea" ? "Zuidhorn" : null, 250)
+                    .AsOutcomeOf(_session.StoryContent.Steps.First(s => s.Kind == Gde.Story.StepKind.Mission)));
+                break;
             case "overlap": GD.Print("overlap: ", _hud.Overlaps()); break;
             case "cheat": Send(new CheatCommand(Me, name)); break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;

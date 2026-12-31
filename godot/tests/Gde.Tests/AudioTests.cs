@@ -38,6 +38,8 @@ public static class AudioTests
         Check.Equal(1, Cues(new MoneyChanged(Me, 50, new TextKey("x"))).Count);
         Check.Equal(0, Cues(new MoneyChanged(Other, 50, new TextKey("x"))).Count);
         Check.Equal(0, Cues(new StepCompleted(Other, "M01", 10)).Count);
+        // no sound on success
+        Check.Equal(0, Cues(new StepCompleted(Me, "M01", 10)).Count);
         Check.Equal(3, Cues(new TrainDeparted(default, 1)).Count);
         Check.Equal(0, Cues(new TrainDeparted(default, 2)).Count, "unknown place");
     }
@@ -48,7 +50,7 @@ public static class AudioTests
         var events = new List<IEvent>
         {
             new VehicleImpact(default, default, 1), new VehicleExploded(default, default), new Explosion(Me, default, true),
-            new TrainArrived(default, 1), new TrainDeparted(default, 1), new BusBoarded(Me, default), new StepCompleted(Me, "M01", 1),
+            new TrainArrived(default, 1), new TrainDeparted(default, 1), new BusBoarded(Me, default), 
             new MissionFailed(Me, "M01"), new WantedChanged(Me, 2, 0),
         };
         foreach (var weapon in new[] { "pistol", "uzi", "shotgun", "vuurwerk", "waterpistool" }) events.Add(new WeaponFired(Me, weapon, default, 0));

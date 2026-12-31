@@ -8,11 +8,13 @@ public sealed partial class NoticeView : CanvasLayer
 {
     private readonly Notices _notices;
     private Label _label = null!;
+    private readonly Func<bool> _held;
     private int _seen = -1;
 
-    public NoticeView(Notices notices)
+    /// <param name="held">True while the menu covers the lines: nothing runs out unread behind it.</param>
+    public NoticeView(Notices notices, Func<bool> held)
     {
-        _notices = notices;
+        (_notices, _held) = (notices, held);
         Layer = 5;
     }
 
@@ -32,7 +34,7 @@ public sealed partial class NoticeView : CanvasLayer
 
     public override void _Process(double delta)
     {
-        _notices.Advance(delta);
+        if (!_held()) _notices.Advance(delta);
         if (_seen == _notices.Version) return;
         _seen = _notices.Version;
         _label.Text = string.Join("\n\n", _notices.Lines);

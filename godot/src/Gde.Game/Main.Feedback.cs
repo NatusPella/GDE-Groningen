@@ -18,7 +18,9 @@ public partial class Main
             MyVehicle = id => Guest ? _lan!.Guest!.TryGetMyVehicle(out var mine) && mine.Id == id : session.Vehicles.VehicleOf(me)?.Id == id,
             Distance = at => at.DistanceTo(Focus),
             Inside = () => session.Interiors.InsideOf(me),
-            Name = id => session.Simulation.Find(id)?.Name,
+            // a guest knows the others from the session, not from its own world
+            Name = id => _lan?.NameOf(id) ?? session.Simulation.Find(id)?.Name,
+            InSession = () => _lan is { Online: true },
             Offer = id => session.Economy.Trade.Offers.FirstOrDefault(o => o.Id == id),
             Good = good => good == TradeSystem.CropGood ? new TextKey("eco.trade.crop")
                 : session.Economy.Catalog.Items.TryGetValue(good[TradeSystem.FoodPrefix.Length..], out var item) ? new TextKey(item.Name) : null,
