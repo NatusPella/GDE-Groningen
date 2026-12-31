@@ -57,7 +57,7 @@ public partial class Main
         else _qaAskedSince = double.NaN;
         if (_botArgs.ContainsKey("--join"))
         {
-            if (_qaWasGuest && !Guest) Found(BotSeverity.Fault, "multiplayer", $"geen gast meer: rol {_lan?.Role}, {_lan?.Message?.Id}");
+            if (_qaWasGuest && !Guest) Found(BotSeverity.Fault, "multiplayer", $"no longer a guest: role {_lan?.Role}, {_lan?.Message?.Id}");
             _qaWasGuest = Guest;
         }
         if (_botClock < _qaStateAt) return;
@@ -69,7 +69,7 @@ public partial class Main
         {
             if (++_qaCreatorSeen > 1)
                 creator.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == T("wardrobeui.creator.skip"))?.EmitSignal(BaseButton.SignalName.Pressed);
-            GD.Print($"qa {_botClock:0.0} scherm: wie ben je ({(_qaCreatorSeen > 1 ? "overgeslagen" : "open")})");
+            GD.Print($"qa {_botClock:0.0} screen: creator ({(_qaCreatorSeen > 1 ? "skipped" : "open")})");
         }
         else _qaCreatorSeen = 0;
         var run = _session.Story.MissionOf(Me);
@@ -223,14 +223,14 @@ public partial class Main
                     foreach (var f in QaTap(Key.Enter)) yield return f;
                     continue;
                 }
-                GD.Print($"qa {_botClock:0.0} naar start van {step.Id} ({start.X:0}, {start.Y:0})");
+                GD.Print($"qa {_botClock:0.0} to the start of {step.Id} ({start.X:0}, {start.Y:0})");
                 foreach (var f in QaGo(new WorldPos(start.X, start.Y), Math.Max(2, start.Radius * 0.6))) yield return f;
                 _botEvents.Clear();
                 Send(new StartMission(Me, step.Id));
                 foreach (var f in Wait(4)) yield return f;
                 if (_session.Story.MissionOf(Me) is null && !_session.Story.IsDone(Me, step.Id))
                 {
-                    Found(BotSeverity.Warning, "mission", $"{step.Id} start niet op {FocusX:0}, {FocusY:0}: {_session.Story.Missing(Me)} {string.Join("; ", _botEvents.Distinct())}");
+                    Found(BotSeverity.Warning, "mission", $"{step.Id} does not start at {FocusX:0}, {FocusY:0}: {_session.Story.Missing(Me)} {string.Join("; ", _botEvents.Distinct())}");
                     if (++tries >= 3) foreach (var f in Wait(30)) yield return f;
                 }
                 else
@@ -249,7 +249,7 @@ public partial class Main
             }
             else if (_botClock - since > 150)
             {
-                Found(BotSeverity.Warning, "mission", $"de bot komt niet voorbij {now} ({run.Current.Kind})");
+                Found(BotSeverity.Warning, "mission", $"the bot cannot get past {now} ({run.Current.Kind})");
                 Send(new LeaveMission(Me));
                 (key, since) = ("", _botClock);
                 foreach (var f in Wait(3)) yield return f;
@@ -282,7 +282,7 @@ public partial class Main
         var leader = _botArgs.GetValueOrDefault("--qa-follow") ?? "verhaal";
         while (QaLeft > 0)
         {
-            _botActivity = "samen met " + leader;
+            _botActivity = "with " + leader;
             if (_session.Story.MissionOf(Me) is { } run)
             {
                 Done("story");
@@ -310,7 +310,7 @@ public partial class Main
             var (id, at, isJob) = todo.MinBy(t => Square(t.At.X - FocusX, t.At.Y - FocusY));
             todo.Remove((id, at, isJob));
             _botActivity = T(isJob ? "playbot.activity.job" : "playbot.activity.outing") + " " + id;
-            GD.Print($"qa {_botClock:0.0} naar {_botActivity} ({at.X:0}, {at.Y:0})");
+            GD.Print($"qa {_botClock:0.0} to {_botActivity} ({at.X:0}, {at.Y:0})");
             foreach (var f in QaGo(at, 2)) yield return f;
             if (QaLeft <= 0) yield break;
             _botEvents.Clear();
