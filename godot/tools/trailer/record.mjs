@@ -3,7 +3,7 @@
 // Opens one game window: on a shared machine start it through the slot script there (`slot.sh game node record.mjs ...`).
 // The raw film is removed afterwards. Nothing is uploaded.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { groups } from './shots.mjs';
@@ -17,6 +17,8 @@ const out = resolve(opt('out', 'reports/trailer'));
 const godot = opt('godot', process.env.GODOT);
 const data = opt('data', process.env.GDE_DATA);
 const fps = 60;
+// the frames are drawn at the size of the film: a smaller window is only stretched by Movie Maker
+const [width, height] = [1920, 1080];
 if (!godot || !data) throw new Error('--godot and --data are needed');
 
 const all = Object.values(groups).flat();
@@ -35,7 +37,11 @@ const run = (program, args, options = {}) =>
   spawnSync(program, args, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 1 << 28, ...options });
 try {
   rmSync(report, { force: true });
-  writeFileSync(override, '[editor]\n\nmovie_writer/mjpeg_quality=0.93\n');
+  // without a border Windows does not shrink a window as large as the screen
+  writeFileSync(
+    override,
+    '[editor]\n\nmovie_writer/mjpeg_quality=0.93\n\n[display]\n\nwindow/size/borderless=true\n',
+  );
   console.log(`recording ${shots.map((s) => s.id).join(' ')}`);
   const game = run(
     godot,
@@ -47,7 +53,7 @@ try {
       '--fixed-fps',
       `${fps}`,
       '--resolution',
-      '640x360',
+      `${width}x${height}`,
       '--position',
       '0,0',
       '--audio-driver',
@@ -56,6 +62,7 @@ try {
       `--data=${data}`,
       `--world=${data}`,
       '--quality=ultra',
+      '--edges=extra',
       '--no-error-log',
       '--cheats',
       `--trailer=${plan}`,
@@ -76,10 +83,14 @@ try {
   rmSync(override, { force: true });
 }
 if (!existsSync(report)) throw new Error('the recording did not finish');
+const { picture } = JSON.parse(readFileSync(report, 'utf8'));
+console.log(`picture ${JSON.stringify(picture)}`);
+if (!picture || picture.width < width || picture.height < height)
+  throw new Error(`the frames were not drawn at ${width}x${height}; the raw film is kept: ${raw}`);
 const trim = run(process.execPath, [join(here, 'trim.mjs'), raw, report, trimmed]);
 console.log(trim.stdout || trim.stderr);
 console.log(`raw ${(statSync(raw).size / 1e9).toFixed(2)} GB`);
-rmSync(raw, { force: true });
+if (!process.argv.includes('--keep-raw')) rmSync(raw, { force: true });
 let from = 0;
 for (const shot of shots) {
   const frames = Math.round(shot.seconds * fps);
@@ -97,7 +108,7 @@ for (const shot of shots) {
     '-t',
     (frames / fps).toFixed(5),
     '-vf',
-    'scale=1920:1080:in_range=full:out_range=tv,format=yuv420p',
+    `scale=${width}:${height}:in_range=full:out_range=tv,format=yuv420p`,
     '-c:v',
     'libx264',
     '-preset',
@@ -111,6 +122,8 @@ for (const shot of shots) {
     clip,
   ]);
   if (cut.status !== 0) console.log(cut.stderr);
+  // what edit.mjs checks before it takes the clip
+  else writeFileSync(join(out, 'clips', `${shot.id}.json`), JSON.stringify(picture));
   from += frames;
 }
 rmSync(trimmed, { force: true });

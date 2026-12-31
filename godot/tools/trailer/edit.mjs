@@ -3,7 +3,7 @@
 // Usage: node edit.mjs --clips=<dir of record.mjs> --cards=<dir of cards.mjs> --out=<mp4> [--filmcraft=<cli>] [--music=<file>] [--no-export]
 // Writes <out>.jsonl (the whole edit, replayable) and <out>.fcproj. A re-recorded shot keeps its name: run this again.
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -107,6 +107,24 @@ const probe = (file) =>
       encoding: 'utf8',
     }).stdout,
   );
+// footage drawn smaller and stretched looks soft; the film's own size does not tell, the sidecar of record.mjs does
+const small = picture
+  .map(([shot]) => {
+    const file = join(clips, `${shot}.mp4`);
+    const note = join(clips, `${shot}.json`);
+    const [width, height] = spawnSync(
+      'ffprobe',
+      ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file],
+      { encoding: 'utf8' },
+    )
+      .stdout.split(',')
+      .map(Number);
+    const drawn = existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : {};
+    return width >= 1920 && height >= 1080 && drawn.width >= 1920 && drawn.height >= 1080 ? null : shot;
+  })
+  .filter(Boolean);
+if (small.length) throw new Error(`not drawn at 1920x1080 or larger, record again: ${small.join(' ')}`);
+
 const files = [];
 const item = (file) => {
   if (!existsSync(file)) throw new Error(`missing ${file}`);
