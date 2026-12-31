@@ -52,7 +52,6 @@ public partial class Main
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
     private Kade.KadeController? _kade;
-    private Street.ForecourtView? _forecourt;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -575,9 +574,6 @@ public partial class Main
         _craft.Refresh(Focus, _originX, _originY);
         var (gustX, gustY) = _session.Weather.WindVelocity(FocusX, FocusY);
         _craft.Fields(Math.Atan2(gustY, gustX), Math.Clamp(Math.Sqrt(gustX * gustX + gustY * gustY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1), _originX, _originY);
-        if (_forecourt is null && _session.World.Terrain is { } ground)
-            AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
-        _forecourt?.Place(_originX, _originY);
         _kade!.Day = _session.Clock.Day;
         _kade.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;

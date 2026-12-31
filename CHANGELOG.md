@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Tankstations kloppen weer: het dak staat op een gewone hoogte met de gekleurde rand eraan vast, eronder staan pompeilanden met pilaren waar je niet doorheen rijdt, de grond is verhard, er parkeert niemand meer op en het prijsbord is leesbaar. Ook andere open daken (fietsenstallingen, haltes, overkappingen) zonder bekende hoogte staan niet meer 9 meter hoog. Samen spelen: voor iedereen hetzelfde.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.

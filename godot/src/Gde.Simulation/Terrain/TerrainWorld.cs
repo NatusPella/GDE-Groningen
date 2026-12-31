@@ -109,6 +109,14 @@ public sealed partial class TerrainWorld : IVehicleWorld
     /// <summary>Where a boat floats; bridges do not count.</summary>
     public bool Floatable(double x, double y) => IsWater(x, y);
 
+    /// <summary>Whether a spot lies on the forecourt of a fuel station, where nobody parks.</summary>
+    public bool OnForecourt(double x, double y)
+    {
+        foreach (var p in _stations)
+            if (Math.Abs(p.X - x) < PumpReach && Math.Abs(p.Y - y) < PumpReach) return true;
+        return false;
+    }
+
     public double FuelPrice(double x, double y)
     {
         foreach (var p in _stations)
