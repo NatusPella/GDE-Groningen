@@ -22,7 +22,15 @@ public static class FlatModelTests
     public static void EveryThingInTheFlatCanBeWalkedTo()
     {
         var plan = HomeCatalog.Load(Data("home")).Plans["toren"];
-        var walk = new RoomWalk(plan.W, plan.D, plan.Walls, [.. plan.Solids.Select(s => new FloorBox(s[0], s[1], s[2], s[3]))]);
+        WalkedTo(plan, plan.Solids, FlatFill.Furnished);
+        // just moved in: only the kitchen, the mattress and the boxes stand in the way
+        WalkedTo(plan, [.. FlatModel.FixedSolids(plan.Solids), FlatModel.Mattress, FlatModel.ClothesBox, .. FlatModel.SeatBoxes], FlatFill.Bare);
+        WalkedTo(plan, FlatModel.FixedSolids(plan.Solids), FlatFill.Empty);
+    }
+
+    private static void WalkedTo(HomePlan plan, IEnumerable<float[]> solids, FlatFill fill)
+    {
+        var walk = new RoomWalk(plan.W, plan.D, plan.Walls, [.. solids.Select(s => new FloorBox(s[0], s[1], s[2], s[3]))]);
         // a flood fill from the lift door over a fine grid
         const double step = 0.1;
         var seen = new HashSet<(int, int)>();
@@ -32,10 +40,23 @@ public static class FlatModelTests
         {
             var (x, z) = (cell.Item1 * step, cell.Item2 * step);
             if (!walk.Free(x, z) || !seen.Add(cell)) continue;
-            if (FlatModel.UseAt(x, z) is { } use) reached.Add(use);
+            if (FlatModel.UseAt(x, z, fill) is { } use) reached.Add(use);
             foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) open.Push((cell.Item1 + dx, cell.Item2 + dz));
         }
-        Check.Equal("", string.Join(", ", FlatModel.Uses.Select(u => u.Id).Except(reached)), "out of reach");
+        Check.Equal("", string.Join(", ", FlatModel.UsesOf(fill).Select(u => u.Id).Except(reached)), "out of reach, " + fill);
+    }
+
+    [Test]
+    public static void AFlatWithoutFurnitureKeepsItsFloorsAndKitchen()
+    {
+        var shell = FlatModel.Load(Data("home", "flat.bin.gz"))["base"];
+        var bare = FlatModel.Unfurnished(shell);
+        Check.That(bare.Length % 3 == 0 && bare.Length < shell.Length * 0.8, $"the furniture is out: {bare.Length} of {shell.Length}");
+        static bool Loose(FlatVertex v) => v.X is > 0.3f and < 6.5f && v.Z is > 0.4f and < 4.8f && v.Y > 0.1f;
+        Check.That(shell.Any(Loose), "the living room had furniture");
+        Check.That(!bare.Any(Loose), "and has none left");
+        Check.That(bare.Any(v => v.X > 10.1f && v.Z is > 1.3f and < 1.9f && v.Y > 1.2f), "the fridge stays");
+        Check.That(bare.Chunk(3).Any(t => t.All(v => v.Y is > 0 and < 0.025f) && t.Min(v => v.X) < 3 && t.Max(v => v.X) > 3 && t.Min(v => v.Z) < 2 && t.Max(v => v.Z) > 2), "the floor stays");
     }
 
     [Test]
