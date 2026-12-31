@@ -39,7 +39,7 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
     public Func<string, (double X, double Y)?>? Near { get; init; }
 
     public override string Icon => "house-simple";
-    /// <summary>The lift, the garage and the fridge; and the board with homes.</summary>
+    /// <summary>The garage; and the board with homes.</summary>
     public Action? Extras { get; set; }
     public Action? Board { get; set; }
 
@@ -79,7 +79,8 @@ public sealed class HomePages(PropertySystem property, IWallet wallet, PlaceCata
         }
         // a safehouse that is yours has a room of its own too
         var room = home.Area is { } own ? Gde.Game.Multiplayer.HomeRoomSystem.SafeRoom + own : home.Own;
-        if ((IsFlat || room is not null) && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: () => enter(room)));
+        // the flat is walked into through its own front door
+        if (room is not null && Inside is { } enter) sheet.Line(T("street.home.inside"), new Choice(T("street.home.enter"), Local: () => enter(room)));
         if (IsFlat && Extras is { } extras) sheet.Line(T("living.home.open"), new Choice(T("street.home.open"), Local: extras));
         if (Board is { } board) sheet.Line(T("living.board.open"), new Choice(T("street.home.open"), Local: board));
         if (Cars?.Invoke(Me) is { Count: > 0 } cars)

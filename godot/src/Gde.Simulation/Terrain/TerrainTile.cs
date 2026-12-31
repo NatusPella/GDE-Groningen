@@ -202,11 +202,22 @@ public sealed class TerrainTile
                 var ring = t.Points("pts", r);
                 if (ring.Length < 3) continue;
                 // the home flat is its tower alone: the plinth is the garage one walks into (homefootprint.js)
+                var row = ring;
                 ring = Gde.World.HomeFootprint.Trim(ring, t.Number("h", r, 0));
+                var tower = !ReferenceEquals(row, ring);
                 // the museum's one footprint covers its open deck too: only the buildings on it are walls
                 var shapes = t.Text("landmark", r) == MuseumDeck.Landmark ? MuseumDeck.Buildings : [ring];
                 var height = t.Number("hm", r, t.Number("h", r, 3) * 3.1) + t.Number("lift", r, 0);
                 var top = (Raster?.Sample(ring[0].X, ring[0].Y) ?? 0) + height;
+                // the home tower: its parapet holds who walks the roof, the hatch house stands on it
+                if (tower)
+                {
+                    var centre = Gde.World.HomeFootprint.Centre;
+                    var roof = (Raster?.Sample(centre.X, centre.Y) ?? 0) + Gde.World.HomeFootprint.RoofAbove;
+                    top = roof + Gde.World.HomeFootprint.Parapet;
+                    var hatch = Gde.World.HomeFootprint.HatchRing;
+                    for (var i = 0; i < hatch.Length; i++) AddWall(walls, gaps, hatch[i], hatch[(i + 1) % hatch.Length], roof + Gde.World.HomeFootprint.HatchHigh);
+                }
                 foreach (var shape in shapes)
                 {
                     rings.Add(shape);

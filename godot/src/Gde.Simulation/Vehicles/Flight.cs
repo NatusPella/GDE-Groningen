@@ -149,7 +149,7 @@ internal static class Flight
         v.DriftX += dx;
         v.DriftY += dy;
 
-        var ground = world.GroundHeight(v.X, v.Y);
+        var ground = world.LandingHeight(v.X, v.Y, v.Z);
         var above = Math.Max(0, v.Z - ground);
         var targetUp = up > 0 ? Climb * up : up < 0 ? Sink * up : 0;
         if (dead)
@@ -169,9 +169,9 @@ internal static class Flight
         if (!v.OnGround && !input.Assist) Crosswind(v, dt, wind);
         v.Speed = v.DriftX * c + v.DriftY * s;
         v.Pitch = -Math.Clamp(v.Speed / 40, -0.3, 0.3);
-        if (v.OnGround) { v.Z = world.GroundHeight(v.X, v.Y); v.VerticalSpeed = 0; v.FlareUsed = false; return 0; }
+        if (v.OnGround) { v.Z = world.LandingHeight(v.X, v.Y, v.Z); v.VerticalSpeed = 0; v.FlareUsed = false; return 0; }
         v.Z += v.VerticalSpeed * dt;
-        ground = world.GroundHeight(v.X, v.Y);
+        ground = world.LandingHeight(v.X, v.Y, v.Z);
         if (v.Z > ground) return 0;
         var impact = Math.Max(0, -v.VerticalSpeed);
         v.Z = ground;

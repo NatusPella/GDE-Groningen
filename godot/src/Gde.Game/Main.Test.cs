@@ -457,11 +457,24 @@ public partial class Main
                 return;
             // --open=visit:kamer-oma@5 walks into a home of the story
             case "visit": _room!.Visit(Me, name); return;
-            // --open=tower:5@5 opens the lift of the home tower on that floor, apartment:502@5 rides up to that flat
+            // --open=tower:5@5 stands at the lift of the home tower on that floor, tower:lift@6 calls it, stairs:up@7
+            // walks all the stairs from where one is, apartment:502@5 goes into that flat
             case "tower":
-                OpenTower();
-                _towerPages.Floor = int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0;
+                if (name == "lift") _room!.LiftPanel?.Invoke(_room.HallSpot is { } spot ? Gde.Economy.TowerBuilding.Level(spot.H) : 0);
+                else if (name == "lobby") _room!.EnterLobby(Me);
+                else if (name == "roof")
+                {
+                    _room!.Abort();
+                    OutOnRoof();
+                }
+                else if (name.Split('/') is { Length: 4 } xyz)
+                    _room!.EnterHall(Me, new Gde.Economy.TowerSpot(double.Parse(xyz[0], CultureInfo.InvariantCulture), double.Parse(xyz[1], CultureInfo.InvariantCulture),
+                        double.Parse(xyz[2], CultureInfo.InvariantCulture) * Gde.Economy.TowerBuilding.Storey), Mathf.DegToRad(double.Parse(xyz[3], CultureInfo.InvariantCulture)));
+                else _room!.EnterHall(Me, Gde.Economy.TowerBuilding.AtLift(int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0, 0), Math.PI / 2);
                 return;
+            case "stairs": _room!.Climb(name != "down"); return;
+            // --open=flat@5,talk@7 plays the first talk in the flat
+            case "talk": _room!.Stage(_session.StoryContent.Scene(Gde.Rooms.FlatStaging.Scene)!); return;
             case "apartment":
                 _sheet?.Close();
                 _room!.ToApartment(Me, "tower:" + name, false);

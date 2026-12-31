@@ -3,7 +3,7 @@ using Godot;
 namespace Gde.Game.Street;
 
 /// <summary>
-/// What makes the flat of the tower look lived in and finished, on top of the baked model: the roof door, the frames and
+/// What makes the flat of the tower look lived in and finished, on top of the baked model: the frames and
 /// leaves of the inner doorways, the picture on the television, pictures on the walls, rugs and pillows. Whatever hangs
 /// on a wall sinks or goes with it, so nothing floats over a wall that is down.
 /// </summary>
@@ -18,7 +18,6 @@ public sealed partial class FlatScene
     private void Finish(IReadOnlyList<float[]> walls, double depth)
     {
         FrontDoor((float)depth);
-        RoofDoor();
         Doorways(walls);
         Television();
         Pictures();
@@ -124,26 +123,6 @@ public sealed partial class FlatScene
             hung.AddChild(lamp);
         }
         Sign(hung, "11.03", new Vector3(2.5f, 1.55f, depth - 0.15f), Mathf.Pi, 0.0022f);
-    }
-
-    private void RoofDoor() => RoofDoor(On(0, RoofDoorZ, false), On(0, RoofDoorZ, true));
-
-    internal const float RoofDoorZ = 6.6f;
-
-    /// <summary>
-    /// The door to the stairs up to the roof, in the west wall of the hall; the flat of the films has the same one. The
-    /// door shrinks with its wall, the sign goes.
-    /// </summary>
-    internal static void RoofDoor(Node3D door, Node3D sign)
-    {
-        const float x = 0.09f, z = RoofDoorZ;
-        var flat = new FlatPaint();
-        flat.Box(door, x, 1.05f, z, 0.04f, 2.08f, 0.94f, new Color("5f7d8c"));
-        foreach (var side in (ReadOnlySpan<float>)[-0.52f, 0.52f]) flat.Box(door, x, 1.08f, z + side, 0.1f, 2.16f, 0.1f, Trim);
-        flat.Box(door, x, 2.2f, z, 0.1f, 0.1f, 1.14f, Trim);
-        flat.Box(door, x + 0.05f, 1.05f, z - 0.32f, 0.06f, 0.05f, 0.14f, Brass);
-        flat.Box(door, x + 0.03f, 0.3f, z, 0.01f, 0.32f, 0.72f, new Color("8a9096"));
-        Sign(sign, "DAK", new Vector3(x + 0.035f, 1.68f, z), Mathf.Pi / 2, 0.0028f);
     }
 
     // a frame in every doorway of the plan and, where the gap is as wide as a door, the leaf standing open beside it

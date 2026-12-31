@@ -136,7 +136,8 @@ public partial class Main
     // the own flat is a screen of this game alone: tell the story that waits for it, also from a guest
     private void TellHomeEntered(double delta)
     {
-        if (!_inRoom || (_homeTold -= delta) > 0 || _session.Story.ActivityOf(Me)?.Current.Signal != StorySystem.HomeEntered
+        // in the flat itself, not yet on the stairs below it
+        if (_room is not { InHome: true } || (_homeTold -= delta) > 0 || _session.Story.ActivityOf(Me)?.Current.Signal != StorySystem.HomeEntered
             || Focus.DistanceTo(new WorldPos(HomeStart.DoorX, HomeStart.DoorY)) > 40) return;
         _homeTold = 1;
         Send(new EnterOwnHome(Me));

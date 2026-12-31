@@ -101,10 +101,13 @@ public partial class Main
         used &= _ready || film;
         var layout = !used || _hud!.MenuOpen ? TouchControls.Layout.Hidden
             : film ? TouchControls.Layout.Film
-            : playing && _warm <= SettleFrames && !(_credits?.Playing ?? false) && !(_lookout?.Active ?? false) && _room is not { Open: true } && _rebind is null
+            // indoors one walks too; while the talk in the flat plays there is only the button to skip it
+            : _room is { Staging: true } ? TouchControls.Layout.Film
+            : playing && _warm <= SettleFrames && !(_credits?.Playing ?? false) && !(_lookout?.Active ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen && _rebind is null
+                && _room is not { Open: true, Walkable: false }
                 ? TouchControls.Layout.Play : TouchControls.Layout.Hidden;
         // the skip button of a film lies over its black fades and loading cards, or nobody finds it
-        _touchLayer!.Layer = layout == TouchControls.Layout.Film ? FilmLayer : _touch.SheetOpen ? SheetLayer : PlayLayer;
+        _touchLayer!.Layer = layout == TouchControls.Layout.Film ? FilmLayer : _touch.SheetOpen || _room is { Open: true } ? SheetLayer : PlayLayer;
         _touch.Mode(layout, _driving || (_transport?.Cab ?? false));
         if (layout == TouchControls.Layout.Play) _touch.Offer(TouchGrid(), TouchExtra());
         _touchBack!.Visible = used && layout == TouchControls.Layout.Hidden && !_hud!.PauseOpen && (_hud!.Closable || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)
