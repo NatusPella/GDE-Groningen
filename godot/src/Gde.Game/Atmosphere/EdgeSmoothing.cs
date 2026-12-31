@@ -14,7 +14,8 @@ public static class EdgeSmoothing
 
     /// <summary>Without a choice: a card of its own has the room for MSAA, anything else keeps to SMAA.</summary>
     public static EdgeMode Recommended() =>
-        RenderingServer.GetVideoAdapterType() == RenderingDevice.DeviceType.DiscreteGpu ? EdgeMode.Extra : EdgeMode.Soft;
+        // the tiled graphics of a phone smooth 2x nearly for free; see Apply
+        Device.Phone ? EdgeMode.Sharp : RenderingServer.GetVideoAdapterType() == RenderingDevice.DeviceType.DiscreteGpu ? EdgeMode.Extra : EdgeMode.Soft;
 
     /// <summary>Upscaling and temporal smoothing, for the main view only.</summary>
     public static (Upscaler Upscaling, bool Taa) Temporal { get; set; }
@@ -32,8 +33,9 @@ public static class EdgeSmoothing
         viewport.Msaa3D = samples;
         // the Compatibility renderer (the only one of a web build) has neither MSAA 2D nor screen space smoothing
         if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility") return;
-        viewport.Msaa2D = samples;
-        viewport.ScreenSpaceAA = Mode == EdgeMode.Off ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
+        // on a phone the passes over the whole screen cost more than they show on its small pixels
+        viewport.Msaa2D = Device.Phone ? Viewport.Msaa.Disabled : samples;
+        viewport.ScreenSpaceAA = Mode == EdgeMode.Off || Device.Phone ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
         if (viewport is not Window) return;
         var (upscaling, taa) = Temporal;
         viewport.Scaling3DMode = upscaling switch

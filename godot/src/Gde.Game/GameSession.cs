@@ -63,7 +63,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
     public Task<ProvinceRouter> ProvinceRoutes => _provinceRoutes.Value;
     private readonly Lazy<Task<ProvinceRouter>> _provinceRoutes;
 
-    public GameSession(string worldDirectory, string dataDirectory, string saveDirectory, string? gameDirectory = null)
+    /// <param name="progress">Told what is done while it is set up, with the share of the whole, for a loading screen.</param>
+    public GameSession(string worldDirectory, string dataDirectory, string saveDirectory, string? gameDirectory = null, Action<string, float>? progress = null)
     {
         WorldDirectory = worldDirectory;
         GameDirectory = gameDirectory ?? Gde.World.SharedData.Folder(Path.GetFullPath(Path.Combine(dataDirectory, "..", "..")));
@@ -72,6 +73,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         if (File.Exists(fixes)) World.Terrain.AddWaterFixes(WaterFixes.Read(fixes));
         // the same sea for every player: day and hour decide (TideView draws it)
         World.Terrain.SeaLift = (x, y) => Tide.Lift(Tide.Level(Tide.Nearest(x, y), Clock.Day, Clock.Hour));
+        progress?.Invoke("terrain", 0.25f);
         var graph = CoreRoads = NavGraph.Load(worldDirectory);
         Closures = RoadClosures.Load(dataDirectory);
         Closures.Apply(graph);
@@ -84,6 +86,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         // until somebody is in the world: the city centre
         var start = _streamer.LoadNow([new Point(0, 0)]);
         World.Use(start.Walls);
+        progress?.Invoke("roads", 0.45f);
         Economy = EconomyModule.AddTo(Simulation, EconomyCatalog.Load(Path.Combine(dataDirectory, "economy")));
         VehicleCatalog = VehicleCatalog.Parse(File.ReadAllText(Path.Combine(dataDirectory, "vehicles", "vehicles.json")));
         CraftData = CraftData.Load(dataDirectory);
@@ -133,6 +136,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Simulation.Add(Map);
         Simulation.Add(Phone);
         AddModules(dataDirectory, graph, index, buildings);
+        progress?.Invoke("systems", 0.85f);
         AddStreet(start.Parking);
         AddProvince(dataDirectory);
         AddTrafficLaw(start.Probe);
