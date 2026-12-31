@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Minder kans op haperingen tijdens het spelen: bij het tellen van de huizen per dorp en bij het plannen van verre routes leest het spel nu alleen wat het nodig heeft, in plaats van honderden MB te veel. Samen spelen: ieder in zijn eigen spel.
 - Minder werkgeheugen: een route naar ver buiten de stad las de wegen van de hele provincie een tweede keer in; de kaart gebruikt nu dezelfde als de rest van het spel, en houdt daardoor ook rekening met afgesloten wegen. Samen spelen: ieder in zijn eigen spel.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
