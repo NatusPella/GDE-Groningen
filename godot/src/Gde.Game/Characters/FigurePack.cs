@@ -453,7 +453,7 @@ public sealed class FigurePack
                 // under a cap the hair is pressed inside the skull: the bare back of the head with a fringe below it looked
                 // from behind like a face with a black beard, so the back of the head takes the colour of the hair
                 if (cap is not null && !shaved && kind == Skin && frame != default
-                    && head.Positions[v * 3] < frame.X - 0.045f && head.Positions[v * 3 + 1] > frame.Y - 0.035f)
+                    && head.Positions[v * 3] < frame.X - 0.045f && head.Positions[v * 3 + 1] > frame.Y - 0.065f)
                     (colors[v * 4], colors[v * 4 + 1], colors[v * 4 + 2], colors[v * 4 + 3]) = (1, 1, 1, Hair);
                 if (eyes is not { } iris || kind != Colour) continue;
                 // the iris of the face and its lighter lower half
