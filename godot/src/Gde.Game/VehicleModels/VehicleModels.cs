@@ -151,11 +151,25 @@ public static class Models
             var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
             if (rail) TurnRailWheels(data);
             if (rail && lod == VehicleLod.Near) MarkRailDoors(data);
+            if (BusDisplay.Is(key)) BusDisplay.Finish(data, key);
             LampRig.Demote(data);
             Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
         }
         return mesh;
+    }
+
+    private static readonly Dictionary<string, BusDisplay.Spot[]> BusSpots = [];
+
+    /// <summary>Where the displays of a bus model are, for the text on them.</summary>
+    internal static BusDisplay.Spot[] Displays(string key)
+    {
+        if (!BusSpots.TryGetValue(key, out var spots))
+        {
+            var entry = Pack3D.Models[key];
+            spots = BusSpots[key] = BusDisplay.Finish(Unpack(entry.Near, entry.Wheel), key);
+        }
+        return spots;
     }
 
     /// <summary>A model of the pack with one of its colours exchanged, for a shot that sees only that part.</summary>
@@ -268,6 +282,7 @@ public static class Models
                 MarkGear(mesh);
                 if (!far) mesh.Add(CraftShapes.PlaneCockpit());
             }
+            if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id);
             Lamped(mesh, spec, far);
             return mesh;
         }

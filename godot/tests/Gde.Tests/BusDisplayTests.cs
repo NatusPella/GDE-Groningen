@@ -1,0 +1,63 @@
+using Gde.Linked.VehicleModels;
+using Gde.Vehicles;
+using Godot;
+
+namespace Gde.Tests;
+
+public static class BusDisplayTests
+{
+    private static readonly string[] Buses = ["streekbus", "midibus", "stadsbus", "stadsbus-achter"];
+
+    private static IEnumerable<(string Id, MeshData Mesh, BusDisplay.Spot[] Spots)> Finished()
+    {
+        using var file = File.OpenRead(Path.Combine(InteriorSupport.Root(), "data-src", "vehicles", "models.bin.gz"));
+        var pack = ModelPack.Read(file);
+        foreach (var id in Buses)
+        {
+            var entry = pack.Models[id];
+            foreach (var index in (int[])[entry.Near, entry.Far])
+            {
+                var mesh = PackMesh.Unpack(pack, index, entry.Wheel);
+                var spots = BusDisplay.Finish(mesh, id);
+                yield return (id, mesh, spots);
+            }
+        }
+    }
+
+    [Test]
+    public static void NoBusHasARoofThatSticksOutOverItsRearWall()
+    {
+        foreach (var (id, mesh, _) in Finished())
+        {
+            if (id == "stadsbus") continue; // its back is the joint with the trailer
+            float wall = 0, roof = 0;
+            foreach (var v in mesh.Vertices)
+            {
+                if (v.Y is > 0.9f and < 2.5f) wall = MathF.Min(wall, v.Z);
+                if (v.Y > 2.6f) roof = MathF.Min(roof, v.Z);
+            }
+            Check.That(roof >= wall - 0.1f, $"{id}: roof at {roof:0.00} behind the wall at {wall:0.00}");
+        }
+    }
+
+    [Test]
+    public static void EveryBusCarriesItsNumberOnTheBodywork()
+    {
+        foreach (var (id, mesh, spots) in Finished())
+        {
+            var faces = spots.Select(s => s.Face).ToHashSet();
+            Check.Equal(id == "stadsbus-achter" ? 1 : id == "stadsbus" ? 3 : 4, faces.Count);
+            var body = new BodyShape(mesh);
+            foreach (var spot in spots)
+            {
+                var axis = spot.Face is BusDisplay.Face.Front or BusDisplay.Face.Rear ? 2 : 0;
+                var sign = spot.Face is BusDisplay.Face.Rear or BusDisplay.Face.Right ? -1 : 1;
+                var c = spot.Centre;
+                var hit = body.Hit(axis, axis == 0 ? c.Y : c.X, axis == 2 ? c.Y : c.Z, sign);
+                Check.That(hit is not null, $"{id} {spot.Face}: nothing behind the text");
+                var gap = (c[axis] - hit!.Value.At) * sign;
+                Check.That(gap is > 0 and < 0.02f, $"{id} {spot.Face}: text {gap:0.000} m off its display");
+            }
+        }
+    }
+}

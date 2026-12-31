@@ -106,6 +106,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 }));
             return;
         }
+        if (wanted is ["bussen"])
+        {
+            // the buses from the pavement, with something on their displays
+            Columns = 2;
+            string[] ids = ["streekbus", "midibus", "stadsbus", "stadsbus-achter"];
+            Page("bussen", ids.SelectMany(id => new[] { 0f, 40f, 90f, 150f, 180f, -90f }.Select(yaw => ($"{id} {yaw:0}", catalog[id], "bord", TuningParts.None, yaw))));
+            return;
+        }
         if (wanted is ["mods"])
         {
             string[] looks =
@@ -287,7 +295,23 @@ public partial class VehicleSheet(string output, string only) : Node3D
         // the cockpit only
         if (only == "lucht") (middle, far) = (new Vector3(0, 1.7f, 0.3f), 7.5f);
         if (cell.Look == "jump") (middle, far) = (new Vector3(-1.2f, 1, 0.4f), 9);
-        _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
+        var eye = middle + from * far;
+        if (cell.Look == "bord")
+        {
+            var spots = Models.Displays(cell.Spec.Id);
+            foreach (var spot in spots)
+            {
+                var label = BusLabel.In(spot);
+                BusLabel.Write(label, spot, spot.Face == BusDisplay.Face.Front ? "12  Winsum Station" : "12");
+                _stage.AddChild(label);
+            }
+            // eye height of somebody on the pavement, far enough for the whole bus
+            middle = new Vector3(0, 1.7f, 0);
+            var way = Mathf.Abs(Mathf.Sin(turn));
+            var back = 7.5f + way * (float)cell.Spec.Length * 0.55f;
+            eye = new Vector3(Mathf.Sin(turn) * back, 1.65f, Mathf.Cos(turn) * (back + (1 - way) * (float)cell.Spec.Length / 2));
+        }
+        _camera.LookAtFromPosition(eye, middle, Vector3.Up);
         _label.Text = cell.Label;
     }
 

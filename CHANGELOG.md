@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bussen hebben geen uitsteeksel meer achter aan het dak, en het lijnnummer zweeft niet meer boven de bus: het staat in de bestemmingsbak voor op de bus (met de eindhalte), en klein op beide zijkanten en achterop. Samen spelen: iedereen ziet dezelfde nummers, uit dezelfde dienstregeling.
 - Een missie bleef openstaan als je boot, helikopter, vliegtuig of bakwagen kapot was (onder meer op het wad, in de lucht en op de vaart). Nu mislukt ze met een melding en begin je opnieuw bij je laatste punt. Samen spelen: de missie mislukt voor iedereen die meedoet.
 - Ging bij een vliegklus uit het verhaal je helikopter stuk, dan kwam er geen nieuwe. Na een paar tellen staat er nu een nieuwe klaar. Samen spelen: per speler, eigen toestel.
 - Samen spelen: kom je bij een ander meespelen, dan gaan je records, uitbetaalde medailles, vondsten, bijbaanniveaus, verzamelbeloningen en vliegboek mee. Eerder telde alles daar als nieuw: je begon je bijbanen op niveau 1 en kreeg beloningen nog een keer uitbetaald.
