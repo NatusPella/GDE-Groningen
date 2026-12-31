@@ -177,6 +177,10 @@ void fragment() {
         // duckweed gathers along the bank and covers much of a still ditch
         float patches = gde_noise(world * 0.12) * (0.55 + 0.45 * edge) + gde_noise(world * 2.5) * 0.08;
         weed = smoothstep(ditch ? 0.5 : 0.7, ditch ? 0.56 : 0.74, patches) * (ditch ? 1.0 : edge);
+        // boats keep a quayed canal open: only loose bits right against the wall, or it looked like a lawn on the water
+        if (quay && !ditch) {
+            weed *= (1.0 - smoothstep(0.3, 1.3, shore)) * smoothstep(0.5, 0.62, gde_noise(world * 7.0)) * 0.7;
+        }
         // leaves bob to and fro on the wind; sliding them along made all of them jump back at once
         vec2 float_at = (world - wind_dir * sin(CLOCK(2)) * 0.6) * 2.2;
         leaf = step(0.992, gde_fract_hash(floor(float_at))) * smoothstep(0.32, 0.18, length(fract(float_at) - 0.5)) * edge * calm;
