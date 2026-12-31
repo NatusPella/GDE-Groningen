@@ -15,7 +15,7 @@ hieronder komen uit `storyarc_nieuw.js` (STEPS), `storysteps.js` (hoofdstukken),
   verhaal (rond H15); het einde is een open wereld waarin alles doorloopt.
 - **Bogen.** De vriendschap wordt op de proef gesteld zonder ruzie; Tessa wordt de slimme leider; Tammo vindt zijn eigen plek. Jelle
   Terpstra (Us Mem Snacks) is de bureaucratische tegenstander die het voor zijn oma Mem doet; hij blijft een eikel tot het slot en wordt
-  daarna een eerlijke concurrent. Beppe (Tammo's oma) is de warme plek; zij overlijdt na de eierbalwedstrijd en vóór M18 (ADR 0127), zonder getoond leed. Oma Trijntje (Tessa's
+  daarna een eerlijke concurrent. Beppe (Tammo's oma) is de warme plek; zij overlijdt na de eierbalwedstrijd en vóór M18 (ADR 0128), zonder getoond leed. Oma Trijntje (Tessa's
   oma) bewaart het recept van 1953.
 - **Toon.** Komisch met hart, droog Gronings understatement ("Kon minder"), bureaucratische absurditeit, situatiekomedie tussen de twee;
   de missies mogen serieuzer. Vooral ontspannen; nooit echt falen in het verhaal. Geen keuzes behalve de tafel in M29 (besluit 10-12).
