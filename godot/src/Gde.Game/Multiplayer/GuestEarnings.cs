@@ -323,7 +323,8 @@ public static class GuestEarnings
                     if (!old.Contains(x) && !result.Contains(x)) result.Add(x);
                 return new JsonArray([.. result.Select(x => (JsonNode)x)]);
             }
-            case JsonArray list when list.All(x => x?["id"] is not null):
+            // only objects have an id: a parked car is a list of numbers
+            case JsonArray list when list.All(x => x is JsonObject o && o["id"] is not null):
             {
                 var result = had?.DeepClone() as JsonArray ?? [];
                 var old = was as JsonArray ?? [];
