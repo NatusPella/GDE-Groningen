@@ -13,6 +13,7 @@ public sealed partial class PromptView : CanvasLayer
     private const float Dot = 7, Wide = 460;
 
     private readonly PromptPlacement _placement = new();
+    private readonly List<ScreenPanel> _taken = [];
     private readonly List<Vector2> _dots = [];
     private Control _canvas = null!, _bar = null!;
     private PanelContainer _card = null!;
@@ -91,6 +92,13 @@ public sealed partial class PromptView : CanvasLayer
         var size = _card.GetCombinedMinimumSize();
         var screen = _canvas.Size;
         var (x, y) = _placement.Step(_id, _anchor is { } a ? (a.X, a.Y) : null, size.X, size.Y, screen.X, screen.Y, delta);
+        // a thing high in the picture would put its card under the goal bar or a card of the HUD: it steps aside
+        _taken.Clear();
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+            if (node is Control part && part.IsVisibleInTree() && part.Modulate.A > 0 && part.GetGlobalRect() is var at && at.HasArea())
+                _taken.Add(new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y));
+        var (aside, down) = Overlap.Aside(new ScreenPanel((float)x, (float)y, size.X, size.Y), screen.X, screen.Y, 8, _taken);
+        (x, y) = (x + aside, y + down);
         _card.Position = new Vector2((float)x, (float)y);
         _card.Size = size;
         _bar.Position = new Vector2((float)x, (float)y + size.Y + 2);

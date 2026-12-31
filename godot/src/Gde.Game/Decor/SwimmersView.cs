@@ -35,7 +35,7 @@ public sealed partial class SwimmersView(
     {
         AddChild(_people);
         for (var i = 0; i < _calls.Length; i++)
-            AddChild(_calls[i] = new WorldSign { FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Visible = false });
+            AddChild(_calls[i] = new Ui.WorldMarker(0.006f) { Font = Ui.UiTheme.Condensed, FontSize = 48, PixelSize = 0.006f, OutlineSize = 16, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Visible = false });
     }
 
     public override void _Process(double delta)
