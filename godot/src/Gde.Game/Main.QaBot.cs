@@ -47,8 +47,10 @@ public partial class Main
             // long enough to be on the film
             else if (_botClock - _qaAskedSince > 2.5)
             {
-                _qaVotes.Answer(true);
-                GD.Print($"qa {_botClock:0.0} antwoord: ja");
+                // "the world stands still, play on?" only takes a no
+                var yes = !_qaVotes.AskedOnlyNo;
+                _qaVotes.Answer(yes);
+                GD.Print($"qa {_botClock:0.0} antwoord: {(yes ? "ja" : "nee")}");
                 _qaAskedSince = double.NaN;
             }
         }
@@ -60,6 +62,8 @@ public partial class Main
         }
         if (_botClock < _qaStateAt) return;
         _qaStateAt = _botClock + QaStateSeconds;
+        foreach (var field in typeof(Main).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic))
+            if (field.GetValue(this) is GodotObject thing && !IsInstanceValid(thing)) Found(BotSeverity.Fault, "freed", field.Name);
         // a newcomer is asked who they are; the bot skips that once it has been on the film for a state line
         if (GetTree().Root.FindChildren("*", "", true, false).OfType<Gde.Game.Wardrobe.CreatorScreen>().FirstOrDefault(c => c.IsVisibleInTree()) is { } creator)
         {
@@ -172,6 +176,12 @@ public partial class Main
     // there as a player goes: far by car, the rest on foot
     private IEnumerable<bool> QaGo(WorldPos to, double reach)
     {
+        // the own home is a screen of its own: nobody walks anywhere from there
+        if (_room is { Open: true })
+        {
+            _room.Close();
+            foreach (var f in Wait(2)) yield return f;
+        }
         // far away from inside a house: out through the door first
         if (Square(to.X - FocusX, to.Y - FocusY) > 900 && _interiors?.FloorAt(FocusX, FocusY) is not null)
         {

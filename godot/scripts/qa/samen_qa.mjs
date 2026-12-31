@@ -1,6 +1,6 @@
 // A shared session played by bots: a dedicated server and a few game windows with roles (Main.QaBot.cs), with a
 // timestamped log per process, a video of every window, frames and contact sheets, and a report of what went wrong.
-// Usage: node godot/scripts/qa/samen_qa.mjs --out=dir [--scenario=proef|hostwissel] [--minutes=12] [--port=24655]
+// Usage: node godot/scripts/qa/samen_qa.mjs --out=dir [--scenario=proef|kort|hostwissel] [--minutes=12] [--port=24655]
 //        [--world=dir] [--min-free=MB] [--report-only]
 // Needs a built game (dotnet build), imported assets, the baked world, ffmpeg (gfxcapture, ffmpeg 8 or newer) and
 // GODOT pointing at the Godot .NET program. Windows only for the videos; without ffmpeg there are no videos.
@@ -50,6 +50,14 @@ const plans = {
       { name: 'mee', part: 'qa-mate', from: 15, to: all },
       { name: 'chaos', part: 'qa-chaos', from: all * 0.25, to: all * 0.55, kill: true },
       { name: 'zijwerk', part: 'qa-side', from: all * 0.62, to: all },
+    ],
+  },
+  // two windows only, for checking a fix: the second one is the guest in another seat
+  kort: {
+    server: true,
+    clients: [
+      { name: 'verhaal', part: 'qa-story', from: 0, to: all },
+      { name: 'mee', part: 'qa-mate', from: 10, to: all },
     ],
   },
   // the first player hosts and leaves halfway: somebody else takes over
@@ -214,7 +222,7 @@ async function play() {
       low = free < 400 ? low + 1 : 0;
       if (low >= 3) { note('harnas', 'AFGEBROKEN: te weinig vrij geheugen'); break; }
     }
-    if (waiting.length === 0 && [...clients.values()].every((c) => c.child.exitCode !== null)) break;
+    if (waiting.length === 0 && [...clients.values()].every((c) => c.ended !== undefined)) break;
     await sleep(1000);
   }
   for (const c of waiting) note(c.name, 'niet gestart (tijd of geheugen)');
