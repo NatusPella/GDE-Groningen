@@ -42,6 +42,12 @@ public static class InviteLink
         return linked;
     }
 
+    /// <summary>Under HKEY_CURRENT_USER: this user only.</summary>
+    public const string WindowsKey = @"Software\Classes\gde";
+
+    /// <summary>The link comes after the user separator, so it can never be an option of the engine.</summary>
+    public static string WindowsCommand(string program) => $"\"{program}\" ++ \"%1\"";
+
     /// <summary>The desktop file that makes this program answer gde:// links on Linux, or null for a path it cannot hold.</summary>
     public static string? DesktopEntry(string program)
     {

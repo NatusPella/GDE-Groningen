@@ -724,6 +724,20 @@
       "term": "Madonna",
       "file": "kunst/artworks.js",
       "why": "Madonna van de Nevelen is de naam van een echt kunstwerk in Groningen (Maria als beeld), geen zangeres; een plek mag echt zijn"
+    },
+    {
+      "rule": "merk",
+      "term": "Windows",
+      "file": "CHANGELOG.md",
+      "ctx": "de launcher heeft nu een installer",
+      "why": "platformnaam in de changelog: voor welke systemen de launcher en zijn installer zijn; geen merkgebruik in het verhaal, geen reclame of parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Android",
+      "file": "CHANGELOG.md",
+      "ctx": "de launcher heeft nu een installer",
+      "why": "platformnaam in de changelog: voor welke systemen de launcher en zijn installer zijn; geen merkgebruik in het verhaal, geen reclame of parodie"
     }
   ]
 }

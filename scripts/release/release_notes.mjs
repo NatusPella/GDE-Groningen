@@ -140,40 +140,48 @@ export function godotServerRegels(version, names) {
     `Wil je een sessie dag en nacht laten draaien, zonder dat iemand het spel open heeft? Download de zip voor jouw systeem (${zips.map((z) => `\`${z}\``).join(', ')}), pak hem uit en start \`start-server\`. De server is privé tenzij je zelf kiest voor internet of de openbare lijst, logt geen adressen en heeft geen rechten in het spel. Uitleg: \`LEESMIJ-SERVER.md\` in de zip.`, ''];
 }
 
-// The Godot game (godot-release.yml, ADR 0114): installer and zip for Windows, archives for macOS and Linux, an APK.
+// The Godot game (godot-release.yml, ADR 0114). The launcher comes first (ADR 0127): on Windows its installer, on macOS
+// and Linux its archive; Android takes the APK. The files of the game itself are the loose files below.
 export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
   const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
   const apk = names.find((n) => /-android(-debug)?\.apk$/.test(n));
-  const launchers = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz']
-    .map((end) => `GDE-Groningen-Launcher-${version}-${end}`).filter((n) => names.includes(n));
-  const launcher = launchers.length
-    ? `**Liever zonder gedoe? De launcher** haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
-bewaart oudere versies ernaast. Download ${launchers.map((n) => `\`${n}\``).join(', ')}, pak hem uit en start
-\`GDE Groningen Launcher\` (Linux: \`./gde-groningen-launcher\`). macOS houdt hem de eerste keer tegen: sta hem toe via
-Systeeminstellingen > Privacy en beveiliging > **Toch openen**. Hij werkt zichzelf niet bij. Op Windows en Linux kun je er
-ook het oude spel (tot 0.75.0) mee starten; je oude savegames krijgen eerst een back-up.
+  const launcher = (end) => names.find((n) => n === `GDE-Groningen-Launcher-${version}-${end}`);
+  const [setup, winZip, mac, linux] = ['windows-setup.exe', 'windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map(launcher);
+  const first = [
+    setup && `- **Windows** (64-bit): \`${setup}\`. Dubbelklik: hij installeert de launcher alleen voor jou, zonder
+  beheerdersrechten. Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.`,
+    mac && `- **macOS:** \`${mac}\`; uitpakken en \`GDE Groningen Launcher\` starten. macOS houdt hem de eerste keer tegen: sta
+  hem toe via Systeeminstellingen > Privacy en beveiliging > **Toch openen**.`,
+    linux && `- **Linux** (64-bit): \`${linux}\`; uitpakken en \`./gde-groningen-launcher\` starten.`,
+    apk && `- **Android** (arm64): installeer \`${apk}\` en start het spel.`,
+  ].filter(Boolean);
+  const intro = first.length
+    ? `**Download dit.** De launcher haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
+bewaart oudere versies ernaast. Hij werkt zichzelf niet bij. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
+mee starten; je oude savegames krijgen eerst een back-up.
 
+${first.join('\n')}
+${setup ? `
+Had je het spel met de oude Windows-installer? Verwijder die gerust via Instellingen > Apps: je saves blijven staan en de
+launcher gebruikt dezelfde.
+` : ''}
 `
     : '';
-  return `${launcher}**Windows** (64-bit), kies er één:
-- **Installer (aanbevolen):** \`GDE-Groningen-${version}-windows-setup.exe\`. Alleen voor jou, zonder beheerdersrechten; hij haalt
-  de wereld zelf op (ongeveer 2,5 GB). Zet je de data-bestanden ernaast, dan gebruikt hij die.
-- **Zip, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\`. Uitpakken en \`GDE Groningen.exe\` starten.
+  return `${intro}### Losse bestanden
 
-Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
-
-**macOS en Linux:** download alleen het bestand voor jouw systeem.
+Alleen nodig als je het spel zonder launcher wilt.
+- **Windows, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\`. Uitpakken en \`GDE Groningen.exe\` starten.
+  Waarschuwt Windows: **Meer info** en dan **Toch uitvoeren**.${winZip ? `
+- **Launcher voor Windows zonder installatie:** \`${winZip}\`.` : ''}
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
-- **Linux** (64-bit), kies er één:
-  - \`GDE-Groningen-${version}-x86_64.AppImage\`: maak hem uitvoerbaar (\`chmod +x\`) en start hem.
-  - \`GDE-Groningen-${version}-linux.tar.gz\`: uitpakken en \`./gde-groningen\` starten.
+- **Linux** (64-bit): \`GDE-Groningen-${version}-x86_64.AppImage\` (uitvoerbaar maken met \`chmod +x\`) of
+  \`GDE-Groningen-${version}-linux.tar.gz\` (uitpakken en \`./gde-groningen\` starten).${apk ? '' : `
+- Er is bij deze versie geen Android-bestand.`}
 
-${apk ? `**Android** (arm64): installeer \`${apk}\` en start het spel.` : 'Er is bij deze versie geen Android-bestand.'}
-
-**De spelgegevens** haalt het spel bij de eerste start zelf op: kies **Alles downloaden en installeren** (een paar GB; houd
-6 GB vrij, op een telefoon liefst wifi). Een afgebroken download gaat later verder. Na een update haalt het alleen opnieuw op
-wat veranderd is. Lukt dat niet, dan kan het met de hand: download ${list.map((n) => `\`${n}\``).join(', ')}${apk ? ` (Android
+**De spelgegevens** haalt de launcher zelf op; een los spel doet dat bij de eerste start: kies **Alles downloaden en
+installeren** (een paar GB; houd 6 GB vrij, op een telefoon liefst wifi). Een afgebroken download gaat later verder. Na een
+update haalt het alleen opnieuw op wat veranderd is. Lukt dat niet, dan kan het met de hand: download ${list.map((n) => `\`${n}\``).join(', ')}${apk ? ` (Android
 ook \`GDE-Groningen-${version}-android-audio.zip\`)` : ''} en kies ze in het spel met **Zelf zips kiezen**.
 
 Samen spelen kan alleen met dezelfde versie, niet met 0.74 of ouder en niet met de webversie.`;
@@ -202,7 +210,7 @@ export const AUTO_NIET_GETEST = [
 ];
 
 export const GODOT_NIET_GETEST = [
-  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket (zonder venster gestart) en de Windows-installer (stil installeren en verwijderen) zijn daar geprobeerd. macOS en Android zijn **niet op een apparaat gestart**, en de launcher voor macOS en Linux ook niet.',
+  'De pakketten zijn in Actions gemaakt; alleen het Linux-pakket (zonder venster gestart) en de Windows-installer van de launcher (stil installeren, eroverheen installeren en verwijderen) zijn daar geprobeerd. macOS en Android zijn **niet op een apparaat gestart**, en de launcher voor macOS en Linux ook niet.',
   'De snelheid is gemeten op de pc van de ontwikkelaar, niet op een gemiddelde pc.',
   'Alle pakketten zijn **niet ondertekend** met een betaald certificaat.',
 ];

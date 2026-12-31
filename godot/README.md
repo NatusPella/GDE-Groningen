@@ -211,8 +211,8 @@ Godot, de registers van geluiden en modellen; `scripts/licenses.sh`). De aftitel
 
 In GitHub Actions maakt `godot-pakket.yml` de pakketten voor Windows, Linux en macOS, met een rookproef zonder venster
 op Linux; `godot-beelden.yml` maakt screenshots (`scripts/shots.sh`, nooit op een pc waar iemand werkt) en
-`godot-release.yml` brengt een pre-release uit op een tag `vX.Y.Z` (ADR 0114), met voor Windows een installer
-(`installer/gde.iss`) en een zip. Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
+`godot-release.yml` brengt een pre-release uit op een tag `vX.Y.Z` (ADR 0114), met voor Windows een zip van het spel
+en een installer van de launcher (`installer/launcher.iss`, ADR 0127). Zie [docs/ACTIONS.md](../docs/ACTIONS.md),
 "Godot-port".
 
 Nog niet gedraaid: de scripts op Windows, de releaseworkflow, en de pakketten zijn nog niet op een echt scherm gestart.
@@ -251,7 +251,9 @@ godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]
 ```
 
 Mappen: `%LOCALAPPDATA%\GDE Groningen Launcher` (macOS `~/Library/Application Support/...`, Linux
-`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere.
+`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere. De Windows-installer
+(`installer/launcher.iss`) zet het programma in `%LOCALAPPDATA%\Programs\GDE-Groningen-Launcher`; verwijderen haalt ook
+`versions` en `downloads` weg, niet de back-ups van saves.
 
 Beelden van elke toestand maak je zonder release met het programma van Godot (niet met de export: die code zit daar niet
 in): `GDE_LAUNCHER_HOME` (wegwerpmap), `GDE_LAUNCHER_ORIGIN` (een releaselijst op 127.0.0.1), `GDE_LAUNCHER_DEMO` (de

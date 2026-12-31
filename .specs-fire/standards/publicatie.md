@@ -38,7 +38,9 @@ Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md) en [docs/RELEASEN.md](../..
 **Launcher en bijwerken (ADR 0115).** Een Godot-release die de launcher kan installeren heeft `GDE-Groningen-<v>-windows.zip`,
 `-mac.tar.gz`, `-linux.tar.gz`, `-data-N.zip` en `SHA256SUMS.txt`, plus `launcher.json` (`godot/scripts/launcher_manifest.mjs`)
 voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
-`GDE-Groningen-Launcher-<v>-<systeem>` mee; `update_manifest.mjs` slaat die namen over.
+`GDE-Groningen-Launcher-<v>-<systeem>` mee. De enige Windows-installer is die van de launcher
+(`GDE-Groningen-Launcher-<v>-windows-setup.exe`, `godot/installer/launcher.iss`, ADR 0127); `update_manifest.mjs` zet die
+onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel.
 
 De oude webversie (0.74.x) komt uit de tag (`pages-deploy.yml`); zie [ADR 0123](adr/0123-javascript-spel-uit-main.md).
 
