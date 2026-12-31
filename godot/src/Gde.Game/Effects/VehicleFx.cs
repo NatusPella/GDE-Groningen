@@ -143,6 +143,8 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         if (!scraping || t.Rim > 0) return;
         var rate = (float)Math.Clamp((speed - 3) / 17, 0, 1);
         var trail = new Vector3((float)(t.VelX * 0.35), 0, (float)(t.VelY * 0.35));
+        // thrown out sideways, so a driver behind the car sees it past the body
+        var outward = new Vector3((float)-fy, 0, (float)fx) * Math.Sign(side);
         if (!hard)
         {
             t.Rim = 0.08f;
@@ -150,8 +152,12 @@ public partial class VehicleFx : Node3D, IFleetWatcher
             return;
         }
         t.Rim = 0.05f - 0.035f * rate;
-        for (var i = 0; i < 2 + (int)(4 * rate); i++)
-            _grind.Emit(wx + Rnd(-0.08f, 0.08f), wy + Rnd(-0.08f, 0.08f), up + 0.06, trail + Spread(1.6f, 0.6f, 2.2f + 2 * rate), Rnd(0.2f, 0.55f), 0.075f, 0.035f,
+        // scraps of the shredded tyre fly off
+        _smoke.Emit(wx, wy, up + 0.12, trail * 1.5f + outward * 2 + Spread(2.2f, 1.2f, 3.4f), Rnd(0.5f, 0.9f), 0.13f, 0.1f, new Color(0.03f, 0.03f, 0.03f, 1), 0.3f, 0, 9.8f, 0.3f, floor: up + 0.03);
+        // and the smoke of hot rubber
+        _smoke.Emit(wx, wy, up + 0.15, trail + outward * 1.2f + Spread(0.4f, 0.4f, 1), Rnd(0.5f, 0.9f), 0.2f, 0.9f, new Color(0.55f, 0.55f, 0.56f, 0.45f), 0.3f, 0, -0.4f, 0.6f);
+        for (var i = 0; i < 3 + (int)(6 * rate); i++)
+            _grind.Emit(wx + Rnd(-0.08f, 0.08f), wy + Rnd(-0.08f, 0.08f), up + 0.06, trail + outward * Rnd(1, 3.5f) + Spread(1.6f, 0.6f, 2.2f + 2 * rate), Rnd(0.2f, 0.55f), 0.11f, 0.045f,
                 new Color(1f, Rnd(0.55f, 0.9f), Rnd(0.15f, 0.45f), 1), 0.6f, 0, 9.8f, 0.45f, floor: up + 0.02);
     }
 

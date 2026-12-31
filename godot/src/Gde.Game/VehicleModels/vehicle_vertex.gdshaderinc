@@ -157,19 +157,32 @@ void vertex() {
 			p.xy = turn(p.xy, spin);
 			n.xy = turn(n.xy, spin);
 		}
+		// a shredded tyre: flaps of rubber stick out of the flat one, and go round with the wheel
+		vec3 rest = VERTEX - pivot;
+		bool tyre = flat_here && length(rest.yz) > pivot.y * 0.72;
+		float flap = 0.0;
+		if (tyre) {
+			float sector = mod(floor(atan(rest.z, rest.y) / (PI / 5.0) + 10.5), 10.0);
+			flap = (sector == 2.0 || sector == 3.0 || sector == 7.0) ? 1.0 : 0.0;
+			p.yz *= 1.0 + 0.3 * flap;
+		}
 		VERTEX = pivot + p;
 		NORMAL = n;
 		if (flat_wheel > 0 && motion <= 2) {
 			// take the lean of the body back out of the wheel, so it stays on the road (FlatLook.cs)
-			float roll = two_wheels ? 0.0 : ((flat_wheel - 1) % 2 == 1 ? 0.075 : -0.075);
-			float pitch = (two_wheels ? 0.04 : 0.034) * (flat_wheel <= 2 ? 1.0 : -1.0);
-			VERTEX.y += (two_wheels ? 0.035 : 0.05) - VERTEX.x * sin(roll) + pivot.z * sin(pitch);
+			float roll = two_wheels ? 0.0 : ((flat_wheel - 1) % 2 == 1 ? 0.16 : -0.16);
+			float pitch = (two_wheels ? 0.07 : 0.06) * (flat_wheel <= 2 ? 1.0 : -1.0);
+			VERTEX.y += (two_wheels ? 0.06 : 0.075) - VERTEX.x * sin(roll) + pivot.z * sin(pitch);
 			if (flat_here) {
-				// the tyre gives way: squashed flat on the road, bulging, the wheel down on its rim
+				// the wheel drops onto its rim; the tyre is squashed under it and spreads wide over the road
 				float radius = pivot.y;
-				float low = clamp((-p.y / radius - 0.3) / 0.3, 0.0, 1.0);
-				VERTEX.x += two_wheels ? VERTEX.x * 1.2 * low : sign(VERTEX.x) * 0.045 * low;
-				VERTEX.y += max(0.0, -0.58 * radius - p.y) - 0.42 * radius;
+				if (tyre) {
+					float low = clamp((-p.y / radius - 0.15) / 0.45, 0.0, 1.0);
+					VERTEX.x += two_wheels ? VERTEX.x * 2.5 * low : sign(VERTEX.x) * radius * (0.55 * low + 0.2 * flap);
+					VERTEX.z += p.z * 0.45 * low;
+					VERTEX.y += max(0.0, -0.66 * radius - p.y);
+				}
+				VERTEX.y -= 0.34 * radius;
 			}
 		}
 	}
