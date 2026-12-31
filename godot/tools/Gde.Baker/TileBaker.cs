@@ -58,6 +58,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         Culverts();
         DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
         Rural(tables.GetValueOrDefault(Gdt.Buildings), tables.GetValueOrDefault(rails), tables.GetValueOrDefault(parcels), tables.GetValueOrDefault(Gdt.Green));
+        ClearForecourts();
         foreach (var cell in _cells.Values)
         {
             CoplanarFaces.Separate(cell.Meshes.Where(m => m.Kind is MeshKind.BuildingNear or MeshKind.BuildingDetail));
