@@ -19,15 +19,21 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
     public const double Seconds = 5;
     private const int Keep = 20;
 
-    private sealed class Entry(string text)
+    private sealed class Entry(string text, double seconds)
     {
         public readonly string Text = text;
-        public double Left = Seconds;
+        public double Left = seconds;
     }
 
     private readonly List<Entry> _queue = [];
 
     public PlayerId Me { get; set; }
+
+    /// <summary>The settings "Leestijd" and "Geen timer": how much longer a line stays.</summary>
+    public Func<double> ReadingFactor { get; set; } = () => 1;
+
+    /// <summary>A short line stays <see cref="Seconds"/>; a long one (the morning card) as long as it takes to read.</summary>
+    private double Stay(string text) => Math.Max(Seconds, Gde.Ui.NoticeQueue.SecondsFor(text.Length)) * ReadingFactor();
 
     /// <summary>The words for events of systems that have no message of their own here (Feedback/FeedbackLines).</summary>
     public Func<IEvent, string?>? Extra { get; set; }
@@ -139,14 +145,14 @@ public sealed class Notices(ProgressCatalog catalog, Func<TextKey, string> texts
 
     private void Add(string text)
     {
-        // the same message again only stays a little longer
-        if (_queue.Count > 0 && _queue[^1].Text == text)
+        // the same message again only stays a little longer, also with another one in between
+        if (_queue.Find(e => e.Text == text) is { } same)
         {
-            _queue[^1].Left = Seconds;
+            same.Left = Stay(text);
             return;
         }
         if (_queue.Count >= Keep) _queue.RemoveAt(0);
-        _queue.Add(new Entry(text));
+        _queue.Add(new Entry(text, Stay(text)));
         Version++;
     }
 

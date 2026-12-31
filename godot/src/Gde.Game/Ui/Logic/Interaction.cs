@@ -222,6 +222,8 @@ public static class PromptParts
     private static KeyHint? Split(string part, string mark, int longest)
     {
         var at = part.IndexOf(mark, StringComparison.Ordinal);
-        return at > 0 && at <= longest && !part.AsSpan(0, at).Contains(' ') ? new KeyHint(part[..at], part[(at + mark.Length)..].Trim()) : null;
+        // the cross of a controller has a name of two words ("D-pad rechts") and is a key all the same
+        return at > 0 && (at <= longest && !part.AsSpan(0, at).Contains(' ') || part.StartsWith("D-pad ", StringComparison.Ordinal))
+            ? new KeyHint(part[..at], part[(at + mark.Length)..].Trim()) : null;
     }
 }
