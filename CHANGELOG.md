@@ -22,6 +22,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Samen spelen: een melding op je telefoon komt niet steeds opnieuw in beeld.
 - Samen spelen: een trage instapper wordt niet meer opgegeven terwijl het spel nog laadt, en meedoen begint pas als je eigen wereld er staat. Lukt het niet, dan zie je dat en kun je het opnieuw proberen.
 - In een klein venster passen de vraag over wachten en "Wie ben je?" op het scherm, en staan meldingen onderin niet meer over je gezondheid en passieve stand.
+- Van de ene film naar de volgende zie je het spel niet meer tussendoor, ook niet in de opening na Nieuw spel. Samen spelen: iedereen ziet de eigen film.
 
 ## [0.75.0] - 2026-12-30
 
