@@ -84,7 +84,7 @@ internal sealed partial class DetailParts
         _sources["businesses"] = businesses.Count(b => Present(b.X, b.Y));
         _sources["barriers"] = Barriers.Count(b => Present(b.X, b.Y));
         if (Wanted("barriers")) RoadBarriers();
-        FarProps(jsWorld);
+        FarProps(map, jsWorld);
         Frozen("shipyard");
         Frozen("skatepark");
         if (Wanted("airfields"))
