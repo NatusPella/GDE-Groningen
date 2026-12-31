@@ -7,7 +7,7 @@
 ## Context
 
 Het pauzemenu had vijf groepen met veertien onderdelen, veel zinnen en percentages. De boerderij en voetbal zaten diep, en het spel heeft ook treinen, bussen,
-vracht en vliegen: een eigen tab per systeem houdt niet op. Het ontwerp staat klikbaar in `docs/ui-prototype-21-12` (route B).
+vracht en vliegen: een eigen tab per systeem houdt niet op. Het ontwerp was klikbaar (route B); de map `docs/ui-prototype-21-12` is opgeruimd en staat in de git-geschiedenis (`git show 27ee03512:docs/ui-prototype-21-12/route-b.html`).
 
 ## Besluit
 
