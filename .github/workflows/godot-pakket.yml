@@ -115,7 +115,7 @@ jobs:
         id: tegels
         with:
           path: ${{ runner.temp }}/godot-data.tgz
-          key: tegels-v1-${{ steps.sleutel.outputs.wereld }}-${{ hashFiles('godot/src/Gde.Core/**', 'godot/src/Gde.World/**', 'godot/src/Gde.Simulation/**', 'godot/tools/Gde.Baker/**', 'godot/tools/Gde.WorldBuilder/**', 'godot/tools/interior-bake/**', 'godot/data-src/**', '!godot/data-src/audio/**', '!godot/data-src/cutscenes/**', '!godot/data-src/subtitles/**', '!godot/data-src/trailer/**', '!godot/data-src/ui/**', 'godot/scripts/bake.sh', 'godot/scripts/bake_interiors.sh', 'godot/scripts/common.sh', 'godot/Directory.Build.props', 'game/*.json', 'game/data/**', 'scripts/world/aerialphoto.mjs') }}
+          key: tegels-v1-${{ steps.sleutel.outputs.wereld }}-${{ hashFiles('godot/src/Gde.Core/**', 'godot/src/Gde.World/**', 'godot/src/Gde.Simulation/**', 'godot/tools/Gde.Baker/**', 'godot/tools/Gde.WorldBuilder/**', 'godot/tools/interior-bake/**', 'godot/data-src/**', '!godot/data-src/audio/**', '!godot/data-src/cutscenes/**', '!godot/data-src/subtitles/**', '!godot/data-src/trailer/**', '!godot/data-src/ui/**', 'godot/scripts/bake.sh', 'godot/scripts/bake_interiors.sh', 'godot/scripts/common.sh', 'godot/Directory.Build.props', 'scripts/world/aerialphoto.mjs') }}
 
       - uses: actions/setup-dotnet@v5
         if: steps.tegels.outputs.cache-hit != 'true'

@@ -15,13 +15,14 @@ Op main mag niet rechtstreeks gepusht worden en Actions mag geen pull requests m
 ## Beslissing
 
 1. Elke push naar `main` met nieuwe regels onder `[Unreleased]` sinds de laatste releasetag levert een release. Andere
-   pushes draaien alleen de controles en tests. `test.yml` en `godot.yml` starten niet meer los op `main`.
+   pushes draaien alleen de controles en tests. `godot.yml` start niet meer los op `main`. (`test.yml` is met het
+   JavaScript-spel vervallen, ADR 0123.)
 2. De versie komt uit de laatste tag: patch, en minor als een nieuwe regel onder `### Nieuw` of `### Toegevoegd` staat of
    met `Nieuw:` begint. De run zet versie en changelogsectie alleen in zijn eigen checkout; er komt geen commit op main.
    De tag wijst naar de commit van main.
 3. Wat al uit is: alles in de changelog op de tagcommit. Had die commit een eigen sectie `## [X.Y.Z]` (release met de
    hand), dan telt wat daar nog onder `[Unreleased]` stond niet als uit.
-4. Blokkerend is wat GitHub zelf kan: regels, specs, teksten, geheimen en workflowtests; de testsuite; de Godot-tests op
+4. Blokkerend is wat GitHub zelf kan: regels, specs, teksten, geheimen en workflowtests; de Godot-tests op
    de gebakken wereld; de rookproeven van de pakketten en een opname van het titelscherm van het Linux-pakket.
 5. Niet blokkerend, want niet op GitHub te doen: de haperingsmeting (geen grafische kaart) en de AI-review (de sleutel
    blijft lokaal). Ze gebeuren achteraf, op de pc van de coördinator; wat ze vinden wordt een issue. De volledige
@@ -33,7 +34,7 @@ Op main mag niet rechtstreeks gepusht worden en Actions mag geen pull requests m
    eigen taak, zodat de installer er niet op wacht. De Godot-tests op de gebakken wereld draaien in vier delen
    (`GDE_TEST_SHARD`); op één runner duurden ze 36 minuten.
 9. De route met de hand (tag plus `release/gate-bewijs.json`) blijft bestaan. Kies daar een versie boven de laatste tag:
-   `desktop/package.json` op main loopt na automatische releases achter.
+   `godot/VERSION` op main loopt na automatische releases achter.
 
 ## Afgewezen alternatieven
 

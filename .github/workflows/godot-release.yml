@@ -1,4 +1,4 @@
-# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game. release.yml (JavaScript) start niet meer op een tag.
+# De releaselijn vanaf 0.75.0 (ADR 0114): de Godot-game.
 #
 #   automatisch     elke push naar main met nieuwe regels onder [Unreleased] in CHANGELOG.md (ADR 0124): de run kiest de
 #                   versie, zet die alleen in zijn eigen checkout en maakt de tag zelf, als alle controles groen zijn.
@@ -126,7 +126,7 @@ jobs:
             if [ "$EVENT" = "push" ] || [ "$DRY_RUN" = "false" ]; then PUBLICEREN=true; fi
           fi
           [ "$PUBLICEREN" = "false" ] && SOORT_RUN=droog || SOORT_RUN="$SOORT"
-          # een lagere versie dan 0.75.0 is het JavaScript-spel: dat brengt release.yml uit (met de hand)
+          # een lagere versie dan 0.75.0 is het JavaScript-spel: dat is niet meer uit main te bouwen (ADR 0123)
           if [ "$PUBLICEREN" = "true" ] && [ "$(printf '%s\n' 0.75.0 "$VERSIE" | sort -V | head -1)" != "0.75.0" ]; then
             echo "versie $VERSIE is van voor de Godot-releaselijn (ADR 0114)"; exit 1
           fi

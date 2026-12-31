@@ -2,6 +2,11 @@
 
 ## Overzicht
 
+Sinds ADR [0123](adr/0123-javascript-spel-uit-main.md) staat alleen de Godot-game in main. Haar tests zijn C#
+(`godot/tests/Gde.Tests`, `bash godot/scripts/test.sh`; de wereld- en enginetests met `GDE_BAKED` en `GDE_GODOT`). De
+releasegate is `scripts/release/godot_gate.mjs`. Wat hieronder over Electron, `test_all`, `run_tests` en `game/js` staat,
+hoort bij het JavaScript-spel (tags `v0.74.x` en ouder).
+
 Geen testframework. Tests zijn gewone Node-scripts die met `node` draaien en met
 exitcode 0 of 1 antwoorden. Dat houdt de game dependency-vrij en de tests leesbaar.
 De volledige gids staat in [docs/TESTEN.md](../../docs/TESTEN.md).
@@ -107,10 +112,7 @@ De squads van fase 2 leverden deze tests en checks aan; ze staan op main.
 
 ## CI
 
-`.github/workflows/test.yml` draait `scripts/run_tests.mjs` op een pull request, op een push van een branch
-en met de hand (`workflow_dispatch`); een push naar `main` draait hem via `godot-release.yml` (ADR 0124). De zware fases en de Electron-verhaaltest draaien lokaal, niet in CI.
-Sinds ADR [0034](adr/0034-ai-releasegate-met-bewijs.md) doet `run_tests` ook de regels- en
-designcontrole op precies de wijziging (`scripts/release/rules_audit.mjs`) en het
-merkenregister. CI geeft daarvoor de basis mee via `GDE_RULES_BASE` (de PR-basis of de vorige
-main-commit); lokaal valt de runner terug op `origin/main` en anders op de laatste tag. Zo
-krijgt elke merge de constitutie- en designcontrole, zonder de volledige releasegate te draaien.
+`.github/workflows/godot.yml` draait op een pull request, op een push van `godot/main` en met de hand
+(`workflow_dispatch`): geheimenscan, spec_check, workflowtests, `dotnet build` en de tests. Een push naar `main` loopt
+via `godot-release.yml` (ADR 0124), die ook de regels- en designcontrole en de tekstcontrole doet en de tests zo nodig op
+de gebakken wereld draait.

@@ -38,7 +38,7 @@ const KEEP_EXPLICIT = [
   'auto_release_test', 'release_notes_test', 'workflow_yaml_test', 'workflow_inputs_test', 'workflow_pins_test',
 ].map((n) => `scripts/${n}.mjs`)
 // the git hook (secrets scan before every commit) and the syntax check it imports
-KEEP_EXPLICIT.push('scripts/hooks/pre-commit', 'scripts/lib/syntaxcheck.mjs');
+KEEP_EXPLICIT.push('scripts/hooks/pre-commit', 'scripts/lib/syntaxcheck.mjs', 'scripts/fixtures/rdnew_points.json');
 const KEEP_PATTERNS = [
   /^scripts\/[^/]*(tts|voice)[^/]*\.(mjs|json)$/i,
   /^scripts\/(audio|tts_rondes)\//,

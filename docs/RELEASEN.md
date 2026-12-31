@@ -16,7 +16,7 @@ Een push (merge) naar `main` met nieuwe regels onder `[Unreleased]` test, bouwt 
    geheim `GDE_RELEASE_TOKEN` in environment `release`. Zonder dit weigert de regelset de tag.
 2. Zet de repovariabele `GDE_AUTO_RELEASE` op `true`. Uitzetten: verwijderen of een andere waarde.
 
-**Wat blokkeert:** de statische controles, de testsuite, de Godot-tests op de gebakken wereld, de rookproeven van de
+**Wat blokkeert:** de statische controles, de Godot-tests op de gebakken wereld, de rookproeven van de
 pakketten en de titelschermopname (artifact `beeldproef`). **Niet:** haperingsmeting, AI-review en de volledige
 beeldenset; die doe je achteraf, wat ze vinden wordt een issue.
 

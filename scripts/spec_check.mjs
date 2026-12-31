@@ -272,15 +272,13 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
   // Adminstratieve drift die geen teller is: de versie in publicatie.md, de spelersteller in
   // AGENTS.md en de CI-trigger in testing-standards.md. Ze komen uit de bron, niet uit proza.
   const drift = (where, message) => problems.push({ where, message });
-  const pkg = read(repo, 'desktop/package.json');
+  const versionFile = read(repo, 'godot/VERSION');
   const pub = texts.get('publicatie.md');
-  if (pkg && pub) {
-    try {
-      const versie = JSON.parse(pkg).version;
-      const gevonden = [...pub.join('\n').matchAll(/`(\d+\.\d+\.\d+)` in `desktop\/package\.json/g)];
-      if (!gevonden.length) drift(`${SPECS}/publicatie.md`, 'de versieregel "`x.y.z` in `desktop/package.json`" ontbreekt');
-      for (const m of gevonden) if (m[1] !== versie) drift(`${SPECS}/publicatie.md`, `spec zegt versie ${m[1]}, desktop/package.json zegt ${versie}`);
-    } catch { /* kapotte package.json: geen uitspraak */ }
+  if (versionFile && pub) {
+    const versie = versionFile.trim();
+    const gevonden = [...pub.join('\n').matchAll(/`(\d+\.\d+\.\d+)` in `godot\/VERSION/g)];
+    if (!gevonden.length) drift(`${SPECS}/publicatie.md`, 'de versieregel "`x.y.z` in `godot/VERSION`" ontbreekt');
+    for (const m of gevonden) if (m[1] !== versie) drift(`${SPECS}/publicatie.md`, `spec zegt versie ${m[1]}, godot/VERSION zegt ${versie}`);
   }
   const agents = read(repo, 'AGENTS.md');
   const baseline = read(repo, 'scripts/player_singleton_baseline.json');
@@ -291,7 +289,7 @@ export async function check({ repo = REPO, specDir = path.join(repo, SPECS) } = 
       if (m && getal(m[1]) !== totaal) drift('AGENTS.md', `AGENTS.md zegt ${m[1]} verwijzingen naar world.player, de baseline zegt ${totaal}`);
     } catch { /* geen uitspraak */ }
   }
-  const ci = read(repo, '.github/workflows/test.yml');
+  const ci = read(repo, '.github/workflows/godot.yml');
   const testdoc = texts.get('testing-standards.md');
   if (ci && testdoc) {
     const tekst = testdoc.join('\n');
