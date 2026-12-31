@@ -38,9 +38,9 @@ internal static class Shapes
 
     public static Label3D Words(Node3D parent, float height)
     {
-        var label = new WorldSign
+        var label = new Ui.WorldMarker(0.006f)
         {
-            FontSize = 48, PixelSize = 0.006f, OutlineSize = 18, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Font = Ui.UiTheme.Condensed, FontSize = 48, PixelSize = 0.006f, OutlineSize = 18, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Width = 520, AutowrapMode = TextServer.AutowrapMode.WordSmart, Position = new Vector3(0, height, 0), Visible = false,
         };
         parent.AddChild(label);

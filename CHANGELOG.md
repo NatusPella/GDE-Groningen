@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- In de fotomodus vouwt de toetsenbalk nu over twee regels als het scherm te smal is, in plaats van rechts uit beeld te lopen.
+- In een klein venster passen winkels, de kledingkast en de grote schermen (dagboek, zaken, prestaties) en het toetsenscherm weer in beeld, in plaats van rechts en onder afgesneden te worden. Samen spelen: alleen je eigen scherm.
+- De kaart van een klus of spel valt niet meer over het geld en de klok rechtsboven. Samen spelen: alleen je eigen scherm.
+- Het kaartje bij iets in de wereld (met de toets) schuift onder of naast de doelbalk en de andere kaarten in plaats van eronder te verdwijnen. Samen spelen: alleen je eigen scherm.
+- Tekstballonnen en roepen op straat worden niet meer beeldvullend als je er vlak naast staat. Samen spelen: alleen je eigen scherm.
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.

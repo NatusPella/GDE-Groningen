@@ -1,6 +1,7 @@
 using Gde.Game.Controls;
 using Gde.Core;
 using Gde.Game.Ui;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Business;
@@ -22,6 +23,7 @@ public interface IPictured
 public sealed partial class SheetScreen : Control
 {
     private const double RedrawSeconds = 0.5;
+    private const float MinWide = 1600, MinHigh = 900;
     private Control? _picture;
     private double _wait;
     private readonly Pages _pages;
@@ -32,6 +34,7 @@ public sealed partial class SheetScreen : Control
     private SheetList? _list;
     private Control? _design;
     private PanelContainer _panel = null!;
+    private Control _stage = null!;
 
     public event Action<ICommand>? Command;
     public event Action? Closed;
@@ -49,9 +52,11 @@ public sealed partial class SheetScreen : Control
         var back = new ColorRect { Color = new Color(UiTheme.Backdrop, 0.94f), MouseFilter = MouseFilterEnum.Ignore };
         back.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(back);
+        _stage = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(_stage);
         var centre = new CenterContainer();
-        centre.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(centre);
+        _stage.AddChild(centre);
+        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = _panel = new PanelContainer { CustomMinimumSize = new Vector2(960, 640) };
         centre.AddChild(panel);
         var rows = _rows = new VBoxContainer();
@@ -68,6 +73,20 @@ public sealed partial class SheetScreen : Control
 
         _tabs = new HFlowContainer();
         rows.AddChild(_tabs);
+        Resized += Fit;
+        panel.MinimumSizeChanged += Fit;
+        Fit();
+    }
+
+    // a sheet that does not fit a small window shrinks as a whole instead of running off the right
+    private void Fit()
+    {
+        if (Size.X <= 0 || Size.Y <= 0) return;
+        var least = _panel.GetCombinedMinimumSize();
+        var (scale, left, width, height) = ScreenLayout.Stage(Size.X, Size.Y, Math.Max(MinWide, least.X + 40), Math.Max(MinHigh, least.Y + 20));
+        _stage.Scale = new Vector2((float)scale, (float)scale);
+        _stage.Position = new Vector2((float)left, 0);
+        _stage.Size = new Vector2((float)width, (float)height);
     }
 
     public void Open(int tab = 0)
