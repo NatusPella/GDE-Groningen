@@ -54,5 +54,13 @@
   "wardrobeui.try_set": "Pas de set",
   "wardrobeui.buy_set": "Koop de set",
   "wardrobeui.stealth": "Incognito: omkleden buiten zicht van de politie haalt {0} sterren weg.",
-  "wardrobeui.stealth.hint": "Omkleden buiten zicht van de politie (ander shirt of jas) haalt één ster weg."
+  "wardrobeui.stealth.hint": "Omkleden buiten zicht van de politie (ander shirt of jas) haalt één ster weg.",
+  "wardrobeui.cut.alles": "Alles",
+  "wardrobeui.cut.heren": "Heren",
+  "wardrobeui.cut.dames": "Dames",
+  "wardrobeui.cut.uni": "Uni",
+  "wardrobeui.rack.none_here": "Onder dit tabblad hangt hier niets.",
+  "wardrobeui.shop.style": "Deze winkel verkoopt vooral de stijl {0}.",
+  "wardrobeui.shop.styles": "Deze winkel verkoopt vooral de stijlen {0} en {1}.",
+  "wardrobeui.shop.sale": "Vandaag is {0} {1} procent goedkoper."
 }
