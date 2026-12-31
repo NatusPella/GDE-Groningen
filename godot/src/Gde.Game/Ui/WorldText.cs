@@ -13,7 +13,7 @@ public static class WorldText
     };
 }
 
-/// <summary>A marker that shrinks as the camera comes close, so that a long name never covers the view (#1973).</summary>
+/// <summary>A marker or a balloon that shrinks as the camera comes close, so that it never covers the view (#1973).</summary>
 public sealed partial class WorldMarker(float pixel) : Label3D
 {
     public WorldMarker() : this(0.006f) { }

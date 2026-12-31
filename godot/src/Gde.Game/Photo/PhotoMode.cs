@@ -183,7 +183,10 @@ public partial class PhotoMode : Node
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         sheet.ContentMarginTop = sheet.ContentMarginBottom = 9;
         UiTheme.Panel(card, sheet);
-        var strip = UiTheme.Row(30);
+        // one strip that folds over two lines when the screen is too narrow for it
+        var strip = new HFlowContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = FlowContainer.AlignmentMode.Center };
+        strip.AddThemeConstantOverride("h_separation", 30);
+        strip.AddThemeConstantOverride("v_separation", 9);
         card.AddChild(strip);
         var move = UiTheme.Row(4);
         strip.AddChild(move);
@@ -200,6 +203,8 @@ public partial class PhotoMode : Node
         }
         move.AddChild(UiTheme.Label(_text("photo.key.camera"), UiTheme.TextSize, true));
         _help.AddChild(card);
+        var wide = strip.GetChildren().Cast<Control>().Sum(c => c.GetCombinedMinimumSize().X + 30) - 30;
+        strip.CustomMinimumSize = new Vector2(Math.Min(wide, _help.GetViewportRect().Size.X - 96), 0);
     }
 
     private string Cap(Glyphs glyphs, string code)

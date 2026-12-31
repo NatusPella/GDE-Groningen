@@ -1,4 +1,5 @@
 using Gde.Core;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Ui.Shops;
@@ -10,6 +11,7 @@ namespace Gde.Game.Ui.Shops;
 public sealed partial class ShopFrame : Control
 {
     private const int Side = 48, HeadTop = 36, HeadHigh = 117, Gap = 30, FootHigh = 78, FootBottom = 33;
+    private const int MinWide = 1600, MinHigh = 900;
 
     private readonly Func<TextKey, string> _text;
     private readonly Action _leave;
@@ -145,10 +147,12 @@ public sealed partial class ShopFrame : Control
         else (control.OffsetTop, control.OffsetBottom) = (top, top + high);
     }
 
+    // a small window shrinks the whole counter, as it does the menu, so nothing falls off the right or the bottom
     private void Arrange()
     {
-        var width = Math.Min(Size.X, 1920);
-        _podium.Position = new Vector2((Size.X - width) / 2, 0);
-        _podium.Size = new Vector2(width, Size.Y);
+        var (scale, left, width, height) = ScreenLayout.Stage(Size.X, Size.Y, MinWide, MinHigh);
+        _podium.Scale = new Vector2((float)scale, (float)scale);
+        _podium.Position = new Vector2((float)left, 0);
+        _podium.Size = new Vector2((float)width, (float)height);
     }
 }
