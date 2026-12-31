@@ -60,6 +60,9 @@ Filename: "{app}\GDE Groningen.exe"; Description: "{cm:LaunchProgram,GDE Groning
 [UninstallDelete]
 ; the unpacked data is not known to the uninstaller. Saves and settings are in %APPDATA% and stay.
 Type: filesandordirs; Name: "{app}\gde"
+; data the game fetched itself (ADR 0126)
+Type: filesandordirs; Name: "{localappdata}\GDE Groningen\spelgegevens"
+Type: filesandordirs; Name: "{localappdata}\GDE Groningen\gde-download"
 
 [Code]
 #include DataFile

@@ -57,7 +57,7 @@ public partial class Main : Node3D
         MouseGrab.Install(this);
         // before the first picture: the whole screen, and a phone that does not lock itself while it waits
         HoldScreen();
-        if (!PhoneData())
+        if (!GameData(args))
         {
             SetProcess(false);
             SetPhysicsProcess(false);

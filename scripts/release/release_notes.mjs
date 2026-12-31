@@ -159,22 +159,22 @@ ook het oude spel (tot 0.75.0) mee starten; je oude savegames krijgen eerst een 
   return `${launcher}**Windows** (64-bit), kies er één:
 - **Installer (aanbevolen):** \`GDE-Groningen-${version}-windows-setup.exe\`. Alleen voor jou, zonder beheerdersrechten; hij haalt
   de wereld zelf op (ongeveer 2,5 GB). Zet je de data-bestanden ernaast, dan gebruikt hij die.
-- **Zip, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\` **en alle data-bestanden**. Pak alles uit in dezelfde map
-  en start \`GDE Groningen.exe\`.
+- **Zip, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\`. Uitpakken en \`GDE Groningen.exe\` starten.
 
 Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
 
-**macOS en Linux:** download het bestand voor jouw systeem **en alle data-bestanden** (${list.map((n) => `\`${n}\``).join(', ')}).
-Pak eerst het spel uit en dan elk data-bestand in dezelfde map (op macOS de map naast \`GDE Groningen.app\`), zodat daar één
-map \`gde\` ontstaat. Verplaats je het spel later, neem de map \`gde\` dan mee: op macOS niet alleen de app naar Programma's slepen.
+**macOS en Linux:** download alleen het bestand voor jouw systeem.
 - **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
 - **Linux** (64-bit), kies er één:
-  - \`GDE-Groningen-${version}-x86_64.AppImage\`: maak hem uitvoerbaar (\`chmod +x\`) en start hem. Pak de data-bestanden
-    uit in de map waar de AppImage staat.
-  - \`GDE-Groningen-${version}-linux.tar.gz\`: uitpakken, data-bestanden erbij en \`./gde-groningen\` starten.
+  - \`GDE-Groningen-${version}-x86_64.AppImage\`: maak hem uitvoerbaar (\`chmod +x\`) en start hem.
+  - \`GDE-Groningen-${version}-linux.tar.gz\`: uitpakken en \`./gde-groningen\` starten.
 
-${apk ? `**Android** (arm64): installeer \`${apk}\`, start het spel en kies daar de data-bestanden en \`GDE-Groningen-${version}-android-audio.zip\`
-(ruim 3 GB; houd 6 GB vrij).` : 'Er is bij deze versie geen Android-bestand.'}
+${apk ? `**Android** (arm64): installeer \`${apk}\` en start het spel.` : 'Er is bij deze versie geen Android-bestand.'}
+
+**De spelgegevens** haalt het spel bij de eerste start zelf op: kies **Alles downloaden en installeren** (een paar GB; houd
+6 GB vrij, op een telefoon liefst wifi). Een afgebroken download gaat later verder. Na een update haalt het alleen opnieuw op
+wat veranderd is. Lukt dat niet, dan kan het met de hand: download ${list.map((n) => `\`${n}\``).join(', ')}${apk ? ` (Android
+ook \`GDE-Groningen-${version}-android-audio.zip\`)` : ''} en kies ze in het spel met **Zelf zips kiezen**.
 
 Samen spelen kan alleen met dezelfde versie, niet met 0.74 of ouder en niet met de webversie.`;
 }

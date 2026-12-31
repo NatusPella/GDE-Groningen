@@ -164,3 +164,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0123](0123-javascript-spel-uit-main.md) | Het JavaScript-spel gaat uit main | besloten |
 | [0124](0124-automatische-releases-vanaf-main.md) | Elke push naar main met nieuwe changelogregels wordt getest, gebouwd en uitgebracht | besloten |
 | [0125](0125-tegelsleutel-en-bakversnelling.md) | De tegelsleutel volgt wat de baker leest; sneller bakken zonder delen | besloten |
+| [0126](0126-spel-haalt-eigen-gegevens-op.md) | Het spel haalt na een klik zelf de gegevenszips van de eigen versie op, op elk platform (verruimt 4e) | besloten |
