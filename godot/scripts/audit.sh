@@ -52,17 +52,20 @@ fi
 if [ "$release" = 1 ] && [ "$DRY_RUN" != 1 ]; then
     build="$out/release"
     rm -rf "$build/bin"
-    mkdir -p "$build/bin" "$build/pack" "$GODOT_DIR/data"
-    for link in "data-src:$GODOT_DIR/data-src" "text:$GODOT_DIR/text" "game:$REPO_DIR/game" "data:$GODOT_DIR/data"; do
+    mkdir -p "$build/bin" "$build/pack/game" "$GODOT_DIR/data"
+    # game/ is a folder of its own, as in package.sh: the assets as links, the shared JSON data copied beside them
+    for link in "data-src:$GODOT_DIR/data-src" "text:$GODOT_DIR/text" "data:$GODOT_DIR/data" "game/audio:$REPO_DIR/game/audio" \
+        "game/fonts:$REPO_DIR/game/fonts" "game/img:$REPO_DIR/game/img" "game/models:$REPO_DIR/game/models"; do
         [ -e "$build/pack/${link%%:*}" ] && continue
         if [ "$GDE_OS" = windows ]; then
             powershell -NoProfile -Command "New-Item -ItemType Junction -Path '$(cygpath -w "$build/pack/${link%%:*}")' -Target '$(cygpath -w "${link#*:}")'" >/dev/null
         else ln -s "${link#*:}" "$build/pack/${link%%:*}"; fi
     done
+    cp -R "$GODOT_DIR/data-src/shared/." "$build/pack/game/"
     cp "$GAME_DIR/export_presets.cfg" "$build/export_presets.cfg.was"
     # the links go again, whatever happens: clearing the report folder must never reach what they point at
     unlink_pack() {
-        for name in data-src text game data; do
+        for name in data-src text data game/audio game/fonts game/img game/models; do
             [ -e "$build/pack/$name" ] || continue
             if [ "$GDE_OS" = windows ]; then cmd //c rmdir "$(cygpath -w "$build/pack/$name")"; else rm "$build/pack/$name"; fi
         done

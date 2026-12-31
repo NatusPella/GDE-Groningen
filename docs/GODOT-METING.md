@@ -35,6 +35,58 @@ Machine: Intel i7-11700KF (16 threads), 16 GB, NVIDIA GeForce RTX 3060, Windows 
 - Geen van de haperingen boven 50 ms viel samen met een verzameling of met JIT: de tijd zat buiten de gemeten onderdelen van het spel ("Outside": tekenen, wachten op de kaart of op de pc). De uitschieter van 231 ms kwam één keer voor in drie runs.
 - Onderdelen die vaak over hun budget gaan: `Views` (p50 3,8 ms bij een budget van 1,6) en `Fill`.
 
+## Rustige basismeting, Release (issue #1613)
+
+Stand 31-12-2026, main `9b1c2bcba`. Release-export (`audit.sh --release`), 1920x1080, `hoog`, geluid uit, RTX 3060,
+i7-11700KF, 16 GB, verder stille pc: andere processen samen gemiddeld 0,05 processorkern (hoogste monster 0,18, elke
+10 s tijdens de doorlichtingen), videokaart op ongeveer 1970 MHz. Wegwerpprofiel. Warme shadercache: eerst een
+doorlichting van 10 minuten in hetzelfde profiel, daarna de gemeten runs. De gebakken wereld is van 31-12 02:06, van
+vlak voor de laatste wijziging aan de onderduikplekken (`73d054c26`).
+
+### Vaste route (`--bench=90`, drie runs, vsync uit)
+
+| | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Laadtijd tot speelbaar (s) | 15,8 | 16,6 | 16,0 |
+| Frames in 90 s | 9904 | 10021 | 9688 |
+| Beeldtijd p50 / p95 / p99 (ms) | 8,7 / 12,1 / 16,3 | 8,6 / 11,3 / 15,8 | 8,9 / 11,9 / 15,9 |
+| Beeldtijd p99,9 / max (ms) | 35,6 / 49,7 | 35,7 / 55,0 | 37,0 / 67,5 |
+| Haperingen boven 50 / 100 ms | 0 / 0 | 1 / 0 | 2 / 0 |
+| Tekenwerk CPU / GPU (ms) | 3,0 / 7,5 | 3,0 / 7,4 | 3,0 / 7,4 |
+| Draw calls | 2416 | 2485 | 2401 |
+| Procesgeheugen max (MB) | 3842 | 3903 | 3814 |
+| Videogeheugen max (MB) | 1989 | 2087 | 2086 |
+| Beheerde heap aan het eind (MB) | 1768 | 1808 | 1804 |
+| Verzamelingen gen0 / gen1 / gen2 | 35 / 19 / 0 | 37 / 19 / 0 | 39 / 18 / 0 |
+| Totale GC-pauze / langste in een beeld (ms) | 311 / 25 | 295 / 26 | 286 / 19 |
+
+Op deze route is het doel (p50 16,8 ms, p99 20 ms, niets boven 100 ms) gehaald. De traagste beelden zitten in
+`Actors` (tot 43 ms; budget 2,4 ms, in run 1 bij 6960 van de 9904 beelden overschreden).
+
+### Speelbot, 20 minuten (`audit.sh --release --minutes=20`)
+
+120.383 beelden tijdens het spelen en na sprongen gemeten.
+
+| | tijdens het spelen | vlak na een sprong |
+|---|---|---|
+| boven 50 ms | 32 | 13 |
+| boven 100 ms | 3 | 3 |
+| boven 250 ms | 1 (271 ms) | 0 |
+
+- **De eis "geen flinke hangs" is nog niet helemaal gehaald.** De ergste (271 ms) viel samen met het openen van het
+  dagboek (1236 nieuwe objecten). De andere twee boven 100 ms tijdens het spelen: een GC bij twee bijbanen (111 en 105 ms,
+  waarvan 38 en 40 ms pauze).
+- GC over de hele run: 620x gen1 en 360x gen0 blokkerend, 89x gen2 naast het spel (aangevraagd), 66x tijdens een lopende
+  gen2; totale pauze 11,6 s (ongeveer 1 procent), langste pauze naast een traag beeld 53 ms; 37 GB toegewezen, heap aan
+  het eind 2,2 GB. Het meeluisteren van de doorlichting wijst zelf ook geheugen toe.
+- Geheugen van het spel: piek 5,0 GB werkset, 8,0 GB privé.
+- Laadtijd tot speelbaar: 19,9 s. De eerste start in het nieuwe profiel (de opwarmrun) deed er **69,8 s** over; waarom
+  is niet uitgezocht.
+- De opwarmrun (10 minuten): 17 boven 50 ms en 4 boven 250 ms tijdens het spelen (tot 621 ms).
+
+Niet gemeten: de spawnlus, tijd per verhaalstap, Samen spelen (ook niet over internet), andere hardware en
+beeldstanden, en het ingepakte programma met de datazips. De koude shadercache staat hieronder (#1993).
+
 ## Beeldregressie (issue #1301)
 
 `bash godot/scripts/image_regression.sh` speelt de gebouwde versie langs de dertien punten in `godot/regressie/camerapunten.json` (vaste dag, tijd en weer) en vergelijkt elk beeld (384x216) met de referentie in `godot/regressie/beelden/` (samen ongeveer 1,5 MB). Een afwijking is SSIM onder 0,90 of meer dan 2 procent slechte blokken; verschilbeelden komen in `diff/` in de uitvoermap.
