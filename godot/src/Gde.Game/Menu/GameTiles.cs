@@ -10,7 +10,7 @@ namespace Gde.Game.Menu;
 public sealed record GameTile(string Icon, string Name, bool Known, int Level, string Where, Func<Control> Detail, bool Whole = false);
 
 /// <summary>
-/// The pages of "Spelen" of route B (docs/ui-prototype-21-12/route-b.js): tiles four to a row, and behind each one
+/// The pages of "Spelen" of route B: tiles four to a row, and behind each one
 /// sheet about that game. <paramref name="band"/> stands above the grid.
 /// </summary>
 public sealed partial class TilePage(Func<IReadOnlyList<(string Icon, string Heading, IReadOnlyList<GameTile> Tiles)>> groups, Func<string, string> texts,

@@ -7,7 +7,7 @@ using Gde.Transit;
 
 namespace Gde.Ui;
 
-/// <summary>Why the game is loading: each has a screen of its own (uitbreiding.js "LAAD").</summary>
+/// <summary>Why the game is loading: each has a screen of its own.</summary>
 public enum LoadKind { Game, Bus, Train, Taxi, Boat, Bike, Mission, Door, Sleep, Hospital, Police, Slow }
 
 /// <summary>Picture (game/img/laad), sign, and the three signs on the way; the names are Phosphor's.</summary>

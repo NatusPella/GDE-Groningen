@@ -7,7 +7,7 @@ using Gde.Ui;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// Draws a <see cref="HudModel"/> as route B of the prototype (docs/ui-prototype-21-12): the goal bar on top, cards top
+/// Draws a <see cref="HudModel"/> as route B of the design prototype of 21-12: the goal bar on top, cards top
 /// left, wanted, money and clock top right, a message low in the middle, health bottom left, speed and the weapon
 /// bottom right. On foot without trouble only the goal and the minimap are there. Parts only change when their value does.
 /// </summary>
