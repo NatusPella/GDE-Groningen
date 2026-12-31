@@ -13,6 +13,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Oude computers (OpenGL): auto's zijn niet meer zwart maar hebben hun eigen kleur, met werkende lampen. Vuil, stickers en de laadarm ziet die weergave niet.
 - Laden: de naam van het spel en "Flitsend licht" staan niet meer een paar seconden als zwarte en witte blokken in beeld.
 - Meldingen onderin liggen niet meer over de kaart met toetsen bij een deur of start: die schuift opzij.
+- Gras flikkert niet meer in losse beeldpunten als je loopt of rijdt; pollen en kleurvlekken zijn gebleven.
 - Ochtend en avond: wat in de schaduw van de lage zon ligt is niet meer bijna zwart. Midden op de dag blijft het beeld zoals het was.
 - Oude computers (OpenGL): de nacht is minder zwart, muren, straat en mensen zijn weer te zien. Overdag verandert er niets.
 - Zwemmen: de camera hangt niet meer achter de walkant of de kade, maar kijkt er overheen.
