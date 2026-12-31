@@ -291,6 +291,7 @@ public partial class CutsceneDirector : Node3D
     /// </summary>
     public void Skip()
     {
+        if (_over) return;
         if (_film is null)
         {
             _dialogue.Skip();
@@ -325,6 +326,7 @@ public partial class CutsceneDirector : Node3D
     {
         _queue.Clear();
         _spoken = null;
+        _over = false;
         _following = null;
         Home = null;
         if (_film is not null) Close();
@@ -386,6 +388,14 @@ public partial class CutsceneDirector : Node3D
         ReadGrounds(delta);
         // the veil never lies over the menu or a loading screen
         _veil.Visible = _dark > 0 && !paused;
+        // a film that is over waits in black for the next one, or gives the game back
+        if (_over)
+        {
+            _hold.Reset();
+            _plates.Hold(0);
+            if (!paused) Follow(delta);
+            return;
+        }
         if (_film is null || paused) _hold.Reset();
         // on a pad the confirm button skips too: during a film nothing else listens to it
         else if (_hold.Step(GameInput.Shared is { } input && (input.Held("dialogue_skip") || input.Held("menu_accept")), delta))
@@ -399,7 +409,8 @@ public partial class CutsceneDirector : Node3D
             // the next place of a film over the province is still loading: black, not the old place falling apart
             if (_film is not null && _time > 0 && Unloaded) _black.Color = Colors.Black;
             // the world around the film is still loading: a picture, never a black screen
-            if (_film is not null && _time == 0)
+            // in a chain the black stays: a picture between two films would break it
+            if (_film is not null && _time == 0 && !_chained)
             {
                 _waited = true;
                 _plates.Wait(1);
@@ -506,11 +517,14 @@ public partial class CutsceneDirector : Node3D
         else if (film.Set is null && Inside is not null && Clear is not null) here = CutsceneFit.Fit(film, here, Inside, Clear);
         if (FilmRules.InRealBuilding(film.Set) && RealSet?.Invoke(film, here) is { } real) here = real;
         if (Inside is not null && film.Set is null) film = Coverage.ClearOf(film, here, Inside, Unwalkable);
+        var fromGame = _film is null;
+        _chained = !fromGame;
+        if (!fromGame) Drop();
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _confirmed = -1;
         _glance = default;
         _hold.Reset();
-        _previousCamera = GetViewport().GetCamera3D();
+        if (fromGame) _previousCamera = GetViewport().GetCamera3D();
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground) { Solids = Solids };
         if (_vehicles is not null) _view.Boards(_vehicles);
@@ -599,23 +613,62 @@ public partial class CutsceneDirector : Node3D
         _audio.StopSpeech();
         _hud.Subtitle("");
         _overlay.Visible = false;
+        Drop();
+        _film = null;
+        _over = false;
+        _previousCamera?.MakeCurrent();
+        FilmingChanged?.Invoke(false);
+    }
+
+    // the view of the film and the building it played in
+    private void Drop()
+    {
         _view!.Strike();
         _view.QueueFree();
         _view = null;
         RealSetDone?.Invoke();
-        _film = null;
-        _previousCamera?.MakeCurrent();
-        FilmingChanged?.Invoke(false);
     }
+
+    // Over, but not yet left: the screen is black and the game stays in film until it is known what comes next
+    private bool _over, _chained;
+    private double _overFor;
+    private int _overFrames;
 
     private void End()
     {
         var watched = _playing;
         _playing = [];
-        Close();
-        _held = 0;
-        Darken(1);
+        _audio.SpeechPaused = false;
+        _audio.StopSpeech();
+        _hud.Subtitle("");
+        _black.Color = Colors.Black;
+        _plates.Update(false);
+        _plates.Wait(0);
+        _rideHint.Visible = false;
+        (_over, _overFor, _overFrames) = (true, 0, 0);
 
         foreach (var scene in watched) Finished?.Invoke(scene.Id);
+    }
+
+    private void Follow(double delta)
+    {
+        var next = Next();
+        // a line still running in the bar gives way to a film that is ready: the game does not come back for it
+        var talk = _spoken is not null || next is null && _queue.Count > 0;
+        switch (FilmChain.After(next is not null, talk, _overFor, _overFrames))
+        {
+            case FilmChain.Step.Cut:
+                _over = false;
+                Open(next!);
+                break;
+            case FilmChain.Step.Leave:
+                Close();
+                _held = 0;
+                Darken(1);
+                break;
+            default:
+                (_overFor, _overFrames) = (_overFor + delta, _overFrames + 1);
+                break;
+        }
     }
 }
