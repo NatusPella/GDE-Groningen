@@ -475,7 +475,7 @@ public sealed partial class LanGame
         _link?.Dispose();
         (_link, _spare) = (_spare, null);
         _ownToKeep = Returned();
-        _host = HostSession.Resume(client.Offer!, _session.Simulation, _registry!, Options(), client.Player);
+        _host = Mirror!.HandOver(client.Offer!, _registry!, Options(), client.Player);
         (_own, _joined, _left) = (null, null, null);
         _sentOwn = false;
         _visit.Reset();
@@ -485,7 +485,6 @@ public sealed partial class LanGame
         _session.Simulation.Publish(new WorldHeld(client.Player, false));
         // the group's world is not this player's own game: it gets autosaves of its own
         _session.Identity.Renew();
-        Mirror?.Restore();
         (_client, Guest, Mirror) = (null, null, null);
         _guestSignal = null;
         StopSearch();

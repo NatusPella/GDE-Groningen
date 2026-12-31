@@ -138,6 +138,13 @@ public partial class CombatView : Node
         _walker.AddChild(_hand = new Node3D { Position = new Vector3(-0.36f, 1.0f, 0.1f) });
     }
 
+    // the hands and the weapon hang on the walker and the camera, which stay when this view goes
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(_hand)) _hand.QueueFree();
+        if (_hands is { } hands && IsInstanceValid(hands)) hands.QueueFree();
+    }
+
     /// <summary>The difficulty chosen for a new game.</summary>
     public Gde.Combat.Difficulty Difficulty => _options.Difficulty;
 
