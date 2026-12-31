@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: op een lijn met vertraging kwam de stand van het spel soms niet of pas na een storing bij een meespeler aan; dan kon "Wie ben je?" midden in het spel over het beeld vallen. De stand komt nu meteen aan, de kiezer komt alleen bij het begin van een bezoek, en wie hem overslaat krijgt hem niet opnieuw.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
 - Samen spelen: neem je het spel over van degene die het opende, dan loopt jouw bezigheid uit het verhaal door.
 - Samen spelen: valt de opener van het spel weg tijdens een filmpje, dan komen de andere spelers, het verkeer en je scherm weer terug.
