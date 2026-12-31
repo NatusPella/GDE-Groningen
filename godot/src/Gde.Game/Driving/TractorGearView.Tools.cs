@@ -114,9 +114,9 @@ public partial class TractorGearView
             for (var i = 0; i < 4; i++)
             {
                 var angle = i * Mathf.Pi / 2;
-                reel.AddChild(Box(new Vector3(0.07f, 0.07f, 3.2f), new Vector3(MathF.Cos(angle) * 0.45f, MathF.Sin(angle) * 0.45f, 0), Yellow));
+                reel.AddChild(Box(new Vector3(0.07f, 0.07f, 4.7f), new Vector3(MathF.Cos(angle) * 0.45f, MathF.Sin(angle) * 0.45f, 0), Yellow));
             }
-            foreach (var side in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f])
+            foreach (var side in (ReadOnlySpan<float>)[-2.35f, 0, 2.35f])
             {
                 reel.AddChild(Box(new Vector3(0.9f, 0.06f, 0.06f), new Vector3(0, 0, side), Dark));
                 reel.AddChild(Box(new Vector3(0.06f, 0.9f, 0.06f), new Vector3(0, 0, side), Dark));
