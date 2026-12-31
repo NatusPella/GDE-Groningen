@@ -7,7 +7,7 @@ namespace Gde.Game;
 /// Plays the game with a controller, from the command line: --pad=file runs a script of real joypad events through
 /// Input.ParseInputEvent; --pad-shots=dir keeps the pictures. The mouse is never taken during such a run.
 /// Lines: "until ready|title", "wait s", "tap button [times]", "hold button|lt|rt s", "down button", "up button",
-/// "stick l|r x y s", "layout name", "open screen" (as --open, only to set up a situation), "focus", "state", "code", "expect text",
+/// "stick l|r x y s", "layout name", "key Key [times]", "keyhold Key s", "burst Key Key", "click [?]words", "buttons", "resize w h", "moves", "open screen" (as --open, only to set up a situation), "focus", "state", "code", "expect text",
 /// "shot name", "quit". A line that does not come true is printed as "pad FAIL" and counted.
 /// </summary>
 public partial class Main
@@ -90,6 +90,51 @@ public partial class Main
                     });
                     break;
                 case "open": main.OpenScreen(rest); _wait = Gap; break;
+                // keyboard and mouse as a player has them, for scripts/qa/script_qa.mjs
+                case "key":
+                    GD.Print($"pad {text}");
+                    for (var i = 0; i < (parts.Length > 2 ? (int)Number(parts[2]) : 1); i++) KeyPress(parts[1], Tap);
+                    _steps.Enqueue(Focus);
+                    break;
+                case "keyhold":
+                    GD.Print($"pad {text}");
+                    KeyPress(parts[1], Number(parts[2]));
+                    _steps.Enqueue(Focus);
+                    break;
+                // faster than a hand: down and up on consecutive frames, to catch screens that open and close in the same moment
+                case "burst":
+                    GD.Print($"pad {text}");
+                    foreach (var name in parts[1..])
+                    {
+                        var key = Enum.Parse<Key>(name, true);
+                        _steps.Enqueue(() => Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = true }));
+                        _steps.Enqueue(() => Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = false }));
+                    }
+                    _steps.Enqueue(() => _wait = 1);
+                    _steps.Enqueue(Focus);
+                    break;
+                case "click": Click(rest); break;
+                case "buttons": GD.Print("pad buttons: " + string.Join(" | ", Buttons().Select(b => Words(b)))); break;
+                case "resize": DisplayServer.WindowSetSize(new Vector2I((int)Number(parts[1]), (int)Number(parts[2]))); _wait = 0.6; break;
+                // the player is not stuck: holding forward for a moment moves them
+                case "moves":
+                    var from = (main.FocusX, main.FocusY);
+                    double Far() => Math.Sqrt(Math.Pow(main.FocusX - from.FocusX, 2) + Math.Pow(main.FocusY - from.FocusY, 2));
+                    KeyPress("W", 1);
+                    // back too: a wall in front is not stuck
+                    _steps.Enqueue(() =>
+                    {
+                        var ahead = Far();
+                        from = (main.FocusX, main.FocusY);
+                        KeyPress("S", 1);
+                        _steps.Enqueue(() =>
+                        {
+                            var far = Math.Max(ahead, Far());
+                            if (far < 0.5) Fail($"stuck: moved {far:0.00} m, {State()}, paused {GetTree().Paused}, {Describe(GetViewport().GuiGetFocusOwner())}");
+                            else GD.Print($"pad moved {far:0.0} m");
+                        });
+                    });
+                    break;
                 // "layout shapes": the glyphs of another pad, as the setting does
                 case "layout":
                     Controls.GameInput.Shared.Profile.Options.Layout = Enum.Parse<Controls.PadLayout>(parts[1], true);
@@ -130,6 +175,46 @@ public partial class Main
         {
             _steps.Enqueue(() => { Send(button, true); _wait = seconds; });
             _steps.Enqueue(() => { Send(button, false); _wait = Gap; });
+        }
+
+        private void KeyPress(string name, double seconds)
+        {
+            var key = Enum.Parse<Key>(name, true);
+            void Put(bool down) => Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = down });
+            _steps.Enqueue(() => { Put(true); _wait = seconds; });
+            _steps.Enqueue(() => { Put(false); _wait = Gap; });
+        }
+
+        private List<BaseButton> Buttons() =>
+            [.. Tree(GetTree().Root).OfType<BaseButton>().Where(b => b.IsVisibleInTree() && !b.Disabled)];
+
+        private string Words(Node node)
+        {
+            var words = Tree(node).Select(TextOf).Where(w => w.Length > 0).Take(3).ToList();
+            return (words.Count > 0 ? string.Join(" / ", words) : (node as Control)?.AccessibilityName ?? "").ReplaceLineEndings(" ");
+        }
+
+        // a real click on the button with these words; "click? words" does not count a missing button as a failure
+        private void Click(string words)
+        {
+            var may = words.StartsWith('?');
+            var wanted = words.TrimStart('?').Trim();
+            var found = Buttons().Where(b => Words(b).Contains(wanted, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(b => Words(b).Length).FirstOrDefault();
+            if (found is null)
+            {
+                if (may) GD.Print($"pad no button \"{wanted}\"");
+                else Fail($"no button \"{wanted}\"; there are: {string.Join(" | ", Buttons().Select(b => Words(b)))}");
+                return;
+            }
+            var at = found.GetViewport().GetFinalTransform() * found.GetGlobalTransformWithCanvas() * (found.Size / 2);
+            GD.Print($"pad click \"{wanted}\" at {at.X:0},{at.Y:0}");
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+            // what the mouse is over says why a click does nothing
+            _steps.Enqueue(() => { var over = found.GetViewport().GuiGetHoveredControl(); if (over != found) GD.Print($"pad hovered: {(over is null ? "nothing" : over.GetPath())}, wanted {found.GetPath()}"); });
+            _steps.Enqueue(() => { Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at, GlobalPosition = at }); _wait = Tap; });
+            _steps.Enqueue(() => { Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at }); _wait = Gap * 2; });
+            _steps.Enqueue(Focus);
         }
 
         private static void Axis(JoyAxis axis, double value) =>

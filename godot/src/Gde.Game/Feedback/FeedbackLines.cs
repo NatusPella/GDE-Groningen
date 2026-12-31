@@ -78,7 +78,7 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
             T($"feedback.resident.{e.State.ToString().ToLowerInvariant()}"),
         PlayerFined e when e.Player == Me => F("feedback.fined", e.Amount, T(e.Reason)),
         CityEventEnded e when CityEvent(e.Id) is { } name => F("feedback.event.ended", T(name)),
-        EmergencyCallEnded e when Distance(e.Where) < CallEarshot =>
+        EmergencyCallEnded e when e.Service != Gde.Services.ServiceKind.Ambulance && Distance(e.Where) < CallEarshot =>
             T($"feedback.emergency.{e.Service.ToString().ToLowerInvariant()}.{(e.Arrived ? "arrived" : "stuck")}"),
         QuakeAlarms => T("feedback.quake"),
         StreetSceneStarted e => Started(e),

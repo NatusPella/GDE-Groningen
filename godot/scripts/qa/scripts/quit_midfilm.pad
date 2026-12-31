@@ -1,0 +1,25 @@
+# leaving in the middle of the opening film, by the main menu, and coming back
+until title
+wait 5
+click Nieuw spel
+wait 6
+click Standaard
+wait 15
+shot 80-film
+key Escape
+wait 2
+shot 81-pauze-in-film
+open menu:systeem/opslaan
+wait 2
+shot 82-opslaan-in-film
+click Hoofdmenu
+wait 2
+click Hoofdmenu
+wait 8
+shot 83-titel
+buttons
+click ?Doorgaan
+wait 15
+shot 84-hervat
+state
+quit

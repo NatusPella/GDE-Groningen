@@ -1,0 +1,93 @@
+# somebody who has never played, on to the first own steps; then back through the title screen
+until title
+click Nieuw spel
+wait 6
+click Standaard
+wait 6
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 101-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 102-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 103-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 104-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 105-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 106-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 107-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 108-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 109-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 110-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 111-film
+state
+click ?Overslaan
+keyhold Enter 3
+wait 4
+shot 112-film
+state
+shot 20-spel
+buttons
+moves
+shot 21-gelopen
+state
+key M
+wait 1
+shot 22-kaart
+key Escape
+wait 1
+key Escape
+wait 1
+shot 23-pauze
+buttons
+key Escape
+wait 1
+moves
+state
+key F5
+wait 2
+key Escape
+wait 1
+click Hoofdmenu
+wait 5
+shot 24-titel-terug
+buttons
+quit

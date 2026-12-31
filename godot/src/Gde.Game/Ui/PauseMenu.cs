@@ -227,6 +227,22 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         if (!Visible) return;
         DrawHints();
         DrawResume();
+        DrawTabKeys();
+    }
+
+    // the keys at both ends of the tabs
+    private void DrawTabKeys()
+    {
+        if (_bar.GetChildCount() < 2) return;
+        foreach (var (at, action, key, left, right) in new[] { (0, "menu_prev", "Q", 0, 12), (_bar.GetChildCount() - 1, "menu_next", "E", 12, 0) })
+        {
+            var old = _bar.GetChild(at);
+            _bar.RemoveChild(old);
+            old.QueueFree();
+            var next = Padded(Cap(action, key), left, 0, right, 0);
+            _bar.AddChild(next);
+            _bar.MoveChild(next, at);
+        }
     }
 
     private string _resumeKey = "";
@@ -490,13 +506,14 @@ public partial class PauseMenu(MenuModel model, Texts texts) : Control
         {
             Hint("ui.menu.hint.part", UiTheme.KeyCap(GameInput.Cap("menu_part_prev", "[", k => texts[new(k)])), UiTheme.KeyCap(GameInput.Cap("menu_part_next", "]", k => texts[new(k)])));
         }
-        Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
+        // next to "Stoppen" the row does not fit and "terug" fell off the screen; the tab keys also stand beside the tabs
+        if (!_quit.Visible) Hint("ui.menu.hint.tab", Cap("menu_prev", "Q"), Cap("menu_next", "E"));
         Hint("ui.menu.hint.back", UiTheme.KeyCap(GameInput.Cap("menu_cancel", texts[new("title.keys.esc")], k => texts[new(k)])));
         if (GameInput.Shared?.Device != Controls.InputDevice.Pad) return;
         Control Pad(string action) => UiTheme.KeyCap(GameInput.Cap(action, "", k => texts[new(k)]));
         if (model.Part.Id != "kaart")
         {
-            Hint("ui.menu.hint.search", Pad("map_self"));
+            if (!_quit.Visible) Hint("ui.menu.hint.search", Pad("map_self"));
             return;
         }
         Hint("ui.menu.hint.zoom", Pad("map_zoom_out"), Pad("map_zoom_in"));

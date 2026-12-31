@@ -1,0 +1,328 @@
+# the awkward player: screens opened and shut at once, keys faster than a hand; after each the player must still walk
+until ready
+wait 3
+state
+shot 00-start
+moves
+burst Escape Escape Escape Escape Escape
+moves
+burst M M M Escape
+moves
+burst Tab Escape I Escape T Escape
+moves
+open sheet:closet
+burst Escape
+wait 0.5
+moves
+open sheet:closet
+wait 1
+shot 01-sheet-closet
+burst Escape Escape
+wait 0.5
+moves
+open sheet:closet
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:barber
+burst Escape
+wait 0.5
+moves
+open sheet:barber
+wait 1
+shot 02-sheet-barber
+burst Escape Escape
+wait 0.5
+moves
+open sheet:barber
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:clothes
+burst Escape
+wait 0.5
+moves
+open sheet:clothes
+wait 1
+shot 03-sheet-clothes
+burst Escape Escape
+wait 0.5
+moves
+open sheet:clothes
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:business
+burst Escape
+wait 0.5
+moves
+open sheet:business
+wait 1
+shot 04-sheet-business
+burst Escape Escape
+wait 0.5
+moves
+open sheet:business
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:farm
+burst Escape
+wait 0.5
+moves
+open sheet:farm
+wait 1
+shot 05-sheet-farm
+burst Escape Escape
+wait 0.5
+moves
+open sheet:farm
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:career
+burst Escape
+wait 0.5
+moves
+open sheet:career
+wait 1
+shot 06-sheet-career
+burst Escape Escape
+wait 0.5
+moves
+open sheet:career
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:album
+burst Escape
+wait 0.5
+moves
+open sheet:album
+wait 1
+shot 07-sheet-album
+burst Escape Escape
+wait 0.5
+moves
+open sheet:album
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:errands
+burst Escape
+wait 0.5
+moves
+open sheet:errands
+wait 1
+shot 08-sheet-errands
+burst Escape Escape
+wait 0.5
+moves
+open sheet:errands
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:pets
+burst Escape
+wait 0.5
+moves
+open sheet:pets
+wait 1
+shot 09-sheet-pets
+burst Escape Escape
+wait 0.5
+moves
+open sheet:pets
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:help
+burst Escape
+wait 0.5
+moves
+open sheet:help
+wait 1
+shot 10-sheet-help
+burst Escape Escape
+wait 0.5
+moves
+open sheet:help
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:playlists
+burst Escape
+wait 0.5
+moves
+open sheet:playlists
+wait 1
+shot 11-sheet-playlists
+burst Escape Escape
+wait 0.5
+moves
+open sheet:playlists
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:cheats
+burst Escape
+wait 0.5
+moves
+open sheet:cheats
+wait 1
+shot 12-sheet-cheats
+burst Escape Escape
+wait 0.5
+moves
+open sheet:cheats
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:journal
+burst Escape
+wait 0.5
+moves
+open sheet:journal
+wait 1
+shot 13-sheet-journal
+burst Escape Escape
+wait 0.5
+moves
+open sheet:journal
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open sheet:failed
+burst Escape
+wait 0.5
+moves
+open sheet:failed
+wait 1
+shot 14-sheet-failed
+burst Escape Escape
+wait 0.5
+moves
+open sheet:failed
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open counter:garage
+burst Escape
+wait 0.5
+moves
+open counter:garage
+wait 1
+shot 15-counter-garage
+burst Escape Escape
+wait 0.5
+moves
+open counter:garage
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open map
+burst Escape
+wait 0.5
+moves
+open map
+wait 1
+shot 16-map
+burst Escape Escape
+wait 0.5
+moves
+open map
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open map:province
+burst Escape
+wait 0.5
+moves
+open map:province
+wait 1
+shot 17-map-province
+burst Escape Escape
+wait 0.5
+moves
+open map:province
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open wheel
+burst Escape
+wait 0.5
+moves
+open wheel
+wait 1
+shot 18-wheel
+burst Escape Escape
+wait 0.5
+moves
+open wheel
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open photo
+burst Escape
+wait 0.5
+moves
+open photo
+wait 1
+shot 19-photo
+burst Escape Escape
+wait 0.5
+moves
+open photo
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open rebind
+burst Escape
+wait 0.5
+moves
+open rebind
+wait 1
+shot 20-rebind
+burst Escape Escape
+wait 0.5
+moves
+open rebind
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+open pause
+burst Escape
+wait 0.5
+moves
+open pause
+wait 1
+shot 21-pause
+burst Escape Escape
+wait 0.5
+moves
+open pause
+open pause
+burst Escape Escape Escape
+wait 0.5
+moves
+quit
