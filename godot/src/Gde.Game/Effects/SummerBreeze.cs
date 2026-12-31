@@ -25,7 +25,7 @@ public partial class SummerBreeze : Node3D
     /// <param name="focus">The player, in the space of the picture; its y is the ground.</param>
     public void Update(QualityName quality, Vector3 focus, bool calm)
     {
-        var amount = calm ? 0 : AmountFor(quality, OS.HasFeature("mobile"));
+        var amount = calm ? 0 : AmountFor(quality, Device.Phone || OS.HasFeature("mobile"));
         if (amount != _amount) Build(_amount = amount);
         if (_leaves is null) return;
         _leaves.Position = focus + Vector3.Up * 3.5f;
