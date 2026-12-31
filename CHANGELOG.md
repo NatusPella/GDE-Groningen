@@ -24,9 +24,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Samen spelen: een trage instapper wordt niet meer opgegeven terwijl het spel nog laadt, en meedoen begint pas als je eigen wereld er staat. Lukt het niet, dan zie je dat en kun je het opnieuw proberen.
 - In een klein venster passen de vraag over wachten en "Wie ben je?" op het scherm, en staan meldingen onderin niet meer over je gezondheid en passieve stand.
 - Van de ene film naar de volgende zie je het spel niet meer tussendoor, ook niet in de opening na Nieuw spel. Samen spelen: iedereen ziet de eigen film.
-- Op een telefoon kun je alles met je vingers doen: films overslaan, een keuze of uitnodiging beantwoorden, minigames, boot, vliegtuig, ballon, treincabine, en met Terug uit de kaart, de telefoon en de menu's. Tik op een aanwijzing om te doen wat er staat. Aanwijzingen noemen nu de knoppen op het scherm in plaats van toetsen, en schakelen terug zodra je een toetsenbord of controller gebruikt. De knoppen vallen ook goed op een scherm met een inkeping. Samen spelen: per apparaat, ieder ziet zijn eigen aanwijzingen.
-- Android: het scherm gaat niet meer uit zolang het spel open is, ook niet tijdens het laden, het toevoegen van de gegevens en films. Samen spelen: per apparaat.
-- Het spel start op het volledige scherm (ook op Android, zonder status- en navigatiebalk). Wil je op de computer liever een venster, zet Volledig scherm dan uit; die keuze wordt onthouden. Samen spelen: per apparaat.
+- Op een telefoon kun je alles met je vingers doen: films overslaan, een keuze of uitnodiging beantwoorden, minigames, boot, vliegtuig, ballon, treincabine, en met Terug uit de kaart, de telefoon en de menu's. Tik op een aanwijzing om te doen wat er staat. Aanwijzingen noemen nu de knoppen op het scherm in plaats van toetsen, en schakelen terug zodra je een toetsenbord of controller gebruikt. De knoppen vallen ook goed op een scherm met een inkeping. Samen spelen: per apparaat, iedereen ziet de eigen eigen aanwijzingen.
+- Telefoon: het scherm gaat niet meer uit zolang het spel open is, ook niet tijdens het laden, het toevoegen van de gegevens en films. Samen spelen: per apparaat.
+- Het spel start op het volledige scherm (ook op de telefoon, zonder status- en navigatiebalk). Wil je op de computer liever een venster, zet Volledig scherm dan uit; die keuze wordt onthouden. Samen spelen: per apparaat.
 
 ## [0.75.0] - 2026-12-30
 
