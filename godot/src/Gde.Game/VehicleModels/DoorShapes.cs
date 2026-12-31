@@ -76,15 +76,23 @@ internal static class DoorShapes
     private static bool OnSide(MeshData data, int i, int side)
     {
         if (Moving(data, i)) return false;
+        // the black cover of the windscreen pillar stays on the body as a whole, a cut through it leaves teeth
+        if (data.Colors[i].IsEqualApprox(CardTrim) && Middle(data, i).Y > CardTop) return false;
         return (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > 0.55f;
     }
+
+    // no baked door card reaches higher than this; the trim above it belongs to the pillars
+    private const float CardTop = 0.95f;
+
+    private static Vector3 Middle(MeshData data, int i) => (data.Vertices[i] + data.Vertices[i + 1] + data.Vertices[i + 2]) / 3;
 
     // the door cards the bake draws inside the front doors; the door has its own inner side here
     private static bool OldCard(MeshData data, int i, DoorPlan[] plans)
     {
         var colour = data.Colors[i];
         if (!colour.IsEqualApprox(Card) && !colour.IsEqualApprox(CardTrim)) return false;
-        var middle = (data.Vertices[i] + data.Vertices[i + 1] + data.Vertices[i + 2]) / 3;
+        var middle = Middle(data, i);
+        if (middle.Y > CardTop) return false;
         return plans.Any(p => middle.X * p.Side > p.Skin - 0.2f && middle.Z > p.Back - 0.1f && middle.Z < p.Front + 0.03f && middle.Y > p.Sill - 0.1f && middle.Y < p.Top + 0.03f);
     }
 
