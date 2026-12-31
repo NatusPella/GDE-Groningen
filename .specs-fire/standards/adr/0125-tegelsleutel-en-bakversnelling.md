@@ -37,3 +37,17 @@ wijziging bakte alles opnieuw (bakstap 1174 s in run 52908319300). Van die tijd 
 - **Per tegel alleen het gewijzigde bakken:** wint hooguit diezelfde 4 minuten en alleen bij een datawijziging; de
   invoer per tegel (buren, hoogteprofielen van alle wegen, borden, details, horizon, route) zou met de hand bijgehouden
   moeten worden, en een vergeten invoer levert stil verouderde tegels in een release.
+
+## Ook gemeten en niet gebouwd: de rest van de release (runs 52834280217 en 52908319300)
+
+De eigenaar keurde op 31-12 ook drie versnellingen van de release goed. Na meting leveren ze (bijna) niets op:
+
+- **De Godot-import bewaren (`.godot/imported`):** de import van 264 bestanden duurt 1 (Linux) tot 7 seconden (macOS).
+  De tijd in "Pakket maken" zit in compileren (op macOS 3,5 minuut), twee keer `dotnet publish` en ondertekenen.
+- **Ongewijzigde data-zips niet opnieuw uploaden:** de launcher, de installer en de Android-app van eerdere versies
+  zoeken de data-zips bij de release zelf (`Releases.cs`, `Installer.cs`, `gde.iss`, `ApkUpdate.cs`). Weglaten breekt
+  ze, en de hele upload van alle bijlagen is ca. 2,5 minuut. Downloaden wordt wel overgeslagen: de launcher hergebruikt
+  een deel met dezelfde sha256, en dat lukt vaker nu `counts.json` geen looptijd meer heeft.
+- **Per platform publiceren:** geen platform mag uit vóór de Godot-tests, en die zijn pas ongeveer tegelijk met macOS
+  en de Windows-installer klaar (16 à 17 minuten na de start van de pakketten). Winst: minder dan een minuut, met halve
+  releases en een manifest dat tussendoor verandert als prijs.
