@@ -82,7 +82,7 @@ public sealed partial class AudioDirector
                 CueStoryRecord(e.Scene);
                 break;
             case StageStarted e when e.Player == _me:
-                if (e.Stage == 0) Shout("missie_gestart", 0.5);
+                if (BarkRules.JobStarted(e.Step, e.Stage, Filming)) Shout("missie_gestart", 0.5);
                 // the companion reads the goal of the stage
                 if (e.Label is { } label && _catalog.Hints.TryGetValue(_texts[label], out var hint)) (_hint, _hintSpeaker, _hintAt) = (hint, Companion, _now + 2.5);
                 break;
@@ -193,7 +193,8 @@ public sealed partial class AudioDirector
 
     private void Shout(string what, double chance = 1)
     {
-        if (_now < _shoutAt || _random.NextDouble() >= chance) return;
+        // no barks over a film, the ride or the flight: they have their own words
+        if (Filming || _now < _shoutAt || _random.NextDouble() >= chance) return;
         var file = $"voicelines/{Hero.ToLowerInvariant()}/{what}{_random.Next(3) switch { 0 => "", var v => $"_v{v}" }}.ogg";
         if (!File.Exists(Path.Combine(_clips.Root, file))) return;
         if (Speak(file, SpeechClass.React)) _shoutAt = _now + ShoutGap;
@@ -210,7 +211,7 @@ public sealed partial class AudioDirector
 
     private void UpdateChatter(double delta)
     {
-        if (_hint is not null && _now >= _hintAt)
+        if (_hint is not null && !Filming && _now >= _hintAt)
         {
             // waits for the story to stop talking
             if (SayLine(_hintSpeaker!, _hint, SpeechClass.Banter) || _now > _hintAt + 20) _hint = null;

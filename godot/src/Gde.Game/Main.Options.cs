@@ -269,6 +269,8 @@ public partial class Main
 
     private void UpdateLoading(double x, double y)
     {
+        // the screen of the start of the app as much as that of a new or other game
+        if (_loading is { } up && (up.Boot || up.Trip.Kind == LoadKind.Game)) _cover = up;
         if (_audio is not null) _audio.Curtained = Covered;
         UpdateJoining();
         var slept = _trips.TakeSleep();
@@ -302,7 +304,6 @@ public partial class Main
         if (_loading is null)
         {
             AddChild(_loading = NewLoading(x, y));
-            if (_loading.Trip.Kind == LoadKind.Game) _cover = _loading;
         }
         _loading.Holds = !_warmed;
         _loading.Show(_streamer.Progress(x, y) * (_warmed ? 1 : TilesShare));

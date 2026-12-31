@@ -16,7 +16,11 @@ public sealed partial class AudioDirector
     private int _scoreBus, _scorePlayer;
     private string? _scoreKey;
     private readonly HashSet<string> _noFile = [];
-    private double _radioCover, _menuAt;
+    private double _menuAt;
+    private readonly OneSong _one = new();
+
+    /// <summary>A film, a ride or a flight is on screen.</summary>
+    public bool Filming { get; set; }
     private bool _menuOpen, _theme;
 
     /// <summary>The loop playing now, null when the radio has the music.</summary>
@@ -62,22 +66,21 @@ public sealed partial class AudioDirector
     public void StopTheme() => _theme = false;
 
     private AudioStreamPlayer? _cue;
+    // the cue is wanted until the film says otherwise; then it fades before anything else comes on
+    private bool _cueOn;
 
     /// <summary>A piece the picture asks for, from its first beat; "" ends it. It plays over the film's own loop.</summary>
     public void FilmCue(string file)
     {
         Drop("filmcue");
-        if (file.Length == 0)
-        {
-            _cue?.Stop();
-            return;
-        }
+        _cueOn = false;
+        if (file.Length == 0) return;
         if (_cue is null) AddChild(_cue = new AudioStreamPlayer { Bus = ScoreBus });
         if (file.StartsWith("theme/", StringComparison.Ordinal)) PlayTheme();
         else
         {
             _theme = false;
-            if (_clips.Has(file)) Later("filmcue", file, stream => { if (stream is null) return; _cue.Stream = stream; _cue.Play(); });
+            if (_clips.Has(file)) Later("filmcue", file, stream => { if (stream is null) return; _cue.Stream = stream; _cue.VolumeDb = Db(0); _cue.Play(); _cueOn = true; });
         }
     }
 
@@ -170,7 +173,7 @@ public sealed partial class AudioDirector
 
     private void UpdateScore(double delta)
     {
-        if (_theme && !Coming(ScoreSlot) && !_scorePlayers[_scorePlayer].Playing) _theme = false;
+        if (_theme && !Coming(ScoreSlot) && _scoreKey == Theme && !_scorePlayers[_scorePlayer].StreamPaused && !_scorePlayers[_scorePlayer].Playing) _theme = false;
         var wanted = _director.Update(delta, _tracker.Want(_menuOpen), _tracker.Stars);
         if (SilentFilm is { } silent) wanted ??= _score.UnderFilm(silent);
         if (_theme) wanted = Theme;
@@ -193,16 +196,32 @@ public sealed partial class AudioDirector
                 StartScore(null, null, 0);
             }
         }
+        // one song at a time: cue, title song, loop and radio take turns (OneSong)
+        if (_cue is { Playing: false }) _cueOn = false;
+        var cue = _cueOn || Coming("filmcue");
+        var theme = _scoreKey == Theme || _theme;
+        _one.Step(OneSong.Wanted(cue, theme, _scoreKey is not null, _radioOn), delta);
+        if (_cue is { Playing: true })
+        {
+            var level = _one.Level(Song.Cue);
+            if (!_cueOn && level <= 0) _cue.Stop();
+            else _cue.VolumeDb = Db(Math.Sin(level * Math.PI / 2));
+        }
+        var mine = _scoreKey == Theme ? Song.Theme : Song.Loop;
         for (var i = 0; i < 2; i++)
         {
-            var on = i == _scorePlayer && _scoreKey is not null;
-            _scoreFades[i] = Math.Clamp(_scoreFades[i] + delta / (on ? ScoreFadeIn : -ScoreFadeOut), 0, 1);
-            if (!_scorePlayers[i].Playing) continue;
-            if (!on && _scoreFades[i] <= 0) _scorePlayers[i].Stop();
-            else _scorePlayers[i].VolumeDb = Db(Math.Sin(_scoreFades[i] * Math.PI / 2));
+            var player = _scorePlayers[i];
+            var on = i == _scorePlayer && _scoreKey is not null && _one.Holder == mine;
+            // the next loop comes in when the last one is out
+            var other = _scorePlayers[i ^ 1];
+            var waits = on && other.Playing && _scoreFades[i ^ 1] > 0;
+            _scoreFades[i] = waits ? 0 : Math.Clamp(_scoreFades[i] + delta / (on ? ScoreFadeIn : -ScoreFadeOut), 0, 1);
+            // the title song waits at its first note for its turn
+            player.StreamPaused = i == _scorePlayer && _scoreKey == Theme && _scoreFades[i] <= 0;
+            if (!player.Playing && !player.StreamPaused) continue;
+            if (i != _scorePlayer && _scoreFades[i] <= 0) player.Stop();
+            else player.VolumeDb = Db(Math.Sin(_scoreFades[i] * Math.PI / 2) * _one.Level(mine));
         }
-        // the radio stays away while one loop hands over to the next
-        _radioCover = Math.Clamp(_radioCover + delta / (_scoreKey is not null ? ScoreFadeIn : -ScoreFadeOut), 0, 1);
         // a film turns the music down or away; the opening theme is the film's own
         _filmKeep = Math.Clamp(_filmKeep + Math.Sign(FilmMusic - _filmKeep) * Math.Min(Math.Abs(FilmMusic - _filmKeep), delta / 0.6), 0, 1);
         BusLevel(_scoreBus, Mix.Music * _music * ScoreLevel * Mix.MusicDuck(_speechLevel) * (_theme ? 1 : _filmKeep));

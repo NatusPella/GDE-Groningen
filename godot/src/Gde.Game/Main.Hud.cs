@@ -328,6 +328,7 @@ public partial class Main
         var film = _director is { Filming: true } playing ? playing : null;
         _audio.SetEnvironment(film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around);
         // never dead silent under a film: a soft loop where the staging turns the music off
+        _audio.Filming = film is not null;
         _audio.SilentFilm = film?.Music == "uit" ? film.Showing : null;
         _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music == "uit" ? "laag" : film?.Music);
         if (film is not null)

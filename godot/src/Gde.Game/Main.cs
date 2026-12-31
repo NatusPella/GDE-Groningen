@@ -297,6 +297,7 @@ public partial class Main : Node3D
         PushGrass();
         WakeWater();
         _streamer.Ahead = _director?.Coming;
+        _streamer.Rush = _director?.Waiting ?? false;
         _streamer.Home = Device.Phone ? null : _director?.Home;
         _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Update(focusX, focusY, !_ready);

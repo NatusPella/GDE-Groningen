@@ -233,6 +233,9 @@ public partial class CutsceneDirector : Node3D
     private const double HoldMost = 8;
     private double _lingered;
 
+    /// <summary>The film on screen waits for ground: before a jump, or in black after one.</summary>
+    public bool Waiting => _film is not null && (_lingered > 0 || _time > 0 && Unloaded);
+
     private bool Lingers(double delta)
     {
         if (Elsewhere is null || _view!.Coming(_time) is not var (at, x, y) || _time + delta < at || !(Loading?.Invoke(x, y) ?? false))
@@ -572,6 +575,8 @@ public partial class CutsceneDirector : Node3D
         _glance = default;
         _hold.Reset();
         if (fromGame) _previousCamera = GetViewport().GetCamera3D();
+        // a film that asks for quiet does not keep the piece of the one before it
+        if (film.Music == "uit") MusicRequested?.Invoke("");
         if (_people is null) AddChild(_people = CharacterRenderer.Create());
         _view = new CutsceneView(Snapped(film, here), here, _people, FilmModels.Build, Ground) { Solids = Solids };
         if (_vehicles is not null) _view.Boards(_vehicles);
@@ -657,6 +662,7 @@ public partial class CutsceneDirector : Node3D
 
     private void Close()
     {
+        MusicRequested?.Invoke("");
         _audio.SpeechPaused = false;
         _audio.StopSpeech();
         _hud.Subtitle("");

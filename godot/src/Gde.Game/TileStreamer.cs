@@ -103,6 +103,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     /// <summary>A place the camera is going to next: its near tiles are read once the present one has its own.</summary>
     public (double X, double Y)? Ahead { get; set; }
 
+    /// <summary>A film stands still (or in black) until its next place is in: then more per frame than in play.</summary>
+    public bool Rush { get; set; }
+    private const long RushBudget = 60_000;
+
     /// <summary>Where the opening will end: read early and kept in, so that skipping to it waits for little.</summary>
     public (double X, double Y)? Home { get; set; }
 
@@ -244,7 +248,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (loading) _lookAhead.Reset();
         _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
         _looked = now;
-        Volatile.Write(ref _meshRoom, !loading ? MeshVerticesPerFrame : _phone ? PhoneLoadingVertices : int.MaxValue);
+        Volatile.Write(ref _meshRoom, !loading && !Rush ? MeshVerticesPerFrame : _phone ? PhoneLoadingVertices : int.MaxValue);
         Unload(x, y);
         FreeDropped(loading);
         for (var i = _reading.Count - 1; i >= 0; i--)
@@ -260,10 +264,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         // behind the loading screen there is no frame to protect; during play a further part only starts while there is
         // half of the budget left, as one part can take longer than all of it
         // (on a phone it has one all the same: a frame of seconds is a game that does not respond)
-        var limit = loading && _phone ? PhoneLoadingBudget : BudgetMicroseconds;
+        var limit = loading && _phone ? PhoneLoadingBudget : Rush ? RushBudget : BudgetMicroseconds;
         while (_uploads.Count > 0 && (loading && !_phone || Time.GetTicksUsec() - started < limit))
         {
-            if (!loading) limit = BudgetMicroseconds / 2;
+            if (!loading) limit = (Rush ? RushBudget : BudgetMicroseconds) / 2;
             var (tile, part) = _uploads.Dequeue();
             if (tile.Gone || part.Detail != 0 && part.Detail != tile.Detail)
             {
