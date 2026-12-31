@@ -291,7 +291,8 @@ assert.ok(release.includes('release/auto_release.mjs'), 'versie en regels uit de
 assert.ok(release.includes('DOEL=(--verify-tag)') && release.includes('DOEL=(--target "$GITHUB_SHA")'));
 assert.deepEqual([...new Set([...code(release).matchAll(/secrets\.(\w+)/g)].map((m) => m[1]))], ['GDE_RELEASE_TOKEN']);
 assert.ok(release.includes('wereldtests: true') && release.includes('beeldproef: true'), 'wereldtests en rookbeeld');
-for (const n of ['godot', 'test']) assert.doesNotMatch(workflow(n), /  push:\n(    #.*\n)*    branches: \['?main/, `${n}: main loopt via de release`);
+for (const n of ['godot', 'test'])
+  assert.doesNotMatch(workflow(n), /  push:\n(    #.*\n)*    branches: \['?main/, `${n}: main loopt via de release`);
 assert.match(pakket, /installer:[\s\S]*?needs: pakket\n/, 'de installer wacht niet op macOS');
 assert.match(pakket, /pakket-mac:[\s\S]*?steps: \*pakketstappen/);
 const auto = buildNotes({ godot: true, auto: true, tag: 'v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });

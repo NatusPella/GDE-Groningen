@@ -51,13 +51,18 @@ export function section(text, name) {
 export function newItems(head, previous, previousVersion) {
   const manual = section(previous, previousVersion) !== null;
   const waiting = manual ? new Set(items(section(previous, 'Unreleased') || '').map((i) => key(i.text))) : new Set();
-  const published = new Set(items(previous).map((i) => key(i.text)).filter((k) => !waiting.has(k)));
+  const published = new Set(
+    items(previous)
+      .map((i) => key(i.text))
+      .filter((k) => !waiting.has(k)),
+  );
   return items(section(head, 'Unreleased') || '').filter((i) => !published.has(key(i.text)));
 }
 
 /** Patch, or minor when a new line is a new feature: under "### Nieuw"/"### Toegevoegd" or starting with "Nieuw:". */
 export function bumpKind(fresh) {
-  const feature = (i) => /^(nieuw|toegevoegd|added)\b/i.test(i.heading) || /^[-*] +(\*\*)?(nieuw|toegevoegd)(\*\*)?:/i.test(i.text);
+  const feature = (i) =>
+    /^(nieuw|toegevoegd|added)\b/i.test(i.heading) || /^[-*] +(\*\*)?(nieuw|toegevoegd)(\*\*)?:/i.test(i.text);
   return fresh.some(feature) ? 'minor' : 'patch';
 }
 
@@ -69,13 +74,15 @@ export function nextAutoVersion(previous, kind) {
 /** The newest release tag vX.Y.Z (a proef tag does not count). */
 export function latestTag(tags) {
   const parts = (t) => t.slice(1).split('.').map(Number);
-  return tags
-    .filter((t) => /^v\d+\.\d+\.\d+$/.test(t))
-    .sort((x, y) => {
-      const [a, b] = [parts(x), parts(y)];
-      return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-    })
-    .at(-1) || '';
+  return (
+    tags
+      .filter((t) => /^v\d+\.\d+\.\d+$/.test(t))
+      .sort((x, y) => {
+        const [a, b] = [parts(x), parts(y)];
+        return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+      })
+      .at(-1) || ''
+  );
 }
 
 /** CHANGELOG.md of the build: an empty [Unreleased] and the new lines under their version. */

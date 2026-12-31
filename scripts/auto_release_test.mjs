@@ -8,13 +8,19 @@ const log = (unreleased) => `# Changelog\n\n## [Unreleased]\n\n${unreleased}\n${
 
 // after a release by hand, what it left under [Unreleased] is still to be released
 const manual = log('- Bleef liggen.\n');
-assert.deepEqual(newItems(manual, manual, '0.75.0').map((i) => i.text), ['- Bleef liggen.']);
+assert.deepEqual(
+  newItems(manual, manual, '0.75.0').map((i) => i.text),
+  ['- Bleef liggen.'],
+);
 
 // after an automatic release the same lines are out; only the added one is new, also when the file only moved them
 const auto = log('- Bleef liggen.\n  Vervolgregel.\n');
 assert.equal(newItems(auto, auto, '0.75.1').length, 0);
 const next = log('### Nieuw\n\n- Een boot.\n\n### Opgelost\n\n- Bleef liggen. Vervolgregel.\n');
-assert.deepEqual(newItems(next, auto, '0.75.1').map((i) => [i.heading, i.text]), [['Nieuw', '- Een boot.']]);
+assert.deepEqual(
+  newItems(next, auto, '0.75.1').map((i) => [i.heading, i.text]),
+  [['Nieuw', '- Een boot.']],
+);
 assert.equal(newItems(log('- Oud.\n'), auto, '0.75.1').length, 0, 'a line of an older section is not new');
 
 assert.equal(bumpKind(items('- Gerepareerd.')), 'patch');
