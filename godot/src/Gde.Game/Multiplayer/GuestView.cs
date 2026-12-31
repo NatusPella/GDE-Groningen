@@ -206,7 +206,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     }
 
     /// <summary>The nearest one, as E of the host takes it: parked vehicles stand close together.</summary>
-    public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle)
+    public bool TryGetVehicleNear(double x, double y, out GuestVehicle vehicle, double reach = 3.5)
     {
         vehicle = default;
         var best = double.PositiveInfinity;
@@ -217,7 +217,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var b = VehicleRecord.Read(to);
             var (ex, ey) = Boarding.Entry(vehicles.Catalog[b.Spec], b.Position.X, b.Position.Y, b.Heading);
             double dx = ex - x, dy = ey - y;
-            if (Math.Abs(dx) >= 3.5 || Math.Abs(dy) >= 3.5 || dx * dx + dy * dy >= best) continue;
+            if (Math.Abs(dx) >= reach || Math.Abs(dy) >= reach || dx * dx + dy * dy >= best) continue;
             best = dx * dx + dy * dy;
             var a = VehicleRecord.Read(from);
             var pose = Pose2.Lerp(new(a.Position, a.Heading), new(b.Position, b.Heading), k);
