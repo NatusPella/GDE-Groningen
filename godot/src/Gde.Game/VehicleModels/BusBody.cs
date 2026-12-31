@@ -9,9 +9,11 @@ namespace Gde.Game.VehicleModels;
 internal static class BusBody
 {
     private static readonly Color Body = Color.Color8(235, 233, 224), Ceiling = Color.Color8(150, 152, 150),
-        Frame = Color.Color8(34, 34, 34), Bezel = Color.Color8(23, 24, 26), Seat = Color.Color8(38, 64, 110),
-        Leg = Color.Color8(90, 92, 96), Red = Color.Color8(160, 34, 34), Orange = Color.Color8(217, 130, 42),
+        Frame = Color.Color8(34, 34, 34), Bezel = Color.Color8(23, 24, 26), Trim = Color.Color8(50, 64, 73),
+        Glass = Color.Color8(88, 131, 154), DarkGlass = Color.Color8(66, 99, 117), Red = Color.Color8(160, 34, 34), Orange = Color.Color8(217, 130, 42),
         Reverse = Color.Color8(234, 232, 222), Reflector = Color.Color8(215, 64, 66), Flap = Color.Color8(203, 201, 191);
+
+    internal static readonly Color Seat = Color.Color8(38, 64, 110), SeatLeg = Color.Color8(90, 92, 96);
 
     /// <summary>From here up the baked bodywork is roof.</summary>
     private const float Eaves = 2.55f;
@@ -43,7 +45,9 @@ internal static class BusBody
             Tail(data);
         }
         // from where the corners of the back wall have come forward
-        if (!far) Seats(data, behind.Count > 0 ? behind.Values[^1] : rear, front);
+        SlidingDoor(data, model);
+        // the width of this body, not of what hangs on it: the mirrors and leaves of the midibus reach further out
+        if (!far && behind.Count > 0) Seats(data, behind.Values[^1], front, behind.Keys[^1]);
     }
 
     // per distance from the middle, where the wall ends at the top of the windows
@@ -162,16 +166,45 @@ internal static class BusBody
         data.Add(into.Data);
     }
 
+    // one doorway of the midibus and that of the trailer are baked as part of the wall: give their two leaves the same
+    // motion as the other bus doors have, apart to the front and to the back
+    private static void SlidingDoor(MeshData data, string model)
+    {
+        var (from, to) = model switch { "midibus" => (-0.4f, 0.8f), "stadsbus-achter" => (1.2f, 2.4f), _ => (0f, 0f) };
+        if (to <= from) return;
+        var half = model == "midibus" ? 1.15f : 1.275f;
+        var middle = (from + to) / 2;
+        for (var t = 0; t + 2 < data.Vertices.Count; t += 3)
+        {
+            var leaf = Is(data, t, Frame) || Is(data, t, Trim) || Is(data, t, Glass) || Is(data, t, DarkGlass)
+                || Is(data, t, Body) && High(data, t) < 1.11f;
+            for (var i = t; i < t + 3 && leaf; i++)
+            {
+                var v = data.Vertices[i];
+                // the door side is the right of the bus
+                leaf = v.X < -half + 0.09f && v.X > -half - 0.02f && v.Y is > 0.41f and < 2.58f && v.Z > from - 0.02f && v.Z < to + 0.02f;
+            }
+            if (!leaf) continue;
+            var way = (data.Vertices[t].Z + data.Vertices[t + 1].Z + data.Vertices[t + 2].Z) / 3 < middle ? -1f : 1f;
+            for (var i = t; i < t + 3; i++)
+            {
+                data.Uv[i] = new Vector2(data.Uv[i].X % 32 + 32 * DoorMotion, 0);
+                data.Uv2[i] = new Vector2(0, way);
+            }
+        }
+    }
+
+    /// <summary>The motion of the baked bus doors: the shader slides these along the bus.</summary>
+    internal const int DoorMotion = 80;
+
     // two and two with the aisle between, none before a door
-    private static void Seats(MeshData data, float rear, float front)
+    private static void Seats(MeshData data, float rear, float front, float half)
     {
         var doors = new List<(float X, float Z)>();
-        float half = 0;
         for (var i = 0; i < data.Vertices.Count; i++)
         {
             var v = data.Vertices[i];
             if ((int)data.Uv[i].X / 32 >= 16) doors.Add((v.X, v.Z));
-            if (v.Y is > 1.4f and < 2.4f) half = MathF.Max(half, MathF.Min(MathF.Abs(v.X), 1.3f));
         }
         var into = new MeshBuilder(false);
         for (var z = rear + 0.6f; z < front - 2.6f; z += 0.95f)
@@ -179,7 +212,7 @@ internal static class BusBody
             {
                 if (doors.Any(d => d.X * side > 0 && MathF.Abs(d.Z - z) < 0.45f)) continue;
                 var x = side * (half - 0.52f);
-                into.Box(new Vector3(0.1f, 0.4f, 0.3f), new Vector3(x, 0.72f, z), Leg);
+                into.Box(new Vector3(0.1f, 0.4f, 0.3f), new Vector3(x, 0.72f, z), SeatLeg);
                 into.Box(new Vector3(0.84f, 0.1f, 0.44f), new Vector3(x, 0.97f, z), Seat);
                 foreach (var one in (ReadOnlySpan<float>)[-0.22f, 0.22f])
                     into.Box(new Vector3(0.38f, 0.62f, 0.09f), new Vector3(x + one, 1.33f, z - 0.22f), Seat);
