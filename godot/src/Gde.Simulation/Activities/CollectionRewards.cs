@@ -22,7 +22,7 @@ public sealed record MovementImproved(PlayerId Player, int Step) : IEvent;
 /// Collecting yields something tangible (game/js/collectrewards.js). Counts finds of activities and UniqueFound of
 /// other systems under the source's name; clothing goes to the wardrobe. Everything per player.
 /// </summary>
-public sealed class CollectionRewardSystem(IReadOnlyList<CollectionReward> rewards) : ISystem
+public sealed class CollectionRewardSystem(IReadOnlyList<CollectionReward> rewards) : ISystem, IAdoptsPlayer
 {
     private readonly SortedDictionary<int, SortedDictionary<string, SortedSet<string>>> _have = [];
     private readonly SortedDictionary<int, SortedSet<string>> _earned = [];
@@ -97,6 +97,17 @@ public sealed class CollectionRewardSystem(IReadOnlyList<CollectionReward> rewar
         }
         foreach (var n in node["earned"].Items())
             _earned[n["player"].Int()] = new(n["rewards"].Items().Select(i => i.Text()), StringComparer.Ordinal);
+    }
+
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        foreach (var n in share["have"].Items())
+        {
+            if (!_have.TryGetValue(player.Value, out var sources)) _have[player.Value] = sources = new(StringComparer.Ordinal);
+            sources[n["source"].Text()] = new(n["items"].Items().Select(i => i.Text()), StringComparer.Ordinal);
+        }
+        foreach (var n in share["earned"].Items())
+            _earned[player.Value] = new(n["rewards"].Items().Select(i => i.Text()), StringComparer.Ordinal);
     }
 
     public void Reset()

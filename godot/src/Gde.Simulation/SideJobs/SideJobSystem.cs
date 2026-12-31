@@ -14,7 +14,7 @@ namespace Gde.SideJobs;
 /// this system plays its rounds and reports JobRoundCompleted or JobFailed. Every member is equal; whoever leads is
 /// only the first in line and the next one takes over. Running shifts are not saved.
 /// </summary>
-public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<ICommand> enqueue) : ISystem
+public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<ICommand> enqueue) : ISystem, IAdoptsPlayer
 {
     public const double NextRoundDelay = 1.6, SpotRadius = 2.4, AwayLimit = 60, AboardRadius = 8, NightBonus = 1.25;
     public const double AccidentWindow = 3;
@@ -392,6 +392,13 @@ public sealed class SideJobSystem(SideJobData data, ISideJobWorld world, Action<
         foreach (var ((player, job), count) in _shiftsWorked.OrderBy(e => e.Key.Player).ThenBy(e => e.Key.Job, StringComparer.Ordinal))
             shifts.Add(new JsonObject { ["player"] = player, ["job"] = job, ["shifts"] = count });
         return new JsonObject { ["rounds"] = list, ["shifts"] = shifts };
+    }
+
+    /// <summary>A guest's own job levels come along; shifts under way go on.</summary>
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        foreach (var e in share["shifts"].Objects()) Import(player, e["job"].Text(), 0, Math.Max(0, e["shifts"].Int()));
+        foreach (var e in share["rounds"].Objects()) Import(player, e["job"].Text(), Math.Max(0, e["rounds"].Int()), 0);
     }
 
     public void Load(JsonNode node)

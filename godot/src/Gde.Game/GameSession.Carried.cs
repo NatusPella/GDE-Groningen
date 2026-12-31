@@ -11,5 +11,6 @@ public sealed partial class GameSession
         Business.Reputation, Business.Premises, Business.Chain, Business.Wagons, Business.Herds, Business.Loans,
         Housing, HomeLife, Leisure, Looks, Wardrobe, Combat, Progress, Exploration, Countryside, Story,
         Economy.Choices, Acquaintances, RegionLife, Craft.School, SideSightings, SideFollowUps, Services.Scenes, Gate, CityState, Beppe, Land, Drachten, Jelle,
+        Activities, SideJobs, CollectionRewards, Craft.Aviation,
     ];
 }
