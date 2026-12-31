@@ -251,6 +251,7 @@ public partial class TogetherPage(LanGame lan, Texts texts) : LanPage(lan, texts
             case View.Consent: BuildConsent(); break;
         }
         if (Lan.Message is { } message) AddChild(Fine("warning", T(message.Id)));
+        if (Lan.CanRetry) AddChild(Named(UiKit.Knob("arrow-counter-clockwise", T("multiplayer.retry"), Lan.Retry), "retry"));
     }
 
     private void Show(View view) => _view = view;

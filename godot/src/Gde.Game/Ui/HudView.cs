@@ -50,7 +50,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private GoalBar _goal = null!;
     private HBoxContainer _prompt = null!;
     private Control _floating = null!;
-    private MarginContainer _beside = null!;
+    private MarginContainer _beside = null!, _lift = null!;
+    private Container _you = null!;
+    private int _lifted;
     private Vector2? _promptAt;
     private bool _shownKeys = true;
     private Container _low = null!, _cards = null!;
@@ -145,7 +147,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
         topRight.AddChild(_savedSign);
 
         var low = Screen();
-        var bottom = Zone(low, SizeFlags.ShrinkCenter, SizeFlags.ShrinkEnd);
+        // lifted over your own blocks where a small window brings the two together
+        _lift = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter, SizeFlagsVertical = SizeFlags.ShrinkEnd };
+        low.AddChild(_lift);
+        var bottom = Zone(_lift, SizeFlags.ShrinkCenter, SizeFlags.ShrinkEnd);
         // low in the middle: what asks for an answer, then one message, then the key to press
         _invite = UiTheme.Label("", UiTheme.TextSize);
         _inviteCard = Add(bottom, _invite, 14, 8);
@@ -195,7 +200,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         // zone F: you, to the right of the minimap
         _beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         Screen().AddChild(_beside);
-        var you = Zone(_beside, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
+        var you = _you = Zone(_beside, SizeFlags.ShrinkBegin, SizeFlags.ShrinkEnd);
         var blocks = UiTheme.Column(12);
         blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green) { Said = texts[new("ui.a11y.health")] });
         blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
@@ -349,10 +354,22 @@ public partial class HudView(HudModel model, Texts texts) : Control
         _areaCard.Visible = _areaLeft > 0 && name.Length > 0 && !_healthCard.Visible;
     }
 
+    // judged sideways only, which lifting does not change, so it does not go up and down
+    private void Lift()
+    {
+        var you = _you.GetGlobalRect();
+        var low = _low.GetGlobalRect();
+        var up = low.Size.Y > 0 && you.Size.Y > 0 && low.Position.X < you.End.X && low.End.X > you.Position.X ? (int)you.Size.Y + HudStyle.Gap : 0;
+        if (up == _lifted) return;
+        _lifted = up;
+        _lift.AddThemeConstantOverride("margin_bottom", up);
+    }
+
     // in a small window the cards share the middle with the messages: a message passes, so it goes first
     public override void _Process(double delta)
     {
         ShowArea(delta);
+        Lift();
         PlacePrompt();
         _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
         _noticeCard.Visible = _noticeWanted && !_long && !MomentUp;

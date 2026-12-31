@@ -264,6 +264,8 @@ public sealed partial class LanGame
             return;
         }
         _knock?.Dispose();
+        // "Opnieuw proberen" is for a code or an address; a row of the list is chosen again
+        _again = null;
         (_knock, _knockName) = (new Knock(_browsePool, row), name);
         Message = new TextKey("multiplayer.knocking");
     }

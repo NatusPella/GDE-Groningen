@@ -32,7 +32,8 @@ public partial class VotePanel : CanvasLayer
     private readonly LanGame _lan;
     private readonly Texts _texts;
     private readonly List<Question> _open = [];
-    private const int Wide = 900;
+    private const int Wide = 900, Narrowest = 240, Side = 24;
+    private float _fitted;
     private PanelContainer _card = null!;
     private Label _question = null!, _seconds = null!;
     private HBoxContainer _dots = null!, _keys = null!;
@@ -191,19 +192,27 @@ public partial class VotePanel : CanvasLayer
         if (_open.Count == 0) return;
         AboveHud();
         var q = Asked ?? _open[0];
-        if (_question.Text != q.Text)
-        {
-            _question.Text = q.Text;
-            // a long question wraps; a short one keeps the line as narrow as its words
-            // the label's own font: it is wider than the plain condensed one
-            var wide = _question.GetThemeFont("font").GetStringSize(q.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
-            _question.AutowrapMode = wide > Wide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
-            _question.CustomMinimumSize = new Vector2(wide > Wide ? Wide : 0, 0);
-            _card.ResetSize();
-        }
+        var fresh = _question.Text != q.Text;
+        if (fresh) _question.Text = q.Text;
         _keys.Visible = q.Answer is null;
         _seconds.Text = string.Format(T("multiplayer.vote.seconds"), (int)Math.Ceiling(q.Left));
         Dots(q);
+        Fit(fresh);
+    }
+
+    // a long question wraps; a short one keeps the line as narrow as its words. In a small window the question takes
+    // what the marks and the keys beside it leave, so the line never runs off the screen
+    private void Fit(bool fresh)
+    {
+        var beside = _card.GetCombinedMinimumSize().X - _question.GetCombinedMinimumSize().X;
+        var room = Math.Clamp(GetViewport().GetVisibleRect().Size.X - beside - 2 * Side, Narrowest, Wide);
+        if (!fresh && Math.Abs(room - _fitted) < 8) return;
+        _fitted = (float)room;
+        // the label's own font: it is wider than the plain condensed one
+        var wide = _question.GetThemeFont("font").GetStringSize(_question.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
+        _question.AutowrapMode = wide > _fitted ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+        _question.CustomMinimumSize = new Vector2(wide > _fitted ? _fitted : 0, 0);
+        _card.ResetSize();
     }
 
     private HudView? _hud;
@@ -235,6 +244,12 @@ public partial class VotePanel : CanvasLayer
     }
 
     private Question? Asked => _open.Find(q => q.Answer is null);
+
+    /// <summary>Whether that question can only be answered with no (the world waits), for the play bot.</summary>
+    public bool AskedOnlyNo => Asked?.Kind == Kind.Held;
+
+    /// <summary>The question this player has not answered yet, for the play bot.</summary>
+    public string? AskedText => Asked?.Text;
 
     public override void _Input(InputEvent happened)
     {
