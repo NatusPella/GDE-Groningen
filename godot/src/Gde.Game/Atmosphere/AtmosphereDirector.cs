@@ -378,6 +378,11 @@ public partial class AtmosphereDirector : Node3D
         // OpenGL crushes what is dim: without this the night is black there, streets and people and all. Nothing by day
         if (_openGl) (_environment.TonemapExposure, _environment.AmbientLightEnergy) = (_environment.TonemapExposure * (1 + 0.7f * dark), _environment.AmbientLightEnergy * (1 + dark));
 
+        // a low sun throws long shadows over half the street, and what lies in them went nearly black: more light from
+        // the sky there, morning and evening. Nothing with the sun high, and nothing once the night has its own
+        var lowShade = (1 - dark) * (float)Sun.SmoothStep(38, 18, elevation);
+        _environment.AmbientLightEnergy *= 1 + (_openGl ? 1 : 0.7f) * lowShade;
+
         if (Film is { } film) Grade(film, camera, elevation);
 
         var grey = Grey(mood.Fog);

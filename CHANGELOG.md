@@ -10,7 +10,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - "Zit je vast?" springt niet meer vanzelf over het spel: een melding wijst naar "Zit vast" in het menu, en wie ver van het doel onderweg is, geldt niet als vastgelopen.
-- Oude computers en Android (OpenGL): de nacht is minder zwart, muren, straat en mensen zijn weer te zien. Overdag verandert er niets.
+- Ochtend en avond: wat in de schaduw van de lage zon ligt is niet meer bijna zwart. Midden op de dag blijft het beeld zoals het was.
+- Oude computers (OpenGL): de nacht is minder zwart, muren, straat en mensen zijn weer te zien. Overdag verandert er niets.
 - Zwemmen: de camera hangt niet meer achter de walkant of de kade, maar kijkt er overheen.
 - Samen spelen: op een lijn met vertraging kwam de stand van het spel soms niet of pas na een storing bij een meespeler aan; dan kon "Wie ben je?" midden in het spel over het beeld vallen. De stand komt nu meteen aan, de kiezer komt alleen bij het begin van een bezoek, en wie hem overslaat krijgt hem niet opnieuw.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
