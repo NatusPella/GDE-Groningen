@@ -186,7 +186,7 @@ public static class ServerTests
         Check.That(errors.Count == 0 && !config.Public && !config.Internet && !config.Upnp, "private by default");
 
         // the example file of the server of the JavaScript game loads, apart from nothing
-        config = ServerConfig.Parse(File.ReadAllText(Path.Combine(RulesSource.Repo, "server", "server.config.json")), errors);
+        config = ServerConfig.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "tests", "Gde.Tests", "fixtures", "server.config.json")), errors);
         Check.That(errors.Count == 0, "the old example: " + string.Join(", ", errors.Select(e => e.Key.Id + " " + e.Detail)));
         Check.Equal(41234, config.Port, "port");
 
