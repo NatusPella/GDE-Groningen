@@ -48,10 +48,11 @@ internal static class InteriorBake
         // the hand made halls need the whole city at once
         var failed = only is null ? Halls.HallsBake.Run(world, output, game) : 0;
         counts["shapes"] = shapes.Count;
-        counts["seconds"] = (int)Js.Round(clock.Elapsed.TotalSeconds);
         var report = JsonSerializer.Serialize(counts, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(output, "counts.json"), report + "\n");
         Console.WriteLine(report);
+        // not in the file: the same world must give the same bytes, so that an unchanged data zip stays the same
+        Console.WriteLine($"interiors: {clock.Elapsed.TotalSeconds:F0} s");
         return failed;
     }
 

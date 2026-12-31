@@ -106,21 +106,25 @@ jobs:
           run_id: ${{ inputs.wereld_run }}
           tag: ${{ inputs.wereld_tag }}
 
-      # the same world and the same baker give the same tiles: everything that bake.sh reads is in the key
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # the same world and the same baker give the same tiles (ADR 0125): the key says what the baker is made of
+      # (asked from MSBuild) and which data it may read; a change elsewhere in the game keeps the tiles
       - name: Sleutel van de tegels
         id: sleutel
-        run: echo "wereld=$(sha256sum "$RUNNER_TEMP/wereld/gde-world.tgz" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: |
+          set -euo pipefail
+          wereld="$(sha256sum "$RUNNER_TEMP/wereld/gde-world.tgz" | cut -c1-16)"
+          bakker="$(node scripts/ci/bake_key.mjs)"
+          echo "tegels=tegels-v2-$wereld-$bakker" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v6
         id: tegels
         with:
           path: ${{ runner.temp }}/godot-data.tgz
-          key: tegels-v1-${{ steps.sleutel.outputs.wereld }}-${{ hashFiles('godot/src/Gde.Core/**', 'godot/src/Gde.World/**', 'godot/src/Gde.Simulation/**', 'godot/tools/Gde.Baker/**', 'godot/tools/Gde.WorldBuilder/**', 'godot/tools/interior-bake/**', 'godot/data-src/**', '!godot/data-src/audio/**', '!godot/data-src/cutscenes/**', '!godot/data-src/subtitles/**', '!godot/data-src/trailer/**', '!godot/data-src/ui/**', 'godot/scripts/bake.sh', 'godot/scripts/bake_interiors.sh', 'godot/scripts/common.sh', 'godot/Directory.Build.props', 'scripts/world/aerialphoto.mjs') }}
-
-      - uses: actions/setup-dotnet@v5
-        if: steps.tegels.outputs.cache-hit != 'true'
-        with:
-          dotnet-version: '10.0.x'
+          key: ${{ steps.sleutel.outputs.tegels }}
 
       # elke tegel krijgt dezelfde grondkleur (ADR 0111): voor de gepinde tegels staat die niet in de wereld, dus
       # de open luchtfoto van PDOK erbij (alleen lezen, bouwtijd; constitutie 4j)
