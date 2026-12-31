@@ -12,6 +12,15 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - Windows: de launcher heeft nu een installer (`GDE-Groningen-Launcher-X.Y.Z-windows-setup.exe`), zonder beheerdersrechten, met een snelkoppeling in Start. Die vervangt de installer van het spel; downloadpagina en releasenotities bieden eerst de launcher aan (Android: de APK), de rest staat bij losse bestanden. Verwijderen haalt de launcher en zijn gedownloade versies weg, savegames en back-ups blijven. De uitnodigingslink gde:// meldt het spel op Windows nu zelf aan. Samen spelen: ieder voor het eigen toestel; de uitnodigingslink werkt als voorheen.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
+- "Zit je vast?" springt niet meer vanzelf over het spel: een melding wijst naar "Zit vast" in het menu, en wie ver van het doel onderweg is, geldt niet als vastgelopen.
+- Oude computers (OpenGL): auto's zijn niet meer zwart maar hebben hun eigen kleur, met werkende lampen. Vuil, stickers en de laadarm ziet die weergave niet.
+- Laden: de naam van het spel en "Flitsend licht" staan niet meer een paar seconden als zwarte en witte blokken in beeld.
+- Meldingen onderin liggen niet meer over de kaart met toetsen bij een deur of start: die schuift opzij.
+- Gras flikkert niet meer in losse beeldpunten als je loopt of rijdt; pollen en kleurvlekken zijn gebleven.
+- Ochtend en avond: wat in de schaduw van de lage zon ligt is niet meer bijna zwart. Midden op de dag blijft het beeld zoals het was.
+- Oude computers (OpenGL): de nacht is minder zwart, muren, straat en mensen zijn weer te zien. Overdag verandert er niets.
+- Zwemmen: de camera hangt niet meer achter de walkant of de kade, maar kijkt er overheen.
+- Samen spelen: op een lijn met vertraging kwam de stand van het spel soms niet of pas na een storing bij een meespeler aan; dan kon "Wie ben je?" midden in het spel over het beeld vallen. De stand komt nu meteen aan, de kiezer komt alleen bij het begin van een bezoek, en wie hem overslaat krijgt hem niet opnieuw.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
 - Samen spelen: neem je het spel over van degene die het opende, dan loopt jouw bezigheid uit het verhaal door.
 - Samen spelen: valt de opener van het spel weg tijdens een filmpje, dan komen de andere spelers, het verkeer en je scherm weer terug.

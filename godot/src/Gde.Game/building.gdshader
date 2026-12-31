@@ -424,7 +424,8 @@ void fragment() {
         // turned, so the cells of the noise do not show as squares
         vec2 turned = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p.xz;
         float tufts = grain(turned * 1.7, fw * 1.7);
-        float blades = 0.5 * (grain(turned * 11.0, fw * 11.0) + grain(p.xz * 17.0, fw * 17.0));
+        // the finest grain is gone at half the pixel size of other surfaces: green on green sparkles soonest
+        float blades = 0.5 * (grain(turned * 11.0, fw * 22.0) + grain(p.xz * 17.0, fw * 34.0));
         colour *= 0.7 + 0.28 * patches + 0.22 * tufts + 0.34 * blades * detailed;
         // drier and fresher spots
         colour *= mix(vec3(1.12, 1.03, 0.8), vec3(0.9, 1.04, 0.95), noise(p.xz * 0.37 + 19.0));

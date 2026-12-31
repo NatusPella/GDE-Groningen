@@ -21,8 +21,39 @@ vec2 turn(vec2 p, float a) {
 	return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
 }
 
+// the fifteen bits of one channel under OpenGL (HalfState.cs)
+int word(float v) {
+	uint h = packHalf2x16(vec2(v, 0.0)) & 0xffffu;
+	int n = int(h & 0x7fffu) - 1024;
+	return (h & 0x8000u) != 0u ? n + 30720 : n;
+}
+
+// OpenGL keeps the custom data as half floats: unpacked here into the same four numbers as elsewhere
+vec4 whole(vec4 c) {
+	int a = word(c.r);
+	int b = word(c.g);
+	int d = word(c.b);
+	int e = word(c.a);
+	int red = ((a & 63) * 255 + 31) / 63;
+	int green = (((a >> 6) & 63) * 255 + 31) / 63;
+	int blue = ((b & 63) * 255 + 31) / 63;
+	int turned = ((a >> 12) | ((b >> 12) << 3)) * 16;
+	int parts = (d >> 12) | ((e >> 12) << 3);
+	int broken_lamps = e & 0xfff;
+	int loose = (parts & 15) | (((parts >> 4) * 5) << 4);
+	return vec4(float(red * 65536 + green * 256 + blue), float(turned + 131072 * (broken_lamps >> 8)),
+			float(((b >> 6) & 63) * 4 + 256 * loose + 65536 * (broken_lamps & 255)), float((d & 0xfff) + 1));
+}
+
 void vertex() {
-	vec4 s = INSTANCE_CUSTOM.a > 0.5 ? INSTANCE_CUSTOM : state;
+	vec4 s = state;
+	if (OUTPUT_IS_SRGB) {
+		if (INSTANCE_CUSTOM != vec4(0.0)) {
+			s = whole(INSTANCE_CUSTOM);
+		}
+	} else if (INSTANCE_CUSTOM.a > 0.5) {
+		s = INSTANCE_CUSTOM;
+	}
 	paint = vec3(floor(s.r / 65536.0), mod(floor(s.r / 256.0), 256.0), mod(s.r, 256.0)) / 255.0;
 	// lights, then the arm and the bucket of the loader in six bits each
 	int packed = int(s.a + 0.5);

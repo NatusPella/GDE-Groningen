@@ -64,6 +64,18 @@ public static class OpeningMenuTests
     }
 
     [Test]
+    public static void ASharedSaveThatComesLateBringsNoCreatorMidPlay()
+    {
+        var gate = new JoinerGate();
+        var arrived = false;
+        var ready = new JoinerMoment(true, false, false, false);
+        for (var second = 0; second < JoinerGate.TooLate + JoinerGate.Calm; second++)
+            Check.That(!gate.Due(ready, () => arrived, 1), "nothing has arrived");
+        arrived = true;
+        Check.That(!gate.Due(ready, () => arrived, JoinerGate.Calm), "offered in the middle of play");
+    }
+
+    [Test]
     public static void TheCreatorNeverComesOverAStoryUnderWay()
     {
         foreach (var moment in new[] { new JoinerMoment(true, false, true, false), new JoinerMoment(true, false, false, true) })

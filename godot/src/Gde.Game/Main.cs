@@ -118,6 +118,9 @@ public partial class Main : Node3D
         // the own picture first: setting up the game takes seconds and nothing is drawn meanwhile
         if (_manual && !_vrAsked && DisplayServer.GetName() != "headless")
         {
+            // The scale of the settings before the first picture: a change while setting up throws away the letters of
+            // what stands on screen, and nothing draws them again while the thread is busy (black and white blocks).
+            Settings.SettingsApplier.Apply(new Gde.Settings.SettingsStore(ProjectSettings.GlobalizePath("user://settings.json")).Current, GetTree().Root);
             AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GD.Print($"first own picture after {Time.GetTicksMsec() / 1000.0:0.00} s");
