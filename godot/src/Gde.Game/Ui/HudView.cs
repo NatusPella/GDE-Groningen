@@ -55,10 +55,10 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private int _lifted;
     private Vector2? _promptAt;
     private bool _shownKeys = true;
-    private Container _low = null!, _cards = null!;
-    // the hints bottom right, lifted over the touch cluster
-    private Control _touchRoom = null!;
-    private const int TouchReach = 330;
+    private Container _low = null!;
+    private MarginContainer _status = null!, _arms = null!;
+    private int _statusDown;
+    private Container _topRight = null!;
     private bool _hasLesson, _noticeWanted;
     private TextureRect _lessonIcon = null!;
     private Tween? _counting;
@@ -108,25 +108,26 @@ public partial class HudView(HudModel model, Texts texts) : Control
         lesson.AddChild(_lessonIcon = Icons.Rect("idee", 36, UiTheme.Ink));
         lesson.AddChild(_lesson);
         topLeft.AddChild(_lessonCard = HudStyle.Plate(lesson, 14, 8));
-        _lessonCard.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_lessonCard, HudRank.Card);
 
         _story = UiTheme.Label("", UiTheme.TextSize);
         _story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _story.CustomMinimumSize = new Vector2(CardWidth, 0);
         topLeft.AddChild(_storyCard = HudStyle.Plate(_story, 18, 12));
-        _storyCard.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_storyCard, HudRank.Card);
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
         top.AddChild(_goal = new GoalBar());
-        _goal.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_goal, HudRank.Goal);
 
         // zone C
-        var status = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        var status = _status = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         Screen().AddChild(status);
         var topRight = Zone(status, SizeFlags.ShrinkEnd, SizeFlags.ShrinkBegin);
         topRight.AddThemeConstantOverride("separation", HudStyle.StatusGap);
-        topRight.AddToGroup(UiZones.Panels);
+        _topRight = topRight;
+        UiZones.Rank(topRight, HudRank.Status);
         _wanted = new WantedView { Said = texts[new("ui.a11y.wanted")], Searching = texts[new("ui.a11y.searching")] };
         _wantedCard = Add(topRight, _wanted, 12, 9);
         var money = UiTheme.Row(14);
@@ -165,21 +166,24 @@ public partial class HudView(HudModel model, Texts texts) : Control
         messages.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         bottom.AddChild(messages);
         _noticeCard = Add(messages, message, 16, 8);
-        _noticeCard.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_noticeCard, HudRank.Message);
         _noticeCard.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         var sel = UiTheme.Sheet(Selected, 4);
         (sel.ContentMarginLeft, sel.ContentMarginRight, sel.ContentMarginTop, sel.ContentMarginBottom) = (16, 16, 8, 8);
         UiTheme.Panel(_noticeCard, sel);
         _prompt = UiTheme.Row(30);
         _promptCard = Add(bottom, _prompt, 21, 10);
-        _inviteCard.AddToGroup(UiZones.Panels);
-        _promptCard.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_inviteCard, HudRank.Question);
+        UiZones.Rank(_promptCard, HudRank.Prompt);
         _floating = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_floating);
         _floating.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         // zone H: the weapon in the hand and the dial
-        var right = Zone(screen, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
+        // in a box of its own: the buttons of a finger take that corner, and then these stand left of them
+        _arms = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        Screen().AddChild(_arms);
+        var right = Zone(_arms, SizeFlags.ShrinkEnd, SizeFlags.ShrinkEnd);
         // vehicle rules of other views, above the weapon and the dial
         var aboveSpeed = UiTheme.Column(HudStyle.Gap);
         aboveSpeed.MouseFilter = MouseFilterEnum.Ignore;
@@ -192,10 +196,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         arm.AddChild(_rounds);
         _weaponCard = Add(right, arm, 21, 9);
         right.AddChild(_speed = new SpeedView(texts[new("hud.kmh")]));
-        _weaponCard.AddToGroup(UiZones.Panels);
-        _speed.AddToGroup(UiZones.Panels);
-        // the buttons of a finger take that corner: the weapon and the dial stand above them
-        right.AddChild(_touchRoom = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false });
+        UiZones.Rank(_weaponCard, HudRank.Arm);
+        UiZones.Rank(_speed, HudRank.Arm);
 
         // zone F: you, to the right of the minimap
         _beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -205,7 +207,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         blocks.AddChild(_health = new BlocksView(HudIcon.Heart, UiTheme.Green) { Said = texts[new("ui.a11y.health")] });
         blocks.AddChild(_armor = new BlocksView(HudIcon.Shield, UiTheme.Ink) { Said = texts[new("ui.a11y.armor")] });
         _healthCard = Add(you, blocks, 17, 14);
-        _healthCard.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_healthCard, HudRank.Health);
         UiZones.Register(UiZone.Beside, you);
         // the neighbourhood says itself once, when you get there
         _area = UiTheme.Label("", 36, true);
@@ -227,7 +229,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
             var middle = top.GetCombinedMinimumSize();
             var beyond = (Size.X + middle.X) / 2 + HudStyle.Gap > Size.X - SafeArea.Margins(Inset.Edge).Right - topRight.GetCombinedMinimumSize().X;
             var down = narrow && beyond ? (int)middle.Y + HudStyle.Gap : 0;
-            status.AddThemeConstantOverride("margin_top", down);
+            _statusDown = down;
             _beside.AddThemeConstantOverride("margin_left", Math.Max(0, BlocksLeft + (int)SafeArea.Margins(Inset.Hud).Left - (int)SafeArea.Margins(Inset.Edge).Left));
         }
         Resized += () => Callable.From(Fit).CallDeferred();
@@ -238,7 +240,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
         // other views ask for the top or the top right; route B keeps the goal and the status alone there, so their
         // messages go low in the middle and their cards top left
-        (_low, _cards) = (bottom, topLeft);
+        _low = bottom;
         UiZones.Register(UiZone.Top, messages, oneAtATime: true);
         UiZones.Register(UiZone.Bottom, bottom);
         UiZones.Register(UiZone.TopRight, topLeft);
@@ -372,9 +374,15 @@ public partial class HudView(HudModel model, Texts texts) : Control
     // judged sideways only, which lifting does not change, so it does not go up and down
     private void Lift()
     {
-        var you = _you.GetGlobalRect();
         var low = _low.GetGlobalRect();
-        var up = low.Size.Y > 0 && you.Size.Y > 0 && low.Position.X < you.End.X && low.End.X > you.Position.X ? (int)you.Size.Y + HudStyle.Gap : 0;
+        var up = 0;
+        if (low.Size.Y > 0)
+            foreach (var corner in (ReadOnlySpan<Control>)[_you, _weaponCard, _speed])
+            {
+                var at = corner.GetGlobalRect();
+                if (corner.IsVisibleInTree() && at.Size.Y > 0 && low.Position.X < at.End.X && low.End.X > at.Position.X)
+                    up = Math.Max(up, (int)at.Size.Y + HudStyle.Gap);
+            }
         if (up == _lifted) return;
         _lifted = up;
         _lift.AddThemeConstantOverride("margin_bottom", up);
@@ -386,7 +394,6 @@ public partial class HudView(HudModel model, Texts texts) : Control
         ShowArea(delta);
         Lift();
         PlacePrompt();
-        _cards.Modulate = _narrow && _cards.Size.Y > 0 && LowTop < _cards.GetGlobalRect().End.Y ? Colors.Transparent : Colors.White;
         _noticeCard.Visible = _noticeWanted && !_long && !MomentUp;
         _storyCard.Visible = _noticeWanted && _long && !MomentUp;
         // one card to read at a time: the other words wait for the explanation
@@ -405,11 +412,29 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _lessonCard.Visible = _hasLesson && !_storyCard.Visible && phone.Length == 0;
             _storyCard.Visible = _noticeWanted && _long && !MomentUp && !(phone.Length > 0 && _story.Text.Contains(phone));
         }
-        // the touch buttons own the corner bottom right: the key hints stand above them
-        var reach = GetTree().GetFirstNodeInGroup(Touch.TouchControls.TopButtons) is Touch.TouchControls { Visible: true } fingers ? TouchReach * fingers.Reach : 0;
-        _touchRoom.Visible = reach > 0;
-        _touchRoom.CustomMinimumSize = new Vector2(0, reach);
+        MakeRoomForFingers();
+        var corner = _topRight.GetGlobalRect();
+        _speed.Across = (float)HudSpace.DialSide(Size.Y, corner.Size.Y > 0 ? corner.End.Y : 0, SafeArea.Margins(Inset.Edge).Bottom);
         _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
+    }
+
+    /// <summary>The card of an explanation waits behind something that goes first: its time stands still.</summary>
+    public bool LessonWaits => UiZones.Waiting(_lessonCard);
+
+    // the touch buttons own the right side: the weapon and the dial stand left of them, the status under the two at the top
+    private void MakeRoomForFingers()
+    {
+        var fingers = GetTree().GetFirstNodeInGroup(Touch.TouchControls.TopButtons) as Touch.TouchControls;
+        var (edge, device) = (SafeArea.Margins(Inset.Edge), SafeArea.Margins(Inset.Device));
+        var width = fingers?.Cluster.Width ?? 0;
+        var top = fingers?.TopReach ?? 0;
+        Margin(_arms, "margin_right", width > 0 ? (int)(width - (edge.Right - device.Right)) + HudStyle.Gap : 0);
+        Margin(_status, "margin_top", Math.Max(_statusDown, top > 0 ? (int)(top - (edge.Top - device.Top)) + HudStyle.Gap : 0));
+    }
+
+    private static void Margin(MarginContainer box, string side, int value)
+    {
+        if (box.GetThemeConstant(side) != value) box.AddThemeConstantOverride(side, value);
     }
 
     /// <summary>A big moment is up: the message under it waits.</summary>

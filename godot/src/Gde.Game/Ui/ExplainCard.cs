@@ -101,7 +101,7 @@ public sealed partial class ExplainCard(Explanations all, Func<string, string> w
         if (Showing && !Fits(_id)) Drop();
         if (!Showing && _waiting.Count > 0 && !Busy()) Explain(_waiting.Dequeue());
         // hidden behind the title or a menu its time stands still
-        if (_card is null || !_card.IsVisibleInTree()) return;
+        if (_card is null || !_card.IsVisibleInTree() || UiZones.Waiting(_card)) return;
         if ((_left -= delta) <= 0)
         {
             Drop();

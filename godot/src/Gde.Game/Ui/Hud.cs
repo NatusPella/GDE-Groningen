@@ -121,6 +121,7 @@ public partial class Hud : CanvasLayer
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
+        AddChild(new HudReferee());
         _view = new HudView(_model, _texts)
         {
             Seen = () => _settings.Current.SeenLessons,
