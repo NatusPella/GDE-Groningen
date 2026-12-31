@@ -1,5 +1,11 @@
 {
  "cutscenes.skip": "{action:dialogue_skip} vasthouden: overslaan",
+ "cutscenes.credit.1": "Een spel van NatusPella",
+ "cutscenes.credit.2": "Verhaal en regie: NatusPella",
+ "cutscenes.credit.3": "Met Tammo en Tessa",
+ "cutscenes.credit.4": "Met Evert van taxi Gele Gans",
+ "cutscenes.credit.5": "Met dank aan de makers van vrije geluiden en modellen",
+ "cutscenes.credit.6": "Hun namen staan in Credits in het menu",
  "cutscenes.card.1": "GDE Groningen: Zomer vol misdaad",
  "cutscenes.ride.hint": "Kijk rond met de muis. {action:vehicle_radio_prev} en {action:vehicle_radio_next}: de radio.",
  "cutscenes.card.2": "TAMMO. Kent elke auto. De duiven kennen hem.",

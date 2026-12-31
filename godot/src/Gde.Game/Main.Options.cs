@@ -262,8 +262,14 @@ public partial class Main
         _arrival.Start(new Vector3((float)(x - _originX), (float)_session.World.Terrain!.GroundHeight(x, y), (float)(y - _originY)), (float)_heading);
     }
 
+    // the loading screen of a start still lies over the picture: no film runs behind it and nothing is heard
+    private LoadingScreen? _cover;
+
+    private bool Covered => _cover is not null && IsInstanceValid(_cover) && !_cover.IsQueuedForDeletion();
+
     private void UpdateLoading(double x, double y)
     {
+        if (_audio is not null) _audio.Curtained = Covered;
         UpdateJoining();
         var slept = _trips.TakeSleep();
         // a night loads nothing, and still has its picture
@@ -293,10 +299,16 @@ public partial class Main
         }
         // a screenshot run looks at the world, not at this
         if (_hud is null || _hud.MenuOpen && !(title && _loading is not null)) return;
-        if (_loading is null) AddChild(_loading = NewLoading(x, y));
+        if (_loading is null)
+        {
+            AddChild(_loading = NewLoading(x, y));
+            if (_loading.Trip.Kind == LoadKind.Game) _cover = _loading;
+        }
         _loading.Holds = !_warmed;
         _loading.Show(_streamer.Progress(x, y) * (_warmed ? 1 : TilesShare));
     }
+
+    private bool OpeningAhead => !_noFilms && _session.Story.CurrentStep(Me) is { Id: "M00" } && _session.Story.MissionOf(Me)?.Stage is null or 0;
 
     private LoadingScreen NewLoading(double x, double y)
     {
@@ -308,7 +320,8 @@ public partial class Main
             : null;
         return new LoadingScreen(_texts, Quit)
         {
-            Place = area is null ? TownName(x, y) : T(area.Name),
+            // a new story starts in the plane, far from where the player will stand
+            Place = OpeningAhead ? T("ui.load.place.air") : area is null ? TownName(x, y) : T(area.Name),
             Boot = !_booted,
             Trip = trip,
             Mission = mission,

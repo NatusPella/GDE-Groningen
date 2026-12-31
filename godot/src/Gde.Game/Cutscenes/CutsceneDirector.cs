@@ -45,6 +45,7 @@ public partial class CutsceneDirector : Node3D
     private double _time;
     private int _line, _fx, _subtitled = -1;
     private double _cardUntil;
+    private double _creditFrom, _creditUntil;
     private bool _waited;
 
     /// <summary>A story scene was watched to the end or skipped.</summary>
@@ -196,6 +197,8 @@ public partial class CutsceneDirector : Node3D
     public void Seek(double time)
     {
         (_time, _fx, _cardUntil, _line, _subtitled) = (time, 0, 0, 0, -1);
+        _creditUntil = 0;
+        _plates.Credit("", 0);
         _asked = null;
         while (_fx < _film!.Fx.Length && _film.Fx[_fx].T < time) _fx++;
         while (_line < _film!.Lines.Length && _film.Lines[_line].At + _film.Lines[_line].Dur < time) _line++;
@@ -505,6 +508,11 @@ public partial class CutsceneDirector : Node3D
         {
             var fx = _film.Fx[_fx];
             if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind, _view.At(fx.At), fx.Gain);
+            else if (fx.Fx == "credit" && fx.Text is not null)
+            {
+                (_creditFrom, _creditUntil) = (fx.T, fx.T + fx.Dur);
+                _plates.Credit(_texts[new TextKey(fx.Text)], 0);
+            }
             else if (fx.Fx == "music") MusicRequested?.Invoke(fx.Kind ?? "");
             else if (fx.Fx == "prompt" && fx.Kind is not null) _asked = (fx.Kind, fx.T + fx.Dur);
             else if (fx.Text is not null)
@@ -514,6 +522,7 @@ public partial class CutsceneDirector : Node3D
             }
         }
         _plates.Update(_time < _cardUntil);
+        _plates.Credit("", _time < _creditUntil ? Math.Min(_time - _creditFrom, _creditUntil - _time) / 0.6 : 0);
         var start = 1 - _time / FadeIn;
         _plates.Wait(_waited ? start : 0);
         var alpha = Math.Max(_waited ? 0 : start, 1 - (_film.Duration - _time) / FadeOut);
@@ -556,7 +565,7 @@ public partial class CutsceneDirector : Node3D
         var fromGame = _film is null;
         _chained = !fromGame;
         if (!fromGame) Drop();
-        (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
+        (_film, _time, _line, _fx, _subtitled, _cardUntil, _creditUntil) = (film, 0, 0, 0, -1, 0, 0);
         _confirmed = -1;
         _asked = null;
         _prompt.Visible = false;
@@ -574,6 +583,7 @@ public partial class CutsceneDirector : Node3D
         _view.Camera.MakeCurrent();
         _overlay.Visible = true;
         _plates.Update(false);
+        _plates.Credit("", 0);
         _waited = false;
         _plates.Wait(0);
         // no empty plate before the first line is spoken
@@ -681,6 +691,7 @@ public partial class CutsceneDirector : Node3D
         _hud.Subtitle("");
         _black.Color = Colors.Black;
         _plates.Update(false);
+        _plates.Credit("", 0);
         _plates.Wait(0);
         _rideHint.Visible = false;
         (_over, _overFor, _overFrames) = (true, 0, 0);

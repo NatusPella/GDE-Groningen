@@ -10,7 +10,7 @@ namespace Gde.Cutscenes;
 public sealed partial class FilmPlates : Control
 {
     // the design of 1280x720 at one and a half: the name sign (.bordje) and the key block
-    private const int NameSize = 52, LongNameSize = 44, LineSize = 33, SkipSize = 25, LongName = 36;
+    private const int NameSize = 52, LongNameSize = 44, LineSize = 33, SkipSize = 18, CreditSize = 34, LongName = 36;
 
     private readonly Texts _texts;
     private readonly Label _name = UiTheme.Label("", NameSize, true), _line = UiTheme.Label("", LineSize);
@@ -19,6 +19,8 @@ public sealed partial class FilmPlates : Control
     private PanelContainer _sign = null!;
     private ColorRect _wait = null!;
     private string _key = "";
+    // the opening credits: a small line high at the left, clear of the subtitle and the skip key
+    private readonly Label _credit = UiTheme.Label("", CreditSize, true);
 
     public FilmPlates() => throw new NotSupportedException();
 
@@ -39,6 +41,11 @@ public sealed partial class FilmPlates : Control
         _wait.AddChild(mark);
         AddChild(_wait);
 
+        UiTheme.OverGround(_credit, CreditSize);
+        (_credit.AnchorLeft, _credit.AnchorTop, _credit.AnchorRight, _credit.AnchorBottom) = (0.05f, 0.15f, 0.05f, 0.15f);
+        _credit.Modulate = Colors.Transparent;
+        AddChild(_credit);
+
         var words = UiTheme.Column(6);
         _name.HorizontalAlignment = _line.HorizontalAlignment = HorizontalAlignment.Center;
         words.AddChild(_name);
@@ -49,17 +56,17 @@ public sealed partial class FilmPlates : Control
         _sign.Visible = false;
         AddChild(_sign);
 
-        var hint = UiTheme.Column(4);
-        _skip.Alignment = BoxContainer.AlignmentMode.Center;
+        var hint = UiTheme.Column(2);
+        _skip.Alignment = BoxContainer.AlignmentMode.End;
         hint.AddChild(_skip);
         hint.AddChild(_held);
-        var plate = UiTheme.Card(hint);
-        plate.MouseFilter = MouseFilterEnum.Ignore;
-        // top right, in the black bar: at the bottom a long subtitle ran under it on a small screen
-        (plate.AnchorLeft, plate.AnchorTop, plate.AnchorRight, plate.AnchorBottom) = (1, 0, 1, 0);
-        (plate.OffsetLeft, plate.OffsetTop, plate.OffsetRight, plate.OffsetBottom) = (-24, 8, -24, 8);
-        (plate.GrowHorizontal, plate.GrowVertical) = (GrowDirection.Begin, GrowDirection.End);
-        AddChild(plate);
+        hint.MouseFilter = MouseFilterEnum.Ignore;
+        // small and quiet in the lower black bar, at the right: the subtitle stands in the middle
+        hint.Modulate = new Color(1, 1, 1, 0.7f);
+        (hint.AnchorLeft, hint.AnchorTop, hint.AnchorRight, hint.AnchorBottom) = (1, 1, 1, 1);
+        (hint.OffsetLeft, hint.OffsetTop, hint.OffsetRight, hint.OffsetBottom) = (-20, -8, -20, -8);
+        (hint.GrowHorizontal, hint.GrowVertical) = (GrowDirection.Begin, GrowDirection.Begin);
+        AddChild(hint);
     }
 
     /// <summary>How much of the waiting picture lies over the film.</summary>
@@ -74,6 +81,13 @@ public sealed partial class FilmPlates : Control
     {
         _held.Value = progress;
         _held.Modulate = new Color(1, 1, 1, progress > 0 ? 1 : 0);
+    }
+
+    /// <summary>A line of the opening credits, as far faded in as this; "" keeps the line that fades out.</summary>
+    public void Credit(string line, double alpha)
+    {
+        if (line.Length > 0) _credit.Text = line;
+        _credit.Modulate = new Color(1, 1, 1, (float)Math.Clamp(alpha, 0, 1));
     }
 
     /// <summary>A card of the film: what stands before the first full stop is its head.</summary>
@@ -100,7 +114,9 @@ public sealed partial class FilmPlates : Control
         if (key == _key) return;
         _key = key;
         foreach (var child in _skip.GetChildren()) child.QueueFree();
-        _skip.AddChild(UiTheme.KeyCap(key));
-        _skip.AddChild(UiTheme.Label(_texts[new TextKey("ui.l.skip")], SkipSize));
+        var cap = UiTheme.KeyCap(key);
+        cap.CustomMinimumSize = new Vector2(30, 30);
+        _skip.AddChild(cap);
+        _skip.AddChild(UiTheme.Label(_texts[new TextKey("ui.l.skip")], SkipSize, color: UiTheme.Paper));
     }
 }
