@@ -112,6 +112,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Columns = 2;
             string[] ids = ["streekbus", "midibus", "stadsbus", "stadsbus-achter"];
             Page("bussen", ids.SelectMany(id => new[] { 0f, 40f, 90f, 150f, 180f, -90f }.Select(yaw => ($"{id} {yaw:0}", catalog[id], "bord", TuningParts.None, yaw))));
+            // at a stop, with the doors open
+            Page("bussen-open", ids.SelectMany(id => new[] { -90f, -50f }.Select(yaw => ($"{id} open {yaw:0}", catalog[id], "open", TuningParts.None, yaw))));
             return;
         }
         if (wanted is ["mods"])
@@ -242,8 +244,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
             if (cell.Look == "stuk") lights = Models.With(lights, LampParts.HeadLeft | LampParts.TailLeft | LampParts.BrakeLeft | LampParts.IndicatorRearLeft);
             Models.Apply(node, paint, lights);
         }
-        _carriage = cell.Look is "trein" or "treinopen" ? cell.Label : null;
-        _open = cell.Look == "treinopen";
+        _carriage = cell.Look is "trein" or "treinopen" ? cell.Label : cell.Look == "open" ? cell.Spec.Id : null;
+        _open = cell.Look is "treinopen" or "open";
         var body = _carriage is null ? Models.Mesh(cell.Spec) : Models.Extra(_carriage);
         if (_carriage is null) Add(body);
         _pose = null;
@@ -296,7 +298,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         if (only == "lucht") (middle, far) = (new Vector3(0, 1.7f, 0.3f), 7.5f);
         if (cell.Look == "jump") (middle, far) = (new Vector3(-1.2f, 1, 0.4f), 9);
         var eye = middle + from * far;
-        if (cell.Look == "bord")
+        if (cell.Look is "bord" or "open")
         {
             var spots = Models.Displays(cell.Spec.Id);
             foreach (var spot in spots)

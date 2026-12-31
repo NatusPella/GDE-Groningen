@@ -6,6 +6,9 @@ namespace Gde.Tests;
 
 public static class BusDisplayTests
 {
+    private static readonly VehicleCatalog Catalog =
+        VehicleCatalog.Parse(File.ReadAllText(Path.Combine(InteriorSupport.Root(), "data-src", "vehicles", "vehicles.json")));
+
     private static readonly string[] Buses = ["streekbus", "midibus", "stadsbus", "stadsbus-achter"];
 
     private static IEnumerable<(string Id, MeshData Mesh, BusDisplay.Spot[] Spots)> Finished()
@@ -18,7 +21,7 @@ public static class BusDisplayTests
             foreach (var index in (int[])[entry.Near, entry.Far])
             {
                 var mesh = PackMesh.Unpack(pack, index, entry.Wheel);
-                var spots = BusDisplay.Finish(mesh, id);
+                var spots = BusDisplay.Finish(mesh, id, index == entry.Far);
                 yield return (id, mesh, spots);
             }
         }
@@ -29,7 +32,7 @@ public static class BusDisplayTests
     {
         foreach (var (id, mesh, _) in Finished())
         {
-            if (id == "stadsbus") continue; // its back is the joint with the trailer
+            if (id == "stadsbus") continue; // behind it is the joint with the trailer
             float wall = 0, roof = 0;
             foreach (var v in mesh.Vertices)
             {
@@ -37,6 +40,20 @@ public static class BusDisplayTests
                 if (v.Y > 2.6f) roof = MathF.Min(roof, v.Z);
             }
             Check.That(roof >= wall - 0.1f, $"{id}: roof at {roof:0.00} behind the wall at {wall:0.00}");
+        }
+    }
+
+    [Test]
+    public static void TheTailLampsNeedNoSecondSetAndSeatsStayWithinBudget()
+    {
+        foreach (var (id, mesh, _) in Finished())
+        {
+            Check.That(mesh.Triangles < 9500, $"{id}: {mesh.Triangles} triangles");
+            if (id == "stadsbus") continue;
+            var spec = Catalog[id];
+            var units = LampRig.Apply(mesh, spec, false);
+            var added = units.Where(u => u.Added && u.At.Z < 0).Select(u => u.Surface).ToList();
+            Check.Equal("", string.Join(" ", added));
         }
     }
 

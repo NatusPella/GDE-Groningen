@@ -151,7 +151,7 @@ public static class Models
             var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
             if (rail) TurnRailWheels(data);
             if (rail && lod == VehicleLod.Near) MarkRailDoors(data);
-            if (BusDisplay.Is(key)) BusDisplay.Finish(data, key);
+            if (BusDisplay.Is(key)) BusDisplay.Finish(data, key, lod == VehicleLod.Far);
             LampRig.Demote(data);
             Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
@@ -282,7 +282,7 @@ public static class Models
                 MarkGear(mesh);
                 if (!far) mesh.Add(CraftShapes.PlaneCockpit());
             }
-            if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id);
+            if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id, far);
             Lamped(mesh, spec, far);
             return mesh;
         }

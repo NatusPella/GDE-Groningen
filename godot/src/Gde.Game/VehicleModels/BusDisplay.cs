@@ -3,8 +3,8 @@ using Godot;
 namespace Gde.Game.VehicleModels;
 
 /// <summary>
-/// What the baked bus models get put right after unpacking: the roof at the back curves down into the rear wall
-/// instead of sticking out over it, and the line number sits in flush displays on the bodywork (front with the
+/// What the baked bus models get after unpacking: the bodywork put right (<see cref="BusBody"/>) and the line
+/// number in flush displays on the bodywork (front with the
 /// destination, a small one on both sides and at the back).
 /// </summary>
 internal static class BusDisplay
@@ -15,8 +15,6 @@ internal static class BusDisplay
     /// the way it faces, its top, and the room there is for text.</summary>
     public readonly record struct Spot(Face Face, Vector3 Centre, Vector3 Out, Vector3 Up, float Width, float Height);
 
-    /// <summary>The paint of the baked buses.</summary>
-    private static readonly Color Body = Color.Color8(235, 233, 224);
     private static readonly Color Case = Color.Color8(14, 15, 16);
     private const float Proud = 0.012f, TextProud = 0.006f;
 
@@ -24,11 +22,11 @@ internal static class BusDisplay
 
     /// <summary>Puts the model right and returns where its texts go.</summary>
     /// <remarks>The articulated bus has its front display on the front half and its rear one on the trailer.</remarks>
-    public static Spot[] Finish(MeshData data, string model)
+    public static Spot[] Finish(MeshData data, string model, bool far = false)
     {
         bool front = model != "stadsbus-achter", rear = model != "stadsbus";
-        if (rear) FlushRear(data);
         RemoveDots(data);
+        BusBody.Rebuild(data, model, far);
         var body = new BodyShape(data);
         var spots = new List<Spot>(4);
         float nose = 0, tail = 0, half = 0;
@@ -62,76 +60,11 @@ internal static class BusDisplay
         return [.. spots];
     }
 
-    /// <summary>
-    /// The baked rear end has its roof corner turned inside out: from the top of the rear windows it flares 0.7 m
-    /// backwards, a spoiler no bus has. Mirrored in the rear wall it rounds off like the front does.
-    /// </summary>
-    private static void FlushRear(MeshData data)
-    {
-        const float sill = 2.55f;
-        var end = 0f;
-        foreach (var v in data.Vertices) end = MathF.Min(end, v.Z);
-        // the wall itself at the top of the windows: per distance from the middle, the hindmost point
-        var wall = new SortedList<float, float>();
-        for (var i = 0; i < data.Vertices.Count; i++)
-        {
-            var v = data.Vertices[i];
-            if (MathF.Abs(v.Y - sill) > 0.004f || v.Z > end * 0.4f || !Painted(data.Colors[i])) continue;
-            var x = MathF.Round(MathF.Abs(v.X), 2);
-            if (!wall.TryGetValue(x, out var z) || v.Z < z) wall[x] = v.Z;
-        }
-        if (wall.Count == 0) return;
-        float Wall(float x)
-        {
-            x = MathF.Abs(x);
-            var keys = wall.Keys;
-            if (x <= keys[0]) return wall.Values[0];
-            for (var i = 1; i < keys.Count; i++)
-                if (x <= keys[i]) return Mathf.Lerp(wall.Values[i - 1], wall.Values[i], (x - keys[i - 1]) / (keys[i] - keys[i - 1]));
-            return wall.Values[^1];
-        }
-        // per height how far back the middle of the roof comes: no corner may poke out behind that
-        var middle = new Dictionary<int, (float X, float Z)>();
-        for (var i = 0; i < data.Vertices.Count; i++)
-        {
-            var v = data.Vertices[i];
-            if (v.Y <= sill + 0.004f || v.Z >= Wall(v.X) - 0.001f || !Painted(data.Colors[i])) continue;
-            var y = (int)MathF.Round(v.Y * 100);
-            if (!middle.TryGetValue(y, out var m) || MathF.Abs(v.X) < m.X) middle[y] = (MathF.Abs(v.X), 2 * Wall(v.X) - v.Z);
-        }
-        for (var t = 0; t + 2 < data.Vertices.Count; t += 3)
-        {
-            if (!Painted(data.Colors[t])) continue;
-            var moved = false;
-            for (var i = t; i < t + 3; i++)
-            {
-                var v = data.Vertices[i];
-                if (v.Y <= sill + 0.004f || v.Z > end * 0.4f) continue;
-                var at = Wall(v.X);
-                if (v.Z >= at - 0.001f) continue;
-                var back = 2 * at - v.Z;
-                if (middle.TryGetValue((int)MathF.Round(v.Y * 100), out var m)) back = MathF.Max(back, m.Z);
-                data.Vertices[i] = new Vector3(v.X, v.Y, back);
-                moved = true;
-            }
-            if (!moved) continue;
-            var n = (data.Vertices[t + 2] - data.Vertices[t]).Cross(data.Vertices[t + 1] - data.Vertices[t]).Normalized();
-            data.Normals[t] = data.Normals[t + 1] = data.Normals[t + 2] = n;
-        }
-    }
-
-    private static bool Painted(Color c) => Same(c, Body);
-    private static bool Same(Color a, Color b) => MathF.Abs(a.R - b.R) + MathF.Abs(a.G - b.G) + MathF.Abs(a.B - b.B) < 0.01f;
-
     // the baked models spell a fixed number with little blocks, behind the windscreen and on the back
     private static void RemoveDots(MeshData data)
     {
-        ReadOnlySpan<Color> dots = [Color.Color8(238, 180, 50), Color.Color8(247, 243, 229), Color.Color8(251, 183, 38), Color.Color8(28, 28, 28)];
-        var kept = 0;
-        for (var t = 0; t + 2 < data.Vertices.Count; t += 3)
+        bool Dot(Color[] dots, int t)
         {
-            var colour = data.Colors[t];
-            var dot = false;
             float low = float.MaxValue, high = float.MinValue, wide = 0;
             for (var i = t; i < t + 3; i++)
             {
@@ -139,25 +72,10 @@ internal static class BusDisplay
                 high = MathF.Max(high, data.Vertices[i].Y);
                 wide = MathF.Max(wide, MathF.Abs(data.Vertices[i].X));
             }
-            if (low > 2.3f && high < 2.6f && wide < 1f)
-                foreach (var c in dots) dot |= Same(colour, c);
-            if (dot) continue;
-            for (var i = 0; i < 3; i++)
-            {
-                data.Vertices[kept] = data.Vertices[t + i];
-                data.Normals[kept] = data.Normals[t + i];
-                data.Colors[kept] = data.Colors[t + i];
-                data.Uv[kept] = data.Uv[t + i];
-                data.Uv2[kept] = data.Uv2[t + i];
-                kept++;
-            }
+            return low > 2.3f && high < 2.6f && wide < 1f && dots.Any(c => data.Colors[t].IsEqualApprox(c));
         }
-        var cut = data.Vertices.Count - kept;
-        data.Vertices.RemoveRange(kept, cut);
-        data.Normals.RemoveRange(kept, cut);
-        data.Colors.RemoveRange(kept, cut);
-        data.Uv.RemoveRange(kept, cut);
-        data.Uv2.RemoveRange(kept, cut);
+        Color[] lettering = [Color.Color8(238, 180, 50), Color.Color8(247, 243, 229), Color.Color8(251, 183, 38), Color.Color8(28, 28, 28)];
+        BusBody.Remove(data, t => Dot(lettering, t));
     }
 
     /// <summary>A flat display from its lower corner on one side to its upper corner on the other, closed all round
