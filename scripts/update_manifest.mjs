@@ -17,10 +17,10 @@ export const BESTAND = path.join(ROOT, 'update', 'latest.json');
 const REPO = 'NatusPella/GDE-Groningen';
 
 // naam van de bijlage -> platform; alleen de bestanden die een speler downloadt.
-// Windows (ADR 0061): 'windows' is de installer, want oude versies (tot en met 0.69, allemaal portable) kennen alleen die sleutel
-// en stappen zo over op de installer, die maar één keer uitpakt. De zip en de portable hebben een eigen sleutel.
+// Windows (ADR 0061 en 0127): 'windows' is de installer, want oude versies kennen alleen die sleutel. Sinds 0127 is dat de
+// installer van de launcher; bij een oudere release die van het spel. De zip en de portable hebben een eigen sleutel.
 export function platformVanBijlage(naam) {
-  if (/-Launcher-/.test(naam)) return null; // de launcher (ADR 0115) is geen spelbestand
+  if (/-Launcher-/.test(naam)) return /-windows-setup\.exe$/.test(naam) ? 'windows' : null; // ADR 0127: alleen zijn installer
   if (/-windows-setup\.exe$/.test(naam)) return 'windows';
   if (/-windows\.zip$/.test(naam) && !/-server-windows\.zip$/.test(naam)) return 'windows-zip'; // #1614: dedicated server zip is geen spelerdownload
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
@@ -40,7 +40,8 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
   if (!v) throw new Error(`geen versie in tag ${tag}`);
   const versie = v.join('.');
   const downloads = {};
-  for (const a of assets) {
+  // the installer of the launcher goes before the game installer of an older release
+  for (const a of [...assets].sort((x, y) => Number(/-Launcher-/.test(y)) - Number(/-Launcher-/.test(x)))) {
     const p = platformVanBijlage(a);
     if (p && !downloads[p]) downloads[p] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
@@ -60,11 +61,13 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
   // the launcher (ADR 0115) is not the game: its own field, only for the download page (the games ignore it)
   const launcher = {};
-  for (const [platform, end] of [['windows', '-windows.zip'], ['mac', '-mac.tar.gz'], ['linux', '-linux.tar.gz']]) {
+  for (const [platform, end] of [['windows', '-windows-setup.exe'], ['windows-zip', '-windows.zip'], ['mac', '-mac.tar.gz'], ['linux', '-linux.tar.gz']]) {
     const a = assets.find((n) => /-Launcher-/.test(n) && n.endsWith(end));
     if (a) launcher[platform] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
-  return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads, ...(Object.keys(launcher).length ? { launcher } : {}) };
+  // the APK for the download page; downloads.android stays the release page (export the saves of 0.74 first)
+  const apk = assets.find((n) => /-android\.apk$/.test(n));
+  return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads, ...(Object.keys(launcher).length ? { launcher } : {}), ...(apk ? { apk: `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(apk)}` } : {}) };
 }
 
 export function main(argv = process.argv.slice(2)) {
