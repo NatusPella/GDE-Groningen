@@ -160,6 +160,20 @@ internal static class CarriedProgressTests
         var home = GuestEarnings.Merge(own, State(0), State(5000), guest, self, 0, maxGain: 1000);
         Check.Equal(1100L, home["systems"]!["economy.wallet"]!["1"]!["money"]!.GetValue<long>());
     }
+
+    // a parked own car is a list of numbers: merging the visit threw on it, and with that the guest lost the way home
+    [Test]
+    public static void Carried_ACarParkedElsewhereComesHome()
+    {
+        var (guest, self) = (new PlayerId(2), new PlayerId(1));
+        static JsonObject State(string player, double x) => new()
+        {
+            ["systems"] = new JsonObject { ["economy.garage"] = new JsonObject { [player] = new JsonObject
+                { ["vehicles"] = new JsonObject { ["escapade"] = new JsonObject { ["parked"] = new JsonArray(x, 2.0, 0.5) } } } } },
+        };
+        var home = GuestEarnings.Merge(State("1", 1), State("2", 1), State("2", 40), guest, self, 0);
+        Check.Equal("[40,2,0.5]", home["systems"]!["economy.garage"]!["1"]!["vehicles"]!["escapade"]!["parked"]!.ToJsonString());
+    }
 }
 
 /// <summary>What a guest puts into the shared pot stays the guest's own money (decision of the owner).</summary>
