@@ -113,7 +113,7 @@ public partial class Main
         AddChild(_nav);
         _nav.Travel(_session.Map);
         _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
-        _nav.LoadWorld(world, _session.CoreRoads);
+        _nav.LoadWorld(world, () => _session.ProvinceRoutes, _session.CoreRoads);
         _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));
         _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
