@@ -18,7 +18,7 @@ internal static class LoadClock
     private static bool _done;
 
     /// <summary>The lines of this start so far, for a report.</summary>
-    public static string[] Lines => Steps.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    public static string[] Lines => [.. Steps.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries), .. Plays];
 
     /// <summary>A frame of the loading screen.</summary>
     public static void Frame()
@@ -53,16 +53,19 @@ internal static class LoadClock
     }
 
     private const double Sample = 20;
+    private const int Kept = 30;
+    private static readonly Queue<string> Plays = new();
     private static double _seconds, _sum, _worst;
     private static int _drawn, _slow, _samples;
 
     /// <summary>
-    /// A phone only, the first minutes of play: every 20 seconds what a frame cost there and what was in it, in the same
-    /// log, with the level and the scale that are really in force.
+    /// A phone only: every 20 seconds what a frame cost there and what was in it, in the same log, with the level and the
+    /// scale that are really in force. The last ten minutes are kept, so that a long stay on the title screen does not use
+    /// up the room for play.
     /// </summary>
     public static void Play(double delta, Viewport viewport, string quality)
     {
-        if (!_done || _samples >= 15) return;
+        if (!_done) return;
         _seconds += delta;
         _sum += delta;
         _worst = Math.Max(_worst, delta);
@@ -72,7 +75,8 @@ internal static class LoadClock
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         var line = string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"play {++_samples}: {_drawn / _sum:0.0} fps, worst {_worst * 1000:0} ms, {_slow} over 50 ms; {quality}, scale {viewport.Scaling3DScale:0.00}, msaa {viewport.Msaa3D}, cap {Engine.MaxFps}; draws {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0}, primitives {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame):0}, memory {process.WorkingSet64 >> 20} MB (video {(long)Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) >> 20}, managed {GC.GetTotalMemory(false) >> 20}), full collections {GC.CollectionCount(GC.MaxGeneration)}");
-        Steps.Append("\n  ").Append(line);
+        Plays.Enqueue("  " + line);
+        if (Plays.Count > Kept) Plays.Dequeue();
         GD.Print(line);
         Write();
         (_seconds, _sum, _worst, _drawn, _slow) = (0, 0, 0, 0, 0);
@@ -82,7 +86,7 @@ internal static class LoadClock
     {
         try
         {
-            File.WriteAllText(ProjectSettings.GlobalizePath(LogFile), $"{OS.GetName()} {OS.GetModelName()}, {RenderingServer.GetCurrentRenderingMethod()}{Steps}\n");
+            File.WriteAllText(ProjectSettings.GlobalizePath(LogFile), $"{OS.GetName()} {OS.GetModelName()}, {RenderingServer.GetCurrentRenderingMethod()}{Steps}\n{string.Concat(Plays.Select(play => play + "\n"))}");
         }
         catch (IOException)
         {
