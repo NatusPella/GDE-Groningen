@@ -288,11 +288,12 @@ public partial class Hud : CanvasLayer
         _title.TogetherChosen += ShowTogether;
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
         _title.AboutChosen += () => OpenMenu("systeem", "over");
+        _title.NewsChosen += OpenNews;
         _title.QuitChosen += () => QuitChosen?.Invoke();
+        CheckNews();
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
-        CheckNews();
     }
 
     private void Continue()

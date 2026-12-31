@@ -3,7 +3,7 @@ using Godot;
 
 namespace Gde.Game.Ui;
 
-/// <summary>"Wat is er nieuw", on the page about the game and once after an update.</summary>
+/// <summary>"Wat is er nieuw", behind its button on the main menu and on the page about the game.</summary>
 public partial class Hud
 {
     private bool _openNews;
@@ -15,21 +15,42 @@ public partial class Hud
         return "";
     }
 
-    // from the title screen; only the packaged game, a build from the repository never opens it by itself
+    private bool _newsDot, _cardsDue;
+
+    private string NewsVersion() => ReleaseVersion.Read(GamePaths.Root);
+
+    // a player of the JavaScript game has no saved game here yet, but the old app left its folder
+    private bool Returning() => _saves?.Latest is not null || Gde.Saving.OldDesktopApp.Present(System.Environment.GetEnvironmentVariable("APPDATA")
+        ?? System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData));
+
+    // from the title screen: only whether its button gets a dot, nothing opens by itself
     private void CheckNews()
     {
+        _newsDot = _cardsDue = false;
         if (!GamePaths.Packaged) return;
-        var current = ReleaseVersion.Read(GamePaths.Root);
+        var current = NewsVersion();
         var seen = _settings.Current.SeenNews;
-        // a player of the JavaScript game has no saved game here yet, but the old app left its folder
-        var returning = _saves?.Latest is not null || Gde.Saving.OldDesktopApp.Present(System.Environment.GetEnvironmentVariable("APPDATA")
-            ?? System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData));
+        var returning = Returning();
         var cards = Gde.Ui.NewsCards.Due(seen, current, returning);
-        var due = cards || Gde.Ui.WhatsNew.Due(seen, current, returning);
-        if (seen != current) _settings.Set(s => s with { SeenNews = current });
-        if (!due || (!cards && Gde.Ui.WhatsNew.Latest(Changelog()).Lines.Count == 0)) return;
+        var something = cards || Gde.Ui.WhatsNew.For(Changelog(), current).Count > 0;
+        var (dot, keep) = Gde.Ui.WhatsNew.AtStart(seen, current, returning, something);
+        (_newsDot, _cardsDue) = (dot, dot && cards);
+        if (keep != seen) _settings.Set(s => s with { SeenNews = keep });
+    }
+
+    private void OpenNews()
+    {
         _openNews = true;
         OpenMenu("systeem", "over");
+    }
+
+    // the news is on screen: the dot goes
+    private void ReadNews()
+    {
+        if (!_newsDot) return;
+        _newsDot = false;
+        _settings.Set(s => s with { SeenNews = NewsVersion() });
+        _title?.HideNewsDot();
     }
 
     // the picture cards: three beside each other, each with a picture of the game, a name and one sentence
@@ -65,29 +86,32 @@ public partial class Hud
         return box;
     }
 
+    // the lines of this version first, open to read; the cards of the big release below them
     private Control NewsBlock()
     {
         var page = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true, CustomMinimumSize = new Vector2(0, 260) };
         var box = UiTheme.Column(12);
         box.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         page.AddChild(box);
-        box.AddChild(Cards());
         _openNews = false;
-        var (version, lines) = Gde.Ui.WhatsNew.Latest(Changelog());
-        if (lines.Count == 0) return page;
-        // the changelog stays below the cards, closed
-        var list = UiTheme.Column(6);
+        var version = NewsVersion();
+        var changelog = Changelog();
+        var lines = Gde.Ui.WhatsNew.For(changelog, version);
+        if (version == ReleaseVersion.Unknown) (version, lines) = Gde.Ui.WhatsNew.Latest(changelog);
+        var cards = _cardsDue || Gde.Ui.NewsCards.Shown(_settings.Current.SeenNews, version, false);
+        if (lines.Count > 0)
+            box.AddChild(UiTheme.Label(string.Format(_texts[new("bediening.news")], version.TrimStart('v')), UiTheme.ButtonSize, true));
         foreach (var line in lines)
         {
             var label = UiTheme.Label(line, UiTheme.HelpSize);
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             // so keys and the pad can scroll
             label.FocusMode = Control.FocusModeEnum.All;
-            list.AddChild(label);
+            box.AddChild(label);
         }
-        list.Visible = false;
-        box.AddChild(UiTheme.Button(string.Format(_texts[new("bediening.news")], version), () => list.Visible = !list.Visible));
-        box.AddChild(list);
+        if (cards) box.AddChild(Cards());
+        else if (lines.Count == 0) box.AddChild(UiTheme.Label(_texts[new("news.none")], UiTheme.TextSize));
+        ReadNews();
         return page;
     }
 }

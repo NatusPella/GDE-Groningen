@@ -50,6 +50,8 @@
   "title.keys.esc": "Esc",
   "title.keys.resume": "verder",
   "title.about": "Over en licenties",
+  "title.news": "Wat is er nieuw",
+  "title.news.unread": "Wat is er nieuw, nog niet gelezen",
   "title.load.slow": "Dit duurt even",
   "title.load.flashing": "Flitsend licht"
 }

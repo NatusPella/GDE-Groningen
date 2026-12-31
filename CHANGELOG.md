@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Na een update opent het spel niet meer vanzelf op "Wat is er nieuw": je begint in het hoofdmenu. Daar staat de knop "Wat is er nieuw", met een stip zolang je het nieuws van deze versie nog niet hebt bekeken. Erachter staan de regels van precies jouw versie, meteen zichtbaar. Samen spelen: iedereen ziet dit in het eigen spel en het raakt de sessie niet.
 - Een verhaalmissie halen of verknallen zie je nu meteen: "Missie geslaagd" of "Missie mislukt" groot in beeld, met de missie, de reden en de beloning, ook achter het stuur en zonder geluid. De vraag om het nog eens te proberen komt daarna. Alleen missies krijgen dit. Samen spelen: ieder ziet zijn eigen uitslag.
 - Dingen worden nog maar één keer gezegd: bij een nieuwe stap geen kluskaart, doelbalk en telefoonbericht met dezelfde zin. Samen spelen: per speler.
 - Bij een gehaalde stap klinkt geen deuntje en geen "gelukt!" meer. Samen spelen: per speler.

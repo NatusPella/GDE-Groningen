@@ -304,6 +304,7 @@ Constitution 1 and 2 in [AGENTS.md](AGENTS.md) apply to every pixel of UI. In pr
 
 - **Dutch only** in everything a player sees or hears. Code names, file names and storage keys stay as they are. Where an English loanword tempts, take the word from [docs/WOORDENLIJST.md](docs/WOORDENLIJST.md)
   (opslaan not save, savegame, controlepunt, hervatpunt, uitzending, reeks, ronde, topscore, uitleg, einde spel); `node scripts/text_audit.mjs` fails on the English form. Allowed: app, HUD, minimap, cheat, score, update, minigame.
+- **News.** The game always opens on the main menu; no news screen opens by itself. The main menu has the button *Wat is er nieuw*, with a dot until the news of this version has been opened (no dot for a new player or a version without notes).
 - **Fixed names.** *Alleen spelen* and *Samen spelen* in the main menu; *Doorgaan* (back into the game), *Naar het hoofdmenu*, *Opgeslagen spellen*, *Spel opslaan / laden*; **Samen spelen** and never co-op, coöp or multiplayer; *wachtkamer* or *kamer*, never lobby.
 - **Who opened the game.** No role names in what is shown: not gastheer, gastgever or host. Use the player's name (Tammo, Tessa, the profile name) or "de ander": "Tammo heeft het spel geopend". Buttons: *Een spel openen*, *Meedoen*. "Gast" only where it must be.
 - **Grunn, not "de Grunn".** Gronings and Frisian only with care; a dialect line is shown as written with the Dutch translation under it (`subtitles.js`, `FY` and the Gronings tables), the voices speak Gronings and the subtitles stay Dutch.
