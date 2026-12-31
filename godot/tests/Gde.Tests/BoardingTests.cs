@@ -80,6 +80,29 @@ public static class BoardingTests
     }
 
     [Test]
+    public static void ADriveOffTakesNoDoorOfWhoeverGotOut()
+    {
+        var place = new WorldPos(100, 100);
+        var watch = new BoardingWatch { Where = _ => place };
+        watch.Observe(1, Car(), 1, default, 0);
+        var beside = new WorldPos(100, 102);
+        watch.Observe(1, null, 1, beside, 1);
+        Check.That(watch.TryPose(1, 1.3, out var half) && half.Swing > 0.5, "the door is open while they get out");
+        place = new WorldPos(103, 100);
+        Check.That(!watch.TryPose(1, 1.35, out _), "half in: the seat went with the car");
+        // on foot already: they walk on, without a door in the street, also when the car stops again
+        place = new WorldPos(100, 100);
+        watch.Observe(1, Car(), 1, default, 5);
+        watch.Observe(1, null, 1, new WorldPos(100, 104), 10);
+        var walking = 10 + Boarding.OpenSeconds + Boarding.SitSeconds + 0.1;
+        Check.That(watch.TryPose(1, walking, out var on) && on.Phase == BoardPhase.GetOut, "walking away");
+        place = new WorldPos(103, 100);
+        Check.That(watch.TryPose(1, walking, out var gone) && gone.Swing == 0, "no door left behind");
+        place = new WorldPos(100, 100);
+        Check.That(watch.TryPose(1, walking, out var back) && back.Swing == 0, "nor back again");
+    }
+
+    [Test]
     public static void TheDriverWaitsForTheDoorToShut()
     {
         var watch = new BoardingWatch();

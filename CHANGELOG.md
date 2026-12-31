@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.
 - Op een supboard sta je nu, en op de waterfiets en in de speedboot zit je op een stoel in plaats van door de rugleuning of tussen de stoelen.
 - Je kunt de kerk bij de start weer in lopen.
 - Winkels, huizen en andere panden waarvan de voordeur onder het pand ernaast zat, hebben nu waar het kan een deur die je kunt bereiken.

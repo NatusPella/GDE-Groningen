@@ -175,7 +175,7 @@ public partial class Main
                 if (all[i].Wrecked) wrecks.Add((all[i].X, all[i].Y));
                 else if (Gde.Province.MsiNetwork.Crawls(all[i].Speed)) slow.Add((all[i].X, all[i].Y));
         };
-        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle };
+        _sideJobs = new SideJobsView(new SideJobController(_session.Simulation, _session.SideJobs, _session.Economy.Jobs, _session.Economy.Catalog, Me, Translate), Translate) { Car = () => SeatOf(Me)?.Vehicle, VehicleAt = VehicleAt };
         AddChild(_sideJobs);
         _craft = new CraftController(_session.Craft, Me, Send, _texts)
         {

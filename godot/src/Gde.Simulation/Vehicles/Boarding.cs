@@ -358,12 +358,22 @@ public sealed class BoardingWatch
         public BoardVehicle Vehicle;
         public WorldPos Other;
         public double Since;
+        public bool Left;
     }
 
     private readonly Dictionary<long, Person> _people = [];
 
     /// <summary>Whether a spot beside a vehicle is taken by a wall or another vehicle; without it every side is free.</summary>
     public Func<BoardVehicle, WorldPos, bool>? Blocked { get; set; }
+
+    /// <summary>
+    /// Where a vehicle is now, by its id. Whoever gets out keeps the door of the spot they left; drives the vehicle off
+    /// meanwhile, then no door stays behind in the street.
+    /// </summary>
+    public Func<long, WorldPos?>? Where { get; set; }
+
+    /// <summary>Further than this from where somebody got out and the vehicle has been driven off.</summary>
+    private const double DrivenOff = 0.4;
 
     public void Forget(long id) => _people.Remove(id);
 
@@ -406,7 +416,7 @@ public sealed class BoardingWatch
         var jump = exit && (Math.Abs(vehicle.Speed) > Boarding.GrabSpeed || drop > Boarding.FallHeight);
         var chain = new BoardChain(exit, walk, door.HasLeaf && !jump && Math.Abs(vehicle.Speed) <= Boarding.GrabSpeed, door.Tall)
             { Jump = jump, Fall = jump && drop > Boarding.FallHeight ? drop : 0 };
-        p.Door = by;
+        (p.Door, p.Left) = (by, false);
         (p.Chain, p.Vehicle, p.Seat, p.Other, p.Since) = (chain, vehicle, seat, foot, now);
     }
 
@@ -425,7 +435,19 @@ public sealed class BoardingWatch
     {
         pose = default;
         if (!_people.TryGetValue(id, out var p) || p.Chain is not { } chain) return false;
-        return Boarding.Pose(chain, now - p.Since, p.Vehicle, p.Seat, p.Other, out pose, p.Door);
+        if (!Boarding.Pose(chain, now - p.Since, p.Vehicle, p.Seat, p.Other, out pose, p.Door)) return false;
+        p.Left |= chain.Exit && !chain.Jump && Where?.Invoke(p.Vehicle.Id) is { } driven && Distance(driven, p.Vehicle.Position) > DrivenOff;
+        if (!p.Left) return true;
+        // still in the seat or half out: that place went with the vehicle, they are where the game has them
+        if (pose.Phase == BoardPhase.DoorOpen || pose.Phase == BoardPhase.GetOut && pose.Progress < chain.Sit / (chain.Sit + chain.Walk))
+        {
+            p.Chain = null;
+            pose = default;
+            return false;
+        }
+        // already on foot: walk on, without the door of a vehicle that is gone
+        pose = pose with { Swing = 0 };
+        return true;
     }
 
     private static double Distance(WorldPos a, WorldPos b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
