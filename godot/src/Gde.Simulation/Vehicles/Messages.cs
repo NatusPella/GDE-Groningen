@@ -19,6 +19,9 @@ public sealed record DriveCommand(PlayerId Player, double Throttle = 0, double S
     double Yaw = 0, bool Sprint = false, bool Assist = true, bool Horn = false, int Flaps = 0, bool GearDown = true, bool Trick = false,
     int Stamp = 0) : ICommand;
 
+/// <summary>The driver skips the first drive (#2015). Where to is the game's answer, not the sender's.</summary>
+public sealed record SkipDrive(PlayerId Player) : ICommand;
+
 /// <summary>Couples the nearest matching trailer behind the driven vehicle, or uncouples the towed one.</summary>
 public sealed record ToggleTrailer(PlayerId Player) : ICommand;
 

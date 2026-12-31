@@ -99,6 +99,24 @@ public static class OpeningFlowTests
     }
 
     [Test]
+    public static void TheFirstDriveCanBeSkippedByItsDriverOnly()
+    {
+        var g = Game();
+        var goal = Stage(g, "h1-vismarkt").At!;
+        var car = g.Vehicles.Spawn("mug", goal.X + 900, goal.Y);
+        Stand(g, One, goal.X + 900, goal.Y);
+        g.Do(new Gde.Vehicles.EnterVehicle(One, car.Id), 2);
+        SkipTo(g, One, "h1x-flat");
+        g.Do(new Gde.Vehicles.SkipDrive(One), 2);
+        Check.Equal(true, car.X > goal.X + 800, "skipped outside the first drive:");
+        SkipTo(g, One, "h1-vismarkt");
+        g.Do(new Gde.Vehicles.SkipDrive(Two), 2);
+        Check.Equal(true, car.X > goal.X + 800, "a player who does not drive moved the car:");
+        g.Do(new Gde.Vehicles.SkipDrive(One), 2);
+        Check.Equal(true, Math.Abs(car.X - goal.X) < 5, "the car did not arrive:");
+    }
+
+    [Test]
     public static void TheFlatCountsOnceThePlayerHasBeenInside()
     {
         var g = Game();

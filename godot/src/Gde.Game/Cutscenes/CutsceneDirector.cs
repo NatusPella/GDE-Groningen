@@ -137,6 +137,10 @@ public partial class CutsceneDirector : Node3D
         }
         _overlay.AddChild(_plates = new FilmPlates(_texts));
         // in the lower bar, clear of the subtitles above it
+        _overlay.AddChild(_prompt = UiTheme.Button("", Act));
+        (_prompt.Visible, _prompt.FocusMode) = (false, Control.FocusModeEnum.None);
+        (_prompt.AnchorLeft, _prompt.AnchorRight, _prompt.AnchorTop, _prompt.AnchorBottom) = (0.5f, 0.5f, 0.68f, 0.68f);
+        (_prompt.GrowHorizontal, _prompt.OffsetBottom) = (Control.GrowDirection.Both, 56);
         _overlay.AddChild(_rideHint = UiTheme.Label("", 26, color: Colors.White));
         (_rideHint.Visible, _rideHint.AnchorRight, _rideHint.AnchorTop, _rideHint.AnchorBottom, _rideHint.HorizontalAlignment) = (false, 1, 0.02f, 0.08f, HorizontalAlignment.Center);
         AddChild(_veil = new CanvasLayer { Layer = 3, Visible = false });
@@ -192,6 +196,8 @@ public partial class CutsceneDirector : Node3D
     public void Seek(double time)
     {
         (_time, _fx, _cardUntil, _line, _subtitled) = (time, 0, 0, 0, -1);
+        _asked = null;
+        while (_fx < _film!.Fx.Length && _film.Fx[_fx].T < time) _fx++;
         while (_line < _film!.Lines.Length && _film.Lines[_line].At + _film.Lines[_line].Dur < time) _line++;
     }
 
@@ -361,6 +367,33 @@ public partial class CutsceneDirector : Node3D
 
     private Label _rideHint = null!;
 
+    /// <summary>The label of a moment the player can join in ("answer", "horn"), in this player's keys.</summary>
+    public Func<string, string>? PromptText { get; set; }
+
+    /// <summary>A film asks for its own music: a file under game/audio, "" to end it.</summary>
+    public event Action<string>? MusicRequested;
+
+    private Button _prompt = null!;
+    private (string Kind, double Until)? _asked;
+
+    /// <summary>The player picks up the phone or leans on the horn.</summary>
+    public void Act()
+    {
+        if (_asked is not { } asked || _time >= asked.Until || _over) return;
+        _asked = null;
+        _prompt.Visible = false;
+        if (asked.Kind == "horn") SoundRequested?.Invoke("horn", _view!.At(null), 1);
+        // picking up ends the ringing: the call starts at once
+        else Seek(Math.Max(_time, asked.Until - 0.1));
+    }
+
+    private void Prompt()
+    {
+        var on = _asked is { } asked && _time < asked.Until && _film is not null && !_over;
+        _prompt.Visible = on;
+        if (on && PromptText is not null) _prompt.Text = PromptText(_asked!.Value.Kind);
+    }
+
     private void Hint()
     {
         var on = Riding && _time is > 0.5 and < 11 && RideHint is not null;
@@ -465,12 +498,15 @@ public partial class CutsceneDirector : Node3D
         }
         _view!.Glance = (_glance.X, _glance.Y);
         Hint();
+        Prompt();
         _view.Show(_time, originX, originY, Clear);
         Speak();
         for (; _fx < _film.Fx.Length && _film.Fx[_fx].T <= _time; _fx++)
         {
             var fx = _film.Fx[_fx];
             if (fx.Fx == "sfx" && fx.Kind is not null) SoundRequested?.Invoke(fx.Kind, _view.At(fx.At), fx.Gain);
+            else if (fx.Fx == "music") MusicRequested?.Invoke(fx.Kind ?? "");
+            else if (fx.Fx == "prompt" && fx.Kind is not null) _asked = (fx.Kind, fx.T + fx.Dur);
             else if (fx.Text is not null)
             {
                 _plates.Show(_texts[new TextKey(fx.Text)], IsOpening(_film) && fx.T == TitleAt(_film));
@@ -522,6 +558,8 @@ public partial class CutsceneDirector : Node3D
         if (!fromGame) Drop();
         (_film, _time, _line, _fx, _subtitled, _cardUntil) = (film, 0, 0, 0, -1, 0);
         _confirmed = -1;
+        _asked = null;
+        _prompt.Visible = false;
         _glance = default;
         _hold.Reset();
         if (fromGame) _previousCamera = GetViewport().GetCamera3D();

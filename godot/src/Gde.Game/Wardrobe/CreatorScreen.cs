@@ -51,7 +51,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         // over a film on a wide screen the picture it was asked in stays in view beside it (#2015)
         if (OverFilm && GetViewportRect().Size.X >= 1100)
         {
-            AnchorLeft = 0.3f;
+            AnchorLeft = ChoosesWho ? 0.12f : 0.3f;
             sheet.BgColor = new Color(sheet.BgColor, 0.95f);
         }
         UiTheme.Panel(this, sheet);

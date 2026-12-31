@@ -34,6 +34,9 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     /// <summary>Whether a building or water stands there; an aircraft that is put down turns to a free run-up.</summary>
     public Func<double, double, bool>? RunBlocked { get; set; }
 
+    /// <summary>Where the drive a player is on may be skipped to; null: there is nothing to skip.</summary>
+    public Func<PlayerId, WorldPos?>? SkipTarget { get; set; }
+
     public Vehicle Spawn(string specId, double x, double y, double heading = 0, bool foreign = false, bool lent = false)
     {
         var v = Make(new EntityId(_nextId++), catalog[specId]);
@@ -170,6 +173,10 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         {
             case EnterVehicle enter: Enter(enter, context); break;
             case ExitVehicle exit: Exit(exit.Player, context); break;
+            case SkipDrive skip:
+                if (SkipTarget?.Invoke(skip.Player) is { } to && VehicleOf(skip.Player) is { } driven && driven.Driver == skip.Player)
+                    (driven.X, driven.Y, driven.Speed) = (to.X, to.Y, 0);
+                break;
             case SwapVehicle swap: Swap(swap.Player, context); break;
             case MoveCommand move: Settle(move, context); break;
             case SwitchSeat change: Switch(change, context); break;

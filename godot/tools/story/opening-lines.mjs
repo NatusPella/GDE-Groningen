@@ -139,26 +139,37 @@ export const OPENING = {
     tessaOld('Daar ben je. Bruin als een krentenbol.', 'anita/op_daar_ben_je_bruin_als_een_krente_2a652818.mp3', { gap: 1.6 }),
     tammo('Jij hebt een veer in je haar.', 'zacht, na de omhelzing', { gap: 1.8 }),
     tessa('Dat is van je vrienden.', 'droog, over een duif', { gap: 0.2 }),
-    tammoOld('Moi. De bank?', 'tammo/moi_de_bank_4497e8ad.mp3', { gap: 0.9 }),
+    tessaOld('Kom. Werk.', 'anita/kom_werk_0f1c8fc9.mp3', { gap: 0.7 }),
+  ],
+  // carried in box by box, each with its own bit of talk (godot: Main.Boxes.cs)
+  'h1x-doos1': [
+    tammoOld('Moi. De bank?', 'tammo/moi_de_bank_4497e8ad.mp3'),
     tessaOld('"Uw plan is sympathiek." Dat betekent nee, met een strikje.', 'anita/uw_plan_is_sympathiek_dat_beteke_58ba3a77.mp3', { gap: 0.6 }),
     tammo('Sympathiek is goed, toch? Mensen vinden mij sympathiek.', 'hoopvol'),
     tessa('Mensen vinden jou bruin.', 'zonder pauze, droog', { gap: 0.1 }),
-    tessaOld('Een frietwagen is een auto met een luik, Tammo. En ik heb geen auto.', 'anita/een_frietwagen_is_een_auto_met_e_5c9e74bf.mp3', { gap: 0.7 }),
+  ],
+  'h1x-doos2': [
+    tessaOld('Een frietwagen is een auto met een luik, Tammo. En ik heb geen auto.', 'anita/een_frietwagen_is_een_auto_met_e_5c9e74bf.mp3'),
     tammoOld('Ik wel. De Escapade.', 'tammo/ik_wel_de_escapade_8ce4f245.mp3'),
     tessa('Jij hebt een Escapade. Een auto is wat anders.', 'droog'),
     tammo('Hé. Ze hoort je.', 'gekwetst fluisteren', { gap: 0.15 }),
-    tessa('Honderdvijftig euro. Voor vrijdag.', 'zakelijk, ineens ernstig', { gap: 0.9 }),
+  ],
+  'h1x-doos3': [
+    tessa('Honderdvijftig euro. Voor vrijdag.', 'zakelijk, ineens ernstig'),
     tammo('Ik heb zesendertig cent en een schelp.', 'eerlijk, klein'),
     tessa('Een wat?', 'snel, verrast', { gap: 0.05 }),
     tammo('Niks. Doos.', 'te snel, gaat ervandoor', { gap: 0.1 }),
-    tessaOld('Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.', 'anita/alleen_kan_ik_de_huur_niet_betal_82dcf0eb.mp3', { gap: 1.2 }),
+  ],
+};
+
+// in the lift, before the talk in the empty room that was there already (scene h1x-flat)
+export const LIFT = [
+    tessaOld('Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.', 'anita/alleen_kan_ik_de_huur_niet_betal_82dcf0eb.mp3'),
     tammoOld('…Samen.', 'tammo/samen_14256fe1.mp3', { gap: 0.9 }),
     tessaOld('Als huisgenoten, Tammo. Teken nou maar.', 'anita/als_huisgenoten_tammo_teken_nou__42a4f20a.mp3'),
     tammoOld('Elf hoog. Met een lift. Ik voel me rijk.', 'tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3', { gap: 0.9 }),
     tessaOld('Je bent niet rijk, Tammo. Je bent huisgenoot.', 'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3'),
-    tessaOld('Kom. Werk.', 'anita/kom_werk_0f1c8fc9.mp3', { gap: 0.7 }),
-  ],
-};
+];
 
 // talked on the way to the Vismarkt, and what is said when that talk is taken up again
 export const DRIVE = [

@@ -2,7 +2,7 @@
 // hand (node godot/tools/story/apply-opening.mjs) it rewrites only what the opening owns, in the data as it is.
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { CRASH, DRIVE, OPENING, POSTER, RESUME } from './opening-lines.mjs';
+import { CRASH, DRIVE, LIFT, OPENING, POSTER, RESUME } from './opening-lines.mjs';
 
 export const OPENING_SCENES = ['C00.1', 'C00.1b', 'C00.2', 'C00.3'];
 const NAMES = {
@@ -56,6 +56,11 @@ export function drive(scenes, banter, text, banterText) {
   banter.reactions.crash = [...talk('banter.op-crash', CRASH), ...crash];
   banter.reactions.resume = talk('banter.op-resume', RESUME);
   const market = scenes.find((s) => s.id === 'h1-vismarkt');
+  const flat = scenes.find((s) => s.id === 'h1x-flat');
+  flat.lines = [
+    ...LIFT.map((l, i) => record(`story.scene.h1x-flat.lift${i}`, l, text, manifest, known)),
+    ...flat.lines.filter((l) => !l.text.startsWith('story.scene.h1x-flat.lift')),
+  ];
   market.lines = market.lines.filter((l) => !l.text.startsWith('story.scene.h1-vismarkt.op'));
   market.lines.push(...POSTER.map((l, i) => record(`story.scene.h1-vismarkt.op${i}`, l, text, manifest, known)));
 }

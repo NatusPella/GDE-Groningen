@@ -377,6 +377,13 @@ public partial class Main
         };
         _director.Choice = film => _openingCreators.Waiting(film);
         _director.RideHint = () => T("cutscenes.ride.hint");
+        _director.PromptText = kind =>
+        {
+            var (action, word) = kind == "horn" ? ("vehicle_horn", "cutscenes.prompt.horn") : ("foot_interact", "cutscenes.prompt.answer");
+            var cap = _input.Glyphs.Of(action) is { } glyph ? Gde.Game.Controls.Glyphs.Word(glyph, T) : "";
+            return cap.Length == 0 ? T(word) : cap + "  " + T(word);
+        };
+        _director.MusicRequested += file => _audio?.FilmCue(file);
         _director.RealSet = FilmBuilding;
         _director.Solids = _streamer.Solids;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
@@ -393,6 +400,7 @@ public partial class Main
             if (filming) _room?.Abort();
             if (!filming)
             {
+                _audio?.FilmCue("");
                 _camera.MakeCurrent();
                 // behind the player at once: easing from where the camera was left would fly across the map
                 _snapCamera = true;
@@ -553,6 +561,7 @@ public partial class Main
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
         _stage.Draw(_originX, _originY);
+        CarryBox();
         _storyRoom.Draw(_originX, _originY);
         DrawDrachtenCones();
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);

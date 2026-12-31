@@ -61,6 +61,26 @@ public sealed partial class AudioDirector
 
     public void StopTheme() => _theme = false;
 
+    private AudioStreamPlayer? _cue;
+
+    /// <summary>A piece the picture asks for, from its first beat; "" ends it. It plays over the film's own loop.</summary>
+    public void FilmCue(string file)
+    {
+        Drop("filmcue");
+        if (file.Length == 0)
+        {
+            _cue?.Stop();
+            return;
+        }
+        if (_cue is null) AddChild(_cue = new AudioStreamPlayer { Bus = ScoreBus });
+        if (file.StartsWith("theme/", StringComparison.Ordinal)) PlayTheme();
+        else
+        {
+            _theme = false;
+            if (_clips.Has(file)) Later("filmcue", file, stream => { if (stream is null) return; _cue.Stream = stream; _cue.Play(); });
+        }
+    }
+
     public bool PhotoMode
     {
         set => _tracker.Photo = value;

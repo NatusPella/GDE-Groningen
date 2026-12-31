@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ### Nieuw
 - De opening is opnieuw opgezet: een mevrouw en een schelp in het vliegtuig, Eelde met een terminal en een man in het blauw die je taxi neemt, onderweg tegenliggers en fietsers en een telefoontje van Tessa, en bij de flat een matras, een stomp, een omhelzing en dozen. Onderweg naar de Vismarkt praten Tammo en Tessa door en pakken ze na een botsing de draad weer op. Samen spelen: ieder ziet zijn eigen opening.
+- In de taxi kun je zelf de telefoon opnemen en toeteren, bij de titel en de omhelzing komt er muziek op, en na de matras ga je met de lift naar een lege kamer elf hoog met uitzicht op de stad. Daarna kun je zelf drie dozen naar binnen dragen, en de eerste rit naar de Vismarkt kun je overslaan. Samen spelen: dit doet ieder voor zich.
 - Gesprekken sluiten aan op de spraak zelf: antwoorden komen snel, mensen praten soms door elkaar, en in films knikken, wijzen, lachen en schouderophalen ze echt.
 - De tweede versie van het radionummer Tegenwind is weggehaald (ruimte voor de nieuwe stemmen).
 

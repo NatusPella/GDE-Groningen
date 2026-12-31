@@ -132,5 +132,10 @@
  "cutscenes.card.129": "Accountmanager, Wiebelwerk",
  "cutscenes.card.130": "Een horloge in de la",
  "cutscenes.card.131": "Tam en Tes",
- "cutscenes.card.132": "Joost Ensing, agent"
+ "cutscenes.card.132": "Joost Ensing, agent",
+ "cutscenes.prompt.answer": "Opnemen",
+ "cutscenes.prompt.horn": "Toeteren",
+ "cutscenes.boxes.take": "Pak een doos",
+ "cutscenes.boxes.drop": "Zet de doos neer",
+ "cutscenes.drive.skip": "Sla de rit over (druk drie keer)"
 }

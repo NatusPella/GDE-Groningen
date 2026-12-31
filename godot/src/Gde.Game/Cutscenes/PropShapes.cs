@@ -54,8 +54,21 @@ public static class PropShapes
         "koekdoos" => [B(0.3f, 0.12f, 0.22f, 0.06f, Blue), B(0.31f, 0.03f, 0.23f, 0.135f, Cream), B(0.14f, 0.002f, 0.1f, 0.152f, Yellow)],
         "windzak" => [P(0.12f, 5f, 2.5f, Metal), B(0.45f, 0.45f, 0.5f, 4.85f, 0xff7a30, z: 0.3f), B(0.35f, 0.35f, 0.5f, 4.8f, White, z: 0.8f), B(0.25f, 0.25f, 0.5f, 4.72f, 0xff7a30, z: 1.3f)],
         // a small arrivals building: brick ends, a long glass front with the doors in the middle, a flat roof
-        "terminal" => [B(5f, 3.6f, 22f, 1.8f, 0xdcd5c3), B(0.1f, 2.4f, 18f, 1.4f, Glass, 2.56f), B(0.12f, 2.6f, 2.4f, 1.3f, Dark, 2.58f), B(7f, 0.25f, 23f, 3.72f, 0x3b5a78, 0.8f), B(0.15f, 0.8f, 6f, 4.3f, Blue, 3.9f), B(3.6f, 1.4f, 0.1f, 1.9f, Glass, z: 11.05f), B(3.6f, 1.4f, 0.1f, 1.9f, Glass, z: -11.05f), .. Enumerable.Range(-4, 9).Select(i => B(0.14f, 2.4f, 0.12f, 1.4f, Steel, 2.6f, i * 2.2f))],
+        "terminal" => [B(5f, 3.6f, 22f, 1.8f, 0xdcd5c3), B(0.1f, 2.4f, 18f, 1.4f, Glass, -2.56f), B(0.12f, 2.6f, 2.4f, 1.3f, Dark, -2.58f), B(5.06f, 0.45f, 22.06f, 0.22f, 0x3b5a78), B(5.04f, 0.3f, 22.04f, 3.0f, Blue), .. Enumerable.Range(-4, 9).Select(i => B(0.14f, 2.4f, 0.12f, 1.4f, Steel, -2.6f, i * 2.2f)), B(0.1f, 2.4f, 18f, 1.4f, Glass, 2.56f), B(0.12f, 2.6f, 2.4f, 1.3f, Dark, 2.58f), B(7f, 0.25f, 23f, 3.72f, 0x3b5a78, 0.8f), B(0.15f, 0.8f, 6f, 4.3f, Blue, 3.9f), B(3.6f, 1.4f, 0.1f, 1.9f, Glass, z: 11.05f), B(3.6f, 1.4f, 0.1f, 1.9f, Glass, z: -11.05f), .. Enumerable.Range(-4, 9).Select(i => B(0.14f, 2.4f, 0.12f, 1.4f, Steel, 2.6f, i * 2.2f))],
         "bagageband" => [B(1.2f, 0.5f, 6f, 0.25f, Steel), B(1.0f, 0.06f, 5.8f, 0.53f, Black), B(0.3f, 0.55f, 0.6f, 0.84f, 0x1f6b3a, z: -1.6f), B(0.6f, 0.28f, 0.4f, 0.7f, 0x2a4f7a, z: 0.4f), B(0.5f, 0.1f, 0.7f, 0.6f, 0xe76fa0, z: 2.0f)],
+        // the little lift of the flat, open at the top so that the daylight reaches in
+        "lift" => [B(2.0f, 0.08f, 2.0f, -0.04f, Steel), B(0.08f, 2.6f, 2.0f, 1.3f, Metal, -1.04f), B(0.08f, 2.6f, 2.0f, 1.3f, Metal, 1.04f), B(2.16f, 2.6f, 0.08f, 1.3f, Metal, z: -1.04f), B(2.16f, 2.6f, 0.08f, 1.3f, Steel, z: 1.04f), B(0.03f, 2.2f, 0.02f, 1.1f, Dark, z: 0.99f), B(1.9f, 0.3f, 0.02f, 1.9f, Black, z: -0.99f), B(1.9f, 0.06f, 0.06f, 1.0f, Steel, z: -0.97f)],
+        "kaartje" => [B(0.02f, 0.2f, 0.28f, 0, White), B(0.025f, 0.07f, 0.22f, 0.04f, Blue), B(0.025f, 0.015f, 0.18f, -0.04f, Dark)],
+        "lampje" => [B(0.1f, 0.14f, 0.03f, 0, 0xffc23a)],
+        "matrasstaand" => [B(0.24f, 2.0f, 0.9f, 1.0f, Cream), B(0.1f, 0.35f, 0.6f, 1.75f, White, 0.13f)],
+        // the empty room eleven floors up: floor, walls, a wide window ahead, the sink on the left and the fridge on the right
+        "kamer" => [B(5f, 0.1f, 5.4f, -0.05f, Oak), B(0.12f, 2.8f, 5.4f, 1.4f, Cream, -2.56f), B(0.12f, 2.8f, 5.4f, 1.4f, Cream, 2.56f), B(5.24f, 2.8f, 0.12f, 1.4f, Cream, z: -2.76f),
+            B(5.24f, 0.75f, 0.12f, 0.37f, Cream, z: 2.76f), B(5.24f, 0.45f, 0.12f, 2.58f, Cream, z: 2.76f), B(0.7f, 1.6f, 0.12f, 1.55f, Cream, -2.27f, 2.76f), B(0.7f, 1.6f, 0.12f, 1.55f, Cream, 2.27f, 2.76f),
+            B(0.07f, 1.6f, 0.14f, 1.55f, White, z: 2.76f), B(3.9f, 0.06f, 0.24f, 0.77f, White, z: 2.74f), B(1f, 2.2f, 0.02f, 1.1f, Oak, 0.9f, -2.69f),
+            B(0.65f, 0.9f, 2.0f, 0.45f, White, -2.15f, 0.6f), B(0.7f, 0.05f, 2.05f, 0.92f, Dark, -2.13f, 0.6f), B(0.75f, 1.85f, 0.7f, 0.92f, White, 2.1f, 1.2f), B(0.03f, 0.5f, 0.04f, 1.2f, Steel, 1.71f, 0.95f)],
+        // the arrivals hall, open to the runway: a back wall with a blue band, short sides, pillars and a floor
+        "aankomsthal" => [B(9f, 0.06f, 14f, 0.0f, 0xbfbab0, 1.5f), B(0.2f, 3.6f, 14f, 1.8f, 0xdcd5c3, 4.6f), B(0.06f, 0.6f, 14f, 3.0f, Blue, 4.47f), B(0.06f, 1.2f, 3f, 1.5f, Glass, 4.47f, -4.5f), B(0.06f, 1.2f, 3f, 1.5f, Glass, 4.47f, 4.5f), B(0.06f, 2.3f, 2f, 1.15f, Dark, 4.47f),
+            B(3f, 3.6f, 0.2f, 1.8f, 0xdcd5c3, 3.1f, -7f), B(3f, 3.6f, 0.2f, 1.8f, 0xdcd5c3, 3.1f, 7f), B(0.25f, 3.6f, 0.25f, 1.8f, Steel, 1.8f, -7f), B(0.25f, 3.6f, 0.25f, 1.8f, Steel, 1.8f, 7f), B(0.1f, 0.5f, 3.2f, 3.55f, Yellow, 4.4f)],
         "breitas" => [B(0.34f, 0.22f, 0.2f, 0.11f, 0x7a4a6a), O(0.12f, 0.24f, Red, -0.06f), O(0.1f, 0.24f, Green, 0.08f), B(0.015f, 0.3f, 0.015f, 0.34f, Wood, 0.03f)],
         "vliegtuig" or "lijnvliegtuig" or "lijnvliegtuig_vlucht" => [B(1.1f, 1.1f, 6.0f, 1.3f, White), B(8.5f, 0.12f, 1.4f, 1.9f, White, z: 0.6f), B(3.0f, 0.1f, 0.8f, 1.5f, Blue, z: -2.6f), B(0.1f, 1.1f, 0.8f, 2.1f, Blue, z: -2.6f), Wh(0.2f, 0.6f, -1.0f, 0.8f), Wh(0.2f, 0.6f, 1.0f, 0.8f)],
         "vliegtuigcabine" => PlaneCabin(),

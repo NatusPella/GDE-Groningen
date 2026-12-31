@@ -251,6 +251,8 @@ public partial class Main
         var guest = Guest ? _lan!.Guest! : null;
         Gde.Game.Multiplayer.GuestStatus? status = null;
         if (guest is not null && guest.TryGetStatus(out var seen)) status = seen;
+        if (BoxAction() is { } box) Self().Add(Way(box, icon: "house"));
+        if (DriveSkip() is { } drive) Self().Add(Way(drive, icon: "hourglass"));
         if (_parade is { Playing: true }) Self().Add(Way((T("folk.parade.skip"), _parade.Stop), icon: "x-circle"));
         if (_rideView?.CheckAction() is { } check) Self().Add(Way((check.Prompt, () => Send(check.Command)), icon: "list-checks"));
         // the conductor of another player's train steps inside for the round
