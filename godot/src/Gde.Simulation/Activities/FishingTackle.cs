@@ -123,17 +123,19 @@ public sealed partial class ActivitySystem
     private void LoadTackle(IEnumerable<JsonNode> saved)
     {
         _tackle.Clear();
-        foreach (var n in saved)
+        foreach (var n in saved) LoadBox(n["player"].Int(), n);
+    }
+
+    private void LoadBox(int player, JsonNode n)
+    {
+        var bait = n["bait"]?.GetValue<string>();
+        var left = Math.Clamp(n["left"].Int(), 0, Tackle.MaxBait);
+        var known = left > 0 && Array.Exists(Tackle.Baits, b => b.Id == bait);
+        _tackle[player] = new TackleBox
         {
-            var bait = n["bait"]?.GetValue<string>();
-            var left = Math.Clamp(n["left"].Int(), 0, Tackle.MaxBait);
-            var known = left > 0 && Array.Exists(Tackle.Baits, b => b.Id == bait);
-            _tackle[n["player"].Int()] = new TackleBox
-            {
-                Rod = Math.Clamp(n["rod"].Int(), 0, Tackle.Rods.Length - 1),
-                Upgrades = Math.Clamp(n["upgrades"].Int(), 0, Tackle.UpgradePrices.Length),
-                Bait = known ? bait : null, BaitLeft = known ? left : 0,
-            };
-        }
+            Rod = Math.Clamp(n["rod"].Int(), 0, Tackle.Rods.Length - 1),
+            Upgrades = Math.Clamp(n["upgrades"].Int(), 0, Tackle.UpgradePrices.Length),
+            Bait = known ? bait : null, BaitLeft = known ? left : 0,
+        };
     }
 }

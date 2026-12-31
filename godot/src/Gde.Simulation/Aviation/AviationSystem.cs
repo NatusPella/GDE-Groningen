@@ -33,7 +33,7 @@ public sealed class AirSeen(bool helicopter)
 /// Grades and records per player, the exam counter, and the damage zones and landing light of every aircraft
 /// (world state, equal for all). Must tick after <see cref="VehicleSystem"/>.
 /// </summary>
-public sealed class AviationSystem(AirStrip[] strips, VehicleSystem vehicles, IVehicleWorld world, IWallet? wallet = null) : ISystem
+public sealed class AviationSystem(AirStrip[] strips, VehicleSystem vehicles, IVehicleWorld world, IWallet? wallet = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     private sealed class Airframe
     {
@@ -250,12 +250,20 @@ public sealed class AviationSystem(AirStrip[] strips, VehicleSystem vehicles, IV
         _pilots.Clear();
         _frames.Clear();
         _seen.Clear();
-        foreach (var o in data["pilots"].Objects())
-        {
-            var p = Of(new PlayerId(o["player"].Int()));
-            if (o["records"] is JsonObject records)
-                foreach (var (field, mark) in records) p.Records[field] = mark.Num();
-            (p.Challenges, p.Duties, p.Passed) = (o["challenges"].Int(), o["duties"].Int(), o["exam"].Flag());
-        }
+        foreach (var o in data["pilots"].Objects()) Read(new PlayerId(o["player"].Int()), o);
+    }
+
+    /// <summary>A guest's own logbook, so a passed exam is not paid again; flights under way go on.</summary>
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        foreach (var o in share["pilots"].Objects()) Read(player, o);
+    }
+
+    private void Read(PlayerId player, JsonObject o)
+    {
+        var p = Of(player);
+        if (o["records"] is JsonObject records)
+            foreach (var (field, mark) in records) p.Records[field] = mark.Num();
+        (p.Challenges, p.Duties, p.Passed) = (o["challenges"].Int(), o["duties"].Int(), o["exam"].Flag());
     }
 }

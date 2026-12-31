@@ -22,7 +22,7 @@ public sealed record ActivityRestarted(PlayerId Player, string Activity, WorldPo
 /// collections and petting. No host rights: whoever starts is only the first participant.
 /// Runs in progress are not saved.
 /// </summary>
-public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IActivityWorld? world = null) : ISystem
+public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IActivityWorld? world = null) : ISystem, Gde.Saving.IAdoptsPlayer
 {
     public const double InviteSeconds = 10;
     public const double InviteRadius = 60;
@@ -535,6 +535,20 @@ public sealed partial class ActivitySystem(ActivityData data, IWallet wallet, IA
         var paid = new JsonArray();
         foreach (var ((player, key), medal) in _paid) paid.Add(new JsonObject { ["player"] = player, ["key"] = key, ["medal"] = medal });
         return new JsonObject { ["records"] = records, ["quota"] = quota, ["paid"] = paid, ["found"] = SaveFound(), ["high"] = SaveSets(_high), ["catches"] = SaveCatches(), ["ghosts"] = SaveGhosts(), ["tackle"] = SaveTackle() };
+    }
+
+    /// <summary>A guest's own records and finds: what was paid at home is not new here. Games under way go on.</summary>
+    public void Adopt(PlayerId player, JsonObject share)
+    {
+        var id = player.Value;
+        foreach (var r in share["records"].Items())
+            _records[(id, r["key"].Text())] = new ActivityRecord(r["best"].Num(), r["medal"].Int(), r["runs"].Int(), true);
+        foreach (var q in share["quota"].Items()) _quota[(id, q["key"].Text())] = q["day"].Int();
+        foreach (var p in share["paid"].Items()) _paid[(id, p["key"].Text())] = p["medal"].Int();
+        AdoptSets(_found, id, share["found"]);
+        AdoptSets(_catches, id, share["catches"]);
+        AdoptSets(_high, id, share["high"]);
+        foreach (var box in share["tackle"].Items()) LoadBox(id, box);
     }
 
     public void Load(JsonNode node)
