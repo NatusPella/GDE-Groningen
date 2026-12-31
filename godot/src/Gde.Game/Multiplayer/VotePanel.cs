@@ -236,6 +236,9 @@ public partial class VotePanel : CanvasLayer
 
     private Question? Asked => _open.Find(q => q.Answer is null);
 
+    /// <summary>The question this player has not answered yet, for the play bot.</summary>
+    public string? AskedText => Asked?.Text;
+
     public override void _Input(InputEvent happened)
     {
         if (Asked is null || GameInput.Shared is not { } input || GetViewport().GuiGetFocusOwner() is LineEdit) return;
