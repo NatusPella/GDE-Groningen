@@ -100,6 +100,13 @@ public sealed partial class WardrobeSystem
     }
 
     public IReadOnlyList<string> Stock(string shop) => ShopStock.Shelves(catalog, shop, day(), neighbourhoodOf?.Invoke(shop));
+    /// <summary>The one or two departments of this shop.</summary>
+    public IReadOnlyList<string> ShopStyles(string shop) => ShopStock.Profiles(catalog, shop, neighbourhoodOf?.Invoke(shop));
+
+    /// <summary>The department that is cheaper in this shop today, or null.</summary>
+    public string? SaleToday(string shop) =>
+        ShopStock.SaleProfile(catalog, day()) is { } sale && ShopStyles(shop).Contains(sale) ? sale : null;
+
     public int Price(string piece, string shop) => ShopStock.Price(catalog, piece, shop, day(), neighbourhoodOf?.Invoke(shop));
     public int SetPrice(PlayerId player, SetDef set) => ShopStock.SetPrice(catalog, set, Get(player).Closet.Owned);
 

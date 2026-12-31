@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Op straat is weer veel meer te zien van de kleding van vroeger: bouwhelmen, hesjes en overalls, wielrenners met helm, toeristen met een cameratas, rollators en wandelstokken, bandshirts en kransen, sieraden, hakken en klompjes, koffiebekers en yogamatten. Aan het water is er meer badkleding, met handdoeken, brillen en slippers. Samen spelen: iedereen ziet dezelfde mensen in dezelfde kleren.
+- Nieuw: in de kledingwinkel en de kledingkast kies je weer tussen Alles, Heren, Dames en Uni. Het sorteert alleen: iedereen mag alles aan. De winkel vertelt ook weer welke stijl hij vooral verkoopt en wanneer die vrijdag goedkoper is. Samen spelen: ieder kiest op het eigen scherm, zonder invloed op anderen.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
