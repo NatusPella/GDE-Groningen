@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { planParts } from '../godot/scripts/data_parts.mjs';
 import { launcherManifest } from '../godot/scripts/launcher_manifest.mjs';
-import { dataScript } from '../godot/scripts/installer_data.mjs';
 import { checkRelease } from './release/ci_checks.mjs';
 import { bouwManifest } from './update_manifest.mjs';
 import { buildNotes, main as notities } from './release/release_notes.mjs';
@@ -107,7 +106,7 @@ assert.ok(!/secrets[.:]/.test(code(rook)), 'de rooktest heeft geen geheimen nodi
 assert.ok(rook.includes('uses: ./.github/workflows/godot-pakket.yml'), 'dezelfde pakketten als de release');
 assert.ok(!release.includes('android_x86_64'), 'de release-APK blijft arm64');
 assert.match(read('godot/src/Gde.Game/export_presets.cfg'), /architectures\/x86_64=false/);
-for (const naam of ['Linux', 'macOS', 'Windows-zip', 'Windows-installer']) {
+for (const naam of ['Linux', 'macOS', 'Windows-zip']) {
   assert.ok(rook.includes(`- naam: ${naam}\n`), `rooktest voor ${naam}`);
 }
 // OpenGL judges the Android run; the software Vulkan of the emulator only reports
@@ -186,6 +185,13 @@ const full = bouwManifest({
   assets: [...assets, 'GDE-Groningen-1.2.3-windows-setup.exe', 'GDE-Groningen-1.2.3-android.apk'],
 });
 assert.ok(full.downloads.windows.endsWith('-windows-setup.exe') && full.downloads.android === full.pagina);
+assert.ok(full.apk.endsWith('-android.apk'));
+const met = bouwManifest({
+  tag: 'v1.2.3',
+  datum: '2026-01-01',
+  assets: [...assets, 'GDE-Groningen-1.2.3-windows-setup.exe', 'GDE-Groningen-Launcher-1.2.3-windows-setup.exe'],
+});
+assert.ok(met.downloads.windows.endsWith('-Launcher-1.2.3-windows-setup.exe'), 'de launcher gaat voor');
 assert.ok(!full.downloads['windows-portable'], 'geen portable');
 const split = bouwManifest({
   tag: 'v1.2.3',
@@ -204,11 +210,23 @@ assert.ok(both.downloads.linux.endsWith('.AppImage'), 'de AppImage gaat voor');
 const { notes } = buildNotes({ godot: true, tag: 'godot-v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
 assert.ok(
   notes.includes('mac.tar.gz') &&
-    notes.includes('windows-setup.exe') &&
+    notes.includes('windows.zip') &&
     notes.includes('Spel exporteren') &&
     notes.includes('exporteer eerst, installeer dan pas'),
   'Godot-installatieregels',
 );
+const offered = ['windows-setup.exe', 'windows.zip', 'mac.tar.gz', 'linux.tar.gz']
+  .map((end) => `GDE-Groningen-Launcher-1.2.3-${end}`)
+  .concat('GDE-Groningen-1.2.3-android.apk', assets[0]);
+const eerst = buildNotes({
+  godot: true,
+  tag: 'v1.2.3',
+  version: '1.2.3',
+  section: '- Iets.',
+  assets: offered.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
+}).notes.split('### Losse bestanden');
+for (const n of offered.filter((_, i) => i !== 1 && i !== 5)) assert.ok(eerst[0].includes(n), `eerst: ${n}`);
+assert.ok(!eerst[0].includes(assets[0]) && eerst[1].includes(assets[0]), 'het spel zelf bij de losse bestanden');
 assert.ok(
   !notes.includes('portable') && !notes.includes('saves en instellingen blijven gewoon staan'),
   'geen portable, eerlijk over saves',
@@ -238,20 +256,24 @@ for (const tag of [`v${pkg.version}`, `v${pkg.version}-proef.1`, `v${pkg.version
     0,
     tag,
   );
-const data = dataScript([{ name: 'GDE-Groningen-1.2.3-data-1.zip', sha256: 'a'.repeat(64) }]);
-assert.ok(
-  data.includes('Result := 1;') && data.includes("0: Result := 'GDE-Groningen-1.2.3-data-1.zip';"),
-  'datalijst van de installer',
-);
-assert.throws(() => dataScript([]), 'zonder data geen installer');
-assert.throws(() => dataScript([{ name: "x'.zip", sha256: 'a'.repeat(64) }]), 'geen vreemde namen in Pascal');
-const installer = read('godot/installer/gde.iss');
+// the one installer of a release is that of the launcher (ADR 0127)
+const installer = read('godot/installer/launcher.iss');
 assert.ok(
   installer.includes('PrivilegesRequired=lowest') && installer.includes('Languages\\Dutch.isl'),
   'per gebruiker, Nederlands',
 );
-assert.ok(!/userappdata/i.test(installer), 'de installer raakt %APPDATA% niet');
-assert.ok(workflow('godot-pakket').includes('godot/installer/gde.iss'), 'de pakketworkflow bouwt de installer');
+assert.ok(!/userappdata|\{userappdata|\{commonappdata/i.test(installer), 'de installer raakt %APPDATA% niet');
+const removed = installer.split('[UninstallDelete]')[1].split('[Code]')[0].split('\n').filter((l) => l.startsWith('Type:'));
+assert.deepEqual(
+  removed.map((l) => `${/Type: (\w+)/.exec(l)[1]} ${/Name: "([^"]*)"/.exec(l)[1]}`),
+  ['filesandordirs {#Home}\\versions', 'filesandordirs {#Home}\\downloads', 'dirifempty {#Home}'],
+  'verwijderen haalt alleen weg wat opnieuw te downloaden is',
+);
+assert.ok(installer.includes('OutputBaseFilename=GDE-Groningen-Launcher-{#Version}-windows-setup'));
+assert.ok(release.includes('godot\\installer\\launcher.iss'), 'de releaseworkflow bouwt de installer');
+assert.ok(release.includes('name: build-godot-launcher-installer'), 'en zet hem in SHA256SUMS en de release');
+assert.match(release, /needs: \[plan, bewijs, godot-tests, wereld, pakket, launcher, launcher-installer\]/);
+assert.ok(!/gde\.iss|build-godot-installer/.test(workflow('godot-pakket') + rook), 'geen installer van het spel meer');
 // a Linux runner cannot run the Windows export: its server check is a job on Windows
 assert.match(workflow('godot-pakket'), /serverproef-windows:[\s\S]*?runs-on: windows-latest[\s\S]*?--server --check/);
 assert.match(workflow('godot-pakket'), /if: matrix\.preset != 'Windows'/);
@@ -283,7 +305,6 @@ assert.ok(release.includes('DOEL=(--verify-tag)') && release.includes('DOEL=(--t
 assert.deepEqual([...new Set([...code(release).matchAll(/secrets\.(\w+)/g)].map((m) => m[1]))], ['GDE_RELEASE_TOKEN']);
 assert.ok(release.includes('wereldtests: true') && release.includes('beeldproef: true'), 'wereldtests en rookbeeld');
 assert.doesNotMatch(workflow('godot'), /  push:\n(    #.*\n)*    branches: \['?main/, 'godot: main loopt via de release');
-assert.match(pakket, /installer:[\s\S]*?needs: pakket\n/, 'de installer wacht niet op macOS');
 assert.match(pakket, /pakket-mac:[\s\S]*?steps: \*pakketstappen/);
 const auto = buildNotes({ godot: true, auto: true, tag: 'v1.2.3', version: '1.2.3', section: '- Iets.', assets: [] });
 assert.ok(auto.notes.includes('<!-- gde-auto-release -->') && auto.notes.includes('AI-code-review'));

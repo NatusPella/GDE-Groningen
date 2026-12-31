@@ -160,11 +160,14 @@ Pak de nieuwste pre-release bij de [releases](../../releases/latest). De builds 
 ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op de
 [spelersgids](docs/SPELERSGIDS.md).
 
-- **Windows** — `GDE-Groningen-<versie>-windows-setup.exe` (installer, aanbevolen) of `…-windows.zip`.
-- **macOS** — `GDE-Groningen-<versie>-mac.tar.gz` voor Apple Silicon en Intel.
-- **Linux en Steam Deck** — `GDE-Groningen-<versie>-linux.tar.gz`.
-- **Android** — de APK van de release; kies bij de eerste start de gegevenszips.
-- **Launcher** — `GDE-Groningen-Launcher-<versie>-…` haalt versies op, werkt bij en start het spel.
+De launcher haalt versies van het spel op, werkt bij en start het:
+
+- **Windows** — `GDE-Groningen-Launcher-<versie>-windows-setup.exe` (installer).
+- **macOS** — `GDE-Groningen-Launcher-<versie>-mac.tar.gz` voor Apple Silicon en Intel.
+- **Linux en Steam Deck** — `GDE-Groningen-Launcher-<versie>-linux.tar.gz`.
+- **Android** — de APK van de release; het spel haalt zelf zijn gegevens op.
+
+Losse bestanden, zonder launcher: `GDE-Groningen-<versie>-windows.zip`, `…-mac.tar.gz`, `…-linux.tar.gz` en de AppImage.
 
 Niet elke release heeft elk platform; kijk in de release zelf wat erbij zit en welke databestanden
 (`…-data-N.zip`) je nodig hebt. Voortgang uit de oude versie (tot en met 0.74) exporteer je daar eerst

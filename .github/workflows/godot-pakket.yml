@@ -1,7 +1,7 @@
 # Installeerbare pakketten van de Godot-port (Windows, Linux, macOS) als artifact, zonder iets op een pc te installeren.
 # Start: git push origin <branch>:refs/heads/ci/godot-pakket-<naam>, met de hand (pas zodra dit bestand op main staat),
-# of als onderdeel van godot-release.yml. Maakt zelf geen release of tag en publiceert niets. Windows: zip en
-# installer (godot/installer/gde.iss).
+# of als onderdeel van godot-release.yml. Maakt zelf geen release of tag en publiceert niets. Windows: een zip; de
+# installer is die van de launcher (godot-release.yml, ADR 0127).
 # De wereld (niet in git) komt uit gde-world.tgz: zie .github/actions/godot-wereld. Android: een APK met de kleine
 # gegevens erin, plus een geluidszip (de wereldzips zijn die van de andere systemen). Alleen die taak mag de vaste
 # Android-sleutel gebruiken (met gebruik_release_env); zonder sleutel wordt het een debug-APK. Uitleg: docs/ACTIONS.md, "Godot-port".
@@ -48,11 +48,6 @@ on:
         required: false
         default: 3
         type: number
-      tag:
-        description: 'Tag van de release: daar haalt de installer de data-zips'
-        required: false
-        default: ''
-        type: string
       gebruik_release_env:
         description: 'Teken de APK met de sleutel uit environment release'
         required: false
@@ -561,78 +556,5 @@ jobs:
           path: |
             ${{ runner.temp }}/pakket/*.apk
             ${{ runner.temp }}/pakket/*-android-audio.zip
-          retention-days: ${{ inputs.bewaardagen || 3 }}
-          compression-level: 0
-
-  # the installer needs the program of the Windows package and the hashes of the data zips of the Linux package
-  installer:
-    name: Windows-installer
-    needs: pakket
-    # it only needs the Windows and Linux packages: a macOS package that got no runner must not skip it
-    if: github.actor == github.repository_owner && !cancelled() && needs.pakket.result != 'skipped'
-    runs-on: windows-latest
-    timeout-minutes: 60
-    env:
-      TAG: ${{ inputs.tag || 'v0.0.0' }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: build-godot-Windows
-          path: in
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: build-godot-data
-          path: delen
-
-      - name: Installer maken
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $zip = Get-ChildItem in -Filter 'GDE-Groningen-*-windows.zip' | Where-Object Name -notmatch 'server' | Select-Object -First 1
-          $version = $zip.Name -replace '^GDE-Groningen-(.+)-windows\.zip$', '$1'
-          Expand-Archive $zip.FullName -DestinationPath program
-          node godot/scripts/installer_data.mjs delen "$env:RUNNER_TEMP\data.iss"
-          if ($LASTEXITCODE) { exit 1 }
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE) { exit 1 } }
-          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/"
-          & $iscc "/DVersion=$version" "/DSourceDir=$PWD\program" "/DOutDir=$PWD\uit" "/DBaseUrl=$base" "/DDataFile=$env:RUNNER_TEMP\data.iss" godot\installer\gde.iss
-          if ($LASTEXITCODE) { exit 1 }
-          $setup = Get-Item "uit\GDE-Groningen-$version-windows-setup.exe"
-          "$($setup.Name): $($setup.Length) bytes van hooguit 2147483647" >> $env:GITHUB_STEP_SUMMARY
-          if ($setup.Length -ge 2147483648) { throw 'de installer is te groot voor een release' }
-
-      # silent install with the data zips next to it (no download), then uninstall
-      - name: Rookproef van de installer
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Copy-Item delen\*.zip uit\
-          $setup = (Get-ChildItem uit\*-windows-setup.exe).FullName
-          $dir = "$env:RUNNER_TEMP\geinstalleerd"
-          $run = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir" -Wait -PassThru
-          if ($run.ExitCode) { throw "installatie mislukte: $($run.ExitCode)" }
-          foreach ($f in 'GDE Groningen.exe', 'gde\VERSION', 'gde\data\wereld\index.json', 'gde\data\wereld\manifest.json') {
-            if (-not (Test-Path "$dir\$f")) { throw "ontbreekt na installatie: $f" }
-          }
-          $un = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
-          if ($un.ExitCode) { throw "verwijderen mislukte: $($un.ExitCode)" }
-          Start-Sleep 5
-          if (Test-Path "$dir\gde") { throw 'de spelgegevens zijn niet verwijderd' }
-          Remove-Item uit\*.zip
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: build-godot-installer
-          path: uit/*-windows-setup.exe
           retention-days: ${{ inputs.bewaardagen || 3 }}
           compression-level: 0
