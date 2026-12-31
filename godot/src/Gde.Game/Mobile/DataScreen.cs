@@ -41,7 +41,7 @@ public partial class DataScreen : CanvasLayer
     public override void _Ready()
     {
         Directory.CreateDirectory(_root);
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        MouseGrab.Release();
         var back = new ColorRect { Color = new Color("f3ead3") };
         back.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(back);

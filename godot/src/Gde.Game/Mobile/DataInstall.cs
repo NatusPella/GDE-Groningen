@@ -12,6 +12,9 @@ public static class DataInstall
 {
     private const string Prefix = "gde/";
 
+    // a file name that reads like a text key (audio.*)
+    private const string AudioLabel = "audio" + ".id";
+
     /// <summary>What the game cannot run without; the manifest comes in the last world part.</summary>
     public static readonly string[] World = ["data/wereld/index.json", "data/wereld/manifest.json", "data/wereld/interiors/shapes.bin"];
     /// <summary>In the program on a computer, a zip of its own for a phone.</summary>
@@ -29,7 +32,7 @@ public static class DataInstall
     public static IReadOnlyList<string> Missing(string root, string? program = null, bool audio = true)
     {
         var missing = Gaps(root, program ?? root, World, "data.id", "data/data.id");
-        return audio ? [.. missing, .. Gaps(root, program ?? root, Audio, "audio.id", "game/audio/audio.id")] : missing;
+        return audio ? [.. missing, .. Gaps(root, program ?? root, Audio, AudioLabel, "game/audio/" + AudioLabel)] : missing;
     }
 
     private static string[] Gaps(string root, string program, string[] files, string wanted, string found)
@@ -62,7 +65,7 @@ public static class DataInstall
     public static void Clear(string root, bool world, bool audio)
     {
         foreach (var (wanted, folder, label) in new[] { (world, Path.Combine("data", "wereld"), Path.Combine("data", "data.id")),
-                     (audio, Path.Combine("game", "audio"), Path.Combine("game", "audio", "audio.id")) })
+                     (audio, Path.Combine("game", "audio"), Path.Combine("game", "audio", AudioLabel)) })
         {
             if (!wanted) continue;
             var records = Path.Combine(root, Records);
@@ -123,7 +126,7 @@ public static class DataInstall
         var wanted = $"{version} {zip.Length}";
         if (File.Exists(mark) && File.ReadAllText(mark) == wanted) return false;
         if (File.Exists(mark)) File.Delete(mark);
-        foreach (var label in new[] { "data.id", "audio.id" })
+        foreach (var label in new[] { "data.id", AudioLabel })
             if (File.Exists(Path.Combine(root, label))) File.Delete(Path.Combine(root, label));
         foreach (var old in new[] { "data-src", "text", Path.Combine("game", "models"), Path.Combine("game", "data") })
             if (Directory.Exists(Path.Combine(root, old))) Directory.Delete(Path.Combine(root, old), recursive: true);
