@@ -1,19 +1,20 @@
 {
   "schema": 1,
-  "versie": "0.75.6",
-  "tag": "v0.75.6",
+  "versie": "0.76.0",
+  "tag": "v0.76.0",
   "datum": "2026-12-31",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.6",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.76.0",
   "downloads": {
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.6",
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-0.75.6-windows-setup.exe",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.6"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.76.0/GDE-Groningen-Launcher-0.76.0-windows-setup.exe",
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.76.0",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.76.0"
   },
   "launcher": {
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-Launcher-0.75.6-windows.zip",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-Launcher-0.75.6-mac.tar.gz",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-Launcher-0.75.6-linux.tar.gz"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.76.0/GDE-Groningen-Launcher-0.76.0-windows-setup.exe",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.76.0/GDE-Groningen-Launcher-0.76.0-windows.zip",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.76.0/GDE-Groningen-Launcher-0.76.0-mac.tar.gz",
+    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.76.0/GDE-Groningen-Launcher-0.76.0-linux.tar.gz"
   },
-  "apk": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-0.75.6-android.apk"
+  "apk": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.76.0/GDE-Groningen-0.76.0-android.apk"
 }
