@@ -380,7 +380,7 @@ public partial class Main
         _director.RealSet = FilmBuilding;
         _director.Solids = _streamer.Solids;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
-        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
+        _director.Setup(CutsceneLibrary.Load(data, film => _director.Timed(film, _session.StoryContent.Scene)), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.WaitsForKey = () => _hud!.Untimed;
         _director.Finished += scene =>

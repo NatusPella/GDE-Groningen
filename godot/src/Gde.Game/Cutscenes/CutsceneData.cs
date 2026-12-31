@@ -29,7 +29,8 @@ public sealed record PlaceDef(double X, double Y, double Facing);
 /// <param name="Grounded">A film with a set that plays in a real building stands on its floor, not high above the town.</param>
 public sealed record CutsceneSpot(double X, double Y, double Facing, bool Grounded = false);
 
-public sealed record LineCue(string Scene, int Line, double At, double Dur, string? Actor);
+/// <param name="Gap">The silence before this line that the film asks for, negative to talk into the one before.</param>
+public sealed record LineCue(string Scene, int Line, double At, double Dur, string? Actor, double? Gap = null);
 
 /// <param name="On">A prop the actor rides on: At is then [forward, right, up] from it and Face is relative to it.</param>
 public sealed record ActorDef(string Id, double[] At, Ref Face, string Anim, double Sit, Ref? Gaze, string Shirt, bool Hidden, bool Female = false, string? On = null);
@@ -172,7 +173,8 @@ public sealed class CutsceneLibrary
     }
 
     /// <summary>The films of all acts, with the coverage of <see cref="Coverage"/> over the exported staging.</summary>
-    public static CutsceneLibrary Load(string directory)
+    /// <param name="timed">Puts the directed film on the speech of its recordings (<see cref="FilmTiming"/>).</param>
+    public static CutsceneLibrary Load(string directory, Func<CutsceneDef, CutsceneDef>? timed = null)
     {
         // the rooms lie beside the directory of the films, and are only read when a film is first directed
         var rooms = new Lazy<IReadOnlyDictionary<string, SetSight>>(() => SetSight.Load(Path.GetDirectoryName(Path.GetFullPath(directory))!));
@@ -180,8 +182,11 @@ public sealed class CutsceneLibrary
             .Select(f => (Opening: f.EndsWith("act1.json", StringComparison.Ordinal), Films: Parse(File.ReadAllText(f)).All)).ToArray();
         // the films of the first act keep their own rhythm
         var opening = files.Where(f => f.Opening).SelectMany(f => f.Films).Select(f => f.Id).ToHashSet();
-        return new(files.SelectMany(f => f.Films),
-            film => opening.Contains(film.Id) ? Coverage.Direct(film, rooms.Value) : Coverage.Rhythm(Coverage.Direct(film, rooms.Value)));
+        return new(files.SelectMany(f => f.Films), film =>
+        {
+            var directed = opening.Contains(film.Id) ? Coverage.Direct(film, rooms.Value) : Coverage.Rhythm(Coverage.Direct(film, rooms.Value));
+            return timed?.Invoke(directed) ?? directed;
+        });
     }
 }
 

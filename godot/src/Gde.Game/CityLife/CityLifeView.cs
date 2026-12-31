@@ -265,8 +265,11 @@ public sealed partial class CityLifeView : Node3D
         {
             var text = _screen.Text(new TextKey(next.Line));
             _screen.Subtitle($"{T(next.Speaker)}: {text}");
-            _audio.SpeakLine(new TextKey(next.Speaker), new TextKey(next.Line));
-            _lineLeft = 1.6 + text.Length * 0.06;
+            _audio.SpeakLine(new TextKey(next.Speaker), new TextKey(next.Line), over: true);
+            // a recorded line is answered when it is said; a line that is only read gets time to be read
+            var speech = _audio.SpeechSeconds(new TextKey(next.Speaker), new TextKey(next.Line), null, 0);
+            _lineLeft = speech > 0 ? speech + (_lines.TryPeek(out var then) ? Gde.Story.TalkTiming.Gap((next.Speaker, text), (then.Speaker, _screen.Text(new TextKey(then.Line))), null, then.Line) : 0.25)
+                : 1.6 + text.Length * 0.06;
         }
         else if (_lineLeft > -1)
         {

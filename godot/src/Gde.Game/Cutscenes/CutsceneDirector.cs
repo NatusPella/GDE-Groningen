@@ -165,9 +165,16 @@ public partial class CutsceneDirector : Node3D
     /// <summary>Plays a film that is not part of the story.</summary>
     public void Play(CutsceneDef film, SceneDef spoken)
     {
-        _library.Add(film);
+        _library.Add(Timed(film, id => id == spoken.Id ? spoken : null));
         _queue.Add(spoken);
     }
+
+    /// <summary>A film on the speech of its recordings: the next line comes when the one before is said.</summary>
+    public CutsceneDef Timed(CutsceneDef film, Func<string, SceneDef?> scenes) => FilmTiming.Retime(film, cue =>
+        scenes(cue.Scene) is { } scene && cue.Line < scene.Lines.Length && scene.Lines[cue.Line] is var line
+            ? new SpokenCue(line.Speaker, _texts[new TextKey(line.Text)],
+                _audio.SpeechSeconds(new TextKey(line.Speaker), new TextKey(line.Text), line.Clip, cue.Dur), line.Gap)
+            : null);
 
     // for looking at the films frame by frame (--film, Main.Test.cs)
     public CutsceneDef? Film(string id) => _library.All.FirstOrDefault(f => f.Id == id) ?? _library.StartingWith(id);
@@ -529,6 +536,7 @@ public partial class CutsceneDirector : Node3D
     public bool AtPlace { get; set; }
 
     private int _confirmed = -1;
+    private string _shown = "";
 
     private void Advance(double delta)
     {
@@ -546,7 +554,9 @@ public partial class CutsceneDirector : Node3D
         }
         // a voice longer than its cue stretches the scene (game/js/voicetiming.js): the next line and the end wait for it
         var next = _line < lines.Length ? lines[_line].At : _film.Duration;
-        if (_time + delta >= next && _audio.Speaking && _voiceWait < MostVoiceWait)
+        // who talks into the line before does not wait for it to end
+        var waits = _subtitled < 0 || _line >= lines.Length || next >= lines[_subtitled].At + lines[_subtitled].Dur - 0.02;
+        if (_time + delta >= next && waits && _audio.Speaking && _voiceWait < MostVoiceWait)
         {
             _voiceWait += delta;
             return;
@@ -565,12 +575,15 @@ public partial class CutsceneDirector : Node3D
         {
             var cue = lines[_line];
             var line = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
+            var over = _subtitled >= 0 && cue.At < lines[_subtitled].At + lines[_subtitled].Dur - 0.05;
             _subtitled = _line++;
             _view!.Say(cue.Actor, _texts[new TextKey(line.Text)], cue.At + cue.Dur);
-            _hud.Subtitle($"{_texts[new TextKey(line.Speaker)]}: {_texts[new TextKey(line.Text)]}");
+            var shown = $"{_texts[new TextKey(line.Speaker)]}: {_texts[new TextKey(line.Text)]}";
+            _hud.Subtitle(over ? _shown + "\n" + shown : shown);
+            _shown = shown;
             // through the mixer: the voice slider, mute and ducking apply
-            if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story);
-            else _audio.SpeakLine(new TextKey(line.Speaker), new TextKey(line.Text), SpeechClass.Story);
+            if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story, over: over);
+            else _audio.SpeakLine(new TextKey(line.Speaker), new TextKey(line.Text), SpeechClass.Story, over: over);
             if (_line < lines.Length && _playing.First(s => s.Id == lines[_line].Scene).Lines[lines[_line].Line].Clip is { } coming) _audio.Prewarm(coming);
         }
         else if (_subtitled >= 0 && _time > lines[_subtitled].At + lines[_subtitled].Dur + 0.25)

@@ -72,7 +72,7 @@ public sealed record CharacterDef(string Id, string Name, string[] Speakers, str
 
 public sealed record DiaryData(PartDef[] Parts, ClueDef[] Clues, CharacterDef[] Characters);
 
-public sealed record TalkLine(string Text, string? Speaker = null, string? Clip = null, string? ClipTessa = null, double Seconds = 0);
+public sealed record TalkLine(string Text, string? Speaker = null, string? Clip = null, string? ClipTessa = null, double Seconds = 0, double? Gap = null);
 
 public sealed record ExchangeDef(string Id, string Trigger, string[] Needs, string[] Until, TalkLine[] Lines, bool Soon = false);
 

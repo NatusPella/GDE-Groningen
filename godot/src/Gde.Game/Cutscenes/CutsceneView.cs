@@ -28,7 +28,7 @@ public partial class CutsceneView : Node3D
     private double _last = -1;
     // the face a speaker pulls for their line, and until when
     private readonly Dictionary<string, (Expression Face, double Until)> _faces = [];
-    private readonly Dictionary<string, (CharacterAction Action, double From)> _gestures = [];
+    private readonly Dictionary<string, (UpperAction Action, double From)> _gestures = [];
     private readonly List<(double X, double Y)> _targets = [];
     private double _base;
     private Node3D? _room;
@@ -121,16 +121,35 @@ public partial class CutsceneView : Node3D
     {
         _heard = LineMood.Of(text);
         if (actor is not null && _heard is { } face) _faces[actor] = (face, until + LineMood.Tail);
-        // a line long enough for it gets a gesture that fits how it ends (cuegestures.js), unless the scene has its own
-        if (actor is not null && text.Length >= 24)
-        {
-            var end = text.TrimEnd()[^1];
-            CharacterAction? gesture = text.Contains('…') || end == '?' ? CharacterAction.LookAround
-                : text.Contains('!') ? CharacterAction.Wave : text.Length >= 60 ? CharacterAction.Interact : null;
-            if (gesture is { } chosen) _gestures[actor] = (chosen, -1);
-            else _gestures.Remove(actor);
-        }
+        // the line itself picks a gesture (cuegestures.js), unless the scene has its own
+        if (actor is null) return;
+        if (LineGesture(text) is { } chosen) _gestures[actor] = (chosen, -1);
+        else _gestures.Remove(actor);
     }
+
+    private static UpperAction? LineGesture(string text)
+    {
+        var words = text.TrimStart('"', '“', ' ');
+        if (words.StartsWith("Nee", StringComparison.Ordinal) || words.StartsWith("Niet", StringComparison.Ordinal)) return UpperAction.Shake;
+        if (words.StartsWith("Ja", StringComparison.Ordinal) || words.StartsWith("Precies", StringComparison.Ordinal)) return UpperAction.Nod;
+        if (words.StartsWith("Haha", StringComparison.Ordinal)) return UpperAction.Laugh;
+        if (words.Length < 24) return null;
+        if (words.StartsWith("Daar", StringComparison.Ordinal) || words.StartsWith("Kijk", StringComparison.Ordinal) || words.StartsWith("Zie", StringComparison.Ordinal)) return UpperAction.Point;
+        return words.TrimEnd()[^1] is '?' or '…' ? UpperAction.Shrug : words.Length >= 60 ? UpperAction.Gesture : null;
+    }
+
+    private static UpperAction? GestureOf(string anim) => anim switch
+    {
+        "nod" => UpperAction.Nod,
+        "shake" => UpperAction.Shake,
+        "shrug" => UpperAction.Shrug,
+        "point" => UpperAction.Point,
+        "laugh" => UpperAction.Laugh,
+        "punch" => UpperAction.Punch,
+        "hug" => UpperAction.Hug,
+        "behind" => UpperAction.Behind,
+        _ => null,
+    };
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
     private static int Seed(string actor, bool female) => FilmHeads.Seed("speaker." + actor, female);
@@ -162,13 +181,15 @@ public partial class CutsceneView : Node3D
                 "clap" => CharacterAction.Clap,
                 "cheer" or "klim" => CharacterAction.HandsUp,
                 "look" => CharacterAction.LookAround,
-                "talk" or "shrug" or "point" or "laugh" or "nod" or "shake" => CharacterAction.Talk,
+                "talk" => CharacterAction.Talk,
+                _ when GestureOf(pose.Anim) is not null => CharacterAction.Move,
                 _ => pose.Speaking ? CharacterAction.Talk : CharacterAction.Move,
             };
-            if (pose.Speaking && pose.Anim is not ("walk" or "run" or "wave" or "phone" or "clap" or "cheer" or "klim" or "look") && _gestures.TryGetValue(_def.Actors[i].Id, out var made))
+            var gesture = GestureOf(pose.Anim);
+            if (gesture is null && pose.Speaking && pose.Anim is not ("walk" or "run" or "wave" or "phone" or "clap" or "cheer" or "klim" or "look") && _gestures.TryGetValue(_def.Actors[i].Id, out var made))
             {
                 if (made.From < 0) _gestures[_def.Actors[i].Id] = made = (made.Action, t);
-                if (t - made.From is > 0.35 and < 1.9) action = made.Action;
+                if (t - made.From is > 0.15 and < 1.7) gesture = made.Action;
             }
             var seated = pose.Sit > 0 || pose.Anim == "ride";
             if (seated)
@@ -189,6 +210,8 @@ public partial class CutsceneView : Node3D
             // the arms that go with what is held; a hanging thing wants a hanging arm
             if (hold == CarryHold.Both) _people.Busy(Cast + i, UpperAction.Carry, bare: true);
             else if (hold == CarryHold.Hand && action is not (CharacterAction.Phone or CharacterAction.Wave)) _people.Busy(Cast + i, UpperAction.Umbrella, bare: true);
+            // a nod, a shrug, a pointing arm: each its own movement instead of one talking loop
+            else if (gesture is { } move) _people.Busy(Cast + i, move, bare: true);
             _people.Watch(Cast + i, (float)pose.Gaze);
             if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
             else if (Reacting(t, i) && _heard is { } heard) _people.Feel(Cast + i, LineMood.Answer(heard));

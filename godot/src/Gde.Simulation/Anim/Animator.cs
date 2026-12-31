@@ -229,6 +229,14 @@ public sealed class Animator
         UpperAction.Clap => Clip.Clap,
         UpperAction.HandsUp => Clip.HandsUp,
         UpperAction.Read => Clip.Read,
+        UpperAction.Nod => Clip.Nod,
+        UpperAction.Shake => Clip.Shake,
+        UpperAction.Shrug => Clip.Shrug,
+        UpperAction.Point => Clip.Point,
+        UpperAction.Laugh => Clip.Laugh,
+        UpperAction.Punch => Clip.Punch,
+        UpperAction.Hug => Clip.Hug,
+        UpperAction.Behind => Clip.Behind,
         _ => Clip.Idle,
     };
 }

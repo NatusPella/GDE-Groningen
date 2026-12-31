@@ -13,7 +13,7 @@ public sealed partial class AudioDirector
     private readonly Queue<string> _warmOrder = new();
 
     /// <summary>A line is being said right now.</summary>
-    public bool Speaking => _voiceToken != 0 && (Coming(VoiceSlot) || _voice.Playing || _voiceSpatial.Playing);
+    public bool Speaking => _voiceToken != 0 && (Coming(VoiceSlot) || Sounding);
 
     public void Prewarm(string clip)
     {

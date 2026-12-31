@@ -123,6 +123,43 @@ public static class PoseBaker
                 s.Pole(up, lo, reached, P(1, 0.2f, 0));
                 s.MoveTo(foot, reached);
             }),
+            // the gestures of the films: each its own movement, over whatever the legs do
+            Clip.Nod => Loop(1.4f, static (s, t) => s.Swing("Head", -0.28f * MathF.Max(0, MathF.Sin(t / 1.4f * MathF.Tau * 2)))),
+            Clip.Shake => Loop(1.4f, static (s, t) => s.Rotate(s.Bone("Head"), new Quaternion(Vector3.Up, 0.42f * MathF.Sin(t / 1.4f * MathF.Tau * 2)))),
+            // both hands open and a little up and out, the head to one side
+            Clip.Shrug => Still(static s =>
+            {
+                Hand(s, "L", P(0.24f, 1.12f, -0.4f));
+                Hand(s, "R", P(0.24f, 1.12f, 0.4f));
+                s.Rotate(s.Bone("Head"), new Quaternion(Vector3.Back, 0.16f));
+            }),
+            Clip.Point => Still(static s => Hand(s, "R", P(0.56f, 1.38f, 0.22f))),
+            // head back and the shoulders going, a hand on the belly
+            Clip.Laugh => Loop(0.9f, static (s, t) =>
+            {
+                var shake = MathF.Sin(t / 0.9f * MathF.Tau * 3);
+                s.Swing("Abdomen", 0.08f + 0.04f * shake);
+                s.Swing("Head", 0.24f + 0.05f * shake);
+                Hand(s, "L", P(0.2f, 0.98f + 0.015f * shake, -0.04f));
+            }),
+            // the fist drawn back and out to the shoulder of who stands there
+            Clip.Punch => new Made(31, 1, (s, f) =>
+            {
+                from(s, Clip.Idle, 0);
+                var t = f / 30f;
+                var back = Step(0, 0.3f, t) - Step(0.3f, 0.45f, t);
+                var out_ = Step(0.3f, 0.45f, t) - Step(0.65f, 1, t);
+                s.Swing("Abdomen", -0.14f * out_);
+                Hand(s, "R", P(0.08f - 0.14f * back + 0.5f * out_, 1.1f + 0.2f * (back + out_), 0.26f - 0.08f * out_));
+            }),
+            // both arms forward and round
+            Clip.Hug => Still(static s =>
+            {
+                s.Swing("Abdomen", -0.14f);
+                Hand(s, "L", P(0.5f, 1.22f, 0.06f));
+                Hand(s, "R", P(0.44f, 1.1f, -0.06f));
+            }),
+            Clip.Behind => Still(static s => Both(s, -0.2f, 0.92f, 0.06f)),
             _ => throw new ArgumentOutOfRangeException(nameof(clip), clip, "not a baked pose"),
         };
     }

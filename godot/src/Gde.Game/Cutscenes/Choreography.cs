@@ -385,7 +385,7 @@ public sealed class Choreography
         var carrying = Last(k.Carries, t) is not null;
         var anim = Last(k.Anims, t)!;
         // a wave or a cheer happens once: it does not hang until the next cue (#1515, #1520)
-        if (anim is "wave" or "cheer" && t - k.Anims.FindLast(a => a.T <= t + 1e-9).T > Gesture) anim = "idle";
+        if (anim is "wave" or "cheer" or "nod" or "shake" or "shrug" or "point" or "laugh" or "punch" && t - k.Anims.FindLast(a => a.T <= t + 1e-9).T > (anim == "punch" ? 1.0 : Gesture)) anim = "idle";
         if (walk is not null) anim = walk.Ride ? "ride" : walk.Run ? "run" : "walk";
         else if (speaking && anim == "idle") anim = "talk";
         if (carrying && walk is null && anim == "idle") anim = "carry";

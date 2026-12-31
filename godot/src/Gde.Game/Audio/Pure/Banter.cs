@@ -17,7 +17,7 @@ public sealed class BanterDirector(VoiceCatalog catalog, Func<double> random)
 {
     public const double GlobalCooldown = 75, PlaceCooldown = 600, SituationCooldown = 180, AfterValid = 300, AfterGap = 8,
         IdleGap = 120, IdleChance = 0.03, MinRide = 6, MinSpeed = 15 / 3.6, Fast = 100 / 3.6, FastHold = 2, HeliHold = 8,
-        EventValid = 45, PlaceReach = 90, CheckEvery = 0.5, LineGap = 0.3, FreeTalkGap = 150, RepeatAfter = 3 * 3600;
+        EventValid = 45, PlaceReach = 90, CheckEvery = 0.5, FreeTalkGap = 150, RepeatAfter = 3 * 3600;
 
     private readonly Dictionary<string, double> _heard = [];
     private readonly Dictionary<string, double> _cooldown = [];
@@ -87,7 +87,10 @@ public sealed class BanterDirector(VoiceCatalog catalog, Func<double> random)
     {
         var line = _talk!.Lines[_line++];
         var said = new BanterLine(line.W, line.T);
-        _next = _now + duration(said) + LineGap;
+        // the next one answers when this one has said it, not after a fixed beat
+        var gap = _line < _talk.Lines.Length && _talk.Lines[_line] is var next
+            ? Gde.Story.TalkTiming.Gap((said.Speaker, said.Line), (next.W, next.T), null, next.T) : 0;
+        _next = _now + duration(said) + gap;
         return said;
     }
 

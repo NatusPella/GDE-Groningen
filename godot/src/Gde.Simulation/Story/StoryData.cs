@@ -179,6 +179,8 @@ public sealed record LineDef(string Speaker, string Text, string Channel, string
     public double Cut { get; init; }
     public double Pause { get; init; }
     public double Overlap { get; init; }
+    /// <summary>The silence before this line (<see cref="TalkTiming"/>), negative to talk into the one before; absent: natural.</summary>
+    public double? Gap { get; init; }
 }
 
 public sealed record SceneDef(string Id, LineDef[] Lines)

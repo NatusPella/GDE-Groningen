@@ -81,6 +81,7 @@ public sealed partial class AudioDirector : Node
         _clips.ReadAhead("sfx");
         _texts = Texts.Load();
         var data = GamePaths.DataSource("audio");
+        Gde.Story.VoiceTimes.Load(data);
         _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         SetupBuses();

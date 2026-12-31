@@ -34,6 +34,8 @@ public sealed partial class AudioDirector
     private double _hintAt = -1, _shoutAt, _newsAt;
     private string? _hint, _hintSpeaker;
     private bool _chatting;
+    private (string Speaker, string Line)? _scripted;
+    private double _spokeAt;
     private double _contextTalkUntil;
 
     private void SetupChatter(string data)
@@ -110,7 +112,7 @@ public sealed partial class AudioDirector
                     _banter.Stop();
                     _contextTalkUntil = _now + e.Seconds;
                 }
-                Speak(clip.StartsWith("audio/", StringComparison.Ordinal) ? clip["audio/".Length..] : clip, e.Kind == SpokenKind.Banter ? SpeechClass.Banter : SpeechClass.Job);
+                Speak(clip.StartsWith("audio/", StringComparison.Ordinal) ? clip["audio/".Length..] : clip, e.Kind == SpokenKind.Banter ? SpeechClass.Banter : SpeechClass.Job, over: e.Kind == SpokenKind.Banter);
                 break;
             case StoryMessage e when e.Player == _me: ReadMessage(_texts[e.From], _texts[e.Text]); break;
             case PhoneMessage e when e.Player == _me: ReadMessage(_texts[e.Sender], _texts[e.Body]); break;
@@ -164,13 +166,13 @@ public sealed partial class AudioDirector
     }
 
     /// <summary>A line of the catalogue by one speaker: recording, and subtitle or bubble.</summary>
-    private bool SayLine(string speaker, string line, SpeechClass speech, WorldPos? at = null)
+    private bool SayLine(string speaker, string line, SpeechClass speech, WorldPos? at = null, bool over = false)
     {
         var key = new TextKey(line);
         if (!_clips.Voices.TryFind(speaker, _texts[key], out var recording)) return false;
         var bubble = speaker.StartsWith('~');
         var who = new TextKey(bubble ? "voice.who.passerby" : VoiceCatalog.SpeakerKey(speaker));
-        if (!Speak(recording.Path, speech, bubble ? at : null, bubble ? null : ClearSubtitle)) return false;
+        if (!Speak(recording.Path, speech, bubble ? at : null, bubble ? null : ClearSubtitle, over)) return false;
         if (bubble && at is { } position) Barked?.Invoke(new Barked(0, key, position, recording.Path));
         else
         {
@@ -213,14 +215,18 @@ public sealed partial class AudioDirector
             // waits for the story to stop talking
             if (SayLine(_hintSpeaker!, _hint, SpeechClass.Banter) || _now > _hintAt + 20) _hint = null;
         }
-        if (_script.TryPeek(out var next) && _speech.CanSpeak(SpeechClass.Ambient, _now))
+        if (Speaking) _spokeAt = _now;
+        // a talk at home is answered as fast as any other; its first line waits for the channel
+        if (_script.TryPeek(out var next) && (_scripted is null ? _speech.CanSpeak(SpeechClass.Ambient, _now)
+                : !Speaking && _now >= _spokeAt + Gde.Story.TalkTiming.Gap((_scripted.Value.Speaker, _scripted.Value.Line), (next.Speaker, next.Line), null, next.Line)))
         {
             _script.Dequeue();
-            SayLine(next.Speaker, next.Line, SpeechClass.Ambient);
+            _scripted = SayLine(next.Speaker, next.Line, SpeechClass.Ambient, over: _scripted is not null) && _script.Count > 0 ? next : null;
         }
+        else if (_script.Count == 0) _scripted = null;
         var talking = _banter.Update(delta, _ride with { Quiet = _ride.Quiet && _now >= _contextTalkUntil && (_chatting || _speech.CanSpeak(SpeechClass.Banter, _now)) },
-            line => _clips.Voices.TryFind(line.Speaker, _texts[new TextKey(line.Line)], out var r) ? r.Duration + 0.25 : 3);
-        if (talking is { } banter) SayLine(banter.Speaker, banter.Line, SpeechClass.Banter);
+            line => SpeechSeconds(new(line.Speaker), new(line.Line), null, 3));
+        if (talking is { } banter) SayLine(banter.Speaker, banter.Line, SpeechClass.Banter, over: _chatting);
         _chatting = _banter.Talking;
         if (Tower && _tower.Update(delta, _flight, _speech.CanSpeak(SpeechClass.Call, _now)) is { } tower)
             SayLine(tower.Speaker, tower.Line, tower.Emergency ? SpeechClass.Mission : SpeechClass.Call);
