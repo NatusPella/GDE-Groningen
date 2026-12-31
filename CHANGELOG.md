@@ -17,6 +17,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Winkels, huizen en andere panden waarvan de voordeur onder het pand ernaast zat, hebben nu waar het kan een deur die je kunt bereiken.
 - Een tekstballon valt niet meer achter de kaart of het spelbord van het carillon (of een andere kaart op het scherm): hij gaat ernaast of erboven staan. Samen spelen: alleen je eigen scherm.
 - Minder haperingen: het eerste beeld na het laden en het rijden langs nieuwe stukken van de wereld schokken minder, net als de beeldwissels in de openingsfilm.
+- Op een telefoon kun je alles met je vingers doen: films overslaan, een keuze of uitnodiging beantwoorden, minigames, boot, vliegtuig, ballon, treincabine, en met Terug uit de kaart, de telefoon en de menu's. Tik op een aanwijzing om te doen wat er staat. Aanwijzingen noemen nu de knoppen op het scherm in plaats van toetsen, en schakelen terug zodra je een toetsenbord of controller gebruikt. De knoppen vallen ook goed op een scherm met een inkeping. Samen spelen: per apparaat, ieder ziet zijn eigen aanwijzingen.
+- Android: het scherm gaat niet meer uit zolang het spel open is, ook niet tijdens het laden, het toevoegen van de gegevens en films. Samen spelen: per apparaat.
+- Het spel start op het volledige scherm (ook op Android, zonder status- en navigatiebalk). Wil je op de computer liever een venster, zet Volledig scherm dan uit; die keuze wordt onthouden. Samen spelen: per apparaat.
 
 ## [0.75.0] - 2026-12-30
 

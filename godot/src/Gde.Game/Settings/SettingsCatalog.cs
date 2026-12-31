@@ -109,7 +109,7 @@ public static class SettingsCatalog
         static string? NoMinimap(GameSettings s) => s.Minimap ? null : "ui.why.minimap_off";
         static string? Still(GameSettings s) => s.ReduceMotion ? "ui.why.reduce_motion" : null;
 
-        Toggle("fullscreen", "overzicht", s => s.Fullscreen, (s, v) => s with { Fullscreen = v }, words: "volledig scherm venster");
+        Toggle("fullscreen", "overzicht", s => !s.Windowed, (s, v) => s with { Windowed = !v }, words: "volledig scherm venster");
         Toggle("vsync", "omdraaien", s => s.VSync, (s, v) => s with { VSync = v }, words: "beeld tearing");
         Choice("graphics", "ster", [GraphicsLevel.Laag, GraphicsLevel.Middel, GraphicsLevel.Hoog, GraphicsLevel.Ultra],
             s => s.Graphics, (s, v) => s with { Graphics = v }, words: "kwaliteit licht prestaties");

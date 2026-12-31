@@ -411,7 +411,7 @@ public partial class Main
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;
-            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud);
+            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud, _touchLayer);
             else _curtain.Open();
         };
         AddChild(_director);

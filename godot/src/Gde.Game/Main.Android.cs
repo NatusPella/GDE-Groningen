@@ -45,6 +45,7 @@ public partial class Main
     private static void GoBack()
     {
         foreach (var down in (ReadOnlySpan<bool>)[true, false])
-            Input.ParseInputEvent(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = down });
+            // marked as made up: it says nothing about what is in the player's hands
+            Input.ParseInputEvent(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = down, Device = (int)InputEvent.DeviceIdEmulation });
     }
 }

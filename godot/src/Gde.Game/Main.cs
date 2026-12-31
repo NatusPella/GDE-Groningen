@@ -55,6 +55,8 @@ public partial class Main : Node3D
             return;
         }
         MouseGrab.Install(this);
+        // before the first picture: the whole screen, and a phone that does not lock itself while it waits
+        HoldScreen();
         if (!PhoneData())
         {
             SetProcess(false);
@@ -368,7 +370,11 @@ public partial class Main : Node3D
             if (!Guest) SaveNow();
         }
         // minimising takes the focus away; the window mode has changed a moment later
-        else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn) Callable.From(CapFrames).CallDeferred();
+        else if (what == NotificationApplicationFocusOut || what == NotificationApplicationFocusIn)
+        {
+            Callable.From(CapFrames).CallDeferred();
+            if (what == NotificationApplicationFocusIn) HoldScreen();
+        }
     }
 
     private bool _saver;

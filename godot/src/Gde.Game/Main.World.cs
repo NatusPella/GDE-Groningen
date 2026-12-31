@@ -48,6 +48,8 @@ public partial class Main
     private void SetupScene(Dictionary<string, string> args)
     {
         Gde.Settings.GameSettings.Phone = OS.HasFeature("mobile");
+        // a phone is a small screen held close: larger text, and buttons a thumb can hit
+        if (Gde.Settings.GameSettings.Phone) Gde.Settings.GameSettings.DefaultTextSize = Gde.Settings.TextSize.Large;
         Gde.Settings.GameSettings.DefaultGraphics = (Gde.Settings.GraphicsLevel)(int)QualityLevel.Recommended();
         var quality = Enum.TryParse<QualityName>(args.GetValueOrDefault("--quality"), true, out var chosen) ? chosen : QualityLevel.Recommended();
         // Steam sets this for a game on the Steam Deck: a small screen at arm's length needs larger text

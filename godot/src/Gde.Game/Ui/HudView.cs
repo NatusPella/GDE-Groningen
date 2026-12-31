@@ -55,7 +55,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     private bool _shownKeys = true;
     private Container _low = null!, _cards = null!;
     // the hints bottom right, lifted over the touch cluster
-    private MarginContainer _aboveTouch = null!;
+    private Control _touchRoom = null!;
     private const int TouchReach = 330;
     private bool _hasLesson, _noticeWanted;
     private TextureRect _lessonIcon = null!;
@@ -179,9 +179,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
         var aboveSpeed = UiTheme.Column(HudStyle.Gap);
         aboveSpeed.MouseFilter = MouseFilterEnum.Ignore;
         aboveSpeed.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        _aboveTouch = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
-        _aboveTouch.AddChild(aboveSpeed);
-        right.AddChild(_aboveTouch);
+        right.AddChild(aboveSpeed);
         var arm = UiTheme.Row(12);
         _weapon = UiTheme.Label("", 45, true);
         _rounds = UiTheme.Label("", 45, true);
@@ -191,6 +189,8 @@ public partial class HudView(HudModel model, Texts texts) : Control
         right.AddChild(_speed = new SpeedView(texts[new("hud.kmh")]));
         _weaponCard.AddToGroup(UiZones.Panels);
         _speed.AddToGroup(UiZones.Panels);
+        // the buttons of a finger take that corner: the weapon and the dial stand above them
+        right.AddChild(_touchRoom = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false });
 
         // zone F: you, to the right of the minimap
         _beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -306,6 +306,21 @@ public partial class HudView(HudModel model, Texts texts) : Control
     /// <summary>Where the thing to use is on screen; null puts the key hint low in the middle.</summary>
     public void PromptAt(Vector2? at) => _promptAt = at;
 
+    /// <summary>
+    /// The key word of the prompt under this spot of the screen ("" for one without a key), or null when it is not the
+    /// prompt. A finger on a prompt does what it says.
+    /// </summary>
+    public string? PromptUnder(Vector2 at)
+    {
+        if (!_promptCard.IsVisibleInTree() || !_promptCard.GetGlobalRect().Grow(12).HasPoint(at)) return null;
+        var shown = HudText.Prompts(_shown.PromptText ?? (_shown.Prompt is { } p ? texts[p] : ""));
+        if (shown.Count == 0) return null;
+        var row = 0;
+        for (var i = 1; i < _prompt.GetChildCount() && i < shown.Count; i++)
+            if (at.X >= ((Control)_prompt.GetChild(i)).GetGlobalRect().Position.X) row = i;
+        return shown[row].Keys;
+    }
+
     // above the thing itself; out of view the hint stays in its column rather than stick to the edge
     private void PlacePrompt()
     {
@@ -374,8 +389,9 @@ public partial class HudView(HudModel model, Texts texts) : Control
             _storyCard.Visible = _noticeWanted && _long && !MomentUp && !(phone.Length > 0 && _story.Text.Contains(phone));
         }
         // the touch buttons own the corner bottom right: the key hints stand above them
-        _aboveTouch.AddThemeConstantOverride("margin_bottom",
-            GetTree().GetFirstNodeInGroup(Touch.TouchControls.TopButtons) is Touch.TouchControls { Visible: true } ? TouchReach : 0);
+        var reach = GetTree().GetFirstNodeInGroup(Touch.TouchControls.TopButtons) is Touch.TouchControls { Visible: true } fingers ? TouchReach * fingers.Reach : 0;
+        _touchRoom.Visible = reach > 0;
+        _touchRoom.CustomMinimumSize = new Vector2(0, reach);
         _goal.Modulate = _lessonCard.Modulate = Quiet ? Colors.Transparent : Colors.White;
     }
 

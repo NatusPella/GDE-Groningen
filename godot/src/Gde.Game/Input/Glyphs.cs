@@ -15,6 +15,9 @@ public sealed partial class Glyphs(Bindings bindings, Func<InputDevice> device, 
 {
     public InputDevice Device => device();
 
+    /// <summary>True while the screen is what the player plays with: hints then name the buttons on it.</summary>
+    public Func<bool> Touching { get; set; } = static () => false;
+
     /// <summary>What the player's keyboard layout prints on a physical letter key; the game sets this.</summary>
     public Func<string, string>? LocalLetter { get; set; }
 
@@ -81,6 +84,7 @@ public sealed partial class Glyphs(Bindings bindings, Func<InputDevice> device, 
     /// <summary>The current glyph of an action, or nothing when the device has no code for it.</summary>
     public Glyph? Of(string action)
     {
+        if (Touching() && bindings.Catalog.Find(action) is { } def) return new(GlyphShape.Key, "", TouchWords.Key(def));
         var codes = bindings.Of(action, Device);
         return codes.Count > 0 ? Of(codes[0]) : null;
     }
@@ -108,6 +112,8 @@ public sealed partial class Glyphs(Bindings bindings, Func<InputDevice> device, 
     private Glyph ForToken(string token, string context)
     {
         var pad = Device == InputDevice.Pad;
+        if (Touching() && token is "WASD" or "ARROWS" or "MOUSE" or "WHEEL")
+            return new(GlyphShape.Key, "", token is "WASD" or "ARROWS" ? "touch.stick" : "touch.swipe");
         switch (token)
         {
             case "WASD":
