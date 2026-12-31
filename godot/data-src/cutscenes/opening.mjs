@@ -70,6 +70,7 @@ const prop = (id, kind, at, face = 0, more = {}) => ({
   low: false,
   ...more,
 });
+const credit = (t, n, dur = 4) => ({ t: round(t), fx: 'credit', text: `cutscenes.credit.${n}`, dur });
 const music = (t, file) => ({ t: round(t), fx: 'music', kind: file });
 const ask = (t, kind, dur) => ({ t: round(t), fx: 'prompt', kind, dur });
 const THEME = 'theme/moi_grunn_thema.mp3';
@@ -119,7 +120,8 @@ function plane() {
       { t: 0, prop: 'breitas', path: fly(-0.35, 0.05, 190.45), dur: duration },
       { t: round(snore.at - 0.2), actor: 'mevrouw-sikkema', face: 70 },
       { t: round(captain.at), actor: 'mevrouw-sikkema', face: 0 },
-      { t: round(who.at - 0.6), actor: 'tammo', face: 75 },
+      // he turns to the window: what he sees in it is himself
+      { t: round(who.at - 1.3), actor: 'tammo', face: 65 },
       { t: round(me.at + me.dur), actor: 'tammo', face: 0 },
     ],
     shots: [
@@ -129,18 +131,23 @@ function plane() {
       seat(forWhom.at - 0.15, 'cabine', [-0.15, -0.3, 1.3], [-0.8, 0.2, 1.15], 40),
       seat(which.at - 0.1, 'cabine', [-0.22, 0.34, 1.12], [-0.5, 0.58, 0.74], 36),
       seat(which.at + which.dur + 0.1, 'cabine', [-1.5, -0.25, 1.5], [-0.5, 0.4, 1.05], 50),
+      // she has her doubts about that house mate
+      { t: round(captain.at - 1.15), shot: 'reaction', target: 'mevrouw-sikkema', dist: 1.1, fov: 38 },
       // the Wad under the wing while the captain talks
       seat(captain.at - 0.3, 'cabine', [-0.86, 1.04, 1.3], [-0.5, 6, -0.9], 68),
       seat(captain.at + captain.dur * 0.6, 'cabine', [-1.45, 0.25, 1.5], [0.2, 0.9, 1.15], 56),
-      // from where the window is: what he sees in it
-      seat(who.at - 0.5, 'cabine', [-0.4, 1.12, 1.24], [-0.82, 0.55, 1.14], 48),
+      // over his shoulder towards the window, then from where the window is: what he sees in it
+      seat(who.at - 1.3, 'cabine', [-1.3, 0.2, 1.45], [-0.6, 1.1, 1.18], 46),
+      seat(who.at - 0.1, 'cabine', [-0.4, 1.12, 1.24], [-0.82, 0.55, 1.14], 48),
       // taking in who that is
-      { t: round(me.at - 1), shot: 'reaction', target: 'tammo', dist: 1.4, fov: 36 },
+      seat(me.at - 1, 'cabine', [-0.45, 1.05, 1.24], [-0.82, 0.55, 1.16], 40),
       seat(me.at - 0.05, 'cabine', [-0.4, 1.12, 1.24], [-0.82, 0.55, 1.14], 44),
     ],
     fx: [
       music(0.1, 'scenario/vlucht_loop.mp3'),
       sfx(0.1, 'vliegtuig_wind', 0.3),
+      credit(1.5, 1),
+      credit(snore.at + 7, 2),
       sfx(snore.at - 0.6, 'bell', 0.4),
       sfx(captain.at - 0.4, 'bell', 0.4),
       sfx(who.at - 0.8, 'vliegtuig_stationair', 0.2),
@@ -151,9 +158,11 @@ function plane() {
 
 // ---- the flight: the Wad, the fields, the Martinitoren with the title, and down at Eelde
 function flight() {
-  const { lines, end } = speak('C00.1b', 0.4, { 0: 0.5, 1: 0.7, 2: 0.7, 3: 2.4, 4: 0.5, 5: 1.2, 6: 0.8, 7: 4.5, 10: 2.6 });
+  const { lines, end } = speak('C00.1b', 0.4, { 0: 1.5, 1: 0.7, 2: 0.7, 3: 2.4, 4: 0.5, 5: 1.2, 6: 0.8, 7: 8, 10: 2.6 });
   const [, fields, tower, message, , welcome, thursday, mine, his, , home] = lines;
-  const duration = round(end + 2);
+  // after the last line: the wait at an empty rank, and the next taxi
+  const waiting = round(end + 0.4);
+  const duration = round(end + 21);
   const down = round(thursday.at - 1);
   const starts = [0, round(fields.at - 0.4), round(tower.at - 0.4), round(message.at - 1.6), down];
   // a plane per shot, each along its own stretch
@@ -186,28 +195,63 @@ function flight() {
   const ground = (id, kind, d, side, face = 0, more = {}) => prop(id, kind, at(d, side), bearing + face, more);
   const person = (id, d, side, face, more = {}) => actor(id, at(d, side), bearing + face, { gaze: null, ...more });
   const walk = (t, id, points, speed = 1.3) => ({ t: round(t), actor: id, walk: points.map(([d, side]) => beside(d, side)), speed });
-  const taxiAway = round(his.at + his.dur + 1.4);
+  const inCab = round(his.at + his.dur + 0.3);
+  const taxiAway = round(inCab + 1.1);
+  const next = round(waiting + 9.5);
+  // the Wad at low water under the first leg, potato country with its cows under the second
+  props.push(
+    prop('wad', 'wadplaat', [758, -26700, 9], 90),
+    prop('akkers', 'akkers', [-5190, -8400, 0.3], 0),
+    ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0.5], 225 + i * 18)),
+  );
   props.push(
     ground('terminal', 'terminal', 520, 78, -90),
-    ground('hal', 'aankomsthal', 512, 72),
+    ground('hal', 'aankomsthal', 512, 72, 180),
     ground('band', 'bagageband', 512, 72.6),
     ground('windzak', 'windzak', 470, 38),
     ...[0, 1, 2, 3, 4, 5].map((i) => ground(`hek${i}`, 'hek', 478 + i * 4.2, 62)),
     ground('koffer1', 'koffer', 515.4, 70.4, 30),
     ground('taxi2', 'taxi', 527, 68),
     ground('koekdoos', 'koekdoos', 524.9, 70.2, 0, { low: true }),
+    ground('taxi3', 'taxi', 575, 68, 180, { hidden: true }),
+    ground('standplaats', 'standplaatsbord', 529.8, 66.2),
+    ground('bushok', 'bushokje', 505, 67, 90),
+    ground('wachtbank', 'wachtbank', 531, 71.6, -90),
+    ground('afval', 'afvalbak', 532.8, 71.4),
+    ground('rek', 'fietsenrek', 501, 72, 90),
+    ground('fietsje', 'fiets', 501.4, 71.6),
+    ground('toren', 'verkeerstoren', 548, 92),
+    ground('vlag', 'windzak', 536, 61),
+    ground('kar', 'bagagekar', 468, 30, 20),
+    ground('kar2', 'bagagekar', 471, 32, 35),
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ground(`paal${i}`, 'paaltje', 508 + i * 2.6, 66.4)),
+    ...[0, 1, 2].map((i) => ground(`park${i}`, 'auto', 533 + i * 3, 80, -90, { foot: [4.6, 1.9, 1.7] })),
+    ground('vertrek', 'lijnvliegtuig', 250, 0),
   );
   cues.push(
-    // he takes the taxi and is gone
-    walk(welcome.at, 'jelle', [[523, 70.5], [526, 69.2]], 1.4),
-    { t: round(his.at + his.dur + 0.2), actor: 'jelle', hide: true },
-    { t: round(his.at + his.dur + 0.2), prop: 'koekdoos', hide: true },
-    { t: taxiAway, prop: 'taxi2', path: [at(527, 68), at(549, 68), at(575, 60)], dur: 4.5 },
+    // the one taxi at the rank: Tammo walks to it, the man in blue is quicker
     walk(thursday.at - 0.6, 'tammo', [[514, 70]], 1.1),
-    // only once the camera is about to leave him, else he walks behind the end of the hall
-    walk(mine.at - 0.35, 'tammo', [[521, 70], [524.2, 69.2]], 3),
+    walk(thursday.at + thursday.dur + 0.2, 'tammo', [[519, 69.8], [522.6, 69.4]], 1.4),
+    walk(mine.at - 2.8, 'jelle', [[525.2, 71.5], [526.4, 69.3]], 2),
     { t: round(mine.at), actor: 'tammo', anim: 'point' },
+    { t: inCab, actor: 'jelle', hide: true },
+    { t: inCab, prop: 'koekdoos', hide: true },
+    { t: inCab, actor: 'jelle-terpstra', show: true },
+    { t: taxiAway, prop: 'taxi2', path: [at(527, 68), at(549, 68), at(590, 60)], dur: 6 },
+    { t: round(taxiAway + 6), actor: 'jelle-terpstra', hide: true },
+    { t: round(taxiAway + 6), prop: 'taxi2', hide: true },
     { t: round(home.at - 0.4), actor: 'tammo', anim: 'shrug' },
+    // nothing left but to sit down and wait
+    walk(waiting, 'tammo', [[531, 71]], 2),
+    { t: round(waiting + 3.2), actor: 'tammo', hide: true },
+    { t: round(waiting + 3.2), actor: 'tammo-bank', show: true },
+    { t: round(waiting + 4.5), prop: 'vertrek', path: [at(250, 0, 0.2), at(620, 0, 0.3), at(980, 0, 40)], dur: 7 },
+    { t: next, prop: 'taxi3', show: true },
+    { t: next, prop: 'taxi3', path: [at(575, 68), at(545, 68), at(527, 68)], dur: 5 },
+    { t: round(next + 4.4), actor: 'tammo-bank', hide: true },
+    { t: round(next + 4.4), actor: 'tammo', show: true },
+    walk(next + 5, 'tammo', [[528.5, 70], [527.2, 69.2]], 1.6),
+    { t: round(next + 9), actor: 'tammo', hide: true },
     walk(down + 0.2, 'reiziger1', [[506, 73], [496, 68]]),
     walk(down + 1.5, 'reiziger2', [[528, 74], [540, 73]], 1.5),
     { t: down, actor: 'zwaaier1', anim: 'wave' },
@@ -216,6 +260,9 @@ function flight() {
   const people = [
     person('tammo', 509.5, 70.2, 0),
     person('jelle', 517, 74.5, 0, { shirt: '#1f4fb0' }),
+    // the same man once he sits in the cab, and Tammo once he sits on the bench
+    actor('jelle-terpstra', [-0.17, 0.38, 0], 0, { on: 'taxi2', sit: 0.46, shirt: '#1f4fb0', gaze: null, hidden: true }),
+    person('tammo-bank', 531, 71.45, -90, { sit: 0.45, hidden: true }),
     person('reiziger1', 515, 72.5, 180, { shirt: '#b8433a', female: true }),
     person('reiziger2', 518.5, 72.8, 0, { shirt: '#3f6b4a' }),
     person('reiziger3', 510.5, 72.4, -90, { shirt: '#c9a23a', female: true }),
@@ -236,37 +283,59 @@ function flight() {
     shots: [
       // beside and a little ahead of the plane, so that it stays large with the land behind it
       dolly(starts[0], [782, -24038, 93], [782, -23498, 91], 'prop:kist0', 50),
+      // straight down on the flats: sand, gullies, the shine of the last water
+      dolly(starts[0] + 4.6, [760, -23700, 130], [760, -23500, 120], [740, -23960, 0], 52),
       dolly(starts[1], [-5240, -8616, 104], [-5020, -8196, 102], 'prop:kist1', 50),
+      // ...and somewhere a cow that looks up at you
+      dolly(fields.at + 3.8, [-5136, -8356, 2.1], [-5137, -8357, 1.9], [-5145, -8368, 1.6], 52),
       dolly(starts[2], [430, 300, 105], [414, 300, 108], [213.81, 9.9, 62], 46),
       cut(starts[3], [...beside(150, -52), 3.5], 'prop:kist3', 36),
       // the belt, going round with one thing left on it
       dolly(down, view(505, 64, 2.2), view(509, 63, 1.9), view(513, 71, 0.9), 46),
       cut(thursday.at - 0.2, view(512.6, 66.8, 1.65), 'tammo', 34),
-      cut(mine.at - 0.4, view(523.5, 61.5, 1.7), view(523, 70, 1.1), 40),
-      cut(his.at - 0.1, view(528.5, 71.5, 1.55), 'jelle', 34),
-      cut(his.at + his.dur + 0.3, view(515, 62, 2.6), view(528, 68, 0.8), 48),
+      // past his shoulder: the rank with its one taxi
+      dolly(thursday.at + thursday.dur + 0.3, view(511.5, 64, 1.9), view(517, 64.4, 1.8), view(525, 68.6, 1), 46),
+      cut(mine.at - 1.6, view(532.4, 70.6, 1.9), view(524.6, 69.2, 1), 44),
+      cut(his.at - 0.1, view(529, 66.2, 1.6), 'jelle', 36),
+      // he gets in, the door shuts and the taxi is gone with him
+      cut(inCab - 0.1, view(521, 62, 2.2), 'prop:taxi2', 44),
       // a breath on his face after the car is gone
       { t: round(home.at - 1.2), shot: 'reaction', target: 'tammo', dist: 1.8, fov: 36 },
       dolly(home.at - 0.1, view(530.5, 70.5, 1.7), view(533, 72, 2.4), 'tammo', 40),
+      // the wait: the empty rank, him on the bench, a plane leaving, and at last a taxi
+      dolly(waiting + 1.6, view(512, 58, 5), view(515, 60, 3.6), view(526, 70, 0.8), 50),
+      dolly(waiting + 4.5, view(527, 65.5, 1.5), view(528, 66.5, 1.4), view(531, 71.4, 0.9), 40),
+      dolly(waiting + 6.8, view(524, 78, 6), view(524, 76, 6.5), 'prop:vertrek', 42),
+      dolly(next, view(520.5, 64, 1.4), view(522, 64.5, 1.3), 'prop:taxi3', 44),
+      cut(next + 5.4, view(533.5, 63, 2), view(528, 69.6, 1), 42),
+      dolly(next + 9.4, view(514, 60, 3), view(512, 56, 5), view(528, 68, 0.6), 48),
     ],
     fx: [
       sfx(0.1, 'vliegtuig_toeren', 0.5),
+      credit(1, 3),
       music(starts[2] + 0.4, THEME),
-      card(starts[2] + 0.5, 1, 4.6),
       sfx(starts[3] - 0.2, 'vliegtuig_gestel', 0.6),
       sfx(starts[3] + 1.2, 'vliegtuig_rol_asfalt', 0.6),
       sfx(message.at - 0.2, 'bell', 0.5),
       sfx(down + 0.1, 'bell', 0.3),
-      sfx(his.at + his.dur + 0.3, 'auto_deur_dicht_1', 0.9),
+      sfx(mine.at - 0.6, 'auto_deur_open', 0.8),
+      sfx(inCab + 0.2, 'auto_deur_dicht_1', 0.9),
       sfx(taxiAway, 'motor_auto_stationair', 0.6),
+      music(waiting + 1, WARM),
+      credit(waiting + 2, 5, 4.4),
+      credit(waiting + 6.8, 6, 3),
+      sfx(waiting + 4.5, 'vliegtuig_toeren', 0.35),
+      sfx(next + 2, 'motor_auto_stationair', 0.6),
+      sfx(next + 9.1, 'auto_deur_dicht_1', 0.8),
     ],
   });
 }
 
 // ---- the taxi: from the seat beside the driver along the real road, one stretch for every thing he says
 function taxi() {
-  const { lines, end } = speak('C00.2', 1, { 0: 0.3, 10: 5.2, 26: 2.6 });
-  const duration = round(end + 2);
+  const { lines, end } = speak('C00.2', 2.2, { 0: 0.3, 7: 5.5, 10: 8, 21: 1.6, 24: 2.6, 26: 2.6, 29: 4 });
+  // past the last line the title, high over the last bit of road
+  const duration = round(end + 9);
   const nearest = ([x, y]) =>
     route.reduce(
       (best, p, i) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(route[best][0] - x, route[best][1] - y) ? i : best),
@@ -296,7 +365,8 @@ function taxi() {
   // [first line of the stretch, where on the road it begins, what to look at]: the drive in, the water, the call,
   // the tower, the market, the man at the light and home
   const stretches = [
-    [0, 0],
+    // the road right beside the airfield has no surface in the built world: the ride starts in Eelde village
+    [0, nearest([194, 9770])],
     [7, nearest([522, 6585]), water],
     [10, nearest([900, 3300])],
     [24, towards(tower, 180, 800), tower, 2.5],
@@ -377,6 +447,7 @@ function taxi() {
     shots.sort((a, b) => a.t - b.t);
   }
   const { actors, props, moves } = street(stretches, starts, duration, stretch, RED);
+  const told = tellingShots(lines, cues, shots, light, duration);
   actors.push(actor('jelle', light, 0, { shirt: '#1f4fb0', gaze: null, hidden: true }));
   props.push(prop('koeken', 'koekdoos', [light[0] + 0.35, light[1], 1], 0, { hidden: true }));
   moves.push(
@@ -386,6 +457,9 @@ function taxi() {
     { t: starts[RED + 1], actor: 'jelle', hide: true },
     { t: starts[RED + 1], prop: 'koeken', hide: true },
   );
+  actors.push(...told.actors);
+  props.push(...told.props);
+  moves.push(...told.moves);
   return film('opening-3', 'C00.2', {
     duration,
     place: { x: 0, y: 0, facing: 0 },
@@ -399,9 +473,9 @@ function taxi() {
       actor('tammo', [-0.17, 0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
       ...actors,
     ],
-    props: [prop('taxi', 'taxi', [route[0][0], route[0][1], 0]), ...props],
+    props: [prop('taxi', 'taxi', [cues[0].path[0][0], cues[0].path[0][1], 0]), ...props],
     cues: [...cues, ...moves],
-    shots,
+    shots: told.shots,
     fx: [
       sfx(0.1, 'auto_deur_dicht_1', 0.8),
       sfx(0.5, 'motor_auto_stationair', 0.5),
@@ -409,9 +483,178 @@ function taxi() {
       ...[4.6, 3.4, 2.2, 1].map((before) => sfx(lines[10].at - before, 'bell', 0.7)),
       ask(lines[10].at - 4.6, 'answer', 4.6),
       ask(lines[27].at - 1.5, 'horn', 7),
+      ...told.fx,
       sfx(duration - 1.2, 'auto_deur_open', 0.8),
     ],
   });
+}
+
+// ---- the ride shows what is talked about, from outside and inside the cab, with the two looking at each other
+function tellingShots(lines, cues, seats, light, duration) {
+  const drive = cues.filter((c) => c.prop === 'taxi');
+  const end = (n) => lines[n].at + lines[n].dur;
+  // where the taxi is at a moment and which way it drives
+  const pose = (t) => {
+    const cue = drive.filter((c) => c.t <= t + 0.001).at(-1) ?? drive[0];
+    const lengths = cue.path.slice(1).map(([x, y], i) => Math.hypot(x - cue.path[i][0], y - cue.path[i][1]));
+    let left = lengths.reduce((a, b) => a + b, 0) * Math.max(0, Math.min(1, (t - cue.t) / cue.dur));
+    let i = 0;
+    while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
+    const [ax, ay] = cue.path[i];
+    const [bx, by] = cue.path[i + 1];
+    const d = lengths[i] || 1;
+    return { x: ax + ((bx - ax) * left) / d, y: ay + ((by - ay) * left) / d, ux: (bx - ax) / d, uy: (by - ay) / d };
+  };
+  // so many metres ahead of and right of the taxi, so high
+  const near = (t, forward, right, h) => {
+    const p = pose(t);
+    return [round(p.x + p.ux * forward - p.uy * right), round(p.y + p.uy * forward + p.ux * right), h];
+  };
+  const over = [];
+  // [from, to, shots]: in between the seat shot gives way
+  const show = (from, to, ...list) => over.push([round(from), round(to), list.map((s) => ({ ...s, t: round(s.t ?? from) }))]);
+  const inside = (at, look, fov, t) => ({ ...seat(0, 'taxi', at, look, fov), t });
+  const outside = (at, look, fov, t) => ({ ...cut(0, at, look, fov), t });
+  const travel = (from, to, look, fov, t) => ({ ...dolly(0, from, to, look, fov), t });
+  // the driver to the player, the player to the driver, and the two of them as the mirror has them
+  const atEvert = (t) => inside([0.5, 0.55, 1.28], [-0.17, -0.38, 1.12], 40, t);
+  const atTammo = (t) => inside([0.5, -0.55, 1.28], [-0.17, 0.38, 1.12], 40, t);
+  const mirror = (t) => inside([0.82, 0, 1.4], [-0.2, 0, 1.06], 60, t);
+  const moves = [];
+  const look = (from, to) =>
+    moves.push(
+      { t: round(from), actor: 'evert', gaze: 'tammo' },
+      { t: round(from + 0.3), actor: 'tammo', gaze: 'evert' },
+      { t: round(to), actor: 'evert', gaze: null },
+      { t: round(to), actor: 'tammo', gaze: null },
+    );
+
+  // leaving the village, seen from behind and above
+  show(0, end(0) - 0.4, travel(near(0, -13, 4, 7), near(end(0), -13, 3, 4), 'prop:taxi', 46));
+  // no suitcase, and there goes the airline
+  const planeAt = lines[2].at + 0.6;
+  show(planeAt, end(3) + 0.2, outside(near(end(3), 6, 6.5, 1.3), near(planeAt + 2, 0, 0, 7), 55));
+  look(lines[3].at, end(4));
+  show(end(3) + 0.2, end(4) + 0.1, atEvert());
+  // the radio is for the passenger: the two of them listening, as the mirror has them
+  const radioAt = end(5) - 1.6;
+  show(radioAt, end(6) + 0.2, mirror(radioAt));
+  // "see that water": the lake with its boats and swimmers
+  show(lines[7].at - 4.5, end(7) - 0.1, travel([634, 6500, 8], [624, 6488, 10], [590, 6370, 0], 52));
+  look(lines[8].at - 0.2, end(9) + 1.2);
+  show(lines[8].at - 0.2, end(8) + 0.1, atTammo());
+  show(end(8) + 0.1, end(9) + 0.2, atEvert());
+  show(end(9) + 0.2, end(9) + 1.6, mirror());
+  // out on the motorway, before she calls
+  show(lines[10].at - 4.6, lines[10].at - 2.2, outside(near(lines[10].at - 2.2, 5, 6, 1.4), 'prop:taxi', 50));
+  look(lines[13].at - 0.3, end(14));
+  show(lines[13].at - 0.2, end(14) - 0.2, mirror());
+  // her mattress and the lift she swears is there now: a lift high over the road, out of everything's way
+  const liftFrom = lines[18].at + 1.4;
+  const [lx, ly] = near(liftFrom + 3, 0, 0, 0);
+  const shaft = [lx, ly, 90];
+  const lift = (at, to, fov, t) => ({ ...seat(0, 'lift', at, to, fov), t });
+  show(
+    liftFrom,
+    end(20) + 0.2,
+    lift([0.95, 0.55, 2.3], [-0.5, -0.4, 0.8], 72),
+    lift([0.9, 0.75, 1.9], [-0.5, -0.3, 0.3], 64, lines[20].at + 0.8),
+  );
+  // "the bank said no": a bank by the road, shutter half down
+  const bankAt = lines[21].at - 0.1;
+  const front = near(bankAt + 1.5, 22, 13, 0);
+  const eye = near(bankAt + 1.5, 10, 5, 2.2);
+  const facing = Math.round((Math.atan2(eye[1] - front[1], eye[0] - front[0]) * 180) / Math.PI);
+  show(bankAt, end(21) + 0.5, travel(eye, near(bankAt + 1.5, 13, 7, 2.2), [front[0], front[1], 2.6], 44));
+  look(lines[22].at - 0.2, end(23) * 0.5 + lines[23].at * 0.5 + 1);
+  show(end(21) + 0.5, end(22) + 0.1, atTammo());
+  show(end(22) + 0.1, lines[23].at + lines[23].dur * 0.55, atEvert());
+  // the man in blue the radio speaks of, at the light with his biscuits and a taxi that is not his
+  const radioJelle = lines[26].at + 3.2;
+  const kerb = near(radioJelle, 0, 0, 0);
+  const toRoad = [kerb[0] - light[0], kerb[1] - light[1]];
+  const gap = Math.hypot(...toRoad) || 1;
+  const fromRoad = (metres, along, h) => [
+    round(light[0] + (toRoad[0] / gap) * metres - (toRoad[1] / gap) * along),
+    round(light[1] + (toRoad[1] / gap) * metres + (toRoad[0] / gap) * along),
+    h,
+  ];
+  show(radioJelle, end(26) - 0.3, travel(fromRoad(7.5, 1.2, 1.9), fromRoad(6.2, 0.8, 1.7), 'jelle', 46));
+  show(lines[28].at - 0.2, end(28) + 0.6, atEvert());
+  look(lines[28].at - 0.3, end(28) + 0.8);
+  // "Paddepoel, eleven floors up": the flat itself
+  show(lines[29].at + 1.2, end(29) + 0.4, travel([-1252, -1062, 2.4], [-1248, -1052, 16], [-1308, -1116, 18], 52));
+  // the shell in his hand
+  show(lines[30].at - 0.1, lines[30].at + lines[30].dur * 0.7, inside([0.42, 0.68, 1.22], [0.02, 0.4, 0.82], 34));
+  look(lines[30].at + lines[30].dur * 0.7, end(31) + 0.3);
+  show(lines[30].at + lines[30].dur * 0.7, end(31) + 0.3, mirror());
+  // and the title, over the city they drive into
+  const titleAt = end(31) + 0.8;
+  show(titleAt, duration, travel(near(titleAt, -16, 2, 9), near(duration - 0.5, -26, 3, 30), near(duration, 40, 0, 4), 52));
+
+  // the seat shot of the stretch comes back after every cutaway
+  over.sort((a, b) => a[0] - b[0]);
+  const hidden = (t) => over.some(([from, to]) => t >= from && t < to);
+  const shots = [
+    ...seats.filter((s) => !hidden(s.t)),
+    ...over.flatMap(([, , list]) => list),
+    ...over
+      .filter(([, to]) => to < duration && !hidden(to))
+      .map(([, to]) => ({ ...seats.filter((s) => s.t <= to).at(-1), t: to })),
+  ].sort((a, b) => a.t - b.t);
+
+  // what rides along in the cab: a path beside the taxi's own
+  const aboard = (from, forward, right, h) => {
+    const cue = drive.filter((c) => c.t <= from).at(-1);
+    // short of the jump to the next stretch, and close enough together to follow the bends
+    const to = cue.t + cue.dur - 0.3;
+    const n = Math.max(8, Math.ceil((to - from) * 8));
+    const path = [];
+    for (let k = 0; k <= n; k++) path.push(near(from + ((to - from) * k) / n, forward, right, h));
+    return { t: round(from), path, dur: round(to - from) };
+  };
+  const water = [
+    [570, 6370], [640, 6320], [545, 6300],
+  ];
+  const props = [
+    prop('schelp', 'schelp', near(lines[30].at, 0.04, 0.4, 0.8), 0, { hidden: true }),
+    prop('toestel', 'lijnvliegtuig_vlucht', near(planeAt, -40, -6, 22), 0, { hidden: true }),
+    ...water.map(([x, y], i) => prop(`boot${i}`, 'zeilboot', [x, y, 0.2], 40 + i * 70)),
+    ...[0, 1, 2, 3].map((i) => prop(`zwem${i}`, 'zwemmer', [588 + i * 8, 6443 - i * 6, 0.15], 100 * i)),
+    prop('liftje', 'lift', shaft, 0, { hidden: true }),
+    prop('matrasje', 'matrasstaand', [lx - 0.55, ly - 0.45, 90], 0, { hidden: true }),
+    prop('valdoos', 'doos', [lx - 0.45, ly + 0.45, 90.4], 15, { hidden: true }),
+    prop('valdoos2', 'doos', [lx - 0.4, ly + 0.45, 90], 0, { hidden: true }),
+    prop('bankhuis', 'bankgevel', front, facing, { hidden: true }),
+    prop('andere', 'taxi', [...fromRoad(1.7, -3.2, 0).slice(0, 2), 0], Math.round((Math.atan2(pose(radioJelle).uy, pose(radioJelle).ux) * 180) / Math.PI), { hidden: true }),
+  ];
+  // the lift of the vignette is called "liftje" and its shots look at it
+  for (const s of shots) if (s.target === 'prop:lift') s.target = 'prop:liftje';
+  const on = (id, from, to) => moves.push({ t: round(from), prop: id, show: true }, { t: round(to), prop: id, hide: true });
+  moves.push(
+    { t: round(lines[30].at - 0.1), prop: 'schelp', show: true },
+    { ...aboard(lines[30].at - 0.1, 0.04, 0.4, 0.8), prop: 'schelp' },
+    { t: round(lines[30].at + lines[30].dur * 0.7), prop: 'schelp', hide: true },
+    { t: round(planeAt), prop: 'toestel', path: [near(planeAt, -60, -9, 16), near(end(3), 40, -9, 34)], dur: round(end(3) - planeAt) },
+  );
+  on('toestel', planeAt, end(3) + 0.3);
+  for (const id of ['liftje', 'matrasje', 'valdoos', 'valdoos2']) on(id, liftFrom - 0.1, end(20) + 0.3);
+  moves.push({ t: round(lines[20].at + 1.6), prop: 'valdoos', path: [[lx - 0.45, ly + 0.45, 90.4], [lx - 0.1, ly + 0.2, 90.55], [lx + 0.1, ly + 0.05, 90]], dur: 0.6 });
+  on('bankhuis', bankAt - 0.1, end(21) + 0.7);
+  on('andere', radioJelle - 0.1, end(28) + 0.5);
+  return {
+    shots,
+    props,
+    actors: [],
+    moves,
+    fx: [
+      credit(0.8, 4),
+      sfx(planeAt, 'vliegtuig_toeren', 0.4),
+      sfx(lines[20].at + 2.1, 'auto_deur_dicht_2', 0.7),
+      music(titleAt, THEME),
+      card(titleAt + 1, 1, 5),
+    ],
+  };
 }
 
 // ---- who else is on the road: in every stretch a van to follow, two cars coming the other way and two people on a

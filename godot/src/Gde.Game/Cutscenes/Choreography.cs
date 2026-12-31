@@ -429,7 +429,18 @@ public sealed class Choreography
         if (k.Def.On is not { } on || !_propIndex.TryGetValue(on, out var p)) return null;
         var prop = Prop(p, t);
         var at = k.Def.At;
-        return (Offset(prop, at[0], at[1], at.Length > 2 ? at[2] : 0), prop.Facing + (k.Def.Face.Degrees ?? 0) * Math.PI / 180);
+        return (Offset(prop, at[0], at[1], at.Length > 2 ? at[2] : 0), prop.Facing + Turned(k, t));
+    }
+
+    // somebody in a seat turns in it: in the opening the face cues hold there too (to the window, to the neighbour)
+    private double Turned(ActorTrack k, double t)
+    {
+        var seated = (k.Def.Face.Degrees ?? 0) * Math.PI / 180;
+        if (!_def.Id.StartsWith("opening-", StringComparison.Ordinal)) return seated;
+        var (from, to, since) = (seated, seated, 0.0);
+        foreach (var key in k.Faces)
+            if (key.T > 0 && key.T <= t && key.Face?.Degrees is { } degrees) (from, to, since) = (to, degrees * Math.PI / 180, key.T);
+        return from + Turn(from, to) * Smooth((t - since) / 0.6);
     }
 
     // [forward, right, up] from a thing, as the staging counts it

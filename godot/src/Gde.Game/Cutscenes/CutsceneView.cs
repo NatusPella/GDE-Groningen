@@ -152,7 +152,8 @@ public partial class CutsceneView : Node3D
     };
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
-    private static int Seed(string actor, bool female) => FilmHeads.Seed("speaker." + actor, female);
+    // "tammo-bank" is Tammo himself on the bench, a second actor because one cannot sit down halfway
+    private static int Seed(string actor, bool female) => FilmHeads.Seed("speaker." + (actor == "tammo-bank" ? "tammo" : actor), female);
 
     private void Stage(double t, double originX, double originY, float delta)
     {
@@ -528,7 +529,8 @@ public partial class CutsceneView : Node3D
         // the words stay on screen a moment after they are said, so the picture stays with whoever said them
         foreach (var line in _def.Lines)
             if (t >= line.At && t < line.At + line.Dur + 3 && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var i && i >= 0 && _choreography.Visible(i, t)) who = i;
-        if (who < 0 || !IsInsideTree()) { Complaint = ""; return (at, look); }
+        // the opening is framed by hand and shows what is talked about, not only who talks (owner 31-12)
+        if (who < 0 || !IsInsideTree() || _def.Id.StartsWith("opening-", StringComparison.Ordinal)) { Complaint = ""; return (at, look); }
         var pose = _choreography.Actor(who, t);
         var head = Place(_choreography.Head(who, t).At, originX, originY);
         if (_def.Set is null) head.Y += Lift(pose.At);

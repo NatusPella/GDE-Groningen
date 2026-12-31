@@ -92,9 +92,8 @@ public static class SpeakerShots
         for (var i = 0; i < film.Shots.Length; i++)
         {
             if (film.Shots[i].Shot == "black") continue;
-            // in the opening the player looks out from a seat (the speaker is beside them), and in the taxi ride up at
-            // the tower the driver names
-            if (film.Id.StartsWith("opening-", StringComparison.Ordinal) && (film.Shots[i].Shot == "seat" || film.Interactive && film.Shots[i].Shot == "crane")) continue;
+            // the opening is framed by hand: it shows what is talked about, not only who talks
+            if (film.Id.StartsWith("opening-", StringComparison.Ordinal)) continue;
             // a film told only from seats inside something (the lift and the room) has walls: nothing to add around it
             if (film.Travels && film.Shots.All(s => s.Shot == "seat")) continue;
             for (var l = 0; l < film.Lines.Length; l++)
