@@ -13,7 +13,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
 {
     /// <summary>A road or deck this far above the asker is a step up; higher, it passes overhead (game/js/elevation.js STEP_UP).</summary>
     private const double StepUp = 1.1;
-    private const double CutDepth = 0.07, PumpReach = 16;
+    private const double CutDepth = 0.07, PumpReach = 22;
 
     /// <summary>Price per litre in euros at a station (game/js/vrachtkosten.js DIESEL_PRIJS).</summary>
     public double PricePerLitre { get; set; } = 1.99;
