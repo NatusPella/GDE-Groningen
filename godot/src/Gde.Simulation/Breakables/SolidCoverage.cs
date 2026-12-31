@@ -45,5 +45,6 @@ public static class SolidCoverage
         ["CargoHoldView"] = "in a vehicle", ["DiscoLights"] = "light", ["ExtraFleet"] = "vehicles", ["PlateDraw"] = "on a vehicle", ["TrafficInsides"] = "vehicle inside",
         ["VehicleDoorView"] = "on a vehicle", ["VehicleFleet"] = "vehicles", ["VehicleSheet"] = "tool", ["VrView"] = "headset", ["Warmup"] = "behind the loading screen",
         ["LookoutView"] = "a deck with a railing on a roof, where no car comes", ["CutsceneView"] = "set of a film, gone when it ends",
+        ["TowerHallScene"] = "indoors", ["RoofDeck"] = "seventy metres up, where no car comes; the parapet and hatch house are walls of the terrain",
     };
 }
