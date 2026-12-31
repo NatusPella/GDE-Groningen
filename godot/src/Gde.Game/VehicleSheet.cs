@@ -129,6 +129,15 @@ public partial class VehicleSheet(string output, string only) : Node3D
                     .Append(($"{id} werkplaats", catalog[id], "", (TuningParts)31, 145f)));
             return;
         }
+        if (wanted is ["straat", ..])
+        {
+            // the shut lines and the doors as somebody on the pavement sees them
+            Columns = 4;
+            var near = catalog.All.Where(s => wanted.Length > 1 ? wanted.Contains(s.Id) : s.Id is "escapade" or "mug" or "statig" or "klusbus").ToList();
+            Page("straat", near.SelectMany(s => new (string, string, float)[] { ("links", "straat", 90), ("rechts", "straat", -90), ("schuin", "straat", 40),
+                ("achterportier open 1,0", $"stand{Math.Min(2, s.Seats - 1)}", -115) }.Select(v => ($"{s.Id} {v.Item1}", s, v.Item2, TuningParts.None, v.Item3))));
+            return;
+        }
         if (wanted is ["deurstand", ..])
         {
             // every vehicle with a door, on both sides: shut, half open and open
@@ -137,7 +146,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
             foreach (var chunk in chosen.Chunk(Rows))
                 Page("deurstand-" + chunk[0].Id, chunk.SelectMany(s => new (string, int, double, float)[]
                 {
-                    ("dicht", 0, 0, 90), ("half", 0, 0.5, 55), ("open", 0, 1, 90), ("open", 0, 1, 40), ("open", 1, 1, -55), ("achter open", 2, 1, 125),
+                    ("dicht", 0, 0, 90), ("half", 0, 0.5, 55), ("open", 0, 1, 90), ("open", 0, 1, 40), ("open", 1, 1, -55), ("achter open", 2, 1, -125),
                 }.Select(v => ($"{s.Id} {v.Item1} {v.Item3:0.0}", s, $"stand{Math.Min(v.Item2, s.Seats - 1)}", TuningParts.None, v.Item4))));
             return;
         }
@@ -285,6 +294,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         else if (cell.Look == "jump") Jump(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else if (cell.Look == "kaping") Jack(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else if (cell.Look.StartsWith("stand", StringComparison.Ordinal)) Stand(cell.Spec, cell.Look[^1] - '0', double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
+        else if (cell.Look == "straat") _doors.Draw(1, null, default, 0, 0);
         else if (cell.Look == "muur") ByTheWall(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else _doors.Draw(1, null, default, 0, 0);
         // as the fleet draws a vehicle with a door open: the body with the opening, and the leaf on its hinge
@@ -337,6 +347,15 @@ public partial class VehicleSheet(string output, string only) : Node3D
         // the cockpit only
         if (only == "lucht") (middle, far) = (new Vector3(0, 1.7f, 0.3f), 7.5f);
         if (cell.Look == "jump") (middle, far) = (new Vector3(-1.2f, 1, 0.4f), 9);
+        if (only.StartsWith("straat", StringComparison.Ordinal))
+        {
+            // eye height, a few steps away
+            middle = new Vector3(0, 0.9f, 0);
+            _camera.Fov = 42;
+            _camera.LookAtFromPosition(new Vector3(Mathf.Sin(turn) * 5.6f, 1.65f, Mathf.Cos(turn) * 5.6f), middle, Vector3.Up);
+            _label.Text = cell.Label;
+            return;
+        }
         _camera.LookAtFromPosition(middle + from * far, middle, Vector3.Up);
         _label.Text = cell.Label;
     }

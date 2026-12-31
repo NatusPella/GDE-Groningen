@@ -72,6 +72,43 @@ public static class VehicleDoorTests
     }
 
     [Test]
+    public static void EveryShutLineLiesOnTheBody()
+    {
+        var bad = new List<string>();
+        foreach (var (spec, mesh) in Doored())
+        {
+            var drawn = PackMesh.Unpack(Pack, Pack.Models[spec.Id].Near, Pack.Models[spec.Id].Wheel);
+            var before = drawn.Vertices.Count;
+            DoorShapes.Lines(drawn, DoorShapes.Plan(spec, mesh));
+            for (var i = before; i < drawn.Vertices.Count; i++)
+            {
+                // the seams; a handle stands proud of the door
+                if (drawn.Colors[i].R > 0.1f) continue;
+                var v = drawn.Vertices[i];
+                var on = false;
+                for (var t = 0; t + 2 < mesh.Vertices.Count && !on; t += 3) on = From(v, mesh.Vertices[t], mesh.Vertices[t + 1], mesh.Vertices[t + 2]) < 0.01f;
+                if (!on) bad.Add($"{spec.Id}: z {v.Z:0.00} y {v.Y:0.00}");
+            }
+        }
+        Check.That(bad.Count == 0, $"{bad.Count}: " + string.Join("; ", bad.Distinct().Take(12)));
+    }
+
+    // how far a point is from a triangle
+    private static float From(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var n = (b - a).Cross(c - a);
+        if (n.LengthSquared() > 1e-12f)
+        {
+            n = n.Normalized();
+            var foot = p - n * (p - a).Dot(n);
+            var inside = (b - a).Cross(foot - a).Dot(n) >= 0 && (c - b).Cross(foot - b).Dot(n) >= 0 && (a - c).Cross(foot - c).Dot(n) >= 0;
+            if (inside) return MathF.Abs((p - a).Dot(n));
+        }
+        float Edge(Vector3 from, Vector3 to) => p.DistanceTo(from.Lerp(to, Math.Clamp((p - from).Dot(to - from) / Math.Max(1e-9f, (to - from).LengthSquared()), 0, 1)));
+        return Math.Min(Edge(a, b), Math.Min(Edge(b, c), Edge(c, a)));
+    }
+
+    [Test]
     public static void GettingInAndOutNeverJumps()
     {
         foreach (var id in (string[])["mug", "escapade", "klusbus", "bakwagen", "trekker", "stormvogel", "stadsfiets", "roeiboot", "kist", "wiekenwubbo"])

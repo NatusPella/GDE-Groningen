@@ -24,6 +24,8 @@ internal static class DoorShapes
     private static readonly Color Seam = Hex(0x101113), Frame = Hex(0x25272b), Lining = Hex(0x474c55), Rest = Hex(0x24272c),
         Metal = Hex(0xc3c6c9), Cloth = Hex(0x3a3f4a), Floor = Hex(0x1b1d20);
 
+    private const float SeamWidth = 0.012f;
+
     /// <summary>How far behind the arch of a wheel a door starts.</summary>
     private const float ArchGap = 0.1f;
 
@@ -178,11 +180,18 @@ internal static class DoorShapes
         topFront = MathF.Min(topFront, front);
         if (front - back < 0.45f) return null;
 
-        var outline = new List<Vector2> { new(back + cut, sill), new(front, sill), new(front, belt), new(topFront, top), new(back, top) };
+        var skin = MathF.Abs(shape.Hit(0, sill + 0.2f, front - 0.06f, side)?.At ?? side * (float)spec.Width / 2);
+        // a roof that slopes away takes the top corner down with it
+        float Under(float z, float inward)
+        {
+            for (var y = top; y > belt; y -= 0.02f)
+                if (shape.Hit(0, y - 0.015f, z + inward, side) is { } h && h.At * side > skin * 0.6f) return y;
+            return belt + 0.02f;
+        }
+        var outline = new List<Vector2> { new(back + cut, sill), new(front, sill), new(front, belt), new(topFront, Under(topFront, -0.015f)), new(back, Under(back, 0.015f)) };
         if (cut > 0.02f) outline.Add(new(back, cutY));
         else outline[0] = new(back, sill);
-        var skin = shape.Hit(0, sill + 0.2f, front - 0.06f, side)?.At ?? side * (float)spec.Width / 2;
-        return new DoorPlan(seat, side, [.. outline], back, front, sill, belt, top, MathF.Abs(skin));
+        return new DoorPlan(seat, side, [.. outline], back, front, sill, belt, top, skin);
     }
 
     // --- the meshes ------------------------------------------------------------
@@ -329,7 +338,9 @@ internal static class DoorShapes
             {
                 Vector2 p = from.Lerp(to, i / (float)steps), q = from.Lerp(to, (i + 1) / (float)steps);
                 if (MathF.Max(p.Y, q.Y) <= above) continue;
-                float xp = SkinAt(shape, plan, p, centre), xq = SkinAt(shape, plan, q, centre);
+                if (OnBody(shape, plan, p, centre) is not { } onP || OnBody(shape, plan, q, centre) is not { } onQ) continue;
+                float xp, xq;
+                (p, xp, q, xq) = (onP.At, onP.X, onQ.At, onQ.X);
                 var away = ((p + q) / 2 - centre).Normalized();
                 var normal = new Vector3(0, -away.Y, -away.X);
                 Vector3 pn = new(xp + plan.Side * near, p.Y, p.X), qn = new(xq + plan.Side * near, q.Y, q.X);
@@ -343,37 +354,56 @@ internal static class DoorShapes
         }
     }
 
-    // where the body lies at a point of the outline; just inside it when the ray runs along an edge of the body
-    private static float SkinAt(BodyShape shape, DoorPlan plan, Vector2 at, Vector2 centre)
+    // the point of the outline brought onto the body: a roof that slopes away takes its line down with it. Null where
+    // there is no body at all, so that nothing is ever drawn in the air
+    private static (Vector2 At, float X)? OnBody(BodyShape shape, DoorPlan plan, Vector2 at, Vector2 centre)
     {
-        foreach (var inset in (ReadOnlySpan<float>)[0.012f, 0.05f, 0.1f])
+        for (var down = 0f; at.Y - down >= plan.Sill - 0.01f; down += 0.02f)
         {
-            var p = at.MoveToward(centre, inset);
-            if (shape.Hit(0, p.Y, p.X, plan.Side) is { } hit && hit.At * plan.Side > 0.35f) return hit.At;
+            var p = new Vector2(at.X, at.Y - down);
+            var probe = p.MoveToward(centre, 0.015f);
+            if (shape.Hit(0, probe.Y, probe.X, plan.Side) is { } hit && hit.At * plan.Side > plan.Skin * 0.6f) return (p, hit.At);
+            // low along the sill the model may stop short of the outline
+            if (at.Y < plan.Belt && down > 0.04f) break;
         }
-        return plan.Side * plan.Skin;
+        return null;
     }
 
     /// <summary>The shut lines and outer handles of the closed car, laid on the skin of the model.</summary>
     public static void Lines(MeshData data, DoorPlan[] plans)
     {
         var b = new MeshBuilder(false);
+        // only the model itself, not the lines and handles added here
+        var model = data.Vertices.Count;
         foreach (var plan in plans)
         {
             var shape = SideOf(data, plan.Side);
-            var centre = new Vector2((plan.Back + plan.Front) / 2, (plan.Sill + plan.Top) / 2);
             var outline = plan.Outline;
-            for (var e = 0; e < outline.Length; e++)
+            // cut out of the skin itself: thin, on the surface, never across a window and never past the body
+            for (var i = 0; i + 2 < model; i += 3)
             {
-                Vector2 from = outline[e], to = outline[(e + 1) % outline.Length];
-                var steps = Math.Max(1, (int)MathF.Ceiling(from.DistanceTo(to) / 0.1f));
-                for (var i = 0; i < steps; i++)
+                if (Moving(data, i) || data.Colors[i].A < 0.99f) continue;
+                Vector3 v0 = data.Vertices[i], v1 = data.Vertices[i + 1], v2 = data.Vertices[i + 2];
+                if (MathF.Min(v0.X * plan.Side, MathF.Min(v1.X * plan.Side, v2.X * plan.Side)) < plan.Skin * 0.6f) continue;
+                var normal = data.Normals[i];
+                if (normal.X * plan.Side < 0.25f) continue;
+                for (var e = 0; e < outline.Length; e++)
                 {
-                    Vector2 p = from.Lerp(to, i / (float)steps), q = from.Lerp(to, (i + 1) / (float)steps);
-                    var out_ = plan.Side * 0.005f;
-                    Vector3 a = new(SkinAt(shape, plan, p, centre) + out_, p.Y, p.X), c = new(SkinAt(shape, plan, q, centre) + out_, q.Y, q.X);
-                    Vector2 pi = p.MoveToward(centre, 0.014f), qi = q.MoveToward(centre, 0.014f);
-                    b.Quad(a, c, new Vector3(c.X, qi.Y, qi.X), new Vector3(a.X, pi.Y, pi.X), new Vector3(plan.Side, 0, 0), Seam);
+                    Vector2 from = outline[e], to = outline[(e + 1) % outline.Length];
+                    if (from.DistanceTo(to) < 0.01f) continue;
+                    // the outline runs anticlockwise, so its inside is on the left
+                    var inward = (to - from).Rotated(MathF.PI / 2).Normalized();
+                    List<Vector3> piece = [v0, v1, v2];
+                    piece = Half(piece, from, to, true);
+                    piece = Half(piece, from + inward * SeamWidth, to + inward * SeamWidth, false);
+                    piece = Half(piece, from + inward, from, true);
+                    piece = Half(piece, to, to + inward, true);
+                    if (piece.Count < 3) continue;
+                    var middle = piece.Aggregate(Vector3.Zero, (sum, p) => sum + p) / piece.Count;
+                    // not on something inside the car
+                    if (shape.Hit(0, middle.Y, middle.Z, plan.Side) is { } hit && (hit.At - middle.X) * plan.Side > 0.03f) continue;
+                    var lift = normal * 0.004f;
+                    for (var k = 1; k + 1 < piece.Count; k++) b.Tri(piece[0] + lift, piece[k] + lift, piece[k + 1] + lift, normal, Seam);
                 }
             }
             var handle = Handle(plan);
