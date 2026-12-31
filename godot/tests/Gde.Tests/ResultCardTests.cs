@@ -42,11 +42,46 @@ public static class ResultCardTests
     }
 
     [Test]
-    public static void TheStartCardSaysWhy()
+    public static void TheStartCardSaysOnlyWhatNothingElseDoes()
     {
-        var card = ResultCard.Start(Step(StepKind.Mission, 40, Talk), Text);
-        Check.That(!card.Brief && card.Form == MomentForm.Band && card.Lines is ["lead"] && card.Reward == 40, "big card of a mission");
-        Check.That(ResultCard.Start(Step(StepKind.Activity, 0, Talk), Text).Brief, "an errand is small");
+        var told = new StageDef { Kind = StageKind.Scene, Scenes = ["x"], Label = "doel", Card = new() { Goal = "meer" } };
+        var card = ResultCard.Start(Step(StepKind.Mission, 40, told), Text);
+        Check.That(!card.Brief && card.Form == MomentForm.Band && card.Lines is ["meer"] && card.Reward == 40, "big card of a mission");
+        Check.That(ResultCard.Start(Step(StepKind.Mission, 40, told with { Label = "meer" }), Text).Lines.Length == 0, "the goal bar says it");
+        Check.That(ResultCard.Start(Step(StepKind.Mission, 40, Talk), Text).Lines.Length == 0, "the phone tells the lead");
+        Check.That(ResultCard.Start(Step(StepKind.Activity, 0, told), Text).Lines.Length == 0, "an errand has no start card");
+    }
+
+    [Test]
+    public static void OnlyTheOutcomeOfAStoryMissionRaisesTheBanner()
+    {
+        var mission = Step(StepKind.Mission, 40, Talk);
+        var errand = Step(StepKind.Activity, 40, Talk);
+        foreach (var kind in Enum.GetValues<MomentKind>())
+        {
+            var moment = BigMoment.Of(kind, "x", 100);
+            Check.That(!moment.Banner, $"{kind} by itself");
+            Check.That(!moment.AsOutcomeOf(errand).Banner, $"{kind} of an errand");
+            Check.Equal(kind is MomentKind.Passed or MomentKind.Failed, moment.AsOutcomeOf(mission).Banner, $"{kind} of a mission");
+        }
+        Check.That(ResultCard.Result(mission, new StepCompleted(default, "t", 40), Text, null, null, null).Banner, "a passed mission");
+        Check.That(!ResultCard.Result(errand, new StepCompleted(default, "t", 40), Text, null, null, null).Banner, "a finished errand");
+        Check.That(!ResultCard.Start(mission, Text).Banner, "the start of a mission");
+    }
+
+    [Test]
+    public static void TheOutcomeOfAMissionIsABannerUnderTheGoalBar()
+    {
+        Check.Equal(172.8f, Overlap.BannerTop(1920, 1080, 860, 12, []));
+        Check.Equal(212f, Overlap.BannerTop(1920, 1080, 860, 12, [new(700, 30, 520, 170)]));
+        // the money in the corner and a card low on screen do not move it
+        Check.Equal(172.8f, Overlap.BannerTop(1920, 1080, 860, 12, [new(1700, 0, 200, 400), new(800, 500, 300, 200)]));
+        var queue = new BigMomentQueue();
+        Check.That(!queue.FailurePending, "nothing");
+        queue.Add(BigMoment.Of(MomentKind.Failed).AsOutcomeOf(Step(StepKind.Mission, 40, Talk)));
+        Check.That(queue.FailurePending, "waits");
+        queue.Tick(10);
+        Check.That(!queue.FailurePending, "told");
     }
 
     [Test]

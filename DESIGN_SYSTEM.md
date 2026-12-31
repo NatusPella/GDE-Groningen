@@ -395,10 +395,12 @@ Four moments get the full treatment; all respect Rustig drukwerk (no slow motion
 
 | Moment | Form |
 |---|---|
-| Mission passed or failed | a small `zomergeel` card in a column at the right edge, else the left one (Godot, owner 29 December: a popup never covers the middle, the player or vehicle, the minimap, the hint bar or the subtitles; it never takes input and waits while one drives or plays, or while neither column has room) |
+| Mission passed or failed | the banner: "Missie geslaagd" or "Missie mislukt" large, the mission, the reason of a failure and the money, `zomergeel` (paper when it failed) in the upper part under the goal bar, clear of the corners and the subtitles, also while driving. No sound, no input, no pause; a film, menu or wheel goes first. A small screen drops the extra lines. Straight and still with "Rustig beeld" (owner, 31 December) |
 | Opgepakt (busted) or knocked out | a stamp on a fine or a receipt with what it cost; no violence shown (constitution rule 6) |
 | New area or village | a place-name stamp like a postcard on the first visit |
 | Wanted up or down | a short misregistration flash at the edge next to the stars, not full screen, no flash above three a second |
+
+**The banner is for passing or failing a story mission and nothing else.** Never for tips, unlocks, areas, collectibles, money, errands, side job shifts or events: the big notice was removed once (29 December) because trivia used it. In code only `BigMoment.AsOutcomeOf` can raise it, and `ResultCardTests` checks that. Everything else is a small card in a column at the right edge, else the left one, that never covers the middle, the player or vehicle, the minimap, the hint bar or the subtitles, and waits while one drives or plays or while neither column has room (owner, 29 December).
 
 ### Voice
 

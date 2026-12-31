@@ -54,6 +54,19 @@ public static class Overlap
     public static ScreenPanel Player(float width, float height) => new(width * 0.3f, height * 0.25f, width * 0.4f, height * 0.75f);
 
     /// <summary>
+    /// The top of the banner of a mission outcome: in the upper part of the screen, under whatever already hangs from
+    /// the top edge in its width (the goal bar), so that it covers neither that nor the subtitles below.
+    /// </summary>
+    public static float BannerTop(float width, float height, float bannerWidth, float gap, IReadOnlyList<ScreenPanel> taken)
+    {
+        var (left, right, top) = ((width - bannerWidth) / 2, (width + bannerWidth) / 2, height * 0.16f);
+        foreach (var panel in taken)
+            if (panel.Y < height * 0.12f && panel.X < right && panel.X + panel.Width > left)
+                top = Math.Max(top, panel.Y + panel.Height + gap);
+        return top;
+    }
+
+    /// <summary>
     /// A spot for a card in a column at the right edge, else at the left one: the highest that is clear of every
     /// panel and of the player. Null when neither column has room, and then the card waits.
     /// </summary>

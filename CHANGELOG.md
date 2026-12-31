@@ -9,6 +9,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een verhaalmissie halen of verknallen zie je nu meteen: "Missie geslaagd" of "Missie mislukt" groot in beeld, met de missie, de reden en de beloning, ook achter het stuur en zonder geluid. De vraag om het nog eens te proberen komt daarna. Alleen missies krijgen dit. Samen spelen: ieder ziet zijn eigen uitslag.
+- Dingen worden nog maar één keer gezegd: bij een nieuwe stap geen kluskaart, doelbalk en telefoonbericht met dezelfde zin. Samen spelen: per speler.
+- Bij een gehaalde stap klinkt geen deuntje en geen "gelukt!" meer. Samen spelen: per speler.
+- Meldingen rechts op het scherm blijven lang genoeg staan om te lezen (ook met "Leestijd" of "Geen timer"), lopen niet meer weg terwijl het menu open is en staan niet dubbel. Samen spelen: ieder zijn eigen meldingen.
+- Samen spelen: je ziet nu wie er meedoet en wie weg is, en na een sessie dat je alleen verder speelt.
+- Toetsen in de hints van de Kadedienst, de rit naar Tjalke, de machinist en de activiteiten volgen nu je eigen toetsen en de controller. Samen spelen: per speler.
 - De launcher zei "Geen verbinding met GitHub" terwijl de verbinding goed was: de lijst met versies was te groot geworden. Haal de launcher één keer opnieuw op. Samen spelen: niet van toepassing.
 - De meldingen "Iemand heeft een ambulance nodig" en "De ambulance is ter plaatse" zijn weg: ze leken op een opdracht, maar je hoefde niets te doen. De ambulance rijdt nog gewoon met sirene. Samen spelen: voor iedereen hetzelfde.
 - Samen spelen: wissel je van speler, dan loopt het spel niet meer vast op een scherm dat eerder open was, en oude wapens en sponsorborden blijven niet achter.
