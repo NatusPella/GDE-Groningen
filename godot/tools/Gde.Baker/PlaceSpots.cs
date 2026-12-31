@@ -8,6 +8,8 @@ namespace Gde.Baker;
 /// `Gde.Baker place-spots &lt;baked world&gt; &lt;places data dir&gt;`: writes safehouse_doors.json and terraces.json.
 /// The content only holds the middle of an area, which in the Ommeland is often a meadow. The JavaScript game then picks a home nearby (safehuisplek.js, #458);
 /// this does the same once: the nearest dwelling with a door side along a road. Areas without one keep their middle.
+/// The middle of a place name is that of all its land, often a kilometre from the village of that name; there the search
+/// starts at the village itself (#1973).
 /// An eating place likewise holds only its own point, often inside the building: its terrace gets a free spot in front
 /// of a wall (cityprops.js findTerraceSpot).
 /// </summary>
@@ -26,12 +28,14 @@ internal static class PlaceSpots
         var cache = new Dictionary<(int, int), Loaded>();
         var tiles = source.Tiles.ToDictionary(t => (t.I, t.J));
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(places, "safehouses.json")));
+        var villages = Villages(world, places);
         var lines = new List<string>();
         int moved = 0, kept = 0, far = 0;
         foreach (var house in json.RootElement.GetProperty("safehouses").EnumerateArray())
         {
             var id = house.GetProperty("id").GetString()!;
             double x = house.GetProperty("x").GetDouble(), y = house.GetProperty("y").GetDouble();
+            if (villages.TryGetValue(house.GetProperty("area").GetString()!, out var village)) (x, y) = village;
             var near = Around(x, y).ToList();
             var roads = near.SelectMany(t => t.Roads).ToList();
             var buildings = near.SelectMany(t => t.Buildings).ToList();
@@ -83,6 +87,27 @@ internal static class PlaceSpots
                 yield return loaded;
             }
         }
+    }
+
+    /// <summary>For every area with a village of its own name: where that village is.</summary>
+    private static Dictionary<string, (double X, double Y)> Villages(string world, string places)
+    {
+        using var areas = JsonDocument.Parse(File.ReadAllText(Path.Combine(places, "areas.json")));
+        using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(world, "index.json")));
+        using var text = JsonDocument.Parse(File.ReadAllText(Path.Combine(places, "..", "..", "text", "places.nl.json")));
+        var found = new Dictionary<string, (double X, double Y)>();
+        if (!index.RootElement.GetProperty("global").TryGetProperty("places", out var list)) return found;
+        var named = list.EnumerateArray().Where(p => p.GetProperty("kind").GetString() is "town" or "village" or "hamlet")
+            .ToLookup(p => p.GetProperty("name").GetString()!, p => (X: p.GetProperty("x").GetDouble(), Y: p.GetProperty("y").GetDouble()));
+        foreach (var area in areas.RootElement.GetProperty("areas").EnumerateArray())
+        {
+            var number = area.GetProperty("name").GetInt32();
+            if (number < 0 || !text.RootElement.TryGetProperty("places.name." + number, out var name)) continue;
+            double x = area.GetProperty("x").GetDouble(), y = area.GetProperty("y").GetDouble();
+            var close = named[name.GetString()!].Where(v => Sq(v.X - x, v.Y - y) < Reach * Reach * 4).OrderBy(v => Sq(v.X - x, v.Y - y)).ToList();
+            if (close.Count > 0) found[area.GetProperty("id").GetString()!] = close[0];
+        }
+        return found;
     }
 
     /// <summary>Where the wall behind the terrace is, and the way it looks: two chairs stand 1.9 m out from it.</summary>
