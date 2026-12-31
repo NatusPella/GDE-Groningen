@@ -9,12 +9,6 @@
      "text": "sidestory.snackbaroverlast.intro.0",
      "channel": "stem",
      "seconds": 10.06
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.snackbaroverlast.intro.1",
-     "channel": "stem",
-     "seconds": 10.35
     }
    ]
   },
@@ -70,12 +64,6 @@
      "text": "sidestory.picknickgans.intro.0",
      "channel": "stem",
      "seconds": 8.61
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.picknickgans.intro.1",
-     "channel": "stem",
-     "seconds": 8.03
     }
    ]
   },
@@ -131,12 +119,6 @@
      "text": "sidestory.trouwfoto.intro.0",
      "channel": "stem",
      "seconds": 8.03
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.trouwfoto.intro.1",
-     "channel": "stem",
-     "seconds": 8.38
     }
    ]
   },
@@ -192,12 +174,6 @@
      "text": "sidestory.vismarktkat.intro.0",
      "channel": "stem",
      "seconds": 9.25
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.vismarktkat.intro.1",
-     "channel": "stem",
-     "seconds": 8.38
     }
    ]
   },
@@ -253,12 +229,6 @@
      "text": "sidestory.hangendekeuken.intro.0",
      "channel": "stem",
      "seconds": 11.04
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hangendekeuken.intro.1",
-     "channel": "stem",
-     "seconds": 7.62
     }
    ]
   },
@@ -314,12 +284,6 @@
      "text": "sidestory.schansbeleg.intro.0",
      "channel": "stem",
      "seconds": 11.04
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.schansbeleg.intro.1",
-     "channel": "stem",
-     "seconds": 8.78
     }
    ]
   },
@@ -375,12 +339,6 @@
      "text": "sidestory.kwelderselfie.intro.0",
      "channel": "stem",
      "seconds": 11.57
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.kwelderselfie.intro.1",
-     "channel": "stem",
-     "seconds": 9.07
     }
    ]
   },
@@ -436,12 +394,6 @@
      "text": "sidestory.kanoinhaven.intro.0",
      "channel": "stem",
      "seconds": 10.06
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.kanoinhaven.intro.1",
-     "channel": "stem",
-     "seconds": 6.64
     }
    ]
   },
@@ -497,12 +449,6 @@
      "text": "sidestory.havenmeeuw.intro.0",
      "channel": "stem",
      "seconds": 9.54
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.havenmeeuw.intro.1",
-     "channel": "stem",
-     "seconds": 7.85
     }
    ]
   },
@@ -558,12 +504,6 @@
      "text": "sidestory.veenwagen.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.veenwagen.intro.1",
-     "channel": "stem",
-     "seconds": 7.16
     }
    ]
   },
@@ -619,12 +559,6 @@
      "text": "sidestory.zernikeusb.intro.0",
      "channel": "stem",
      "seconds": 10.58
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.zernikeusb.intro.1",
-     "channel": "stem",
-     "seconds": 7.74
     }
    ]
   },
@@ -680,12 +614,6 @@
      "text": "sidestory.stationskoffer.intro.0",
      "channel": "stem",
      "seconds": 10
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.stationskoffer.intro.1",
-     "channel": "stem",
-     "seconds": 8.09
     }
    ]
   },
@@ -741,12 +669,6 @@
      "text": "sidestory.pauwbijnienoord.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.pauwbijnienoord.intro.1",
-     "channel": "stem",
-     "seconds": 6.81
     }
    ]
   },
@@ -802,12 +724,6 @@
      "text": "sidestory.koefietspad.intro.0",
      "channel": "stem",
      "seconds": 11.16
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.koefietspad.intro.1",
-     "channel": "stem",
-     "seconds": 7.91
     }
    ]
   },
@@ -863,12 +779,6 @@
      "text": "sidestory.aakerkklok.intro.0",
      "channel": "stem",
      "seconds": 10.23
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.aakerkklok.intro.1",
-     "channel": "stem",
-     "seconds": 8.03
     }
    ]
   },
@@ -924,12 +834,6 @@
      "text": "sidestory.wadfles.intro.0",
      "channel": "stem",
      "seconds": 11.16
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wadfles.intro.1",
-     "channel": "stem",
-     "seconds": 7.97
     }
    ]
   },
@@ -985,12 +889,6 @@
      "text": "sidestory.wadklomp.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wadklomp.intro.1",
-     "channel": "stem",
-     "seconds": 7.85
     }
    ]
   },
@@ -1046,12 +944,6 @@
      "text": "sidestory.wadeenden.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wadeenden.intro.1",
-     "channel": "stem",
-     "seconds": 7.56
     }
    ]
   },
@@ -1107,12 +999,6 @@
      "text": "sidestory.wadlamp.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wadlamp.intro.1",
-     "channel": "stem",
-     "seconds": 7.22
     }
    ]
   },
@@ -1168,12 +1054,6 @@
      "text": "sidestory.wadsok.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wadsok.intro.1",
-     "channel": "stem",
-     "seconds": 7.68
     }
    ]
   },
@@ -1229,12 +1109,6 @@
      "text": "sidestory.wadbel.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wadbel.intro.1",
-     "channel": "stem",
-     "seconds": 6.58
     }
    ]
   },
@@ -1290,12 +1164,6 @@
      "text": "sidestory.hogbeschuit.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hogbeschuit.intro.1",
-     "channel": "stem",
-     "seconds": 7.91
     }
    ]
   },
@@ -1351,12 +1219,6 @@
      "text": "sidestory.hogtoeter.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hogtoeter.intro.1",
-     "channel": "stem",
-     "seconds": 7.45
     }
    ]
   },
@@ -1412,12 +1274,6 @@
      "text": "sidestory.hograsnaam.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hograsnaam.intro.1",
-     "channel": "stem",
-     "seconds": 7.56
     }
    ]
   },
@@ -1473,12 +1329,6 @@
      "text": "sidestory.hogbrug.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hogbrug.intro.1",
-     "channel": "stem",
-     "seconds": 7.8
     }
    ]
   },
@@ -1534,12 +1384,6 @@
      "text": "sidestory.hogproef.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hogproef.intro.1",
-     "channel": "stem",
-     "seconds": 7.68
     }
    ]
   },
@@ -1595,12 +1439,6 @@
      "text": "sidestory.hogronde.intro.0",
      "channel": "stem",
      "seconds": 12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.hogronde.intro.1",
-     "channel": "stem",
-     "seconds": 8.03
     }
    ]
   },
@@ -1656,12 +1494,6 @@
      "text": "sidestory.stkaasweger.intro.0",
      "channel": "stem",
      "seconds": 11.51
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.stkaasweger.intro.1",
-     "channel": "stem",
-     "seconds": 9.25
     }
    ]
   },
@@ -1717,12 +1549,6 @@
      "text": "sidestory.stwoonboot.intro.0",
      "channel": "stem",
      "seconds": 10.12
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.stwoonboot.intro.1",
-     "channel": "stem",
-     "seconds": 8.84
     }
    ]
   },
@@ -1778,12 +1604,6 @@
      "text": "sidestory.stspandoek.intro.0",
      "channel": "stem",
      "seconds": 10.35
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.stspandoek.intro.1",
-     "channel": "stem",
-     "seconds": 9.13
     }
    ]
   },
@@ -1839,12 +1659,6 @@
      "text": "sidestory.stzonnewijzer.intro.0",
      "channel": "stem",
      "seconds": 9.65
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.stzonnewijzer.intro.1",
-     "channel": "stem",
-     "seconds": 8.96
     }
    ]
   },
@@ -1900,12 +1714,6 @@
      "text": "sidestory.stlampionnen.intro.0",
      "channel": "stem",
      "seconds": 10.06
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.stlampionnen.intro.1",
-     "channel": "stem",
-     "seconds": 9.01
     }
    ]
   },
@@ -1961,12 +1769,6 @@
      "text": "sidestory.strondleiding.intro.0",
      "channel": "stem",
      "seconds": 10.17
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.strondleiding.intro.1",
-     "channel": "stem",
-     "seconds": 8.67
     }
    ]
   },
@@ -2022,12 +1824,6 @@
      "text": "sidestory.wkkloostertuin.intro.0",
      "channel": "stem",
      "seconds": 10.87
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wkkloostertuin.intro.1",
-     "channel": "stem",
-     "seconds": 8.26
     }
    ]
   },
@@ -2083,12 +1879,6 @@
      "text": "sidestory.wktoerclub.intro.0",
      "channel": "stem",
      "seconds": 11.45
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wktoerclub.intro.1",
-     "channel": "stem",
-     "seconds": 9.25
     }
    ]
   },
@@ -2144,12 +1934,6 @@
      "text": "sidestory.wkmolen.intro.0",
      "channel": "stem",
      "seconds": 10.52
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wkmolen.intro.1",
-     "channel": "stem",
-     "seconds": 9.54
     }
    ]
   },
@@ -2205,12 +1989,6 @@
      "text": "sidestory.wkstilleles.intro.0",
      "channel": "stem",
      "seconds": 11.22
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wkstilleles.intro.1",
-     "channel": "stem",
-     "seconds": 9.07
     }
    ]
   },
@@ -2266,12 +2044,6 @@
      "text": "sidestory.wkcourgette.intro.0",
      "channel": "stem",
      "seconds": 11.1
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wkcourgette.intro.1",
-     "channel": "stem",
-     "seconds": 9.19
     }
    ]
   },
@@ -2327,12 +2099,6 @@
      "text": "sidestory.wkvlieger.intro.0",
      "channel": "stem",
      "seconds": 10.06
-    },
-    {
-     "speaker": "speaker.verteller",
-     "text": "sidestory.wkvlieger.intro.1",
-     "channel": "stem",
-     "seconds": 8.09
     }
    ]
   },

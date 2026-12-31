@@ -4,7 +4,7 @@
  "steps": [
   {
    "id": "M17",
-   "order": 249,
+   "order": 234,
    "kind": "mission",
    "title": "story.M17.title",
    "lead": "story.M17.lead",
@@ -109,8 +109,228 @@
    "timeUp": "story.M17.timeUp"
   },
   {
+   "id": "d11x-lijn",
+   "order": 235,
+   "kind": "activity",
+   "title": "story.d11x-lijn.title",
+   "lead": "story.d11x-lijn.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -418.95,
+      "y": -34.03,
+      "radius": 300
+     },
+     "label": "story.d11x-lijn.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "d11x-lijn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h11y-proef",
+   "order": 236,
+   "kind": "activity",
+   "title": "story.h11y-proef.title",
+   "lead": "story.h11y-proef.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -4731.73,
+      "y": -2236.48,
+      "radius": 350
+     },
+     "label": "story.h11y-proef.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h11y-proef"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h11y-koken",
+   "order": 237,
+   "kind": "activity",
+   "title": "story.h11y-koken.title",
+   "lead": "story.h11y-koken.lead",
+   "leadSpeaker": "speaker.tammo",
+   "done": "story.h11y-koken.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:niemeyer",
+     "count": 2,
+     "label": "story.h11y-koken.goal"
+    }
+   ]
+  },
+  {
+   "id": "h11y-serveren",
+   "order": 238,
+   "kind": "activity",
+   "title": "story.h11y-serveren.title",
+   "lead": "story.h11y-serveren.lead",
+   "leadSpeaker": "speaker.tessa",
+   "done": "story.h11y-serveren.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:studentenfeest",
+     "count": 3,
+     "label": "story.h11y-serveren.goal"
+    }
+   ]
+  },
+  {
+   "id": "d11x-bak",
+   "order": 239,
+   "kind": "activity",
+   "title": "story.d11x-bak.title",
+   "lead": "story.d11x-bak.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -418.95,
+      "y": -34.03,
+      "radius": 300
+     },
+     "label": "story.d11x-bak.goal"
+    },
+    {
+     "kind": "signal",
+     "signal": "sidejob:snackwagen",
+     "count": 3,
+     "label": "story.d11x-bak.work"
+    }
+   ]
+  },
+  {
+   "id": "h11y-jury",
+   "order": 240,
+   "kind": "activity",
+   "title": "story.h11y-jury.title",
+   "lead": "story.h11y-jury.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 101.71,
+      "y": 62.1,
+      "radius": 250
+     },
+     "label": "story.h11y-jury.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h11y-jury"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h11y-brief",
+   "order": 241,
+   "kind": "activity",
+   "title": "story.h11y-brief.title",
+   "lead": "story.h11y-brief.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": 78.25,
+      "y": 179.36,
+      "radius": 200
+     },
+     "label": "story.h11y-brief.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h11y-brief"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h11y-vergunning",
+   "order": 242,
+   "kind": "activity",
+   "title": "story.h11y-vergunning.title",
+   "lead": "story.h11y-vergunning.lead",
+   "leadSpeaker": "speaker.tammo",
+   "done": "story.h11y-vergunning.done",
+   "optional": true,
+   "stages": [
+    {
+     "kind": "signal",
+     "signal": "sidejob:loket",
+     "count": 3,
+     "label": "story.h11y-vergunning.goal"
+    }
+   ]
+  },
+  {
+   "id": "h16-oudwoude",
+   "order": 243,
+   "kind": "activity",
+   "title": "story.h16-oudwoude.title",
+   "lead": "story.h16-oudwoude.lead",
+   "leadSpeaker": "speaker.tammo",
+   "stages": [
+    {
+     "kind": "scene",
+     "scenes": [
+      "h16-oudwoude"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h13-bankje",
+   "order": 244,
+   "kind": "activity",
+   "title": "story.h13-bankje.title",
+   "lead": "story.h13-bankje.lead",
+   "leadSpeaker": "speaker.tessa",
+   "stages": [
+    {
+     "kind": "goto",
+     "at": {
+      "x": -4731.73,
+      "y": -2236.48,
+      "radius": 350
+     },
+     "label": "story.h13-bankje.goal"
+    },
+    {
+     "kind": "scene",
+     "scenes": [
+      "h13-bankje"
+     ]
+    }
+   ]
+  },
+  {
    "id": "h14y-brug",
-   "order": 250,
+   "order": 245,
    "kind": "activity",
    "title": "story.h14y-brug.title",
    "lead": "story.h14y-brug.lead",
@@ -128,7 +348,7 @@
   },
   {
    "id": "M18",
-   "order": 251,
+   "order": 246,
    "kind": "mission",
    "title": "story.M18.title",
    "lead": "story.M18.lead",
@@ -350,7 +570,7 @@
   },
   {
    "id": "h14y-melk",
-   "order": 252,
+   "order": 247,
    "kind": "activity",
    "title": "story.h14y-melk.title",
    "lead": "story.h14y-melk.lead",
@@ -368,7 +588,7 @@
   },
   {
    "id": "J5",
-   "order": 253,
+   "order": 248,
    "kind": "activity",
    "title": "story.J5.title",
    "lead": "story.J5.lead",
@@ -393,7 +613,7 @@
   },
   {
    "id": "M19",
-   "order": 254,
+   "order": 249,
    "kind": "mission",
    "title": "story.M19.title",
    "lead": "story.M19.lead",
@@ -475,7 +695,7 @@
   },
   {
    "id": "h14-perron",
-   "order": 255,
+   "order": 250,
    "kind": "activity",
    "title": "story.h14-perron.title",
    "lead": "story.h14-perron.lead",
@@ -512,7 +732,7 @@
   },
   {
    "id": "h14-kanaal",
-   "order": 256,
+   "order": 251,
    "kind": "activity",
    "title": "story.h14-kanaal.title",
    "lead": "story.h14-kanaal.lead",
@@ -537,7 +757,7 @@
   },
   {
    "id": "h14-terapel",
-   "order": 257,
+   "order": 252,
    "kind": "activity",
    "title": "story.h14-terapel.title",
    "lead": "story.h14-terapel.lead",
@@ -562,7 +782,7 @@
   },
   {
    "id": "T4",
-   "order": 258,
+   "order": 253,
    "kind": "activity",
    "title": "story.T4.title",
    "lead": "story.T4.lead",
@@ -592,7 +812,7 @@
   },
   {
    "id": "M20",
-   "order": 259,
+   "order": 254,
    "kind": "mission",
    "title": "story.M20.title",
    "lead": "story.M20.lead",
@@ -883,7 +1103,7 @@
   },
   {
    "id": "M21",
-   "order": 260,
+   "order": 255,
    "kind": "mission",
    "title": "story.M21.title",
    "lead": "story.M21.lead",
