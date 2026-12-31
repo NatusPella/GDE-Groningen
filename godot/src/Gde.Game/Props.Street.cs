@@ -168,6 +168,14 @@ public static partial class Props
                 {
                     var a = i * Mathf.Pi / 2 + 0.4f;
                     b.Turned(MathF.Cos(a) * 0.6f, 1.45f, -MathF.Sin(a) * 0.6f, 0.03f, 1.5f, 0.55f, Hex(i switch { 0 => 0xe8c93a, 1 => 0xd0457a, 2 => 0x2f5a8f, _ => 0xe0701e }), new Basis(Vector3.Up, a));
+                    // a picture and a few lines of type on each, so it reads as a poster from the street
+                    void Print(float side, float y, float high, float wide, int colour) =>
+                        b.Turned(MathF.Cos(a) * 0.618f - MathF.Sin(a) * side, y, -MathF.Sin(a) * 0.618f - MathF.Cos(a) * side, 0.006f, high, wide, Hex(colour), new Basis(Vector3.Up, a));
+                    Print(0, 1.62f, 0.6f, 0.4f, i % 2 == 0 ? 0xf2ede0 : 0x1f2a36);
+                    Print(i % 2 == 0 ? 0.06f : -0.06f, 1.55f, 0.32f, 0.2f, i switch { 0 => 0xc4472f, 1 => 0xf2c23a, 2 => 0xe8792f, _ => 0x7fc1b0 });
+                    Print(0, 2.05f, 0.12f, 0.44f, i == 0 ? 0x2b2f36 : 0xf2ede0);
+                    Print(-0.04f, 1.16f, 0.05f, 0.34f, i == 0 ? 0x2b2f36 : 0xf2ede0);
+                    Print(-0.1f, 1.05f, 0.04f, 0.22f, i == 0 ? 0x2b2f36 : 0xf2ede0);
                 }
                 break;
             case InstanceKind.Zone30Sign:
