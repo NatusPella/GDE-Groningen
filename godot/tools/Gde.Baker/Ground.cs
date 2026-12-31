@@ -224,9 +224,13 @@ internal sealed partial class TileBaker
             if (ring.Count == 0 || Vector2.Distance(ring[^1], p) >= 0.2f) ring.Add(p);
         if (ring.Count > 1 && Vector2.Distance(ring[^1], ring[0]) < 0.2f) ring.RemoveAt(ring.Count - 1);
         if (ring.Count < 3) return;
+        // a water with islets is one ring cut open to them: what is walked both ways is that cut and no shore
+        var edges = new HashSet<(Vector2, Vector2)>(ring.Count);
+        for (var i = 0; i < ring.Count; i++) edges.Add((ring[i], ring[(i + 1) % ring.Count]));
         for (var i = 0; i < ring.Count; i++)
         {
             var (from, to) = (ring[i], ring[(i + 1) % ring.Count]);
+            if (edges.Contains((to, from))) continue;
             var length = Vector2.Distance(from, to);
             var outward = Outward(from, to);
             var atFrom = Miter(Outward(ring[(i + ring.Count - 1) % ring.Count], from), outward);

@@ -201,6 +201,8 @@ public sealed class TriangleSet(float bucket = 25, float low = -100, float high 
         for (var i = 0; i < polygon.Count; i++)
         {
             Vector2 p = polygon[i], d = polygon[(i + 1) % polygon.Count] - p;
+            // two corners on one spot make an edge without a direction, which says nothing: everything would lie beyond it
+            if (d.LengthSquared() < 1e-4f) continue;
             if (Polygons.Cross(d, a - p) <= 1e-3f && Polygons.Cross(d, b - p) <= 1e-3f && Polygons.Cross(d, c - p) <= 1e-3f) return true;
         }
         return false;
