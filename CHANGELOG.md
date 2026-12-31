@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Achter de ramen van huizen en winkels staat niet meer overal een boekenkast: winkels zonder eigen vak tonen een affiche, een tafel met spullen of een laag rek, en boeken staan alleen nog in een studeerkamer of bibliotheek. Samen spelen: iedereen ziet dezelfde kamers.
 - Bij zware schade barsten de ruiten; je ziet nog wel wie erachter zit.
 - De safehouses in de dorpen staan nu in het dorp zelf en niet meer bij een boerderij ver erbuiten.
 - Rijd je weg terwijl iemand nog uitstapt, dan blijft er geen open portier meer in de lucht hangen.
