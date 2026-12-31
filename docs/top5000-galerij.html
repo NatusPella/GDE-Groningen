@@ -27,7 +27,7 @@ const KEY = 'top5000-galerij-feedback';
 let FB = {};
 try { FB = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { FB = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(FB)); } catch (e) { /* geen opslag */ } telling(); };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const TONE = { steen: '#cdc8bd', donker: '#5a5d60', licht: '#e3ddd0', metaal: '#8c9196', beton: '#9a978f', baksteen: '#8f4634' };
 const shade = (h, f) => { const n = parseInt(h.slice(1), 16); const c = (v) => Math.max(0, Math.min(255, Math.round(v * f))); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => c(v).toString(16).padStart(2, '0')).join(''); };
 
@@ -114,7 +114,7 @@ function gevel(e) {
 
 function card(e) {
   const f = FB[e.id] || {};
-  return `<div class="kaart" data-id="${e.id}" data-f="${f.oordeel || ''}">
+  return `<div class="kaart" data-id="${e.id}" data-f="${esc(f.oordeel || '')}">
   <div class="kop"><span><b>#${e.r + 1}</b> ${esc(e.v)}</span><span>score ${e.s} · ${e.jaar || '?'} · goot ${e.goot} m · nok ${e.nok} m${e.kleur ? ' · gemeten kleur' : ''}</span></div>
   <div class="beeld">${plan(e)}${gevel(e)}</div>
   <div class="label">pand ${esc(e.id)} · gevel ${e.gevel} m · ${e.kozijn ? 'witte kozijnen' : 'kozijn van het profiel'}${e.spek ? ' · speklagen' : ''}</div>
