@@ -134,6 +134,13 @@ public sealed class WeatherSystem : ISystem
 
     private static double Approach(double value, double target, double step) => target > value ? Math.Min(target, value + step) : Math.Max(target, value - step);
 
+    /// <summary>While this holds it is a heatwave under a clear sky everywhere (the opening of a story).</summary>
+    public Func<bool>? Scorcher { get; set; }
+
+    private SummerLayer Scorched(SummerLayer layer) => (Scorcher?.Invoke() ?? false)
+        ? layer with { Kind = SummerKind.Hitte, TempC = Math.Max(29, layer.TempC), Heat = 1, Overcast = 0, Rain = 0, Thunder = false, Mist = 0 }
+        : layer;
+
     /// <summary>Holds how wet it is and how full the puddles stand; only for pictures of one moment.</summary>
     public (double Wet, double Pool)? Soaked { get; set; }
 
@@ -176,9 +183,12 @@ public sealed class WeatherSystem : ISystem
         }
     }
 
-    private WeatherSample Combine(int i, in SummerLayer layer)
+    private WeatherSample Combine(int i, SummerLayer layer)
     {
-        ref var r = ref _regions[i];
+        layer = Scorched(layer);
+        var r = _regions[i];
+        if (layer.Kind == SummerKind.Hitte && (Scorcher?.Invoke() ?? false))
+            (r.Kind, r.Rain, r.Overcast, r.Mist, r.Wet, r.Pool) = (WeatherKind.Helder, 0, 0, 0, 0, 0);
         var region = (Region)i;
         var coast = region == Region.Noord ? 1.4 : region == Region.Stad ? 0.9 : 1;
         var damp = layer.Kind == SummerKind.Hitte ? 0.25 : layer.Kind == SummerKind.Helder ? 0.6 : 1;

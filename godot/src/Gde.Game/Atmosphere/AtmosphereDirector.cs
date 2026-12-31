@@ -68,6 +68,9 @@ public partial class AtmosphereDirector : Node3D
     /// <summary>The light of the film shot on screen, laid over that of the clock and the weather; null outside films.</summary>
     public ShotLight? Film { get; set; }
 
+    /// <summary>A film plays: its far views (the plane, the tower) stay clear, also in a heatwave.</summary>
+    public bool Filming { get; set; }
+
     private static bool _registered;
 
     public AtmosphereDirector() : this(QualityName.Hoog) { }
@@ -396,6 +399,7 @@ public partial class AtmosphereDirector : Node3D
         fog = fog.Lerp(SummerFog, clear * 0.6f).Lerp(Bleached, bleach * 0.7f);
         // heat haze: the far streets and fields fade into a warm white
         haze *= 1 + 2.8f * bleach;
+        if (Filming) haze *= 0.3f;
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);

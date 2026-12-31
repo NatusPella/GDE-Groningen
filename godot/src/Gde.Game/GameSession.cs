@@ -119,6 +119,8 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         var story = StoryModule.AddTo(Simulation, dataDirectory, Economy, Police, Vehicles);
         (Story, StoryWorld, StoryContent, Groups, SideSightings) = (story.Story, story.World, story.Content, story.Groups, story.Sightings);
         SideFollowUps = story.FollowUps;
+        // full sun for the whole opening (#2015): the world's weather, so the same for everyone
+        Weather.Scorcher = () => Story.OpeningNow;
         story.Facts.HeistGear = player => Wardrobe.OwnsSet(player, "incognito")
             || Leisure.RentedBoat(player) is { } boat && Vehicles.Find(boat) is not null;
         StoryWorld.Roads = start.Police;

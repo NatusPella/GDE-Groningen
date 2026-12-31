@@ -10,14 +10,14 @@ public static class StoryExtraTests
 
     // a game in which everything before the step is done and the player stands at its start
     [Test]
-    public static void TheOpeningEndsInTheMorning()
+    public static void TheOpeningIsASunnyAfternoon()
     {
         var game = new StoryPlaythroughTests.Game();
-        Check.That(Math.Abs(game.Clock.Hour - Gde.Environment.DayClock.StartHour) < 0.1, "before the opening");
+        Check.That(Math.Abs(game.Clock.Hour - 13.25) < 0.1, $"the films play at {game.Clock.Hour}");
         game.Sim.Enqueue(new SceneFinished(One, "C00.3"));
         game.Step(2);
         Check.That(game.Story.Story.IsDone(One, "M00"), "the opening is not done");
-        Check.That(Math.Abs(game.Clock.Hour - 8) < 0.1, $"after the opening it is {game.Clock.Hour}");
+        Check.That(Math.Abs(game.Clock.Hour - 14) < 0.1, $"after the opening it is {game.Clock.Hour}");
     }
 
     private static StoryPlaythroughTests.Game At(string id)

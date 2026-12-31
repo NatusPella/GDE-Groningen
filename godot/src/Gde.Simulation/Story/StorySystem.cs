@@ -214,6 +214,9 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         return null;
     }
 
+    /// <summary>The opening is under way: the films, the arrival or the first walk up to the flat.</summary>
+    public bool OpeningNow => _players.Any(p => p.Activity?.Step.Id is "M00" or "h1x-flat");
+
     private PlayerStory State(PlayerId id)
     {
         if (Find(id) is { } found) return found;
@@ -487,6 +490,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
 
     private void Enter(StoryRun run, SimContext context)
     {
+        if (run.Step.Id == "M00" && run.Stage == 0) StageClock?.Invoke(OpeningStartHour, false, run, context);
         run.Count = 0;
         run.Held = 0;
         run.StageAge = 0;
@@ -542,7 +546,8 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         else Complete(run, context);
     }
 
-    private const double OpeningEndHour = 8;
+    // the opening is an afternoon arrival under a high sun (#2015, owner 31-12): films and first moment of play
+    private const double OpeningStartHour = 13.25, OpeningEndHour = 14;
 
     private void Complete(StoryRun run, SimContext context)
     {
@@ -578,7 +583,7 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
             foreach (var scene in step.Outro) context.Publish(new SceneCued(id, scene));
             Cue(step, CueWhen.After, id, context);
         }
-        // moving day starts in the morning (openingstart.js: OPENING_END_HOUR)
+        // moving day goes on in the afternoon
         if (step.Id == "M00") StageClock?.Invoke(OpeningEndHour, false, run, context);
         if (step.Kind == StepKind.Mission) Close(run);
         else run.Ended = true;
