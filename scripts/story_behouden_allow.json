@@ -1,4 +1,0 @@
-{
-  "note": "Uitzonderingen voor scripts/build_story_data.mjs (#647): een [BEHOUDEN]-regel hoort een opname te hebben (ADR 0011). Een regel die later wel een opname krijgt, hoort hier weg; anders faalt de build op een overbodige uitzondering.",
-  "allow": []
-}

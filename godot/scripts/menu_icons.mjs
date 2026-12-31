@@ -1,7 +1,7 @@
 // Writes Ui/Icons.Data.cs from the Phosphor icons the JavaScript game already bundles (MIT, docs/ICONEN-LICENTIE.md).
 // Nothing is downloaded. Run from the repository root: node godot/scripts/menu_icons.mjs
 import { writeFileSync } from 'node:fs';
-import { PHOSPHOR } from '../../game/js/phosphordata.js';
+import { PHOSPHOR } from '../data-src/ui/phosphordata.mjs';
 
 const NAMES = [
   'house-simple',

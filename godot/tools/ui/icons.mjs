@@ -4,7 +4,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ICON_MAP } from '../../../game/js/iconmap.js';
-import { PHOSPHOR } from '../../../game/js/phosphordata.js';
+import { PHOSPHOR } from '../../data-src/ui/phosphordata.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const out = `${root}/src/Gde.Game/Ui/icons`;
