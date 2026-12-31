@@ -16,6 +16,40 @@ public static class Overlap
         return true;
     }
 
+    /// <summary>
+    /// How far a speech balloon moves so no card stands over it: the shortest way to a spot on screen that is clear,
+    /// with its edges along those of the cards. Zero when it is clear already, or when there is no such spot.
+    /// </summary>
+    public static (float X, float Y) Aside(ScreenPanel balloon, float width, float height, float gap, IReadOnlyList<ScreenPanel> taken)
+    {
+        (float X, float Y) best = default;
+        if (Free(balloon, taken)) return best;
+        var shortest = float.MaxValue;
+        for (var i = -1; i < taken.Count; i++)
+        {
+            Column(i < 0 ? balloon.X : taken[i].X - gap - balloon.Width);
+            if (i >= 0) Column(taken[i].X + taken[i].Width + gap);
+        }
+        return best;
+
+        // beside one card the spot may still have to pass under or over another
+        void Column(float x)
+        {
+            if (x < 0 || x + balloon.Width > width || Math.Abs(x - balloon.X) >= shortest) return;
+            for (var i = -1; i < taken.Count; i++)
+            {
+                Try(x, i < 0 ? balloon.Y : taken[i].Y - gap - balloon.Height);
+                if (i >= 0) Try(x, taken[i].Y + taken[i].Height + gap);
+            }
+        }
+
+        void Try(float x, float y)
+        {
+            var way = Math.Abs(x - balloon.X) + Math.Abs(y - balloon.Y);
+            if (way < shortest && y >= 0 && y + balloon.Height <= height && Free(balloon with { X = x, Y = y }, taken)) (shortest, best) = (way, (x - balloon.X, y - balloon.Y));
+        }
+    }
+
     /// <summary>Where you and what you ride stand in the picture of the camera behind you: no popup comes there.</summary>
     public static ScreenPanel Player(float width, float height) => new(width * 0.3f, height * 0.25f, width * 0.4f, height * 0.75f);
 

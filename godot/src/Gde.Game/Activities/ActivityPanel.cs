@@ -72,7 +72,15 @@ public sealed partial class ActivityPanel : CanvasLayer
 /// <summary>Drawing surface; the running game supplies the picture each frame.</summary>
 public sealed partial class ActivityBoard : Control
 {
+    /// <summary>The group a board is in: what stands in the world keeps beside it.</summary>
+    public const string Group = "activity-board";
+
     private Action<Painter>? _picture;
+
+    /// <summary>The paper the game is drawn on, its name band included, on screen.</summary>
+    public Rect2 Sheet => GetGlobalRect().Grow(15).GrowSide(Side.Top, Title.Length > 0 ? 63 : 0);
+
+    public override void _Ready() => AddToGroup(Group);
 
     /// <summary>The name of the game, on the band of its board.</summary>
     public string Title { get; set; } = "";
