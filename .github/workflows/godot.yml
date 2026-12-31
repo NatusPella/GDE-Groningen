@@ -67,10 +67,20 @@ jobs:
         run: |
           node scripts/secrets_scan.mjs --require-history
           node scripts/spec_check.mjs
-          node scripts/godot_workflow_test.mjs
-          node scripts/pages_deploy_test.mjs
-          node scripts/pages_downloadpagina_test.mjs
+          node scripts/text_audit.mjs
+          set -e
+          for t in scripts/*_test.mjs; do echo "== $t"; node "$t"; done
+          python3 -I scripts/world/rdnew_test.py
+          python3 -I scripts/world/extract_province_test.py
+          python3 -I scripts/world/fetch_ahn_test.py
           for f in godot/scripts/*.sh; do bash -n "$f" || exit 1; done
+
+      # constitution and design rules on exactly the lines of the pull request (a push to main: godot-release.yml)
+      - name: Regels- en designcontrole
+        if: ${{ github.event_name == 'pull_request' && !inputs.tegels_artifact }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/release/rules_audit.mjs --from="$BASE"
 
       - name: Bouwen
         run: dotnet build godot/Gde.slnx

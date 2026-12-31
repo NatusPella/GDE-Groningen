@@ -238,15 +238,10 @@ jobs:
 
       - name: Releasedocumentatie en -scripts
         run: |
-          node scripts/release_notes_test.mjs
-          node scripts/auto_release_test.mjs
-          node scripts/workflow_yaml_test.mjs
-          node scripts/workflow_inputs_test.mjs
-          node scripts/workflow_pins_test.mjs
-          node scripts/godot_workflow_test.mjs
-          node scripts/godot_gate_test.mjs
-          node scripts/pages_deploy_test.mjs
-          node scripts/pages_downloadpagina_test.mjs
+          for t in scripts/*_test.mjs; do echo "== $t"; node "$t"; done
+          python3 -I scripts/world/rdnew_test.py
+          python3 -I scripts/world/extract_province_test.py
+          python3 -I scripts/world/fetch_ahn_test.py
 
   godot-tests:
     name: Godot-tests
