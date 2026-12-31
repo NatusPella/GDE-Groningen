@@ -133,7 +133,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             // the shut lines and the doors as somebody on the pavement sees them
             Columns = 4;
-            var near = catalog.All.Where(s => wanted.Length > 1 ? wanted.Contains(s.Id) : s.Id is "escapade" or "mug" or "statig" or "klusbus").ToList();
+            var near = catalog.All.Where(s => wanted.Length > 1 ? wanted.Contains(s.Id) : s.Id is "mug" or "statig" or "klusbus").ToList();
             Page("straat", near.SelectMany(s => new (string, string, float)[] { ("links", "straat", 90), ("rechts", "straat", -90), ("schuin", "straat", 40),
                 ("achterportier open 1,0", $"stand{Math.Min(2, s.Seats - 1)}", -115) }.Select(v => ($"{s.Id} {v.Item1}", s, v.Item2, TuningParts.None, v.Item3))));
             return;
