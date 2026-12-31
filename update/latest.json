@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "versie": "0.75.5",
-  "tag": "v0.75.5",
+  "versie": "0.75.6",
+  "tag": "v0.75.6",
   "datum": "2026-12-31",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.5",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.6",
   "downloads": {
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.5",
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.5/GDE-Groningen-0.75.5-windows-setup.exe",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.5"
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.6",
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-0.75.6-windows-setup.exe",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.75.6"
   },
   "launcher": {
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.5/GDE-Groningen-Launcher-0.75.5-windows.zip",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.5/GDE-Groningen-Launcher-0.75.5-mac.tar.gz",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.5/GDE-Groningen-Launcher-0.75.5-linux.tar.gz"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-Launcher-0.75.6-windows.zip",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-Launcher-0.75.6-mac.tar.gz",
+    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.75.6/GDE-Groningen-Launcher-0.75.6-linux.tar.gz"
   }
 }
