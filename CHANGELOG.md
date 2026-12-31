@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De naam op de gevel van het Hoofdstation is weer helemaal te lezen. Samen spelen: voor iedereen hetzelfde.
 - Padel speel je nu op een lege baan op het Suikerfabriekterrein; de oude plek stond dwars door twee banen heen. Samen spelen: per speler, zoals voorheen.
 - Bij een overweg verdwenen de rails onder het asfalt. De plaat en de rails liggen nu op de weg. Samen spelen: voor iedereen hetzelfde.
 - Een boot trekt geen witte plank meer achter zich aan, maar schuim in een V dat uitwaaiert. Samen spelen: voor iedereen hetzelfde.
