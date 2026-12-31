@@ -42,14 +42,15 @@ public static class ResultCard
         }
         if (next is not null)
             lines.Add(nextMetres is { } m ? string.Format(text("ui.moment.next.far"), text(next.Title), Far(m)) : string.Format(text("ui.moment.next"), text(next.Title)));
-        return card with { Lines = [.. lines] };
+        return (card with { Lines = [.. lines] }).AsOutcomeOf(step);
     }
 
     public static BigMoment Start(StepDef step, Func<string, string> text)
     {
         var mission = step.Kind == StepKind.Mission;
-        var why = step.Stages.FirstOrDefault()?.Card?.Goal is { } goal ? text(goal)
-            : step.Lead is { } lead ? StepBrief.FirstSentence(text(lead)) : null;
+        // only what nothing else says: the goal bar names the step and its stage, the phone tells the lead
+        var first = step.Stages.FirstOrDefault();
+        var why = mission && first?.Card?.Goal is { } goal && (first.Label is not { } label || text(goal) != text(label)) ? text(goal) : null;
         return new BigMoment(MomentKind.Started, new("ui.moment.started.head"), new("ui.moment.started.line"), text(step.Title), step.Reward)
         {
             SmallKey = new(mission ? "ui.moment.started.small" : "ui.moment.started.errand"),

@@ -115,6 +115,8 @@ function plane() {
     actors: [
       actor('tammo', [-0.8, 0.62, 0], 0, { on, sit: 0.48, gaze: null }),
       actor('mevrouw-sikkema', [-0.8, 0.12, 0], 0, { on, sit: 0.48, shirt: '#7a4a6a', female: true }),
+      // the reflection: the same man the other side of the pane, only while the camera looks past him at it
+      actor('tammo-spiegel', [-0.88, 1.74, 0], -90, { on, sit: 0.48, gaze: null, hidden: true }),
       // a few others on their way home, each in a seat of the cabin
       ...[
         [0.1, -0.74, '#b8433a', true],
@@ -138,8 +140,10 @@ function plane() {
       { t: round(snore.at - 0.2), actor: 'mevrouw-sikkema', face: 70 },
       { t: round(captain.at), actor: 'mevrouw-sikkema', face: 0 },
       // he turns to the window: what he sees in it is himself
-      { t: round(who.at - 1.3), actor: 'tammo', face: 65 },
-      { t: round(me.at + me.dur), actor: 'tammo', face: 0 },
+      { t: round(who.at - 1.3), actor: 'tammo', face: 90 },
+      { t: round(who.at - 0.1), actor: 'tammo-spiegel', show: true },
+      { t: round(me.at + me.dur + 0.3), actor: 'tammo-spiegel', hide: true },
+      { t: round(me.at + me.dur + 0.3), actor: 'tammo', face: 0 },
     ],
     shots: [
       // the shell in his hand, then up and back to the two of them from behind
@@ -153,12 +157,11 @@ function plane() {
       // the Wad under the wing while the captain talks
       seat(captain.at - 0.3, 'cabine', [-0.86, 1.04, 1.3], [-0.5, 6, -0.9], 68),
       seat(captain.at + captain.dur * 0.6, 'cabine', [-1.45, 0.25, 1.5], [0.2, 0.9, 1.15], 56),
-      // over his shoulder towards the window, then from where the window is: what he sees in it
+      // over his shoulder towards the window, then past him into the pane: what he sees in it
       seat(who.at - 1.3, 'cabine', [-1.3, 0.2, 1.45], [-0.6, 1.1, 1.18], 46),
-      seat(who.at - 0.1, 'cabine', [-0.05, 1.1, 1.32], [-0.82, 0.52, 1.08], 46),
+      seat(who.at - 0.1, 'cabine', [-1.2, 0, 1.36], [-0.88, 1.5, 1.16], 40),
       // taking in who that is
-      seat(me.at - 1, 'cabine', [-0.12, 0.98, 1.36], [-0.82, 0.55, 1.1], 40),
-      seat(me.at - 0.05, 'cabine', [0.1, 0.92, 1.38], [-0.82, 0.55, 1.05], 44),
+      seat(me.at - 1, 'cabine', [-1.14, 0.12, 1.32], [-0.9, 1.6, 1.16], 32),
     ],
     fx: [
       music(0.1, 'scenario/vlucht_loop.mp3'),
@@ -557,16 +560,21 @@ function tellingShots(lines, cues, seats, light, duration) {
   const outside = (at, look, fov, t) => ({ ...cut(0, at, look, fov), t });
   const travel = (from, to, look, fov, t) => ({ ...dolly(0, from, to, look, fov), t });
   // the driver to the player, the player to the driver, and the two of them as the mirror has them
-  const atEvert = (t) => inside([0.5, 0.55, 1.28], [-0.17, -0.38, 1.12], 40, t);
-  const atTammo = (t) => inside([0.5, -0.55, 1.28], [-0.17, 0.38, 1.12], 40, t);
+  // past the shoulder of the one at the other who looks back at him
+  const atEvert = (t) => inside([-0.5, 0.7, 1.34], [-0.1, -0.3, 1.14], 46, t);
+  const atTammo = (t) => inside([-0.5, -0.7, 1.34], [-0.1, 0.3, 1.14], 46, t);
   const mirror = (t) => inside([0.82, 0, 1.4], [-0.2, 0, 1.06], 60, t);
   const moves = [];
   const look = (from, to) =>
     moves.push(
       { t: round(from), actor: 'evert', gaze: 'tammo' },
+      { t: round(from), actor: 'evert', face: 35 },
       { t: round(from + 0.3), actor: 'tammo', gaze: 'evert' },
+      { t: round(from + 0.3), actor: 'tammo', face: -35 },
       { t: round(to), actor: 'evert', gaze: null },
       { t: round(to), actor: 'tammo', gaze: null },
+      { t: round(to), actor: 'evert', face: 0 },
+      { t: round(to), actor: 'tammo', face: 0 },
     );
 
   // leaving the village, seen from behind and above
@@ -880,85 +888,7 @@ function arrival() {
   });
 }
 
-// ---- the lift with the mattress, and the empty room eleven floors up with the city in the window
-function home() {
-  const { lines, end } = speak('h1x-flat', 1.6, { 1: 2.6, 5: 3.2 });
-  const [first, , , rich, , inventory] = lines;
-  const card1 = lines[9];
-  const last = lines.at(-1);
-  const room = round(inventory.at - 1.2);
-  const duration = round(end + 4.5);
-  const high = 34;
-  const lamps = Array.from({ length: 11 }, (_, i) => i);
-  const rise = (room - 1.6) / 12;
-  return film('h1x-flat', 'h1x-flat', {
-    duration,
-    // forward looks from Paddepoel towards the tower of the city
-    place: { x: -1297.969, y: -1103.961, facing: round(Math.atan2(1103.961, 1297.969)) },
-    travels: true,
-    music: 'uit',
-    lines,
-    actors: [
-      actor('tammo', [-0.25, 0.42, 0], 0, { on: 'lift', gaze: 'speaker' }),
-      actor('tessa', [-0.25, -0.42, 0], 0, { on: 'lift', gaze: 'speaker', female: true }),
-    ],
-    props: [
-      prop('lift', 'lift', [0, 0, high]),
-      prop('matraslift', 'matrasstaand', [-0.55, -0.85, high]),
-      ...lamps.map((i) => prop(`lamp${i}`, 'lampje', [-0.93, round((i - 5) * 0.15), high + 1.9], 0, { hidden: true })),
-      prop('kamer', 'kamer', [0, 0, high], 0, { hidden: true }),
-      ...[
-        ['doosa', 'doos', [2.2, -0.9, high]],
-        ['doosb', 'doos', [1.9, -1.25, high]],
-        ['doosc', 'doos', [2.2, -0.9, high + 0.42]],
-        ['matraskamer', 'matras', [0.4, 1.3, high]],
-        ['mosterd', 'mosterdpot', [0.6, 2.12, high + 0.93]],
-      ].map(([id, kind, at]) => prop(id, kind, at, 0, { hidden: true })),
-      prop('kaartje', 'kaartje', [1.38, -1.69, high + 1.45], 0, { hidden: true }),
-      prop('schelp', 'schelp', [1.17, -1.68, high + 1.35], 0, { hidden: true }),
-    ],
-    cues: [
-      ...lamps.map((i) => ({ t: round(1 + i * rise), prop: `lamp${i}`, show: true })),
-      { t: room, prop: 'lift', hide: true },
-      { t: room, prop: 'matraslift', hide: true },
-      ...lamps.map((i) => ({ t: room, prop: `lamp${i}`, hide: true })),
-      ...['kamer', 'doosa', 'doosb', 'doosc', 'matraskamer', 'mosterd'].map((id) => ({ t: room, prop: id, show: true })),
-      { t: round(card1.at + 2), prop: 'kaartje', show: true },
-      { t: round(last.at + last.dur + 0.8), prop: 'schelp', show: true },
-      { t: round(rich.at - 0.3), actor: 'tammo', anim: 'gesture' },
-      { t: round(card1.at + 1.6), actor: 'tessa', anim: 'point' },
-      { t: round(card1.at + 4), actor: 'tessa', anim: 'idle' },
-      // he goes to the window, she to the fridge to put her shell on it
-      { t: round(lines[8].at), actor: 'tammo', walk: [[0.8, 0.9]] },
-      { t: round(last.at + last.dur + 0.2), actor: 'tessa', walk: [[0.5, -1.2]] },
-    ],
-    shots: [
-      // from the doors, pushing in very slowly
-      seat(0, 'lift', [0.92, 0, 1.6], [-0.9, 0, 1.55], 62),
-      seat(first.at + first.dur, 'lift', [0.7, 0, 1.55], [-0.9, 0, 1.5], 56),
-      seat(rich.at - 0.2, 'lift', [0.95, 0.55, 1.9], [-0.4, -0.35, 1.1], 62),
-      // nearly there: down to the floor and the mattress
-      seat(room - 1.1, 'lift', [0.95, 0.2, 2.1], [-0.3, -0.4, 0.45], 62),
-      // the room, from the door towards the window
-      seat(room, 'lift', [-2.3, -0.2, 1.75], [2.4, 0, 1.25], 66),
-      seat(lines[7].at - 0.2, 'lift', [1.9, -1.4, 1.65], [-0.2, 0.2, 1.3], 56),
-      seat(card1.at - 0.2, 'lift', [1.6, 0.3, 1.6], [-0.3, -0.6, 1.35], 46),
-      seat(lines[10].at - 0.2, 'lift', [1.9, -1.4, 1.65], [-0.2, 0.2, 1.3], 56),
-      // the fridge: the card, and then the shell beside it
-      seat(last.at + last.dur + 0.4, 'lift', [1.25, -0.95, 1.47], [1.27, -1.75, 1.42], 42),
-      seat(last.at + last.dur + 2.4, 'lift', [-2.3, 0.3, 1.7], [2.4, -0.2, 1.3], 58),
-    ],
-    fx: [
-      sfx(0.2, 'door_open', 0.6),
-      sfx(1 + 10 * rise, 'bell', 0.8),
-      sfx(room, 'door_open', 0.6),
-      music(last.at + last.dur + 0.4, WARM),
-      card(last.at + last.dur + 2.6, 5, 1.8),
-    ],
-  });
-}
-
-const cutscenes = [plane(), flight(), taxi(), arrival(), home()];
+const cutscenes = [plane(), flight(), taxi(), arrival()];
 fs.writeFileSync(
   here('cutscenes.act0.json'),
   '{"format":1,"cutscenes":[\n' + cutscenes.map((c) => JSON.stringify(c)).join(',\n') + '\n]}\n',

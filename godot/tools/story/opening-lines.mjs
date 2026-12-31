@@ -157,15 +157,6 @@ export const OPENING = {
   ],
 };
 
-// in the lift, before the talk in the empty room that was there already (scene h1x-flat)
-export const LIFT = [
-    tessaOld('Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.', 'anita/alleen_kan_ik_de_huur_niet_betal_82dcf0eb.mp3'),
-    tammo('Oké. Samen dan.', 'aarzelend, zacht, een beetje ontroerd, gewoon Nederlands', { gap: 0.9 }),
-    tessaOld('Als huisgenoten, Tammo. Teken nou maar.', 'anita/als_huisgenoten_tammo_teken_nou__42a4f20a.mp3'),
-    tammoOld('Elf hoog. Met een lift. Ik voel me rijk.', 'tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3', { gap: 0.9 }),
-    tessaOld('Je bent niet rijk, Tammo. Je bent huisgenoot.', 'anita/je_bent_niet_rijk_tammo_je_bent__debd74a3.mp3'),
-];
-
 // talked on the way to the Vismarkt, and what is said when that talk is taken up again
 export const DRIVE = [
   tessa('Jij rijdt. Ik heb vandaag al een matras verslagen.', 'moe maar vrolijk'),

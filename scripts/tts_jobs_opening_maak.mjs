@@ -3,7 +3,7 @@
 //   node scripts/tts_jobs_opening_maak.mjs
 //   python3 scripts/tts_lines.py --jobs scripts/tts_jobs_opening.json --budget 0.4
 import fs from 'node:fs';
-import { CRASH, DRIVE, LIFT, OPENING, POSTER, RESUME } from '../godot/tools/story/opening-lines.mjs';
+import { CRASH, DRIVE, OPENING, POSTER, RESUME } from '../godot/tools/story/opening-lines.mjs';
 import { DUO, langOf, styleOf, TAMMO_ACCENT as PLAIN } from './tts_cast.mjs';
 
 // Tammo and Tessa as everywhere; the two new people with a voice of their own, plain Dutch
@@ -35,7 +35,7 @@ const CAST = {
 };
 
 // each line is voiced with its own direction and what was said before it, so that it sounds like an answer
-const jobs = [...Object.values(OPENING), LIFT, DRIVE, CRASH, RESUME, POSTER].flatMap((scene) =>
+const jobs = [...Object.values(OPENING), DRIVE, CRASH, RESUME, POSTER].flatMap((scene) =>
   scene.map((l, i) => {
     if (l.old || l.silent) return null;
     const c = CAST[l.voice];

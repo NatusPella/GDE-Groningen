@@ -148405,17 +148405,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Tammo|Oké. Samen dan.": {
-"src": "tammo/op_oke_samen_dan_fbb04fc7.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "openrouter",
-"lang": "own",
-"voice": "Orus",
-"input": "Oké. Samen dan.",
-"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aarzelend, zacht, een beetje ontroerd, gewoon Nederlands. Vlot gesprekstempo, niet voorgelezen.. Reageert direct op Tessa: \"Alleen kan ik de huur niet betalen. Jij ook niet. Samen net.\".",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-31"
-},
 "Tammo|Oldambt ligt vlak, maar mijn herinneringen liggen hoog.": {
 "src": "tammo/oldambt_ligt_vlak_maar_mijn_heri_aa71ee11.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",

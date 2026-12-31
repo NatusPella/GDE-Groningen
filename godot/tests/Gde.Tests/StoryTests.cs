@@ -252,6 +252,92 @@ public static class StoryTests
     }
 
     /// <summary>Plays the whole main line as one player; returns the number of steps played.</summary>
+    // the main line as 0.75 had it: the recipe and the heist late, five errands that are gone now
+    private static readonly string[] Old075 = (
+        "M00 h1x-flat h1-vismarkt M01 N1 J1 N2 W1 h2-scooters h2-bon M02 N3 N4 h2x-proefrit h2x-duif h2x-paddepoel " +
+        "h2x-loket M03 h3-omroeper h3-bert h3-koos M05 h3-fiets N10 h3-kiezelweek h3-borrel h3-concierge h3-plantsoen h3-euroborg h3-oosterhaven h3x-pakketten h3x-bezorgdag " +
+        "h3x-padel h3x-soep h3x-soepronde h3x-verkencentrum h3x-eierbal N8 T1 M09 h4x-wierde K1 h4-beheer T2 N6 N5 h4-aaltje h4x-melken " +
+        "h4x-dijk h4x-bel h5-mand J3 h5d-joost h5-ypie h5d-melken h5-weer h5d-hooi M10 A1 h5-loonwerker h5-oogstfeest h5d-sleutel V1 h6-bord " +
+        "h6-scheids V2 h6d-handschoen V3 h6x-training h6x-oefenduel h6-cafe N11 D1 D2 h7-wijziging d7x-rooster D3 h7x-spoor K2 Z1 " +
+        "Z2 Z3 h8-rubberboot d8x-touwtje h8x-rondvaart M12 M15 L1 L2 dlx-windwijzer h9-pont h9-zandbank h9-reddingspost h9-wadgids h9-vogelhut h9y-veer " +
+        "J4 N9 h10-lamp N12 d10x-koelkast J6 h10-euroborg h10-bestelling h10x-stand M07 M08 h11-mem h11-inschrijving h11y-plan d11x-eieren d11x-lijn " +
+        "h11y-proef d11x-bak h11y-jury h11y-brief h12-hoving M04 h12y-bewaking h12d-joost h12-henk h12d-plattegrond h12d-rondes h12d-gereedschap h12y-omroep h12d-avond M06 h16-oudwoude " +
+        "M11 M13 K3 M14 J2 W2 h13-bankje T3 M16 A2 M17 M18 J5 M19 h14-perron h14-kanaal " +
+        "h14-terapel T4 M20 M21 F1 M22 d15x-pand h15-horloge h15-jas h15-brief d15x-tamtes F2 d15x-eerstebak d15x-proefdag d16x-route M23 " +
+        "M24 M25 d16x-taxi d16x-hindrik M26 F3 F4 F5 h16-vrijdag h16-bankje E M27 M28 M29 T5 M30 " +
+        "F6 ").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    // a 0.75 save halfway: just before the errands (the hardest case), just after the heist, and in between
+    [Test]
+    public static void ASaveFrom075LosesNothingRepeatsNothingAndNeverSticks()
+    {
+        foreach (var cut in new[] { "M07", "h11y-meel", "M06", "M13" })
+        {
+            var done = Old075.TakeWhile(s => s != cut).ToArray();
+            var old = OldSave((One, done, cut == "h11y-meel" ? "d11x-eieren" : null));
+            var game = new Game();
+            game.Sim.Load(old);
+            game.Sim.Join(One, "p1");
+            game.Step(2);
+            Check.That(done.All(s => game.Story.IsDone(One, s)), $"{cut}: progress lost");
+            game.Events.Clear();
+            PlayRest(game, One);
+            var again = game.Events.OfType<StepCompleted>().Where(e => done.Contains(e.Step)).Select(e => e.Step).ToArray();
+            Check.That(again.Length == 0, $"{cut}: played again: {string.Join(' ', again)}");
+            Check.That(game.Story.IsDone(One, "M26") && game.Story.IsDone(One, "F6"), $"{cut}: end not reached");
+        }
+    }
+
+    // Samen spelen: one save, two players at different points; each goes on from their own
+    [Test]
+    public static void TwoPlayersFromOneOldSaveEachGoOnFromTheirOwnPoint()
+    {
+        var early = Old075.TakeWhile(s => s != "M09").ToArray();
+        var late = Old075.TakeWhile(s => s != "M11").ToArray();
+        var game = new Game();
+        game.Sim.Load(OldSave((One, early, null), (Two, late, null)));
+        game.Sim.Join(One, "p1");
+        game.Sim.Join(Two, "p2");
+        game.Step(2);
+        Check.Equal("h12-hoving", game.Story.CurrentStep(One)!.Id);
+        Check.Equal("M11", game.Story.CurrentStep(Two)!.Id);
+        Check.That(late.All(s => game.Story.IsDone(Two, s)) && !game.Story.IsDone(One, "M09"), "progress mixed up");
+        game.Events.Clear();
+        PlayRest(game, Two);
+        Check.Equal("h12-hoving", game.Story.CurrentStep(One)!.Id);
+        PlayRest(game, One);
+        var again = game.Events.OfType<StepCompleted>().Where(e => (e.Player == One ? early : late).Contains(e.Step)).Select(e => e.Step).ToArray();
+        Check.That(again.Length == 0, "played again: " + string.Join(' ', again));
+    }
+
+    private static System.Text.Json.Nodes.JsonObject OldSave(params (PlayerId Id, string[] Done, string? Running)[] players)
+    {
+        var game = new Game(players: [.. players.Select(p => p.Id)]);
+        var save = game.Sim.Save();
+        var list = new System.Text.Json.Nodes.JsonArray();
+        foreach (var (id, done, running) in players)
+            list.Add(System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(new
+            {
+                id = id.Value, done, checkpoints = new { },
+                activity = running is null ? null : new { step = running, stage = 0, count = 0, held = 0, seen = Array.Empty<string>() },
+            })));
+        var story = Player(save)!.Parent!.Parent!.AsObject();
+        story["players"] = list;
+        return save;
+    }
+
+    private static void PlayRest(Game game, PlayerId id)
+    {
+        game.Wallet.Money[id] = 100;
+        var played = 0;
+        while (game.Story.CurrentStep(id) is { } step)
+        {
+            Check.That(++played <= game.Content.Steps.Length, $"stuck at {step.Id}");
+            if (step.Kind == StepKind.Mission) game.Start(id, step.Id);
+            game.Finish(id, step.Id);
+        }
+    }
+
     private static int PlayThrough(Game game)
     {
         game.Wallet.Money[One] = 100;

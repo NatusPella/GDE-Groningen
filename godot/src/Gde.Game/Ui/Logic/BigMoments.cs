@@ -25,6 +25,15 @@ public sealed record BigMoment(MomentKind Kind, TextKey Head, TextKey Line, stri
         MomentKind.Passed => Lines.Length > 1 ? 6 : 4.2,
         _ => 4.2,
     };
+    /// <summary>
+    /// The big banner, also while driving. For passing or failing a story mission and nothing else: the big notice was
+    /// taken away once because trivia used it. Only <see cref="AsOutcomeOf"/> can set it (DESIGN_SYSTEM.md, "Big moments").
+    /// </summary>
+    public bool Banner { get; private init; }
+
+    public BigMoment AsOutcomeOf(Gde.Story.StepDef step) =>
+        this with { Banner = step.Kind == Gde.Story.StepKind.Mission && !Brief && Kind is MomentKind.Passed or MomentKind.Failed };
+
     /// <summary>The outcome of a mission, a place or milestone, or a flash at the edge; the first two are small cards.</summary>
     public MomentForm Form => Brief ? MomentForm.Place : Kind switch
     {
@@ -56,6 +65,8 @@ public sealed class BigMomentQueue
 
     public BigMoment? Current { get; private set; }
     public int Waiting => _waiting.Count;
+    /// <summary>A failure still has to be told: the sheet that asks for another go waits for it.</summary>
+    public bool FailurePending => Current?.Kind == MomentKind.Failed || _waiting.Exists(m => m.Kind == MomentKind.Failed);
 
     /// <summary>True the first time this session.</summary>
     public bool FirstVisit(string area) => _areas.Add(area);

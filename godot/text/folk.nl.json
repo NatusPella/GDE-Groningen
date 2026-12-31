@@ -16,7 +16,7 @@
   "folk.cab.asks": "Waakzaamheid! Druk op {action:foot_vigilance} ({0} s)",
   "folk.cab.braked": "Waakzaamheidsrem: de trein remt tot hij stilstaat",
   "folk.cab.asked": "De trein vraagt om een teken van leven: R",
-  "folk.cab.keys": "Gas en rem: hendel · R waakzaamheid · C voorin kijken",
+  "folk.cab.keys": "Gas en rem: hendel · {action:foot_vigilance} waakzaamheid · C voorin kijken",
   "folk.ticket.prompt": "E - Kaartautomaat {0}",
   "folk.ticket.title": "Kaartautomaat {0}",
   "folk.ticket.tagline": "Inchecken met je reiskaart. Of gewoon contant, we zijn in Grunn.",

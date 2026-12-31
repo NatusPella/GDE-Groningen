@@ -10,7 +10,7 @@ public static class SolidCoverage
     public static readonly string[] Solid =
     [
         "ActivitiesView", "ActivityProps", "CourseSet", "FerrisWheel", "SportProps", "ActivityStage", "DecorView", "DayEventDecorView", "VignettePropsView",
-        "VignetteView", "MarktView", "MarktSigns", "ForecourtView", "TaxiRanks", "ServicesView", "SideJobsView", "HarvestYard", "StoryStage", "SideStoriesView",
+        "VignetteView", "MarktView", "MarktSigns", "TaxiRanks", "ServicesView", "SideJobsView", "HarvestYard", "StoryStage", "SideStoriesView",
         "HeistView", "IncidentsView", "CityView", "VendingView", "AirfieldView", "ContainerTerminal", "OpenAirPool", "WorldExtras", "WaymarkersView", "WorldEndsView",
         "ArenaView",
     ];

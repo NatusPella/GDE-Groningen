@@ -52,7 +52,6 @@ public partial class Main
     private SideJobsView? _sideJobs;
     private CraftController? _craft;
     private Kade.KadeController? _kade;
-    private Street.ForecourtView? _forecourt;
     private SheetScreen? _sheet;
     private RebindScreen? _rebind;
     private Control _sheets = null!;
@@ -113,7 +112,7 @@ public partial class Main
         AddChild(_nav);
         _nav.Travel(_session.Map);
         _nav.Quarters((x, y) => Gde.Game.Map.AreaLabel.Quarter(_session.PlaceCatalog, x, y) is { } quarter ? T(quarter) : null);
-        _nav.LoadWorld(world, _session.CoreRoads);
+        _nav.LoadWorld(world, () => _session.ProvinceRoutes, _session.CoreRoads);
         _nav.LoadWater(Path.Combine(_session.GameDirectory, "vaarnet.json"));
         _nav.Boat = () => _craft?.Craft is { Spec.Family: Gde.Vehicles.VehicleFamily.Boat } sailed ? sailed.Spec.Id : null;
         _dialogue = new Dialogue();
@@ -500,7 +499,8 @@ public partial class Main
         };
         _errandPages = new ErrandPages(_session.Story, _session.StoryContent, Translate, () => _sheet?.Close(), () => Focus) { Me = Me };
         _notices = new Notices(_session.ProgressCatalog, Translate, AreaTitle, () => _stage.CompanionName) { Me = Me };
-        AddChild(new NoticeView(_notices));
+        _notices.ReadingFactor = () => _hud?.Settings is not { } set ? 1 : set.ReadingTime == Gde.Settings.ReadingTime.NoTimer ? 3 : set.ReadingFactor;
+        AddChild(new NoticeView(_notices, () => _hud?.MenuOpen == true));
         AddChild(_explore = new ExploreView(_session, Me, () => _stage.Mate, () => !_driving && !Carried && !(_hud?.MenuOpen ?? true) && !(_sheet?.Visible ?? false),
             (key, at, gain) => _audio?.PlaySfx(key, at, gain)));
         _explore.Command += Send;
@@ -585,9 +585,6 @@ public partial class Main
         _craft.Refresh(Focus, _originX, _originY);
         var (gustX, gustY) = _session.Weather.WindVelocity(FocusX, FocusY);
         _craft.Fields(Math.Atan2(gustY, gustX), Math.Clamp(Math.Sqrt(gustX * gustX + gustY * gustY) / Gde.Environment.WeatherSystem.MaxWind, 0, 1), _originX, _originY);
-        if (_forecourt is null && _session.World.Terrain is { } ground)
-            AddChild(_forecourt = new Street.ForecourtView((x, y) => ground.TerrainHeight(x, y), T("street.forecourt.name"), T("street.forecourt.prices")));
-        _forecourt?.Place(_originX, _originY);
         _kade!.Day = _session.Clock.Day;
         _kade.Update();
         _explore!.Wildlife.Quality = _atmosphere.Quality;

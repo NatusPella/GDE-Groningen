@@ -146,7 +146,8 @@ public sealed partial class GameSession
                     f.Position = tile.Offset;
                     f.ReadExactly(blob);
                 }
-                if (!Gdt.ReadTile(blob).TryGetValue(Gdt.Buildings, out var table)) continue;
+                // only the buildings: all sections of the whole province were a gigabyte of garbage in the middle of play
+                if (!Gdt.ReadTile(blob, out _, Gdt.Section(Gdt.Buildings)).TryGetValue(Gdt.Buildings, out var table)) continue;
                 for (var row = 0; row < table.Rows; row++)
                 {
                     var points = table.Points("pts", row);

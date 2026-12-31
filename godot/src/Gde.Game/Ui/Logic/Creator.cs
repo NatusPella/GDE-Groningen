@@ -200,20 +200,25 @@ public sealed class JoinerGate
     /// <summary>So long nothing else has the screen: the scenes of the opening follow each other with small gaps.</summary>
     public const double Calm = 3;
 
-    private double _calm;
+    /// <summary>After this long without the seat having arrived it is mid-play: the moment for a creator has gone.</summary>
+    public const double TooLate = 30;
+
+    private double _calm, _waited;
     private bool _asked;
 
     /// <param name="arrived">Whether the seat holds the joiner's own game by now; asked only when all else is ready.</param>
     public bool Due(in JoinerMoment moment, Func<bool> arrived, double delta)
     {
-        if (!moment.Guest) (_asked, _calm) = (false, 0);
+        if (!moment.Guest) (_asked, _calm, _waited) = (false, 0, 0);
         if (!moment.Guest || _asked) return false;
         if (moment.Busy)
         {
             _calm = 0;
             return false;
         }
-        if ((_calm += delta) < Calm) return false;
+        _waited += delta;
+        if (_waited > TooLate) _asked = true;
+        if (_asked || (_calm += delta) < Calm) return false;
         _calm = 0;
         // until then the seat is a fresh one, which says nothing about this player
         if (!arrived()) return false;

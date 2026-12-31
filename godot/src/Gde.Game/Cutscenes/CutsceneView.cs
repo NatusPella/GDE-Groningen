@@ -152,9 +152,10 @@ public partial class CutsceneView : Node3D
     };
 
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
-    // "tammo-bank" and "tessa-lift" are the two themselves a second time: on the bench, and at the other end of the phone
+    // "tammo-bank", "tammo-spiegel" and "tessa-lift" are the two themselves a second time: on the bench, in the pane of
+    // the plane window, and at the other end of the phone
     private static int Seed(string actor, bool female) =>
-        FilmHeads.Seed("speaker." + actor switch { "tammo-bank" => "tammo", "tessa-lift" => "tessa", _ => actor }, female);
+        FilmHeads.Seed("speaker." + actor switch { "tammo-bank" or "tammo-spiegel" => "tammo", "tessa-lift" => "tessa", _ => actor }, female);
 
     private void Stage(double t, double originX, double originY, float delta)
     {

@@ -122,7 +122,7 @@ public partial class Main
     // stands still behind that screen, and the bot with it) and what opens a session to others.
     private static readonly string[] BotLeaves =
     [
-        "report.title", "report.open", "ui.k.report", "ui.k.problems", "title.report", "ui.load.report",
+        "report.title", "report.open", "ui.k.report", "ui.k.problems", "title.report", "ui.load.report", "ui.e.save.quit", "ui.e.save.title",
         "release.download", "progressui.photos.view", "multiplayer.host", "multiplayer.join", "multiplayer.join.go",
         "multiplayer.public", "multiplayer.list.public",
     ];

@@ -1,3 +1,4 @@
+using Gde.Core;
 using Gde.Game.Multiplayer;
 using Gde.Game.Wardrobe;
 using Gde.Story;
@@ -35,10 +36,16 @@ public partial class Main
         var playing = _session.Wardrobe.HeroOf(Me);
         var creator = new Creator(_session.Wardrobe.Catalog) { Hero = playing };
         var player = Me;
-        _hud.ShowOwnCreator(new CreatorScreen(creator, _texts) { CanGoBack = false }, () =>
+        var screen = new CreatorScreen(creator, _texts) { CanGoBack = false };
+        // left as they are is an answer too: whoever comes back is not asked again
+        void Answered(IReadOnlyList<ICommand> commands)
         {
-            foreach (var command in creator.Commands(player, playing)) Send(command);
-        });
+            foreach (var command in commands) Send(command);
+            if (!commands.OfType<CreateCharacterCommand>().Any(c => c.Hero == playing))
+                Send(new CreateCharacterCommand(player, playing, new Dictionary<string, string>()));
+        }
+        screen.Skipped += () => Answered([]);
+        _hud.ShowOwnCreator(screen, () => Answered([.. creator.Commands(player, playing)]));
     }
 
     // anything past the opening, or clothes that were bought: then the creator has had its time

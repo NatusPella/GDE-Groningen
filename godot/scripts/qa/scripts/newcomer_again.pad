@@ -1,0 +1,12 @@
+# the same profile again: the game must be there to go on with
+until title
+shot 30-titel
+buttons
+click Doorgaan
+wait 8
+shot 31-doorgaan
+buttons
+state
+moves
+shot 32-gelopen
+quit

@@ -1,4 +1,4 @@
-# Smoke test of the Godot release packages on GitHub runners: Windows (zip and installer), Linux, macOS, the launcher
+# Smoke test of the Godot release packages on GitHub runners: Windows (zip; the installer of the launcher is tried in godot-release.yml), Linux, macOS, the launcher
 # of each and the Android APK in an emulator. It builds the packages with godot-pakket.yml (the same steps as a release),
 # unpacks them as a player does, starts them and fails on a crash. Pictures and logs are short-lived artifacts.
 # Start: git push origin <branch>:refs/heads/ci/godot-android-proef, or by hand (once this file is on main).
@@ -66,7 +66,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -100,23 +100,15 @@ jobs:
         include:
           - naam: Linux
             preset: Linux
-            vorm: archief
             runner: ubuntu-latest
           - naam: macOS
             preset: macOS
-            vorm: archief
             runner: macos-15-intel
           - naam: Windows-zip
             preset: Windows
-            vorm: archief
-            runner: windows-latest
-          - naam: Windows-installer
-            preset: Windows
-            vorm: installer
             runner: windows-latest
     env:
       PRESET: ${{ matrix.preset }}
-      VORM: ${{ matrix.vorm }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -130,7 +122,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ matrix.vorm == 'installer' && 'build-godot-installer' || format('build-godot-{0}', matrix.preset) }}
+          name: build-godot-${{ matrix.preset }}
           path: in
 
       - uses: actions/download-artifact@v8
@@ -145,8 +137,8 @@ jobs:
           name: rook-launcher-${{ matrix.preset }}
           path: launcher
 
-      # as a player: unpack the program, then the data zips into its folder (the installer takes them itself)
-      - name: Uitpakken of installeren
+      # as a player: unpack the program, then the data zips into its folder
+      - name: Uitpakken
         shell: bash
         run: |
           set -euo pipefail
@@ -156,24 +148,17 @@ jobs:
           game="$tmp/spel"
           mkdir -p "$game" "$tmp/starter"
           [ ! -f launcher/launcher.tar.gz ] || tar xzf launcher/launcher.tar.gz -C "$tmp/starter"
-          if [ "$VORM" = installer ]; then
-            mv delen/*.zip in/
-            setup="$(ls in/*-windows-setup.exe)"
-            # MSYS would turn the /FLAGS into paths
-            MSYS2_ARG_CONV_EXCL='*' "$setup" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -w "$game")"
-          else
-            case "$PRESET" in
-              # the Git Bash of the Windows runners has no unzip; 7z is there
-              Windows) 7z x -y "-o$(cygpath -w "$game")" "$(ls in/*-windows.zip | grep -v server)" > /dev/null ;;
-              Linux) tar xzf in/*-linux.tar.gz -C "$game" ;;
-              macOS) tar xzf in/*-mac.tar.gz -C "$game"; codesign --verify --deep "$game/GDE Groningen.app" ;;
-            esac
-            for zip in delen/*.zip; do
-              if [ "$RUNNER_OS" = Windows ]; then 7z x -y "-o$(cygpath -w "$game")" "$zip" > /dev/null
-              else unzip -q "$zip" -d "$game"; fi
-              rm "$zip"
-            done
-          fi
+          case "$PRESET" in
+            # the Git Bash of the Windows runners has no unzip; 7z is there
+            Windows) 7z x -y "-o$(cygpath -w "$game")" "$(ls in/*-windows.zip | grep -v server)" > /dev/null ;;
+            Linux) tar xzf in/*-linux.tar.gz -C "$game" ;;
+            macOS) tar xzf in/*-mac.tar.gz -C "$game"; codesign --verify --deep "$game/GDE Groningen.app" ;;
+          esac
+          for zip in delen/*.zip; do
+            if [ "$RUNNER_OS" = Windows ]; then 7z x -y "-o$(cygpath -w "$game")" "$zip" > /dev/null
+            else unzip -q "$zip" -d "$game"; fi
+            rm "$zip"
+          done
           rm -rf in
           case "$PRESET" in
             Windows) echo "SPEL=$game/GDE Groningen.exe"; echo "STARTER=$tmp/starter/GDE Groningen Launcher.exe" ;;

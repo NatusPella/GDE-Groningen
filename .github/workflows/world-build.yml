@@ -188,7 +188,7 @@ jobs:
           persist-credentials: false
 
       # de wereldbouw is C# (godot/tools/Gde.WorldBuilder, ADR 0119): zonder Node
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 

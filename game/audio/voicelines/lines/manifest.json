@@ -367,10 +367,6 @@
 "src": "anita/daar_gaat_hij_kopje_onder_jelle_3913e4bc.mp3",
 "dur": 2.18
 },
-"Anita|Daar hebben we een moment voor nodig.": {
-"src": "anita/daar_hebben_we_een_moment_voor_n_7ac2a28d.mp3",
-"dur": 1.88
-},
 "Anita|Daar koop je nog geen halve frietwagen van.": {
 "src": "anita/daar_koop_je_nog_geen_halve_frie_ecce29a2.mp3",
 "dur": 2.7
@@ -1214,10 +1210,6 @@
 "Anita|Die rijdt nauwelijks.": {
 "src": "anita/die_rijdt_nauwelijks_9aeeb774.mp3",
 "dur": 1.45
-},
-"Anita|Die staat onder een doek in het museum. Het vet niet.": {
-"src": "anita/die_staat_onder_een_doek_in_het__188af100.mp3",
-"dur": 3.35
 },
 "Anita|Die straat daar heet echt \"Voor 't voormalig klein Poortje\". Hier zat ooit een klein poortje in de stadswal.": {
 "src": "anita/die_straat_daar_heet_echt_voor_t_f797feeb.mp3",
@@ -2182,10 +2174,6 @@
 "Anita|Het plan. Om twaalf uur gaan de camera's drie minuten uit. In die drie minuten pakken wij de bal, voordat Jelle hem pakt.": {
 "src": "anita/het_plan_om_twaalf_uur_gaan_de_c_37c038a8.mp3",
 "dur": 7.55
-},
-"Anita|Het recept van 1953.": {
-"src": "anita/het_recept_van_1953_327a0484.mp3",
-"dur": 2.92
 },
 "Anita|Het schaap heeft nu een sok en een mening.": {
 "src": "anita/het_schaap_heeft_nu_een_sok_en_e_2f697fbe.mp3",
@@ -8811,10 +8799,6 @@
 "src": "mevrouw_hoving/maar_ik_ben_er_straks_niet_menee_e1a93df1.mp3",
 "dur": 7.77
 },
-"Mevrouw Hoving|Op reis, met de trein van meneer Terpstra. Met volpension.": {
-"src": "mevrouw_hoving/op_reis_met_de_trein_van_meneer__d4cdaee3.mp3",
-"dur": 4.45
-},
 "Mevrouw Hoving|Tot na het Ontzet, het stadsfeest waar de Snackprijs wordt uitgereikt. Alleen Berend Bos bedankte, want hij heeft een bakkie.": {
 "src": "mevrouw_hoving/tot_na_het_ontzet_het_stadsfeest_7b183f6c.mp3",
 "dur": 8.27
@@ -12331,17 +12315,9 @@
 "src": "tammo/en_de_krolbrug_d7ea012d.mp3",
 "dur": 1.34
 },
-"Tammo|En de bal?": {
-"src": "tammo/en_de_bal_89f6f954.mp3",
-"dur": 1.35
-},
 "Tammo|En de bewakers?": {
 "src": "tammo/eh_en_de_bewakers_da0c907c.mp3",
 "dur": 1.21
-},
-"Tammo|En de camera's?": {
-"src": "tammo/en_de_camera_s_fa8f8a92.mp3",
-"dur": 1.49
 },
 "Tammo|En de kat?": {
 "src": "tammo/en_de_kat_12d06093.mp3",
@@ -14206,10 +14182,6 @@
 "Tammo|Voor wie?": {
 "src": "tammo/voor_wie_439433c0.mp3",
 "dur": 0.76
-},
-"Tammo|Waar gaat u heen?": {
-"src": "tammo/waar_gaat_u_heen_db59b290.mp3",
-"dur": 0.79
 },
 "Tammo|Waar is de echte, Jelle?": {
 "src": "tammo/waar_is_de_echte_jelle_c44ca678.mp3",
@@ -17515,10 +17487,6 @@
 "src": "tante_aaltje/fijn_wie_goed_weegt_krijgt_van_m_11ce9787.mp3",
 "dur": 6.39
 },
-"Anita|Wij halen het zelf.": {
-"src": "anita/wij_halen_het_zelf_fb568218.mp3",
-"dur": 1.2
-},
 "Beppe|Jongens, ik proef niets als ik weet van wie het is. Dus ik doe mijn ogen dicht.": {
 "src": "beppe/jongens_ik_proef_niets_als_ik_we_efd486b9.mp3",
 "dur": 5.61
@@ -18610,30 +18578,6 @@
 "Geesje|Het licht zegt het. Een goed ei is een eerlijk ei.": {
 "src": "geesje/het_licht_zegt_het_een_goed_ei_i_6b308d76.mp3",
 "dur": 3.51
-},
-"Oma Trijntje|Kom erbij zitten. Dit is het plan. Vijf dingen, vijf vrienden, één eierbal.": {
-"src": "oma_trijntje/kom_erbij_zitten_dit_is_het_plan_fcca9a2c.mp3",
-"dur": 4.93
-},
-"Oma Trijntje|Eieren van Geesje. Meel van Roelfien. Zout van Klaas. Mosterd per schip. En vet: dat hebben jullie al gehaald.": {
-"src": "oma_trijntje/eieren_van_geesje_meel_van_roelf_ea42ed2b.mp3",
-"dur": 8.82
-},
-"Tammo|Waarom per schip?": {
-"src": "tammo/waarom_per_schip_ddea1d18.mp3",
-"dur": 1.18
-},
-"Oma Trijntje|Omdat ik het zo wil. De mosterd gaat altijd over water. Anders smaakt hij naar haast.": {
-"src": "oma_trijntje/omdat_ik_het_zo_wil_de_mosterd_g_6c18f314.mp3",
-"dur": 5.99
-},
-"Oma Trijntje|Jelle koopt alles op wat in een zak zit. Dus wie het recept wil houden, haalt het zelf.": {
-"src": "oma_trijntje/jelle_koopt_alles_op_wat_in_een__88f6f1b0.mp3",
-"dur": 6.04
-},
-"Oma Trijntje|En daarna proeven wij. Eerst bij Beppe, dan bij de jury. Er moet geoefend worden voor het wint.": {
-"src": "oma_trijntje/en_daarna_proeven_wij_eerst_bij__544f1fcc.mp3",
-"dur": 6.89
 },
 "Oma Trijntje|En ik schrijf op. Nummer één.": {
 "src": "oma_trijntje/en_ik_schrijf_op_nummer_e_e_n_fed60e24.mp3",
@@ -20635,10 +20579,6 @@
 "src": "henk/de_camera_draait_hij_kijkt_negen_c7f1deb8.mp3",
 "dur": 6.71
 },
-"Henk|Dat weet ik. Jij houdt de ladder, zij leest de plattegrond.": {
-"src": "henk/dat_weet_ik_jij_houdt_de_ladder__175ccd76.mp3",
-"dur": 3.62
-},
 "Anita|Hier is de hoek. Daar de deur. Negen seconden.": {
 "src": "anita/hier_is_de_hoek_daar_de_deur_neg_50f6174d.mp3",
 "dur": 3.11
@@ -20831,33 +20771,9 @@
 "src": "tammo/ik_regel_15532b5c.mp3",
 "dur": 0.69
 },
-"Geesje|Daar zijn jullie. Het eerste ding op Oma's lijst.": {
-"src": "geesje/daar_zijn_jullie_het_eerste_ding_9619d8e6.mp3",
-"dur": 3.91
-},
-"Anita|De eieren van Geesje.": {
-"src": "anita/de_eieren_van_geesje_9e5f77bf.mp3",
-"dur": 1.41
-},
 "Geesje|Kratten van dertig. De klanten in de stad willen ze vers, drie rondes. Niet breken.": {
 "src": "geesje/kratten_van_dertig_de_klanten_in_df7065c5.mp3",
 "dur": 5.36
-},
-"Tammo|Niet breken.": {
-"src": "tammo/niet_breken_eadcc8cf.mp3",
-"dur": 0.85
-},
-"Geesje|De vorige keer kwamen ze heel aan. Dat is een wonder en ik wil er een gewoonte van maken.": {
-"src": "geesje/de_vorige_keer_kwamen_ze_heel_aa_c9d7ffe3.mp3",
-"dur": 5.06
-},
-"Anita|We doen ons best.": {
-"src": "anita/we_doen_ons_best_9fa71316.mp3",
-"dur": 1.94
-},
-"Geesje|Geen best. Heel.": {
-"src": "geesje/geen_best_heel_32fe0d61.mp3",
-"dur": 1.31
 },
 "Oma Trijntje|Alles is binnen. Ga zitten.": {
 "src": "oma_trijntje/alles_is_binnen_ga_zitten_039e7bc9.mp3",
@@ -28026,14 +27942,6 @@
 "Tammo|Mevrouw Sikkema. Tiende verdieping. Ziet alles.": {
 "src": "tammo/mevrouw_sikkema_tiende_verdiepin_ec3c8ce4.mp3",
 "dur": 3.44
-},
-"Tammo|Sjoerd zei het na de fietsrace. Om twaalf uur gaan de camera's drie minuten uit.": {
-"src": "tammo/sjoerd_zei_het_na_de_fietsrace_o_aab39915.mp3",
-"dur": 6.17
-},
-"Anita|Dan hebben wij drie minuten.": {
-"src": "anita/dan_hebben_wij_drie_minuten_fba2b5c9.mp3",
-"dur": 2.38
 },
 "Tammo|Het laatste jaar was ik ziek.": {
 "src": "tammo/het_laatste_jaar_was_ik_ziek_ff2794f3.mp3",
@@ -54155,10 +54063,6 @@
 "src": "anita/r16_de_vesting_hield_stand_het_proef_f77113e2.mp3",
 "dur": 3.56
 },
-"Geesje|Kratten van dertig. De klanten in de Stad willen ze vers, drie rondes. Niet breken.": {
-"src": "geesje/r16_kratten_van_dertig_de_klanten_in_1a9d8b0a.mp3",
-"dur": 5.57
-},
 "Anita|Vrije standplaats. Aanvragen bij de Commissie Standplaatsen Noord, formulier 14-B.": {
 "src": "anita/r16_vrije_standplaats_aanvragen_bij__cade95fa.mp3",
 "dur": 6.45
@@ -65631,10 +65535,6 @@
 "src": "godot/anita/snackbarhouder_rinus_van_kroketk_d0aba300.mp3",
 "dur": 8.74
 },
-"Anita|Doel: kijk wat er staat, zet de klassieke zender van de muziekkar aan en wacht tot ze wegfietsen. Het zijn lieve gasten; ze houden alleen niet van een wals.": {
-"src": "godot/anita/doel_kijk_wat_er_staat_zet_de_kl_5ef9d5b4.mp3",
-"dur": 9.54
-},
 "Anita|De Dikke Banden zijn weg. Snackbarhouder Rinus zwaait met een zak patat.": {
 "src": "godot/anita/de_dikke_banden_zijn_weg_snackba_c12aa42a.mp3",
 "dur": 4.38
@@ -65642,10 +65542,6 @@
 "Anita|In het Noorderplantsoen houdt het dispuut De Natte Sok een picknick. Een gans heeft de broodjes ontdekt en gaat niet meer weg.": {
 "src": "godot/anita/in_het_noorderplantsoen_houdt_he_f4fd6e00.mp3",
 "dur": 8.74
-},
-"Anita|Doel: ga naar de picknick, lok de gans met een korstje terug naar de vijver en wacht tot hij weer in het water ligt.": {
-"src": "godot/anita/doel_ga_naar_de_picknick_lok_de__357a853f.mp3",
-"dur": 6.37
 },
 "Anita|De gans ligt in de vijver. De Natte Sok heeft nog vier broodjes en één verhaal.": {
 "src": "godot/anita/de_gans_ligt_in_de_vijver_de_nat_fe65dc1d.mp3",
@@ -65655,10 +65551,6 @@
 "src": "godot/anita/joris_en_lieke_zijn_net_getrouwd_b64c0839.mp3",
 "dur": 7.97
 },
-"Anita|Doel: ga naar het plein voor de toren, kies een pose en druk af op het goede moment, tussen de fietsers en de duiven door.": {
-"src": "godot/anita/doel_ga_naar_het_plein_voor_de_t_301272f2.mp3",
-"dur": 8.9
-},
 "Anita|De foto is scherp, de toren staat erop en de duif ook. Joris en Lieke vinden dat juist mooi.": {
 "src": "godot/anita/de_foto_is_scherp_de_toren_staat_71b32182.mp3",
 "dur": 6.86
@@ -65666,10 +65558,6 @@
 "Anita|Visboer Teun heeft een kat die zichzelf al een jaar als vaste klant beschouwt. Vandaag zit hij op de kist met de makreel en kijkt je aan.": {
 "src": "godot/anita/visboer_teun_heeft_een_kat_die_z_3586dd06.mp3",
 "dur": 8.08
-},
-"Anita|Doel: ga naar de kraam van Teun, kies een lokmiddel en til de kat met geduld van de kist af, voordat de eerste klant komt.": {
-"src": "godot/anita/doel_ga_naar_de_kraam_van_teun_k_82fa7787.mp3",
-"dur": 7.98
 },
 "Anita|De kat zit in de schaduw van de kraam, tevreden en een tikje verbaasd. Teun verkoopt zijn makreel, en een klant vraagt of de kat bij de prijs zit.": {
 "src": "godot/anita/de_kat_zit_in_de_schaduw_van_de__e1a3e033.mp3",
@@ -65679,10 +65567,6 @@
 "src": "godot/anita/in_appingedam_hangen_de_keukens__f6a206c3.mp3",
 "dur": 11.42
 },
-"Anita|Doel: haal de soep op, draag hem in evenwicht over de loopbrug en lever hem af bij de gast, zonder te morsen.": {
-"src": "godot/anita/doel_haal_de_soep_op_draag_hem_i_4626b67c.mp3",
-"dur": 7.83
-},
 "Anita|De soep is aangekomen met een laagje over. Fenna noemt dat \"garnering\" en rekent het door.": {
 "src": "godot/anita/de_soep_is_aangekomen_met_een_la_cf7410ad.mp3",
 "dur": 6.49
@@ -65690,10 +65574,6 @@
 "Anita|Stichting Gelukkig Beleg wil vandaag de schans van Bourtange \"innemen\", in kostuum, met een picknickmand en een trompet. Ze hebben alleen de verkeerde richting gekozen.": {
 "src": "godot/anita/stichting_gelukkig_beleg_wil_van_88aab975.mp3",
 "dur": 10.96
-},
-"Anita|Doel: ga naar de schans, kies de juiste ingang voor de belegeraars en blaas het signaal op de maat zodat ze tevreden binnenkomen.": {
-"src": "godot/anita/doel_ga_naar_de_schans_kies_de_j_03b45bb9.mp3",
-"dur": 9.04
 },
 "Anita|De schans is ingenomen, met zelfgebakken cake. De commandant van de stichting noemt het de zachtste overwinning in jaren.": {
 "src": "godot/anita/de_schans_is_ingenomen_met_zelfg_48ee7b68.mp3",
@@ -65703,10 +65583,6 @@
 "src": "godot/anita/aan_de_zeedijk_bij_pieterburen_s_c611aa3b.mp3",
 "dur": 12.52
 },
-"Anita|Doel: haal hem over om bij de dijk te blijven, kies een betere plek voor de foto en maak de foto zelf, ruim buiten het verlegen water.": {
-"src": "godot/anita/doel_haal_hem_over_om_bij_de_dij_3c457751.mp3",
-"dur": 9.59
-},
 "Anita|De selfie is gelukt, met de zeehonden als stipjes erachter. De man vindt het een betere foto dan hij zelf bedacht had.": {
 "src": "godot/anita/de_selfie_is_gelukt_met_de_zeeho_5dbcffea.mp3",
 "dur": 6.26
@@ -65714,10 +65590,6 @@
 "Anita|In de haven van Zoutkamp drijft een gehuurde kano zonder kanovaarder. Die zit op het terras en vraagt of iemand even wil kijken of de kano nog bestaat.": {
 "src": "godot/anita/in_de_haven_van_zoutkamp_drijft__3ae9b44f.mp3",
 "dur": 9.57
-},
-"Anita|Doel: zoek de kano langs de kade, grijp hem bij het touw en breng hem terug naar de steiger.": {
-"src": "godot/anita/doel_zoek_de_kano_langs_de_kade__91dd305f.mp3",
-"dur": 6
 },
 "Anita|De kano ligt weer aan de steiger. De kanovaarder bestelt een tweede kop koffie en vraagt of er ook een kano voor het terras bestaat.": {
 "src": "godot/anita/de_kano_ligt_weer_aan_de_steiger_31249d18.mp3",
@@ -65727,10 +65599,6 @@
 "src": "godot/anita/in_de_haven_van_delfzijl_heeft_e_0de1446d.mp3",
 "dur": 8.97
 },
-"Anita|Doel: ga naar de kade, kies een ruil en wacht tot de meeuw de frikandel laat vallen. Er hoeft niemand te vliegen.": {
-"src": "godot/anita/doel_ga_naar_de_kade_kies_een_ru_cf793000.mp3",
-"dur": 7.56
-},
 "Anita|De frikandel is terug, de meeuw heeft een ruil en de toerist heeft een verhaal. De toerist besluit het niet meer op te eten.": {
 "src": "godot/anita/de_frikandel_is_terug_de_meeuw_h_bbec791c.mp3",
 "dur": 8.24
@@ -65738,10 +65606,6 @@
 "Anita|In de Hoofdstraat van Veendam staat een kermiswagen van Familie Kempenaar veel te lang voor de bocht. De chauffeur durft niet verder en de bakker voor de deur is al drie keer naar buiten gekomen.": {
 "src": "godot/anita/in_de_hoofdstraat_van_veendam_st_a825a638.mp3",
 "dur": 10.44
-},
-"Anita|Doel: help de chauffeur, kies de route om het plein heen en geef hem op de tel de ruimte om te keren.": {
-"src": "godot/anita/doel_help_de_chauffeur_kies_de_r_88f38ca9.mp3",
-"dur": 6.12
 },
 "Anita|De wagen staat weer in de goede richting. De bakker deelt een puntzak uit en vraagt of de volgende wagen wat korter kan.": {
 "src": "godot/anita/de_wagen_staat_weer_in_de_goede__0def0241.mp3",
@@ -65751,10 +65615,6 @@
 "src": "godot/anita/op_zernike_zoekt_een_studente_va_d0a0b4cb.mp3",
 "dur": 8.88
 },
-"Anita|Doel: zoek haar fiets in de stalling, kies de juiste fiets en haal de stick op het goede moment uit het mandje.": {
-"src": "godot/anita/doel_zoek_haar_fiets_in_de_stall_d0d009c3.mp3",
-"dur": 7.49
-},
 "Anita|De stick zit in de tas, het proefschrift in de stick. De studente belooft de volgende keer een back-up te maken, en een hartje op de flamingo.": {
 "src": "godot/anita/de_stick_zit_in_de_tas_het_proef_bae2e7e7.mp3",
 "dur": 8.37
@@ -65762,10 +65622,6 @@
 "Anita|Bij het station staat een reiziger met een cellokoffer, een tas met taart en een trein over vier minuten. Zijn koffer is nu al breder dan de poortjes.": {
 "src": "godot/anita/bij_het_station_staat_een_reizig_b4184baa.mp3",
 "dur": 7.27
-},
-"Anita|Doel: help de reiziger bij de ingang, kies hoe de koffer door de poortjes gaat en loop op de tel mee naar het perron.": {
-"src": "godot/anita/doel_help_de_reiziger_bij_de_ing_334003d6.mp3",
-"dur": 7.32
 },
 "Anita|De trein vertrekt met cello, taart en een reiziger die door het raam zwaait. De conducteur noemt het een zeldzaam geslaagd dagje.": {
 "src": "godot/anita/de_trein_vertrekt_met_cello_taar_a9f71190.mp3",
@@ -65775,10 +65631,6 @@
 "src": "godot/anita/in_het_park_bij_nienoord_loopt_e_177b94b5.mp3",
 "dur": 9.48
 },
-"Anita|Doel: ga naar het park, lok de pauw terug met wat graan en wacht tot hij terug is in zijn tuin.": {
-"src": "godot/anita/doel_ga_naar_het_park_lok_de_pau_c44a2693.mp3",
-"dur": 6.25
-},
 "Anita|De pauw staat weer in zijn tuin en laat zijn staart zien aan niemand. Hij lijkt teleurgesteld, de fietsers niet.": {
 "src": "godot/anita/de_pauw_staat_weer_in_zijn_tuin__51b0d545.mp3",
 "dur": 6.24
@@ -65786,10 +65638,6 @@
 "Anita|Op het fietspad langs het kanaal bij Hoogkerk staat koe Bertha, uit haar weiland gestapt om te zien hoe de buren het doen. Ze blokkeert vier racefietsers en één bakfiets.": {
 "src": "godot/anita/op_het_fietspad_langs_het_kanaal_48657a95.mp3",
 "dur": 10.3
-},
-"Anita|Doel: ga naar Bertha, kies hoe je haar vriendelijk terugdraait en loop op de maat met haar terug naar het weiland.": {
-"src": "godot/anita/doel_ga_naar_bertha_kies_hoe_je__af731863.mp3",
-"dur": 7.07
 },
 "Anita|Bertha staat weer in het weiland en kijkt uit over het fietspad alsof er niets gebeurd is. De racefietsers vragen of ze dit vaker doet.": {
 "src": "godot/anita/bertha_staat_weer_in_het_weiland_334cd2de.mp3",
@@ -65799,10 +65647,6 @@
 "src": "godot/anita/de_koster_van_de_der_aa_kerk_is__b878999e.mp3",
 "dur": 8.38
 },
-"Anita|Doel: zoek de sleutel in de buurt van de kerk, kies waar je kijkt en geef hem op tijd door voor de klokken beginnen.": {
-"src": "godot/anita/doel_zoek_de_sleutel_in_de_buurt_7421c65a.mp3",
-"dur": 6.86
-},
 "Anita|Op de slag van twaalf klinkt een walsje over de binnenstad. De koster weet niet meer of dat zijn bedoeling was. Het klinkt prachtig.": {
 "src": "godot/anita/op_de_slag_van_twaalf_klinkt_een_cc0ec6dc.mp3",
 "dur": 7.43
@@ -65810,10 +65654,6 @@
 "Anita|In het haventje van Noordpolderzijl woont jutter Aukje Dijkema. Alles wat de zee terugbrengt krijgt bij haar een nummer. Vandaag: een fles met een briefje dat nog nat is.": {
 "src": "godot/anita/in_het_haventje_van_noordpolderz_ab5c8eae.mp3",
 "dur": 10.58
-},
-"Anita|Doel: ga naar Aukje, kies hoe je het briefje droogt en lees het op het goede moment, voordat de inkt weer wegloopt.": {
-"src": "godot/anita/doel_ga_naar_aukje_kies_hoe_je_h_1f8d7fd5.mp3",
-"dur": 7.67
 },
 "Anita|Een schuurtje met een bord GEVONDEN. Aukje zit ernaast op een kist.": {
 "src": "godot/anita/een_schuurtje_met_een_bord_gevon_e688a21d.mp3",
@@ -65835,10 +65675,6 @@
 "src": "godot/anita/kapitein_klaas_de_schipper_uit_z_e3281292.mp3",
 "dur": 11.52
 },
-"Anita|Doel: ga naar Klaas aan de kade, kies waar je naar de eigenaar vraagt en geef de klomp op het goede moment terug.": {
-"src": "godot/anita/doel_ga_naar_klaas_aan_de_kade_k_8a874b74.mp3",
-"dur": 7.47
-},
 "Anita|Klaas staat bij zijn boot met een klomp in zijn hand, alsof het een vis is.": {
 "src": "godot/anita/klaas_staat_bij_zijn_boot_met_ee_e1909e87.mp3",
 "dur": 4.28
@@ -65858,10 +65694,6 @@
 "Anita|Aan de haven van Lauwersoog is een kist aangespoeld met tweehonderd gele badeendjes. Jutter Aukje Dijkema uit Noordpolderzijl wil ze allemaal een nummer geven, maar ze drijven alle kanten op.": {
 "src": "godot/anita/aan_de_haven_van_lauwersoog_is_e_31080ad1.mp3",
 "dur": 11.67
-},
-"Anita|Doel: ga naar de kade, schep de eendjes op de maat uit het water en tel ze samen met Aukje terug in de kist.": {
-"src": "godot/anita/doel_ga_naar_de_kade_schep_de_ee_b870c251.mp3",
-"dur": 7.72
 },
 "Anita|Een gele vlek op het water. Aukje staat er met een schepnet naast.": {
 "src": "godot/anita/een_gele_vlek_op_het_water_aukje_101ea195.mp3",
@@ -65883,10 +65715,6 @@
 "src": "godot/anita/aan_de_oever_van_het_lauwersmeer_30b7bfa9.mp3",
 "dur": 11.54
 },
-"Anita|Doel: ga naar de camperplek, kies hoe je het vraagt en help de kampeerder op de maat met zijn seintje.": {
-"src": "godot/anita/doel_ga_naar_de_camperplek_kies__d5b61567.mp3",
-"dur": 6.36
-},
 "Anita|Een camper, een stoeltje en een lamp aan een paal. Okke staat er beleefd naast.": {
 "src": "godot/anita/een_camper_een_stoeltje_en_een_l_c8247ac1.mp3",
 "dur": 5.73
@@ -65906,10 +65734,6 @@
 "Anita|Bij Hornhuizen belt een fietser naar de reddingspost: er ligt iets grijs en roerloos op de dijk, misschien een zeehond. Jutter Aukje Dijkema uit Noordpolderzijl was toevallig in de buurt en fietst al met haar boek onder de snelbinder.": {
 "src": "godot/anita/bij_hornhuizen_belt_een_fietser__a03d66d3.mp3",
 "dur": 12.83
-},
-"Anita|Doel: ga naar de dijk, kies hoe je naderbij komt en kijk op het goede moment wat het is. Rustig en op afstand.": {
-"src": "godot/anita/doel_ga_naar_de_dijk_kies_hoe_je_8c14adc7.mp3",
-"dur": 8.1
 },
 "Anita|Op de kruin van de dijk ligt iets grijs. De fietser wijst er al van ver naar.": {
 "src": "godot/anita/op_de_kruin_van_de_dijk_ligt_iet_7c3cee10.mp3",
@@ -65931,10 +65755,6 @@
 "src": "godot/anita/het_allereerste_nummer_in_het_ju_3f208c13.mp3",
 "dur": 13.34
 },
-"Anita|Doel: ga naar het haventje, kies wat je Klaas vraagt en luid de bel op de maat van het tij.": {
-"src": "godot/anita/doel_ga_naar_het_haventje_kies_w_dc9187d7.mp3",
-"dur": 5.61
-},
 "Anita|Aukje heeft de bel op de kist gezet. Klaas staat er net iets te nonchalant naast.": {
 "src": "godot/anita/aukje_heeft_de_bel_op_de_kist_ge_896d75fc.mp3",
 "dur": 6.46
@@ -65954,10 +65774,6 @@
 "Anita|Reinder Smeenge rijdt met zijn rijdende winkel De Rollende Toonbank elke week dezelfde ronde over het Hogeland. In Usquert koopt een vrouw al elf jaar elke dinsdag één pak beschuit. Vandaag staat de wagen stil met een lekke band.": {
 "src": "godot/anita/reinder_smeenge_rijdt_met_zijn_r_28cfe5df.mp3",
 "dur": 14.29
-},
-"Anita|Doel: haal het pak beschuit bij de wagen, kies hoe je het brengt en wacht bij de voordeur tot er opengedaan wordt.": {
-"src": "godot/anita/doel_haal_het_pak_beschuit_bij_d_9f0e4476.mp3",
-"dur": 6.3
 },
 "Anita|Een grote bestelbus met een luik, een bord DE ROLLENDE TOONBANK en een band die plat is.": {
 "src": "godot/anita/een_grote_bestelbus_met_een_luik_98cac91a.mp3",
@@ -65979,10 +65795,6 @@
 "src": "godot/anita/de_rijdende_winkel_van_reinder_s_ea65b5bb.mp3",
 "dur": 10.7
 },
-"Anita|Doel: ga naar het pleintje bij de kerk, kies het deuntje en speel het op de maat, precies op het hele uur.": {
-"src": "godot/anita/doel_ga_naar_het_pleintje_bij_de_7ca91bdc.mp3",
-"dur": 7.17
-},
 "Anita|De wagen van Reinder staat bij de kerk. Een paar mensen kijken op hun horloge.": {
 "src": "godot/anita/de_wagen_van_reinder_staat_bij_d_9523acfd.mp3",
 "dur": 5.01
@@ -66002,10 +65814,6 @@
 "Anita|In Wildervank kweekt Annechien Lanting nieuwe aardappels, en elke nieuwe krijgt een naam. Daarover beslist de rassencommissie: vier mannen op een bankje langs de vaart, die het al twee weken niet eens worden over rij negentien.": {
 "src": "godot/anita/in_wildervank_kweekt_annechien_l_75362f78.mp3",
 "dur": 12.84
-},
-"Anita|Doel: ga naar het bankje, kies een naam om voor te stellen en vang op het goede moment alle vier de knikken.": {
-"src": "godot/anita/doel_ga_naar_het_bankje_kies_een_735c3740.mp3",
-"dur": 7.23
 },
 "Anita|Vier mannen op één bankje langs de vaart. Ze schuiven niet op.": {
 "src": "godot/anita/vier_mannen_op_een_bankje_langs__ab0978da.mp3",
@@ -66027,10 +65835,6 @@
 "src": "godot/anita/in_musselkanaal_staat_de_rijdend_6f9559b7.mp3",
 "dur": 13.1
 },
-"Anita|Doel: ga naar de brug, kies hoe je de brugwachter aanspreekt en geef op de maat het teken als de brug dicht mag.": {
-"src": "godot/anita/doel_ga_naar_de_brug_kies_hoe_je_722c9e9e.mp3",
-"dur": 6.87
-},
 "Anita|De brug staat open, de wagen van Reinder wacht ervoor.": {
 "src": "godot/anita/de_brug_staat_open_de_wagen_van__a2ea171b.mp3",
 "dur": 3.21
@@ -66050,10 +65854,6 @@
 "Anita|In het centrum van Stadskanaal houdt Annechien Lanting, aardappelteler uit Wildervank, een blinde proeverij: drie schaaltjes, drie aardappels, en niemand weet welke welke is. Het publiek wil weten welk ras het lekkerst is.": {
 "src": "godot/anita/in_het_centrum_van_stadskanaal_h_b94ec9d8.mp3",
 "dur": 13.11
-},
-"Anita|Doel: ga naar de kraam, kies welk schaaltje je eerst proeft en zet de borden op de maat neer voor het publiek.": {
-"src": "godot/anita/doel_ga_naar_de_kraam_kies_welk__0f54d919.mp3",
-"dur": 6.84
 },
 "Anita|Een marktkraam met drie schaaltjes onder een theedoek.": {
 "src": "godot/anita/een_marktkraam_met_drie_schaaltj_b660d9a0.mp3",
@@ -66075,10 +65875,6 @@
 "src": "godot/anita/op_het_hogeland_gaat_het_gerucht_f03ed6da.mp3",
 "dur": 12.52
 },
-"Anita|Doel: ga naar de borg, kies wat er op het spandoek komt en houd het op de maat omhoog als de wagen de bocht om komt.": {
-"src": "godot/anita/doel_ga_naar_de_borg_kies_wat_er_e3a308ac.mp3",
-"dur": 7.24
-},
 "Anita|Twintig mensen, een opgerold spandoek en een zak aardappels.": {
 "src": "godot/anita/twintig_mensen_een_opgerold_span_e6797e99.mp3",
 "dur": 3.23
@@ -66099,10 +65895,6 @@
 "src": "godot/anita/op_de_vismarkt_staat_gerbrich_pl_8e9b9a71.mp3",
 "dur": 11.07
 },
-"Anita|Doel: ga naar de kraam van Gerbrich, kies hoe je de weegschaal controleert en weeg op het goede moment een stuk kaas voor de keurmeester.": {
-"src": "godot/anita/doel_ga_naar_de_kraam_van_gerbri_9376373b.mp3",
-"dur": 8.61
-},
 "Anita|De keurmeester knikt, schrijft iets op en koopt een stuk oude kaas. Gerbrich weegt het af en doet er zonder te kijken een plakje bij.": {
 "src": "godot/anita/de_keurmeester_knikt_schrijft_ie_d79efcc7.mp3",
 "dur": 7.63
@@ -66110,10 +65902,6 @@
 "Anita|Aan de Noorderhaven ligt woonboot De Vlijt van Obbe Bronsema. Morgen is de schouw van de woonboten en zijn vlaggenlijn hangt nog in de knoop op het dak.": {
 "src": "godot/anita/aan_de_noorderhaven_ligt_woonboo_51cfc4ec.mp3",
 "dur": 7.94
-},
-"Anita|Doel: ga naar de kade, kies de volgorde van de vlaggetjes en hijs de lijn op het goede moment, zodat hij strak over de boot hangt.": {
-"src": "godot/anita/doel_ga_naar_de_kade_kies_de_vol_0b73b4ef.mp3",
-"dur": 8.18
 },
 "Anita|De lijn hangt strak van de mast tot de kade. Obbe zwaait naar de overkant, en achter een raam aan de overkant zwaait iemand terug.": {
 "src": "godot/anita/de_lijn_hangt_strak_van_de_mast__5974ba66.mp3",
@@ -66123,10 +65911,6 @@
 "src": "godot/anita/bij_de_euroborg_wil_supporter_me_b28d6795.mp3",
 "dur": 8.85
 },
-"Anita|Doel: ga naar het hek bij de Euroborg, kies hoe het doek moet hangen en knoop het op het goede moment vast voordat de poorten opengaan.": {
-"src": "godot/anita/doel_ga_naar_het_hek_bij_de_euro_3806b301.mp3",
-"dur": 8.59
-},
 "Anita|Het doek hangt, met één hoek omgevouwen. Menko doet drie stappen achteruit, kijkt lang en zegt dat het precies goed is.": {
 "src": "godot/anita/het_doek_hangt_met_een_hoek_omge_3da9da1f.mp3",
 "dur": 9.34
@@ -66134,10 +65918,6 @@
 "Anita|In de Prinsentuin zorgt Hiltje Feddema als vrijwilliger voor de oude zonnewijzer aan de muur. Bezoekers klagen dat hij een kwartier achterloopt.": {
 "src": "godot/anita/in_de_prinsentuin_zorgt_hiltje_f_67bc5ec4.mp3",
 "dur": 8.69
-},
-"Anita|Doel: ga naar de zonnewijzer, kies waarmee je hem vergelijkt en lees hem af op het moment dat de schaduw precies op twaalf uur valt.": {
-"src": "godot/anita/doel_ga_naar_de_zonnewijzer_kies_8670953e.mp3",
-"dur": 7.61
 },
 "Anita|De schaduw staat op twaalf. Hiltje kijkt op haar horloge, dat kwart over twaalf zegt, en knikt tevreden naar de muur.": {
 "src": "godot/anita/de_schaduw_staat_op_twaalf_hiltj_a9ee121f.mp3",
@@ -66147,10 +65927,6 @@
 "src": "godot/anita/in_het_blauwe_dorp_is_het_straat_2601f522.mp3",
 "dur": 10.13
 },
-"Anita|Doel: ga naar de straat, kies hoe je de buren bezighoudt en hang op het goede moment de lampionnen aan, zodat niemand naar huis gaat.": {
-"src": "godot/anita/doel_ga_naar_de_straat_kies_hoe__eceb8063.mp3",
-"dur": 7.76
-},
 "Anita|Om tien over half tien fietst er iemand de straat in. Tonko steekt de barbecue aan, en de hele straat klapt voor een buurvrouw die niet weet waarom.": {
 "src": "godot/anita/om_tien_over_half_tien_fietst_er_87a2d67e.mp3",
 "dur": 7.91
@@ -66158,10 +65934,6 @@
 "Anita|Op de Grote Markt staat stadsgids Fokko Lanting met een opgestoken paraplu tegen de zon. Zijn rondleiding begint over vijf minuten, en er is nog niemand.": {
 "src": "godot/anita/op_de_grote_markt_staat_stadsgid_d99a025b.mp3",
 "dur": 9.07
-},
-"Anita|Doel: ga naar Fokko, kies waarmee hij begint en loods zijn kleine groep op de tel tussen de fietsers door naar het eerste huis.": {
-"src": "godot/anita/doel_ga_naar_fokko_kies_waarmee__0e48bf1b.mp3",
-"dur": 8.35
 },
 "Anita|Fokko staat stil voor een gewoon huis en vertelt wie er woont, wat ze bakken en wie ze missen. De groep luistert alsof het een paleis is.": {
 "src": "godot/anita/fokko_staat_stil_voor_een_gewoon_b5b6879a.mp3",
@@ -66171,10 +65943,6 @@
 "src": "godot/anita/naast_de_oude_abdijkerk_van_adua_19e6b2f8.mp3",
 "dur": 10.61
 },
-"Anita|Doel: ga naar de kruidentuin, kies welk bordje bij welke plant hoort en pluk op het goede moment een bosje voor de thee.": {
-"src": "godot/anita/doel_ga_naar_de_kruidentuin_kies_7b077568.mp3",
-"dur": 7.89
-},
 "Anita|De bordjes staan weer goed, of in elk geval anders. Siena zet thee van wat je plukte en vraagt of je het verschil proeft.": {
 "src": "godot/anita/de_bordjes_staan_weer_goed_of_in_22c990c8.mp3",
 "dur": 6.78
@@ -66182,10 +65950,6 @@
 "Anita|Bij Zuidhorn staat de zomerrit van een toerclub van fietsers op leeftijd stil op een kruising. Toerleider Harko Venhuizen zegt dat iemand de kartonnen pijlen heeft omgedraaid.": {
 "src": "godot/anita/bij_zuidhorn_staat_de_zomerrit_v_aef08f9e.mp3",
 "dur": 10.77
-},
-"Anita|Doel: ga naar de kruising, kies welke kant het peloton op moet en zet de pijlen op het goede moment terug, voordat de koffiestop afkoelt.": {
-"src": "godot/anita/doel_ga_naar_de_kruising_kies_we_25b55cb3.mp3",
-"dur": 8.09
 },
 "Anita|Het peloton rijdt verder in een rechte lijn, met Harko voorop. Bij de laatste pijl kijkt hij even om, naar een vrouw achteraan met een gele helm.": {
 "src": "godot/anita/het_peloton_rijdt_verder_in_een__fcd88bce.mp3",
@@ -66195,10 +65959,6 @@
 "src": "godot/anita/in_marum_staat_aafke_tiemens_vri_af72f9fc.mp3",
 "dur": 9.26
 },
-"Anita|Doel: ga naar de molen, kies welke kant de kap op moet en zet op het goede moment de vang los, zodat de wieken draaien als de examinator komt.": {
-"src": "godot/anita/doel_ga_naar_de_molen_kies_welke_bbcb3e63.mp3",
-"dur": 8.8
-},
 "Anita|De wieken draaien. Een oude man met een pet stapt van zijn fiets, kijkt omhoog en zegt dat het niet slecht is. Aafke kleurt tot haar oren.": {
 "src": "godot/anita/de_wieken_draaien_een_oude_man_m_57296954.mp3",
 "dur": 8.81
@@ -66206,10 +65966,6 @@
 "Anita|Bij Noordlaren geeft zeilinstructeur Roelina Wubs les op het Zuidlaardermeer. Eén bootje ligt al een half uur stil midden op het meer, met twee cursisten die niet zwaaien.": {
 "src": "godot/anita/bij_noordlaren_geeft_zeilinstruc_c20f30da.mp3",
 "dur": 11.72
-},
-"Anita|Doel: ga naar de steiger, kies hoe je het bootje terughaalt en gooi op het goede moment de lijn, zodat Roelina het binnen kan trekken.": {
-"src": "godot/anita/doel_ga_naar_de_steiger_kies_hoe_3f62cade.mp3",
-"dur": 6.98
 },
 "Anita|Het bootje ligt weer aan de steiger. De twee cursisten stappen langzaam uit, alsof ze ergens van wakker worden, en vragen of ze morgen weer mogen.": {
 "src": "godot/anita/het_bootje_ligt_weer_aan_de_stei_f532a628.mp3",
@@ -66219,10 +65975,6 @@
 "src": "godot/anita/in_de_volkstuinen_van_glimmen_wi_db98a92c.mp3",
 "dur": 11.07
 },
-"Anita|Doel: ga naar de volkstuin, kies wie er volgens jou achter zit en draag de courgette op het goede moment naar de weegschaal van de jury.": {
-"src": "godot/anita/doel_ga_naar_de_volkstuin_kies_w_ab971108.mp3",
-"dur": 7.67
-},
 "Anita|De courgette ligt op de weegschaal en is de zwaarste van het complex. De buurman achter de heg kijkt heel aandachtig naar zijn eigen bonen.": {
 "src": "godot/anita/de_courgette_ligt_op_de_weegscha_2b3d9bf6.mp3",
 "dur": 7.46
@@ -66230,10 +65982,6 @@
 "Anita|Op de heuvel bij Kardinge probeert Fenneke Stuut een vlieger op te laten zo groot als een deur. Het is zacht zomerweer en de vlieger wil vooral liggen.": {
 "src": "godot/anita/op_de_heuvel_bij_kardinge_probee_c9e18425.mp3",
 "dur": 9.39
-},
-"Anita|Doel: ga naar de heuvel, kies de kant waarop je loopt en vier de lijn op het goede moment, zodat de vlieger opstijgt.": {
-"src": "godot/anita/doel_ga_naar_de_heuvel_kies_de_k_8ef7e2c1.mp3",
-"dur": 7.48
 },
 "Anita|De vlieger hangt boven de heuvel, heel zeker en niet hoog. Fenneke kijkt naar een flat aan de overkant.": {
 "src": "godot/anita/de_vlieger_hangt_boven_de_heuvel_c3c7b6bb.mp3",
@@ -68874,10 +68622,6 @@
 "Tammo|Moi! En, wat zei de bank?": {
 "src": "tammo/op_moi_en_wat_zei_de_bank_e1ee9b36.mp3",
 "dur": 1.98
-},
-"Tammo|Oké. Samen dan.": {
-"src": "tammo/op_oke_samen_dan_fbb04fc7.mp3",
-"dur": 1.45
 },
 "Evert|Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.": {
 "src": "evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",

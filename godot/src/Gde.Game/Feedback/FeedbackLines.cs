@@ -34,6 +34,8 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
     /// <summary>The building the player is inside, or 0.</summary>
     public Func<long> Inside { get; init; } = () => 0;
     public Func<PlayerId, string?> Name { get; init; } = _ => null;
+    /// <summary>Whether a session runs: leaving one empties the own world of the others, which is no news.</summary>
+    public Func<bool> InSession { get; init; } = () => false;
     public Func<int, TradeOffer?> Offer { get; init; } = _ => null;
     public Func<string, TextKey?> Good { get; init; } = _ => null;
     public Func<string, TextKey?> CityEvent { get; init; } = _ => null;
@@ -58,6 +60,8 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
 
     public string? For(IEvent happened) => happened switch
     {
+        PlayerJoined e when e.Player != Me && InSession() => F("feedback.player.joined", Who(e.Player)),
+        PlayerLeft e when e.Player != Me && InSession() => F("feedback.player.left", Who(e.Player)),
         WaypointReached e when e.Player == Me => T("feedback.waypoint"),
         Gde.Story.BravePaid e when e.Player == Me => F("feedback.brave", e.Amount),
         RewardEarned e when e.Player == Me => F("feedback.reward", T(Reward(e.Id))),
@@ -78,7 +82,7 @@ public sealed class FeedbackLines(Func<TextKey, string> texts)
             T($"feedback.resident.{e.State.ToString().ToLowerInvariant()}"),
         PlayerFined e when e.Player == Me => F("feedback.fined", e.Amount, T(e.Reason)),
         CityEventEnded e when CityEvent(e.Id) is { } name => F("feedback.event.ended", T(name)),
-        EmergencyCallEnded e when Distance(e.Where) < CallEarshot =>
+        EmergencyCallEnded e when e.Service != Gde.Services.ServiceKind.Ambulance && Distance(e.Where) < CallEarshot =>
             T($"feedback.emergency.{e.Service.ToString().ToLowerInvariant()}.{(e.Arrived ? "arrived" : "stuck")}"),
         QuakeAlarms => T("feedback.quake"),
         StreetSceneStarted e => Started(e),

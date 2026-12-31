@@ -5,6 +5,7 @@
  "ambient": "direction marked ambient: talk without a film",
  "unplayed": "no step plays it: replays and in-mission chatter"
 },"scenes":[
+{"scene":"h1x-flat","reason":"ambient"},
 {"scene":"h1x-doos1","reason":"cue"},
 {"scene":"h1x-doos2","reason":"cue"},
 {"scene":"h1x-doos3","reason":"cue"},

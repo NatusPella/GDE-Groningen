@@ -1,4 +1,6 @@
 {
+  "feedback.player.joined": "{0} doet mee.",
+  "feedback.player.left": "{0} is weg.",
   "feedback.somebody": "Iemand",
   "feedback.waypoint": "Je bent bij je markering",
   "feedback.reward": "Beloning voor je verzameling: {0}",

@@ -8,8 +8,8 @@
 #   proef           tag vX.Y.Z-proef.N: pre-release met PROEF in de titel; geen updatebestand, geen comment
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): het automatische pad, niets publiceren
 #
-# Versie: godot/VERSION (bump_version.mjs). Windows (installer, zip), macOS, Linux, Android, de launcher voor de
-# drie desktopsystemen (ADR 0115); geen Pages.
+# Versie: godot/VERSION (bump_version.mjs). Windows (zip), macOS, Linux, Android, de launcher voor de drie
+# desktopsystemen (ADR 0115) met voor Windows een installer (ADR 0127); geen Pages.
 # Uitleg: docs/RELEASEN.md.
 # Geheimen: de standaard GITHUB_TOKEN, de Android-sleutel en optioneel GDE_RELEASE_TOKEN (environment release): de regelset
 # 'tags: alleen de eigenaar' laat GITHUB_TOKEN geen tag maken. Geen code signing (macOS alleen ad hoc).
@@ -306,7 +306,7 @@ jobs:
           compression-level: 0
           retention-days: 3
 
-  # Windows (zip en installer), Linux, macOS en Android
+  # Windows, Linux, macOS en Android
   pakket:
     name: Pakketten
     needs: [plan, wereld]
@@ -316,7 +316,6 @@ jobs:
     with:
       wereld_artifact: release-wereld
       bewaardagen: 3
-      tag: ${{ needs.plan.outputs.volledige_tag }}
       gebruik_release_env: ${{ needs.plan.outputs.soort == 'echt' }}
       versie: ${{ needs.plan.outputs.stempel }}
       wereldtests: true
@@ -356,7 +355,7 @@ jobs:
         with:
           versie: ${{ needs.plan.outputs.stempel }}
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -388,11 +387,83 @@ jobs:
           retention-days: 3
           compression-level: 0
 
+  # the one Windows installer of a release (ADR 0127): it installs the launcher, which fetches the game
+  launcher-installer:
+    name: Windows-installer van de launcher
+    needs: [plan, launcher]
+    # one launcher that failed (macOS) is caught by the notes job; this one only needs the Windows launcher
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.outputs.bouwen == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      VERSIE: ${{ needs.plan.outputs.versie }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-godot-launcher-Windows
+          path: in
+
+      - name: Installer maken
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive "in\GDE-Groningen-Launcher-$env:VERSIE-windows.zip" -DestinationPath program
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE) { exit 1 } }
+          & $iscc "/DVersion=$env:VERSIE" "/DSourceDir=$PWD\program" "/DOutDir=$PWD\uit" godot\installer\launcher.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $setup = Get-Item "uit\GDE-Groningen-Launcher-$env:VERSIE-windows-setup.exe"
+          "$($setup.Name): $($setup.Length) bytes" >> $env:GITHUB_STEP_SUMMARY
+
+      # silent install, install over it, uninstall; the runner is a throwaway, so its own profile serves as the player's
+      - name: Rookproef van de installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-Item uit\*-windows-setup.exe).FullName
+          $dir = "$env:RUNNER_TEMP\geinstalleerd"
+          $quiet = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          function Install-Launcher {
+            $run = Start-Process $setup -ArgumentList ($quiet + "/DIR=$dir") -Wait -PassThru
+            if ($run.ExitCode) { throw "installatie mislukte: $($run.ExitCode)" }
+            if (-not (Test-Path "$dir\GDE Groningen Launcher.exe")) { throw 'de launcher ontbreekt na installatie' }
+          }
+          Install-Launcher
+          $data = "$dir\data_Gde.Launcher.App_windows_x86_64"
+          if (-not (Test-Path $data)) { throw "de map van de export heet anders dan launcher.iss verwacht: $data" }
+          New-Item -ItemType File "$data\oud.dll" | Out-Null
+          $home_ = "$env:LOCALAPPDATA\GDE Groningen Launcher"
+          $saves = "$env:APPDATA\Godot\app_userdata\GDE Groningen\saves"
+          $keep = "$saves\proef.json", "$home_\state.json", "$home_\old-backups\proef\save", "$home_\old-profiles\0.74.0\save"
+          $go = "$home_\versions\0.0.1\GDE Groningen.exe", "$home_\downloads\proef.part"
+          foreach ($f in $keep + $go) { New-Item -ItemType File -Force $f | Out-Null }
+          Install-Launcher
+          if (Test-Path "$data\oud.dll") { throw 'een bestand van de oude launcher bleef staan na bijwerken' }
+          foreach ($f in $keep + $go) { if (-not (Test-Path $f)) { throw "bijwerken haalde weg: $f" } }
+          $un = Start-Process "$dir\unins000.exe" -ArgumentList $quiet -Wait -PassThru
+          if ($un.ExitCode) { throw "verwijderen mislukte: $($un.ExitCode)" }
+          Start-Sleep 5
+          if (Test-Path "$dir\GDE Groningen Launcher.exe") { throw 'de launcher is niet verwijderd' }
+          foreach ($f in $go) { if (Test-Path $f) { throw "niet verwijderd: $f" } }
+          foreach ($f in $keep) { if (-not (Test-Path $f)) { throw "verwijderen haalde weg: $f" } }
+
+      # valt onder build-godot-*, dus SHA256SUMS.txt en de release nemen hem mee
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-godot-launcher-installer
+          path: uit/*-windows-setup.exe
+          retention-days: 3
+          compression-level: 0
+
   # notities en controlesommen; de pakketten zelf (samen ca. 6 GB) worden niet nog eens als artifact opgeslagen
   notities:
     name: Releasenotities en controlesommen
-    needs: [plan, bewijs, godot-tests, wereld, pakket, launcher]
-    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.plan.outputs.bouwen == 'true' && contains(fromJSON('["success","skipped"]'), needs.godot-tests.result) && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success'
+    needs: [plan, bewijs, godot-tests, wereld, pakket, launcher, launcher-installer]
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.plan.outputs.bouwen == 'true' && contains(fromJSON('["success","skipped"]'), needs.godot-tests.result) && needs.wereld.result == 'success' && needs.pakket.result == 'success' && needs.launcher.result == 'success' && needs.launcher-installer.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

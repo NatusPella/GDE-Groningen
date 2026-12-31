@@ -13,7 +13,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
 {
     /// <summary>A road or deck this far above the asker is a step up; higher, it passes overhead (game/js/elevation.js STEP_UP).</summary>
     private const double StepUp = 1.1;
-    private const double CutDepth = 0.07, PumpReach = 16;
+    private const double CutDepth = 0.07, PumpReach = 22;
 
     /// <summary>Price per litre in euros at a station (game/js/vrachtkosten.js DIESEL_PRIJS).</summary>
     public double PricePerLitre { get; set; } = 1.99;
@@ -73,6 +73,10 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return IsGreen(x, y) || !IsBuiltUp(x, y) ? Surface.Grass : Surface.Road;
     }
 
+    /// <summary>From the carriageway onto the pavement of a built up area.</summary>
+    public bool Kerb(double fromX, double fromY, double x, double y) =>
+        !RoadAt(x, y).Road && RoadAt(fromX, fromY).Road && WaterAt(x, y) is null && !IsGreen(x, y) && IsBuiltUp(x, y);
+
     public GroundKind KindAt(double x, double y)
     {
         var road = RoadAt(x, y);
@@ -108,6 +112,14 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     /// <summary>Where a boat floats; bridges do not count.</summary>
     public bool Floatable(double x, double y) => IsWater(x, y);
+
+    /// <summary>Whether a spot lies on the forecourt of a fuel station, where nobody parks.</summary>
+    public bool OnForecourt(double x, double y)
+    {
+        foreach (var p in _stations)
+            if (Math.Abs(p.X - x) < PumpReach && Math.Abs(p.Y - y) < PumpReach) return true;
+        return false;
+    }
 
     public double FuelPrice(double x, double y)
     {

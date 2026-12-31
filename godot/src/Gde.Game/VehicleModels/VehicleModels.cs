@@ -397,11 +397,21 @@ public static class Models
     /// </summary>
     public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0, int loose = 0)
     {
+        if (!Instancing.Colours) return Whole(paint, lights, spin, steer, arm, wear, loose);
+        var half = HalfState.Pack(paint.R8, paint.G8, paint.B8, (int)lights, (int)Broken(lights), Turned(spin), Wheel(steer), loose);
+        return new(half.R, half.G, half.B, half.A);
+    }
+
+    private static int Turned(float spin) => (int)(Mathf.PosMod(spin, 2 * Mathf.Tau) / (2 * Mathf.Tau) * 1024) & 1023;
+
+    private static int Wheel(float steer) => Math.Clamp((int)MathF.Round(steer * 80) + 128, 0, 255);
+
+    private static Color Whole(Color paint, VehicleLights lights, float spin, float steer, int arm, int wear, int loose)
+    {
         // every channel a whole number below 2^24, so a float keeps it exactly (vehicle_vertex.gdshaderinc)
         var broken = (int)Broken(lights);
-        var turned = (int)(Mathf.PosMod(spin, 2 * Mathf.Tau) / (2 * Mathf.Tau) * 1024) & 1023;
-        var wheel = Math.Clamp((int)MathF.Round(steer * 80) + 128, 0, 255);
-        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8),
+        var (turned, wheel) = (Turned(spin), Wheel(steer));
+        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8) + 2097152 * (int)Flat(lights),
             wheel + 256 * (loose & 255) + 65536 * (broken & 255), ((int)lights & 0xfff) + 1 + 4096 * (arm & 4095));
     }
 
@@ -410,13 +420,20 @@ public static class Models
 
     public static LampParts Broken(VehicleLights lights) => (LampParts)(((int)lights >> 16) & (int)LampParts.All);
 
+    /// <summary>The flat tyre rides along in the lights too, above the broken lamps.</summary>
+    public static VehicleLights With(VehicleLights lights, FlatWheel flat) => lights | (VehicleLights)((int)flat << FlatShift);
+
+    public static FlatWheel Flat(VehicleLights lights) => (FlatWheel)(((int)lights >> FlatShift) & 7);
+
+    private const int FlatShift = 28;
+
     /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
     public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);
 
     /// <summary>For a single MeshInstance3D; a multimesh takes <see cref="Pack"/> as custom data.</summary>
     public static void Apply(GeometryInstance3D instance, Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0)
     {
-        var s = Pack(paint, lights, spin, steer);
+        var s = Whole(paint, lights, spin, steer, 0, 0, 0);
         instance.SetInstanceShaderParameter("state", new Vector4(s.R, s.G, s.B, s.A));
     }
 

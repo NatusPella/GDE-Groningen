@@ -134,15 +134,30 @@ public static class AimAssistTests
     }
 
     [Test]
-    public static void NewsIsForWhoComesBackToAnotherVersion()
+    public static void TheNewsButtonHasADotOnceForEachVersionWithNews()
     {
-        Check.That(!WhatsNew.Due("", "0.75.0", false), "a first start");
-        Check.That(WhatsNew.Due("", "0.75.0", true), "somebody with a save");
-        Check.That(!WhatsNew.Due("0.75.0", "0.75.0", true), "already seen");
-        Check.That(!WhatsNew.Due("0.74.0", "dev", true), "a build from the repository");
-        var (version, lines) = WhatsNew.Latest("# x\n## [Unreleased]\n- niet\n\n## [0.75.0] - 2027-01-01\n- **Nieuw** ding\n## [0.74.0]\n- oud\n");
-        Check.Equal("0.75.0", version);
-        Check.Equal("Nieuw ding", string.Join('|', lines));
+        Check.Equal((false, "0.75.0"), WhatsNew.AtStart("", "0.75.0", false, true));
+        Check.Equal((true, ""), WhatsNew.AtStart("", "0.75.0", true, true));
+        // an update, also over several versions: the dot stays until the news is opened
+        Check.Equal((true, "0.75.0"), WhatsNew.AtStart("0.75.0", "0.75.6", true, true));
+        Check.Equal((true, "0.75.1"), WhatsNew.AtStart("0.75.1", "0.76.0", false, true));
+        Check.Equal((false, "0.75.6"), WhatsNew.AtStart("0.75.6", "0.75.6", true, true));
+        Check.Equal((false, "0.76.0"), WhatsNew.AtStart("0.75.6", "0.76.0", true, false));
+        Check.Equal((false, "0.75.0"), WhatsNew.AtStart("0.75.0", "dev", true, true));
+    }
+
+    [Test]
+    public static void TheNewsIsOfExactlyThisVersion()
+    {
+        const string log = "# x\n## [Unreleased]\n- niet\n\n## [0.76.0] - 2027-01-02\n### Nieuw\n- **Nieuw** ding\n  dat doorloopt\n\n  los\n- tweede\n## [0.75.0]\n- oud\n";
+        Check.Equal("Nieuw ding dat doorloopt|tweede", string.Join('|', WhatsNew.For(log, "v0.76.0")));
+        Check.Equal("oud", string.Join('|', WhatsNew.For(log, "0.75.0")));
+        Check.Equal("oud", string.Join('|', WhatsNew.For(log, "0.75.0-rc1")));
+        Check.Equal(0, WhatsNew.For(log, "0.75.6").Count);
+        Check.Equal("0.76.0", WhatsNew.Latest(log).Version);
+        // the changelog of the repository has lines for its own version
+        var root = Path.Combine(RulesSource.Godot, "..");
+        Check.That(WhatsNew.For(File.ReadAllText(Path.Combine(root, "CHANGELOG.md")), File.ReadAllText(Path.Combine(RulesSource.Godot, "VERSION")).Trim()).Count > 0, "notes of this version");
     }
 
     [Test]
@@ -154,6 +169,8 @@ public static class AimAssistTests
         Check.That(!NewsCards.Due("0.75.0", "0.76.0", true), "already seen");
         Check.That(!NewsCards.Due("", "0.74.1", true), "not released yet");
         Check.That(!NewsCards.Due("0.74.0", "dev", true), "a build from the repository");
+        Check.That(NewsCards.Shown("0.75.6", "0.75.6", false), "a release of the cards");
+        Check.That(!NewsCards.Shown("0.75.6", "0.76.0", false), "a later release");
     }
 
     [Test]

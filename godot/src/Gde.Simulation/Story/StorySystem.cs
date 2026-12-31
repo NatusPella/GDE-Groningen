@@ -468,6 +468,12 @@ public sealed partial class StorySystem(StoryContent content, IWallet wallet, IS
         Close(run);
     }
 
+    /// <summary>What a mission is done with is wrecked or gone, and the step has no words of its own for that.</summary>
+    internal void LoseRide(StoryRun run, SimContext context)
+    {
+        if (!run.Ended) Fail(run, "story.world.ride.lost", context);
+    }
+
     // ---- stages
 
     private static void Cue(StepDef step, CueWhen when, PlayerId player, SimContext context)

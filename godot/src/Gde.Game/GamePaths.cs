@@ -78,7 +78,10 @@ public static class GamePaths
         var inside = Path.Combine(Root, "data");
         if (!Packaged || OS.HasFeature("android")) return inside;
         var home = Path.Combine(DataHome, "data");
-        return Beside().FirstOrDefault(Complete) ?? home;
+        return Beside().FirstOrDefault(Complete)
+            // without a window nothing can be fetched, and the world of the server zip has no tiles or manifest
+            ?? (DisplayServer.GetName() == "headless" ? Beside().FirstOrDefault(f => File.Exists(Path.Combine(f, "wereld", "index.json"))) : null)
+            ?? home;
     }
 
     /// <summary>

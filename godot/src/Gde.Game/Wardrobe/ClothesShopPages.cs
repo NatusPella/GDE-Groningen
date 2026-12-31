@@ -41,7 +41,7 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
         _set = null;
     }
 
-    public override string Stamp() => base.Stamp() + $"|{string.Join(';', _trying.Values)}|{Left}|{StoryWantsBlack()}";
+    public override string Stamp() => base.Stamp() + $"|{string.Join(';', _trying.Values)}|{Left}|{StoryWantsBlack()}|{Cut}";
 
     private int Left => (int)Math.Ceiling(Wardrobe.UndoSecondsLeft(Me, tick()));
 
@@ -64,7 +64,7 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
         if (place == "sets") Sets(cards, owned);
         else
         {
-            var stock = Wardrobe.Stock(Shop).Where(p => PlaceOf(Catalog.SlotOf(p)!) == place);
+            var stock = Wardrobe.Stock(Shop).Where(p => PlaceOf(Catalog.SlotOf(p)!) == place && InCut(p));
             foreach (var kind in stock.GroupBy(p => Catalog.Parse(p)!.Value.Item))
             {
                 var tried = kind.FirstOrDefault(p => _trying.ContainsValue(p));
@@ -96,8 +96,21 @@ public sealed class ClothesShopPages(WardrobeSystem wardrobe, IWallet wallet, Fu
         })).ToList();
         var note = unpaid.Count > 0 && money < price ? F("wardrobeui.save_up", price - money)
             : _trying.Count > 0 ? ""
-            : T(StoryWantsBlack() ? "wardrobeui.story_black" : "wardrobeui.try_freely");
-        return new Rack(cards, swatches, deeds, bons, note);
+            : StoryWantsBlack() ? T("wardrobeui.story_black")
+            : cards.Count == 0 ? T("wardrobeui.rack.none_here")
+            : $"{T("wardrobeui.try_freely")} {Styles()}";
+        return new Rack(cards, swatches, deeds, bons, note) { Filters = place == "sets" ? [] : Cuts() };
+    }
+
+    // what this shop mostly sells, and what is cheaper today
+    private string Styles()
+    {
+        var profiles = Wardrobe.ShopStyles(Shop);
+        var names = profiles.Select(p => T($"wardrobe.profile.{p}").ToLowerInvariant()).ToList();
+        var line = names.Count > 1 ? F("wardrobeui.shop.styles", names[0], names[1]) : F("wardrobeui.shop.style", names[0]);
+        return Wardrobe.SaleToday(Shop) is { } sale
+            ? $"{line} {F("wardrobeui.shop.sale", T($"wardrobe.profile.{sale}").ToLowerInvariant(), (int)Math.Round(Catalog.Rules.SaleDiscount * 100))}"
+            : line;
     }
 
     // pays for what is not yet owned and puts on all that was tried

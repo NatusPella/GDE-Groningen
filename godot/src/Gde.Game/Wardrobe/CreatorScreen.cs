@@ -9,7 +9,7 @@ using Godot;
 namespace Gde.Game.Wardrobe;
 
 /// <summary>
-/// "Wie ben je?" (docs/ui-prototype-21-12): the character creator of a new game. On the left the figure as it will be,
+/// "Wie ben je?" (the design prototype of 21-12): the character creator of a new game. On the left the figure as it will be,
 /// in the middle the part that is being chosen, on the right its choices. Everything is a button, so mouse, keys and
 /// controller do the same; Q/E and the shoulder buttons change the part, the right stick turns the figure.
 /// </summary>

@@ -49,6 +49,12 @@ public sealed class DrivePrediction(VehicleSystem vehicles)
     public double Tilt => _car!.Bike.Pitch;
     public string Spec => _car!.Spec.Id;
 
+    /// <summary>The flat tyre the host says the own vehicle has: it drives like that here too.</summary>
+    public void SetFlat(FlatWheel wheel)
+    {
+        if (_car is not null) _car.FlatWheel = wheel;
+    }
+
     public void Stop()
     {
         _car = null;

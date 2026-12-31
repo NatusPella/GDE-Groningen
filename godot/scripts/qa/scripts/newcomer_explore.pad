@@ -1,0 +1,6 @@
+# a fresh profile: what is on the title screen
+until title
+wait 3
+shot 01-titel
+buttons
+quit

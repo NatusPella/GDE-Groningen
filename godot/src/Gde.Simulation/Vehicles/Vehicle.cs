@@ -50,9 +50,10 @@ public sealed class Vehicle
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
-        Disabled = Wrecked = FlatTyre = Fallen = ClimbOut = Foreign = Lent = Street = Passing = Locked = InDitch = Manned = false;
+        Disabled = Wrecked = Fallen = ClimbOut = Foreign = Lent = Street = Passing = Locked = InDitch = Manned = false;
         (SailTrim, Capsized) = (0.6, 0);
         (Flare, FlareUsed) = (0, false);
+        FlatWheel = FlatWheel.None;
         Manual = HighBeam = Hazards = Boosting = Sliding = Preached = Lowered = Pto = false;
         Indicator = 0;
         (Work, Load, ImplementBroken) = (0, 0, false);
@@ -101,7 +102,10 @@ public sealed class Vehicle
     /// <summary>Seconds left of the flare of an autorotation, and whether it was used in this fall.</summary>
     public double Flare;
     public bool FlareUsed;
-    public bool Disabled, Wrecked, FlatTyre, Fallen, OnGround = true;
+    public bool Disabled, Wrecked, Fallen, OnGround = true;
+    /// <summary>The flat tyre, if there is one; see <see cref="Tyres"/>.</summary>
+    public FlatWheel FlatWheel;
+    public bool FlatTyre => FlatWheel != FlatWheel.None;
     /// <summary>Over the edge of the water; anything but <see cref="SinkPhase.None"/> is no longer driven.</summary>
     public SinkPhase Sink;
     internal double SinkTime, SinkDirection;
