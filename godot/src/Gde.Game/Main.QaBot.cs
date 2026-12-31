@@ -173,6 +173,46 @@ public partial class Main
         ReleaseDriving();
     }
 
+    // the router knows nothing of the private garage: out of the bay to the aisle, along it and through the door
+    private IEnumerable<bool> QaLeaveGarage()
+    {
+        if (!QaCar(out var car) || !HomeGaragePlan.Inside(car.X, car.Y)) yield break;
+        var (ox, oy) = HomeGaragePlan.At(0, 0);
+        var (ux, uy) = HomeGaragePlan.At(1, 0);
+        var along = (car.X - ox) * (ux - ox) + (car.Y - oy) * (uy - oy);
+        // the door is straight across from the bay of the story (along 30), 20 m from the west wall
+        const double Aisle = 9.25, DoorAlong = 28.5;
+        foreach (var (a, b) in new[] { (along, Aisle), (DoorAlong, Aisle), (DoorAlong, 16.0), (DoorAlong, 27.0) })
+        {
+            var (x, y) = HomeGaragePlan.At(a, b);
+            foreach (var f in QaSteer(new Point(x, y), 2.5, 25)) yield return f;
+        }
+        GD.Print($"qa {_botClock:0.0} garage uit: {(QaCar(out car) && !HomeGaragePlan.Inside(car.X, car.Y) ? "ja" : "nee")}");
+    }
+
+    // slowly to one spot close by, backing up when it lies behind or the car stands against something
+    private IEnumerable<bool> QaSteer(Point to, double reach, double most)
+    {
+        var (still, reverseUntil) = (0.0, 0.0);
+        for (var until = _botClock + most; _botClock < until && QaCar(out var car) && Square(to.X - car.X, to.Y - car.Y) > reach * reach;)
+        {
+            var turn = Math.IEEERemainder(Math.Atan2(to.Y - car.Y, to.X - car.X) - car.Heading, Math.Tau);
+            var backing = _botClock < reverseUntil || Math.Abs(turn) > 2.2;
+            // backwards the tail has to point at the spot
+            if (Math.Abs(turn) > 2.2) turn = Math.IEEERemainder(turn + Math.PI, Math.Tau);
+            ReleaseDriving();
+            if (backing) { if (car.Speed > -2) Hold("vehicle_brake"); }
+            else if (car.Speed < 2.5) Hold("vehicle_gas");
+            else if (car.Speed > 3.5) Hold("vehicle_brake");
+            var steer = Math.Clamp((backing ? -turn : turn) * 2, -1, 1);
+            if (Math.Abs(steer) > 0.02) Hold(steer > 0 ? "vehicle_right" : "vehicle_left", Math.Abs(steer));
+            still = Math.Abs(car.Speed) < 0.3 ? still + _botDelta : 0;
+            if (still > 2) (still, reverseUntil) = (0, _botClock + 1.2);
+            yield return true;
+        }
+        ReleaseDriving();
+    }
+
     // there as a player goes: far by car, the rest on foot
     private IEnumerable<bool> QaGo(WorldPos to, double reach)
     {
@@ -192,6 +232,7 @@ public partial class Main
         if (Square(to.X - FocusX, to.Y - FocusY) > QaDriveFrom * QaDriveFrom || QaCar(out _))
         {
             foreach (var f in QaEnter()) yield return f;
+            foreach (var f in QaLeaveGarage()) yield return f;
             if (QaCar(out var car))
             {
                 var path = new List<Point>();
@@ -262,8 +303,8 @@ public partial class Main
     // one move on the running stage: to the marker, press, choose
     private IEnumerable<bool> QaAct(StageKind kind)
     {
-        WorldPos? goal = null;
-        if (Guest && _lan!.Guest!.TryGetStatus(out var status)) goal = status.Target;
+        // a host or a solo player has no status from elsewhere: the story knows where the step wants them
+        var goal = Guest ? _lan!.Guest!.TryGetStatus(out var status) ? status.Target : null : StoryGoal().Goal;
         if (goal is { } to && Square(to.X - FocusX, to.Y - FocusY) > 9)
             foreach (var f in QaGo(to, 2)) yield return f;
         if (kind == StageKind.Choice) foreach (var f in QaTap(Key.Key1)) yield return f;
@@ -283,6 +324,8 @@ public partial class Main
         while (QaLeft > 0)
         {
             _botActivity = "samen met " + leader;
+            // "Zit je vast?" comes up over a follower too, and would stay for the rest of the run
+            if (_sheet?.Visible ?? false) _sheet.Close();
             if (_session.Story.MissionOf(Me) is { } run)
             {
                 Done("story");

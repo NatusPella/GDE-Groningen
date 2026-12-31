@@ -1,6 +1,7 @@
 # Prints the handle of the game window of a process and shows it without giving it the focus: a scripted run
 # (GDE_NO_MOUSE) leaves its window hidden, and a hidden window cannot be filmed.
-param([int]$Id)
+# With -Rail instead: the handles of all WSLg windows (the Linux games), one on a line.
+param([int]$Id, [switch]$Rail)
 Add-Type @'
 using System;
 using System.Text;
@@ -12,6 +13,16 @@ public static class QaWindows {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder name, int length);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int how);
+    public static string Remote() {
+        var found = new StringBuilder();
+        EnumWindows((window, state) => {
+            var name = new StringBuilder(64);
+            GetClassName(window, name, name.Capacity);
+            if (name.ToString() == "RAIL_WINDOW" && IsWindowVisible(window)) found.AppendLine(window.ToInt64().ToString());
+            return true;
+        }, IntPtr.Zero);
+        return found.ToString();
+    }
     public static long Show(int id) {
         IntPtr found = IntPtr.Zero;
         EnumWindows((window, state) => {
@@ -28,4 +39,4 @@ public static class QaWindows {
     }
 }
 '@
-[QaWindows]::Show($Id)
+if ($Rail) { [QaWindows]::Remote() } else { [QaWindows]::Show($Id) }
