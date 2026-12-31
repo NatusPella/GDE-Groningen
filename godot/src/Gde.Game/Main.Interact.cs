@@ -453,6 +453,8 @@ public partial class Main
             if (VisitAction(at) is { } visit) At($"visit:{visit.Door.X:0},{visit.Door.Y:0}", visit.Door.X, visit.Door.Y, 2.2).Add(Way((visit.Prompt, visit.Do), icon: "house-line"));
             return;
         }
+        // one walks into the own flat: from a car there is no front door, first get out
+        if (home == HomePages.Flat && _driving) return;
         var thing = At(Site(home.X, home.Y), home.X, home.Y, 2.2, name: T(home.Name));
         // the front door of the tower leads into its lobby: from there by lift or stairs
         if (home != HomePages.Flat)

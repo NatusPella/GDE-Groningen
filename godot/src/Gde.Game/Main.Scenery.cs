@@ -18,6 +18,8 @@ public partial class Main
     private string? Situation()
     {
         if (!_ready || (_director?.Filming ?? false) || _trailer is not null) return null;
+        // in a home, a corridor or on the stairs one walks, whatever was driven to the door
+        if (_room is { Open: true }) return "basis-lopen";
         if (_session.Story.MissionOf(Me) is { Step.Id: "M02" }) return "m02";
         return MyVehicle is { } v ? Gde.Ui.Explanations.ForVehicle(v.Spec.Family.ToString(), v.Spec.Id) : "basis-lopen";
     }
@@ -48,6 +50,7 @@ public partial class Main
         AddChild(_explain = new Ui.ExplainCard(Gde.Ui.Explanations.Parse(File.ReadAllText(GamePaths.DataSource("ui", "explain.json"))), key => _texts[new Gde.Core.TextKey(key)], key => _texts.Raw(new Gde.Core.TextKey(key)), Situation)
         {
             Busy = () => _hud?.CardShowing ?? false,
+            Fits = id => _room is not { Open: true } || id == "basis-lopen",
         });
         AddChild(new Decor.DayEventDecorView(Origin, ground, Around, () => (_session.Clock.Day, _session.Clock.Hour, _session.Weather.At(FocusX, FocusY).Wet)));
         AddChild(new Story.TowView(() => _session.Story.MissionOf(Me) is { Step.Id: "M02" } run
