@@ -65,6 +65,12 @@ public partial class CutsceneDirector : Node3D
 
     public string? Music => _film?.Music;
 
+    /// <summary>What the shot on screen says about where it is heard from (<see cref="ShotDef.Hear"/>).</summary>
+    public string? Hear => _film is not null && _view is not null ? _view.Hear(_time) : null;
+
+    /// <summary>The kind of vehicle of the staging the camera sits in, or null.</summary>
+    public string? CameraRides(Vector3 camera) => _film is not null ? _view?.Rides(camera) : null;
+
     /// <summary>Is this moving thing in the way of the film on screen? It is then left out of this player's picture.</summary>
     public bool Blocks(WorldPos at, double reach) => _view?.Blocks(at.X, at.Y, reach) ?? false;
 
@@ -322,6 +328,9 @@ public partial class CutsceneDirector : Node3D
         else _hold.Press();
     }
 
+    /// <summary>The player skipped the film with this id (or the opening up to the next choice).</summary>
+    public event Action<string>? Skipped;
+
     /// <summary>The moment in this film at which the player still has something to choose, or null.</summary>
     public Func<string, double?>? Choice { get; set; }
 
@@ -337,6 +346,7 @@ public partial class CutsceneDirector : Node3D
             _dialogue.Skip();
             return;
         }
+        Skipped?.Invoke(_film.Id);
         if (!IsOpening(_film))
         {
             End();

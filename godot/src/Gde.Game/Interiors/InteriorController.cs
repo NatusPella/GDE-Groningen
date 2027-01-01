@@ -14,7 +14,7 @@ namespace Gde.Game.Interiors;
 /// </summary>
 public sealed partial class InteriorController : Node3D
 {
-    private const double BuildAt = 20, DropAt = 32, DoorHalf = 0.6;
+    private const double BuildAt = 20, DropAt = 32;
     private const int MaxViews = 2;
 
     private readonly Simulation _simulation;
@@ -181,6 +181,38 @@ public sealed partial class InteriorController : Node3D
 
     /// <summary>Where the stairs or the lift of the building stand, for --open=lift.</summary>
     public WorldPos? WayAt => Current is { Floors.Way: not WayUp.None } view ? view.Plan.Frame.ToWorld(view.Floors.U, view.Floors.V) : null;
+
+    /// <summary>What the rain is heard through inside the building this player is in, or null outside one.</summary>
+    public Audio.RainScene? RainAt(double x, double y)
+    {
+        if (Inside is not { } plan) return null;
+        var (u, v) = plan.Frame.ToLocal(x, y);
+        var level = Current?.Level ?? 0;
+        var levels = Current?.Floors.Levels.Length ?? 1;
+        var kind = plan.Variant ?? plan.Kind;
+        static double To(double u, double v, double at, double deep) => Math.Sqrt((u - at) * (u - at) + (v - deep) * (v - deep));
+        // without baked windows they are taken to run along the whole facade
+        var window = Math.Abs(v);
+        if (plan.Baked?.Windows is { Count: > 0 } panes)
+        {
+            window = Audio.RainScene.Far;
+            foreach (var pane in panes) window = Math.Min(window, To(u, v, Math.Clamp(u, pane.U0, pane.U1), 0));
+        }
+        // the doors that stand open: the front one, and the back one of a home
+        var door = Audio.RainScene.Far;
+        if (level == 0 && _system.DoorOpen(_me, plan))
+        {
+            door = To(u, v, 0, 0);
+            if (plan.Back is var (bu, bv)) door = Math.Min(door, To(u, v, bu, bv));
+        }
+        var thin = kind is "garage" or "magazijn" or "schuur" or "kas";
+        return new Audio.RainScene
+        {
+            Spot = kind is "kerk" or "station" ? Audio.RainSpot.Hall : Audio.RainSpot.Room,
+            Window = window, Door = door, Depth = Math.Max(0, v),
+            UnderRoof = thin || kind == "boerderij" || level > 0 && level == levels - 1, ThinRoof = thin,
+        };
+    }
 
     /// <summary>The sort of room this player is in, for its sound.</summary>
     public string? RoomKind => Inside is { } plan ? (Audio.Soundscape.RoomTone(plan.Variant).MusicHz != Audio.Soundscape.RoomTone(null).MusicHz ? plan.Variant : plan.Kind) : null;
@@ -367,23 +399,23 @@ public sealed partial class InteriorController : Node3D
             _views.RemoveAt(i);
         }
         _surroundings.Buildings.Near(x, y, _near);
-        InteriorPlan? best = null;
+        // the room one stands in first, however far its door is: after a load it is not built yet
+        var best = Inside is { } own && Current is null ? own : null;
         var bestDistance = BuildAt;
         var planned = 0;
         foreach (var id in _near)
         {
+            if (best is not null && best.Building == _system.InsideOf(_me)) break;
             if (_surroundings.Plan(id) is not { } plan) continue;
             var d = plan.Door.DistanceTo(here);
             if (d < bestDistance && _views.All(v => v.Plan.Building != id)) (best, bestDistance) = (plan, d);
             if (++planned > 200) break;
         }
-        if (best is null) return;
-        if (_views.Count >= MaxViews)
+        if (best is null || !InteriorWalking.MakeRoom(_views.ConvertAll(v => v.Plan), best, here, _system.InsideOf(_me), MaxViews, out var drop)) return;
+        if (drop is not null && _views.Find(v => v.Plan.Building == drop.Building) is { } gone)
         {
-            var far = _views.MaxBy(v => v.Plan.Door.DistanceTo(here))!;
-            if (far.Plan.Door.DistanceTo(here) <= bestDistance) return;
-            far.QueueFree();
-            _views.Remove(far);
+            gone.QueueFree();
+            _views.Remove(gone);
         }
         var height = _surroundings.Buildings.Info(best.Building)?.Height ?? 0;
         var view = new InteriorView(best, _table, InteriorFloors.For(_table, best, height), _surroundings.Buildings.Baked, Detail) { Hour = Hour() };
@@ -408,16 +440,31 @@ public sealed partial class InteriorController : Node3D
         {
             var plan = view.Plan;
             if (inside is not null && plan.Building != inside.Building) continue;
-            if (!_system.DoorOpen(_me, plan)) continue;
+            // whoever is in may always walk about and out again, whatever the door says meanwhile
+            if (inside is null && !_system.DoorOpen(_me, plan)) continue;
             var layout = view.Layout;
+            if (inside is not null)
+            {
+                var (u0, v0) = plan.Frame.ToLocal(x, y);
+                // already out on the street, before the doorway: the world decides again
+                if (v0 < -InteriorPlan.DoorStep)
+                {
+                    Post(new LeaveBuilding(_me));
+                    return false;
+                }
+                var (tu, tv) = plan.Frame.ToLocal(x + dx, y + dy);
+                var (mu, mv) = InteriorWalking.Move(layout, u0, v0, tu - u0, tv - v0, view.Level);
+                var to = plan.Frame.ToWorld(mu, mv);
+                (x, y) = (to.X, to.Y);
+                if (mv < 0) Post(new LeaveBuilding(_me));
+                return true;
+            }
             var (u, v) = plan.Frame.ToLocal(x + dx, y + dy);
-            // the front door is on the ground floor only
-            var doorway = view.Level == 0 && Math.Abs(u) <= DoorHalf && v > -InteriorPlan.DoorStep && v < layout.Hall.V0 + Layout.Radius;
-            if (inside is null && !(doorway || (v >= 0 && layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -InteriorPlan.DoorStep))) continue;
+            var doorway = InteriorWalking.InDoorway(layout, u, v, view.Level);
+            if (!(doorway || (v >= 0 && layout.Free(u, v) && plan.Frame.ToLocal(x, y).V > -InteriorPlan.DoorStep))) continue;
             if (!doorway && (!layout.Free(u, v) || view.Level > 0 && v < layout.Hall.V0 + Layout.Radius)) return true;
             (x, y) = (x + dx, y + dy);
-            if (inside is null && v > 0) Post(new EnterBuilding(_me, plan.Building));
-            else if (inside is not null && v < 0) Post(new LeaveBuilding(_me));
+            if (v > 0) Post(new EnterBuilding(_me, plan.Building));
             return true;
         }
         return inside is not null;

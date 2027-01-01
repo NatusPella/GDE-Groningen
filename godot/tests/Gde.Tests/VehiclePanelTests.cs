@@ -95,12 +95,13 @@ public static class VehiclePanelTests
         {
             var model = pack.Models[spec.Id];
             var mesh = PackMesh.Unpack(pack, model.Near, model.Wheel);
+            DoorShapes.Tidy(spec, mesh);
             var plans = DoorShapes.Plan(spec, mesh);
             Check.Equal(spec.Seats >= 4 && !BodyMeasure.Coupe(spec.Id) ? 4 : 2, plans.Length, $"{spec.Id}: a door for the back seat, unless it is a coupé");
             var measure = BodyMeasure.Of(mesh);
             foreach (var plan in plans)
             {
-                Check.That(plan.Front - plan.Back > 0.4f, $"{spec.Id}: a door one fits through");
+                Check.That(plan.Front - plan.Back > 0.4f, $"{spec.Id}: a door one fits through, {plan.Seat} {plan.Back} {plan.Front}");
                 foreach (var point in plan.Edge)
                     foreach (var wheel in (float[])[measure.FrontWheel, measure.RearWheel])
                         Check.That((point - new Vector2(wheel, measure.Wheel)).Length() >= measure.Wheel, $"{spec.Id}: no shut line through a wheel");

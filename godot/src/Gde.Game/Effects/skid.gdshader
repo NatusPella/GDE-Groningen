@@ -13,7 +13,7 @@ uniform float foam = 0.0;
 varying float alpha;
 
 void vertex() {
-    float age = now - INSTANCE_CUSTOM.x;
+    float age = now - (OUTPUT_IS_SRGB ? COLOR.r * 1024.0 + COLOR.g : INSTANCE_CUSTOM.x);
     VERTEX.z = VERTEX.z * (1.0 + age * spread) + INSTANCE_CUSTOM.z * age / max(INSTANCE_CUSTOM.w, 0.01);
     float t = clamp((age - seconds) / seconds, 0.0, 1.0);
     alpha = INSTANCE_CUSTOM.y * (1.0 - t * t);

@@ -37,6 +37,22 @@ public static class VehicleDoorTests
         p.DistanceTo(a.Lerp(b, Math.Clamp((p - a).Dot(b - a) / Math.Max(1e-6f, (b - a).LengthSquared()), 0, 1)));
 
     [Test]
+    public static void FrontAndRearDoorShareOneShutLine()
+    {
+        var wrong = new List<string>();
+        foreach (var (spec, mesh) in Doored().ToList())
+        {
+            DoorShapes.Tidy(spec, mesh);
+            var plans = DoorShapes.Plan(spec, mesh);
+            // the Escapade is authored by hand, its B pillar stays on the body between the doors
+            if (plans.Length < 4 || spec.Id.StartsWith("escapade", StringComparison.Ordinal)) continue;
+            var (front, rear) = (plans[0].Outline, plans.First(p => p.Seat == 3).Outline);
+            if (front.Count(a => rear.Any(b => a.DistanceTo(b) < 0.001f)) != 2) wrong.Add(spec.Id);
+        }
+        Check.That(wrong.Count == 0, "two lines between the doors: " + string.Join(", ", wrong));
+    }
+
+    [Test]
     public static void EveryDoorIsClearOfTheWheels()
     {
         var bad = new List<string>();

@@ -55,6 +55,15 @@ public partial class Main : Node3D
             return;
         }
         MouseGrab.Install(this);
+        // a video driver too old for the shaders: another run, on OpenGL, takes over (#2047)
+        if (Rendering.RendererSwitch.HandOver(this, args))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            return;
+        }
         // before the first picture: the whole screen, and a phone that does not lock itself while it waits
         HoldScreen();
         if (!GameData(args))
@@ -65,6 +74,8 @@ public partial class Main : Node3D
             SetProcessUnhandledInput(false);
             return;
         }
+        // after the server and a missing data folder: crash reports and statistics, only with consent
+        Privacy.GameTelemetry.Install(this, raw);
         // the one world folder of the bake (ADR 0111): the world itself and its baked tiles
         var data = args.GetValueOrDefault("--data") ?? GamePaths.Data("wereld");
         _bench = Number(args, "--bench", 0);

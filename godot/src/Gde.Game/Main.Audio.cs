@@ -29,6 +29,18 @@ public partial class Main
         _cabin.Show(_transport?.Journey == Gde.Transit.RideMode.Taxi && !(_director?.Filming ?? false), FocusX, FocusY);
     }
 
+    private long _wiperStroke = -1;
+
+    /// <summary>The wipers of the own vehicle, heard once each time the blades set off again.</summary>
+    private void WiperSound()
+    {
+        var stroke = _atmosphere.WiperStroke;
+        if (stroke == _wiperStroke) return;
+        _wiperStroke = stroke;
+        if (stroke >= 0 && _driving && !(_director?.Filming ?? false) && MySpec() is { } spec && VehicleModels.WiperShapes.Carries(spec))
+            _audio!.PlaySfx("synth_wiper");
+    }
+
     private AdTaxi? _adTaxi;
     private AdTaxiView? _adView;
     private readonly List<(long Id, WorldPos Position, double Heading)> _adCars = [];
@@ -268,7 +280,10 @@ public partial class Main
         // on a bridge the water is far below; with the feet in it, it is wading
         if (kind == GroundKind.Water)
             return _walkZ > _session.World.Terrain.WaterLevel(_walkX, _walkY) + 0.3 ? "klinkers" : "water";
-        if (kind != GroundKind.Grass && rain > 0.25) return "wet";
+        // the street still splashes after the shower, and in a full puddle it sounds like wading
+        var weather = _session.Weather.At(_walkX, _walkY);
+        if (kind != GroundKind.Grass && weather.Pool > 0.35 && Random.Shared.NextDouble() < weather.Pool * 0.25) return "water";
+        if (kind != GroundKind.Grass && Math.Max(rain, weather.Wet) > 0.25) return "wet";
         return GroundSound.Feet(kind);
     }
 

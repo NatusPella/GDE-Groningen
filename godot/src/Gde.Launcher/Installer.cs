@@ -11,8 +11,11 @@ public sealed record InstalledPart(string Sha, IReadOnlyList<string> Files);
 
 public sealed record InstalledVersion(string Version, int? Protocol, IReadOnlyList<InstalledPart> Parts);
 
-/// <summary>Done and Total are bytes of what has to be downloaded; Step is "download", "check" or "unpack".</summary>
-public readonly record struct InstallProgress(string Step, long Done, long Total);
+/// <summary>
+/// Done, Total and Unpacked are bytes of what has to be downloaded: what has arrived and what is unpacked already.
+/// Step is "download", "check" or "unpack"; while a download runs, Meanwhile says what happens beside it.
+/// </summary>
+public readonly record struct InstallProgress(string Step, long Done, long Total, long Unpacked = 0, string? Meanwhile = null);
 
 /// <summary>
 /// Versions side by side in {home}/versions/{version}. A new one is built in a staging folder and moved into place in
@@ -41,6 +44,14 @@ public sealed class Installer(string home, Platform platform, Downloads download
         }
         var binaries = Path.Combine(folder, "GDE Groningen.app", "Contents", "MacOS");
         return Directory.Exists(binaries) ? Directory.EnumerateFiles(binaries).Order(StringComparer.Ordinal).FirstOrDefault() : null;
+    }
+
+    /// <summary>Whether the program or one of the unpacked data files of a version is gone.</summary>
+    public bool Missing(Version version)
+    {
+        var folder = FolderOf(version);
+        return Program(folder) is null || Read(folder) is { } record
+            && record.Parts.Any(part => part.Files.Any(file => !File.Exists(Path.Combine(folder, file))));
     }
 
     /// <summary>Newest first.</summary>
@@ -100,13 +111,13 @@ public sealed class Installer(string home, Platform platform, Downloads download
 
     public async Task Install(Release release, Action<InstallProgress>? progress = null, CancellationToken cancel = default)
     {
-        var sums = ReleaseList.Checksums(await downloads.Text(release.Sums.Url, cancel).ConfigureAwait(false));
+        var sums = release.Sums is { } list ? ReleaseList.Checksums(await downloads.Text(list.Url, cancel).ConfigureAwait(false)) : [];
         // a release that is still being uploaded lists parts in the checksums that are not there yet
         var stem = $"GDE-Groningen-{release.Version.ToString(3)}-data-";
         if (!release.Old && sums.Keys.Count(n => n.StartsWith(stem, StringComparison.Ordinal) && n.EndsWith(".zip", StringComparison.Ordinal)) > release.Data.Count)
             throw new LauncherException("incomplete");
         var files = release.Data.Prepend(release.Program).ToArray();
-        var wanted = files.Select(f => Expected(f, sums)).ToArray();
+        var wanted = files.Select(f => Expected(f, sums, release.Old)).ToArray();
         var installed = Installed().Where(i => i.Version != release.Version).ToArray();
         // index 0 is the program, which is always fetched
         var reuse = wanted.Select((sha, i) => i == 0 ? null : Find(installed, sha)).ToArray();
@@ -139,35 +150,65 @@ public sealed class Installer(string home, Platform platform, Downloads download
         string cache, string staging, Action<InstallProgress>? progress, CancellationToken cancel)
     {
         var parts = new List<InstalledPart>();
-        long before = 0;
-        for (var i = 0; i < files.Length; i++)
+        // the download and the unpacking report from two threads
+        var gate = new object();
+        long arrived = 0, unpacked = 0, before = 0;
+        var fetching = false;
+        string? work = null;
+        void Tell()
         {
-            cancel.ThrowIfCancellationRequested();
+            lock (gate)
+                progress?.Invoke(fetching ? new("download", arrived, total, unpacked, work) : new(work ?? "download", arrived, total, unpacked));
+        }
+        void Now(Action change)
+        {
+            lock (gate)
+            {
+                change();
+                Tell();
+            }
+        }
+        string Part(int i) => Path.Combine(cache, wanted[i] + ".part");
+
+        async Task Fetch(int i, CancellationToken token)
+        {
+            var done = before;
+            before += files[i].Size;
+            Now(() => fetching = true);
+            await downloads.Fetch(files[i].Url, Part(i), files[i].Size, n => Now(() => arrived = done + n), token).ConfigureAwait(false);
+            Now(() => (arrived, fetching) = (done + files[i].Size, false));
+        }
+
+        async Task Use(int i, CancellationToken token)
+        {
             var (file, sha) = (files[i], wanted[i]);
             if (reuse[i] is { } from)
             {
-                progress?.Invoke(new("unpack", before, total));
+                Now(() => work = "unpack");
                 foreach (var name in from.Part.Files) Link(Path.Combine(from.Folder, name), Inside(staging, name));
                 parts.Add(from.Part);
-                continue;
+                Now(() => work = null);
+                return;
             }
-            var part = Path.Combine(cache, sha + ".part");
-            var done = before;
-            await downloads.Fetch(file.Url, part, file.Size, n => progress?.Invoke(new("download", done + n, total)), cancel).ConfigureAwait(false);
-            progress?.Invoke(new("check", done + file.Size, total));
+            var part = Part(i);
+            Now(() => work = "check");
             await using (var stream = File.OpenRead(part))
-                if (Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, cancel).ConfigureAwait(false)) != sha)
+                if (Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, token).ConfigureAwait(false)) != sha)
                 {
                     stream.Close();
                     File.Delete(part);
                     throw new LauncherException("checksum");
                 }
-            progress?.Invoke(new("unpack", done + file.Size, total));
+            token.ThrowIfCancellationRequested();
+            Now(() => work = "unpack");
             var names = Unpack(part, file.Name, staging);
             if (i > 0) parts.Add(new InstalledPart(sha, names));
             File.Delete(part);
-            before += file.Size;
+            Now(() => (unpacked, work) = (unpacked + file.Size, null));
         }
+
+        await Pipeline.Run(files.Length, i => reuse[i] is null, Fetch, Use, cancel).ConfigureAwait(false);
+        cancel.ThrowIfCancellationRequested();
         if (Program(staging) is null) throw new LauncherException("incomplete");
 
         int? protocol = null;
@@ -177,10 +218,18 @@ public sealed class Installer(string home, Platform platform, Downloads download
         Swap(staging, release.Version);
     }
 
-    /// <summary>The checksum of SHA256SUMS.txt; the one GitHub computed itself has to agree when the list gives it.</summary>
-    private static string Expected(ReleaseFile file, Dictionary<string, string> sums)
+    /// <summary>
+    /// The checksum of SHA256SUMS.txt; the one GitHub computed itself has to agree when the list gives it. An old
+    /// release without the list has only the latter.
+    /// </summary>
+    internal static string Expected(ReleaseFile file, Dictionary<string, string> sums, bool old)
     {
-        if (!sums.TryGetValue(file.Name, out var sha)) throw new LauncherException("checksum");
+        if (!sums.TryGetValue(file.Name, out var sha))
+        {
+            if (old && file.Digest is ['s', 'h', 'a', '2', '5', '6', ':', .. var hex] && hex.Length == 64 && hex.All(char.IsAsciiHexDigit))
+                return hex.ToLowerInvariant();
+            throw new LauncherException("checksum");
+        }
         if (file.Digest is { } digest && !digest.Equals("sha256:" + sha, StringComparison.OrdinalIgnoreCase)) throw new LauncherException("checksum");
         return sha;
     }
@@ -198,6 +247,12 @@ public sealed class Installer(string home, Platform platform, Downloads download
     {
         try
         {
+            // the one program of an old version for Windows, under the name the launcher starts
+            if (name.EndsWith(".exe", StringComparison.Ordinal))
+            {
+                File.Copy(archive, Path.Combine(folder, "GDE Groningen.exe"), overwrite: true);
+                return [];
+            }
             if (name.EndsWith(".zip", StringComparison.Ordinal))
             {
                 using var zip = ZipFile.OpenRead(archive);

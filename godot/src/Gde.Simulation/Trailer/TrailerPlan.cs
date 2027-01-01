@@ -42,7 +42,9 @@ public sealed record TrailerShot(
     TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null,
     string? Weather = null, TrailerMover[]? Movers = null, TrailerPerson[]? People = null, TrailerFollow? Follow = null,
     TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null, int? Day = null,
-    double? Sharp = null);
+    double? Sharp = null,
+    /// <summary>Where the rain is heard from when the camera does not say so itself, e.g. "auto" for a camera in a car.</summary>
+    string? Hear = null);
 
 public readonly record struct CameraPose(double X, double Y, double Up, double LookX, double LookY, double LookUp, double Fov);
 

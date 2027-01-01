@@ -151,6 +151,11 @@ public partial class Main
             return;
         }
         if (!_session.World.Terrain!.NearestRoad(_walkX, _walkY, out var spot, out _)) return;
+        // whatever holds somebody indoors lets go: a building, the own room upstairs, a garage, a seat (#2067)
+        if (_session.Interiors.InsideOf(Me) != 0) Send(new Gde.Interiors.LeaveBuilding(Me));
+        _room?.Abort();
+        if (_hall is not null) CloseHall();
+        if (_sitting) Send(new StandCommand(Me));
         (_walkX, _walkY, _walkZ) = (spot.X, spot.Y, spot.Height);
         _bodyStale = true;
         _hud?.Say("moves.freed");

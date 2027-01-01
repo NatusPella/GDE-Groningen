@@ -17,7 +17,7 @@ public readonly record struct BusStopNear(ServiceLine Line, int Stop, WorldPos P
 /// </summary>
 public sealed class TransitScene
 {
-    private const double Siding = 4.5, TrainReach = 1500, BusReach = 1200, StopReach = 350, Lane = 1.8, Gap = 0.35;
+    internal const double Siding = 4.5, TrainReach = 1500, BusReach = 1200, StopReach = 350, Lane = 1.8, Gap = 0.35;
     private const float Water = -0.05f;
 
     // the sets of game/js/railway.js: a regional one has its short motor module in the middle
@@ -189,7 +189,7 @@ public sealed class TransitScene
             var v = _near[i];
             // buses keep right
             var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, v.Position.Height);
-            if (Hidden?.Invoke(at) ?? false) continue;
+            if (Hidden?.Invoke(at) ?? false || InsideBus != 0 && CabinSystem.KeyOf(v.Id) == InsideBus) continue;
             if (signs < BusSigns && Math.Abs(at.X - x) < SignReach && Math.Abs(at.Y - y) < SignReach) Sign(signs++, BusKey(v), SignText(buses, v));
             // the rigid 12 m bus of the Ommelandlijn
             _buses.Set(BusKey(v), LineBus, at, v.Heading, new Color("1f2a3a"), doors: v.AtStop);
@@ -372,6 +372,9 @@ public sealed class TransitScene
             else _cars.Set(key, "taxi", p, player.Heading, new Color("e8c547"));
         }
     }
+
+    /// <summary>The scheduled bus (<see cref="CabinSystem.KeyOf"/>) whose inside is shown: its shell is not drawn.</summary>
+    public long InsideBus { get; set; }
 
     /// <summary>The train whose inside is shown to this player: its shell is not drawn.</summary>
     public TrainId? Inside { get; set; }

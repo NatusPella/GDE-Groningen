@@ -75,6 +75,7 @@ public partial class Main
                 AddChild(_boarding = new VehicleDoorView());
                 _boarding.Watch.Blocked = (vehicle, spot) => _session.Vehicles.Blocked(vehicle, spot);
                 _boarding.Watch.Where = VehicleAt;
+                _boarding.Watch.Standing = id => _session.Cabin?.Of(new PlayerId((int)id)) is { Standing: true } up ? (up.X, up.Z) : null;
             }
             return _boarding;
         }

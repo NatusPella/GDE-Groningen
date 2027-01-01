@@ -105,30 +105,112 @@ internal sealed record BodyMeasure(float Half, float Nose, float Tail, float Fro
 
     public static bool Coupe(string id) => Coupes.Contains(id);
 
-    /// <summary>The door outlines as <see cref="DoorShapes"/> cuts them.</summary>
-    public DoorShapes.Body Doors(int seats, bool coupe)
+    // what shows on the left side at (z, y): 0 nothing, 1 body, 2 glass
+    private int Cover(MeshData data, float z, float y)
+    {
+        var out_ = Half - 0.3f;
+        var (near, what) = (out_, 0);
+        for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
+        {
+            Vector3 a = data.Vertices[i], b = data.Vertices[i + 1], c = data.Vertices[i + 2];
+            if (Math.Max(a.X, Math.Max(b.X, c.X)) <= near || Motion(data, i) != 0) continue;
+            var d = (b.Y - c.Y) * (a.Z - c.Z) + (c.Z - b.Z) * (a.Y - c.Y);
+            if (MathF.Abs(d) < 1e-7f) continue;
+            var u = ((b.Y - c.Y) * (z - c.Z) + (c.Z - b.Z) * (y - c.Y)) / d;
+            var v = ((c.Y - a.Y) * (z - c.Z) + (a.Z - c.Z) * (y - c.Y)) / d;
+            if (u < -0.001f || v < -0.001f || u + v > 1.001f) continue;
+            var x = u * a.X + v * b.X + (1 - u - v) * c.X;
+            if (x > near) (near, what) = (x, data.Colors[i].A < 0.99f ? 2 : 1);
+        }
+        return what;
+    }
+
+    // the posts between the side windows at one height, as (rear end, front end), from the nose backwards
+    private List<(float Back, float Front)> Posts(MeshData data, float y)
+    {
+        var posts = new List<(float, float)>();
+        var glass = false;
+        float? open = null;
+        var last = 0f;
+        for (var z = Glass.Front + 0.02f; z > Glass.Back - 0.03f; z -= 0.01f)
+        {
+            if (Cover(data, z, y) == 2)
+            {
+                if (open is { } front && front - last is > 0.015f and < 0.3f) posts.Add((last, front));
+                (glass, open) = (true, null);
+                continue;
+            }
+            if (glass) open ??= z;
+            last = z;
+        }
+        return posts;
+    }
+
+    // where the glass ends upwards at z, else the top of the windows
+    private float TopAt(MeshData data, float z)
+    {
+        for (var y = Glass.Top + 0.01f; y > Glass.Belt + 0.1f; y -= 0.01f)
+            if (Cover(data, z, y) == 2) return y;
+        return Glass.Top;
+    }
+
+    // the front edge of the side glass at one height
+    private float FrontAt(MeshData data, float y)
+    {
+        for (var z = Glass.Front + 0.05f; z > Glass.Back; z -= 0.01f)
+            if (Cover(data, z, y) == 2) return z;
+        return Glass.Front;
+    }
+
+    // a post near z as a line: where its middle is at the belt and at the top of the windows
+    private (float Low, float High)? Post(MeshData data, float z, float reach)
+    {
+        float low = Glass.Belt + 0.16f, high = Glass.Top - 0.09f;
+        float? At(float y) => Posts(data, y).Select(p => (p.Back + p.Front) / 2).Where(m => MathF.Abs(m - z) < reach)
+            .OrderBy(m => MathF.Abs(m - z)).Select(m => (float?)m).FirstOrDefault();
+        if (At(low) is not { } a || At(high) is not { } b) return null;
+        var slope = (b - a) / (high - low);
+        return (a - slope * (low - Glass.Belt), b + slope * (Glass.Top - high));
+    }
+
+    /// <summary>
+    /// The door outlines as <see cref="DoorShapes"/> cuts them: one line down each post between the windows, shared by the
+    /// doors on both sides of it, and the top just above the glass.
+    /// </summary>
+    public DoorShapes.Body Doors(MeshData data, int seats, bool coupe)
     {
         var sill = Math.Max(0.2f, Sill + 0.04f);
-        var (belt, top) = (Glass.Belt, Glass.Top);
+        var belt = Glass.Belt;
         var arch = Wheel + 0.09f;
-        var front = Glass.Front + 0.04f;
-        // the B pillar: between the first two panes. A first pane of more than a metre spans both rows of seats: the gap
-        // behind it is the pillar by the quarter window, and the B pillar stands about half way along the side glass
-        var pillar = Panes.Length > 1 && front - Panes[0].Back < 1.05f ? (Panes[0].Back + Panes[1].Front) / 2 : front - (front - Glass.Back) * 0.52f;
+        // the front edge runs beside the pillar of the windscreen: a straight line along the front of the side glass
+        float y1 = belt + 0.05f, y2 = Glass.Top - 0.1f, z1 = FrontAt(data, y1), slope = (FrontAt(data, y2) - z1) / (y2 - y1);
+        var front = z1 + slope * (belt - y1) + 0.045f;
         var rearmost = RearWheel + arch;
         // four seats or more have a door for the back seat as well
         var two = seats < 4 || coupe;
-        // one door a side ends at the B pillar, a little further back than the front door of four
-        if (two) pillar = Math.Max(front - 1.25f, Math.Min(pillar, Math.Max(rearmost + 0.06f, front - 1.15f)));
-        var low = Math.Min(front, FrontWheel - arch - 0.02f);
-        var head = Math.Clamp(Glass.TopFront + 0.04f, pillar + 0.15f, front - 0.05f);
-        Vector2[] outline = [new(pillar, sill), new(low, sill), new(front, Math.Min(belt - 0.03f, sill + 0.35f)), new(front, belt - 0.02f), new(head, top + 0.03f), new(pillar - 0.01f, top + 0.05f)];
+        var guess = front - (front - Glass.Back) * 0.52f;
+        if (two) guess = Math.Max(front - 1.2f, Math.Min(guess, Math.Max(rearmost + 0.06f, front - 1.15f)));
+        var found = Post(data, guess, 0.25f);
+        var (low, high) = found ?? (guess, guess);
+        var foot = Math.Min(front, FrontWheel - arch - 0.02f);
+        var head = Math.Clamp(z1 + slope * (Glass.Top - y1) + 0.045f, high + 0.15f, front - 0.05f);
+        // one straight shut line down the post, from the roof to the sill
+        var seam = (Sill: low, Top: high);
+        var roofAt = TopAt(data, seam.Top + 0.05f) + 0.035f;
+        Vector2[] outline = [new(seam.Sill, sill), new(foot, sill), new(front, Math.Min(belt - 0.03f, sill + 0.35f)), new(front, belt - 0.02f),
+            new(head, TopAt(data, head - 0.09f) + 0.035f), new(seam.Top, roofAt)];
         if (two) return new(outline, [], [], [], belt);
 
-        var back = Math.Max(Math.Max(RearWheel + 0.14f, Glass.Back + 0.1f), pillar - 1.05f);
-        var roof = Math.Clamp(Glass.TopBack + 0.02f, back + 0.05f, pillar - 0.3f);
-        var upper = top - 0.1f;
-        Vector2[] high = [new(pillar - 0.01f, top + 0.05f), new(roof, top + 0.02f), new(back, upper)];
+        // the rear edge: down the post before the quarter window, else round the end of the last window
+        var wish = Math.Max(RearWheel + 0.14f, Math.Max(Glass.Back - 0.04f, seam.Sill - 1.05f));
+        var end_ = Post(data, seam.Sill - 0.9f, 0.4f);
+        var (back, backTop) = end_ is { } q && q.Low < seam.Sill - 0.4f ? (q.Low, q.High) : (wish, Math.Max(wish, Glass.TopBack - 0.02f));
+        back = Math.Min(back, seam.Sill - 0.55f);
+        backTop = Math.Clamp(backTop, back, seam.Top - 0.3f);
+        var upper = TopAt(data, backTop + 0.05f) + 0.03f;
+        var bend = Math.Max(belt, sill + 0.5f);
+        var mid = (backTop + seam.Top) / 2;
+        Vector2[] high_ = [new(seam.Top, roofAt), new(mid, Math.Max(TopAt(data, mid) + 0.035f, (roofAt + upper) / 2)), new(backTop, upper), new(back, bend)];
         // where the rear wheel arch reaches into the door, its edge follows it
         var round = new List<Vector2>();
         var rise = sill - Wheel;
@@ -143,18 +225,14 @@ internal sealed record BodyMeasure(float Half, float Nose, float Tail, float Fro
                 round.Add(new Vector2(RearWheel + arch * MathF.Cos(angle), Wheel + arch * MathF.Sin(angle)));
             }
         }
-        if (round.Count == 0)
-        {
-            Vector2[] plain = [new(back, sill), new(pillar, sill), .. high];
-            return new(outline, plain, [], [new(back, sill), new(pillar, sill), .. high], belt);
-        }
+        Vector2[] rearOutline = [new(back, sill), new(seam.Sill, sill), .. high_];
+        if (round.Count == 0) return new(outline, rearOutline, [], rearOutline, belt);
         var end = round[^1];
-        Vector2[] rearOutline = [new(back, sill), new(pillar, sill), .. high];
         Vector2[] cut = [new(back - 0.18f, sill - 0.12f), new(round[0].X, sill - 0.12f), .. round, new(back - 0.18f, end.Y + 0.05f)];
-        Vector2[] edge = [round[0], new(pillar, sill), .. high, end, .. Enumerable.Reverse(round).Skip(1).SkipLast(1)];
+        Vector2[] edge = [round[0], new(seam.Sill, sill), .. high_, end, .. Enumerable.Reverse(round).Skip(1).SkipLast(1)];
         return new(outline, rearOutline, cut, edge, belt);
     }
 
-    /// <summary>Which parts of the side of the body go with a door.</summary>
-    public DoorShapes.Trim Trim(float pillar) => new(pillar - 0.055f, pillar + 0.09f, Glass.Belt - 0.02f, Half - 0.27f, Half - 0.42f, Half - 0.18f, Glass.Belt - 0.1f, Glass.Belt + 0.02f, false);
+    /// <summary>Which parts of the side of the body go with a door: everything, the posts are cut along the shut line.</summary>
+    public DoorShapes.Trim Trim(float pillar) => new(pillar - 0.055f, pillar + 0.09f, 99, Half - 0.27f, Half - 0.42f, Half - 0.18f, Glass.Belt - 0.1f, Glass.Belt + 0.02f, false);
 }

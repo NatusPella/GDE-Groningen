@@ -18,7 +18,7 @@ Alleen de nieuwste release krijgt fixes.
 
 ## Goed om te weten
 
-- Het spel heeft geen account en geen telemetrie. Saves en instellingen staan alleen
+- Het spel heeft geen account. Foutmeldingen en speelgegevens gaan alleen met toestemming weg (docs/TELEMETRIE.md). Saves en instellingen staan alleen
   op je eigen apparaat. Bij het starten van de altijd-online sessie gaat je IP-adres naar een STUN-server; deel je de sessie of speel je mee, dan gaat het ook naar je medespeler. Je IP-adres
   naar een openbare STUN-server en gaat versleutelde signalering via openbare brokers;
   zet je de live busposities aan, dan is dat een openbare leesopvraag zonder gegevens

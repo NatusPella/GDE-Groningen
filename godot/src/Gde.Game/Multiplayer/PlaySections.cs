@@ -77,6 +77,40 @@ internal sealed class PlaySection(GameSession session) : ISnapshotSection
     }
 }
 
+/// <summary>Who sits and stands where inside the buses, at tick rate: one sees the others walk.</summary>
+internal sealed class CabinSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.cabin";
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        if (session.Cabin is not { } cabin) return;
+        var players = session.Simulation.Players;
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (cabin.Of(players[i].Id) is not { } spot) continue;
+            var w = records.Begin(players[i].Id.Value);
+            w.I64(spot.Key);
+            w.Byte((byte)spot.Chair);
+            w.Bool(spot.Standing);
+            w.F32((float)spot.X);
+            w.F32((float)spot.Z);
+            w.F32((float)spot.Facing);
+        }
+    }
+
+    public static CabinSpot Read(ReadOnlySpan<byte> data)
+    {
+        var r = new PacketReader(data);
+        var key = r.I64();
+        int chair = r.Byte();
+        var standing = r.Bool();
+        return new CabinSpot(key, chair, standing, r.F32(), r.F32(), r.F32());
+    }
+}
+
 /// <summary>Damage, landing light and what the lights follow of every aircraft: world state, equal for all.</summary>
 internal sealed class AirSection(GameSession session) : ISnapshotSection
 {

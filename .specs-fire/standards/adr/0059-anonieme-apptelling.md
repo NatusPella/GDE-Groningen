@@ -41,3 +41,7 @@ De eigenaar wil in GoatCounter zien via welke route er gespeeld wordt. Dezelfde 
 ## Godot-port
 
 - Uitvoering in de Godot-port: dezelfde bestanden als bij ADR 0058, zelfde paden per platform. Omdat er geen browser is, stuurt de port de vaste, algemene gebruikersagent `Mozilla/5.0` mee (GoatCounter telt een verzoek zonder agent als robot). Test: `ReleaseTests`.
+
+## Aanvulling 01-01-2027
+
+De vaste gebruikersagent `Mozilla/5.0` uit de port werd door GoatCounter als robot geweigerd (isbot: geen spatie), dus de starts van de app kwamen niet in de teller. Elk platform stuurt nu een vaste agent `Mozilla/5.0 (<systeem>) GDE-Groningen`, zonder versie of gegevens van het apparaat. Android telt weer mee op `/android` (akkoord eigenaar, 01-01-2027).

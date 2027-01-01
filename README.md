@@ -3,7 +3,8 @@
 **Openbare playtest · gratis · 18+ · geen account**
 
 > **In English, briefly.** *GDE Groningen – Zomer vol misdaad* is a free, open-world
-> comedy crime game set in a 3D Groningen built from real OpenStreetMap data. It is a
+> comedy crime game set in a 3D Groningen built from real OpenStreetMap data.
+> [**Download it here**](https://natuspella.github.io/GDE-Groningen/). It is a
 > **playable public playtest**: the story runs from start to finish, but features are
 > still being added, saves may change before 1.0, and every release is an unsigned
 > pre-release. The game is **Dutch-only**, for players aged **18+**, and runs on
@@ -12,16 +13,15 @@
 > affiliated with any game publisher.
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/play/"><img src="docs/screenshots/stad-grote-markt-kermis.webp" alt="De Grote Markt in Groningen met kermis en reuzenrad, in de avondzon" width="100%"></a>
+  <a href="https://natuspella.github.io/GDE-Groningen/"><img src="docs/screenshots/stad-grote-markt-kermis.webp" alt="De Grote Markt in Groningen met kermis en reuzenrad, in de avondzon" width="100%"></a>
 </p>
 
 <h2 align="center">Een zomer in Grunn. Kon minder.</h2>
 
-<p align="center"><b>Download het spel:</b> <a href="https://natuspella.github.io/GDE-Groningen/">Windows, macOS, Linux en Android</a>. De <a href="https://natuspella.github.io/GDE-Groningen/play/">oude webversie</a> speel je nog in je browser.</p>
+<p align="center"><b>Download het spel:</b> <a href="https://natuspella.github.io/GDE-Groningen/">Windows, macOS, Linux en Android</a>.</p>
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/play/"><b>🎮 Oude webversie in je browser</b></a> ·
-  <a href="../../releases/latest"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
+  <a href="https://natuspella.github.io/GDE-Groningen/"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
   <a href="../../issues/new/choose"><b>🐞 Fout of idee? Meld het</b></a>
 </p>
 
@@ -136,9 +136,8 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 
 | Waar je naartoe wilt | Waar je moet zijn |
 |---|---|
-| **De oude webversie in je browser** | [natuspella.github.io/GDE-Groningen](https://natuspella.github.io/GDE-Groningen/play/) |
+| **De nieuwste versie downloaden** | [downloadpagina](https://natuspella.github.io/GDE-Groningen/) |
 | **Installeren, besturing, samen spelen of een probleem oplossen** | [spelersgids](docs/SPELERSGIDS.md) |
-| **De nieuwste build downloaden** | [releases](../../releases/latest) |
 | **Wat er in het spel zit (spelersgids)** | [docs/SPELERSGIDS.md](docs/SPELERSGIDS.md) |
 | **Documentatie, architectuur en ontwerp** | [docs/README.md](docs/README.md) |
 | **Een bug, idee of opmerking melden** | [Een melding maken](../../issues/new/choose) (kort mag), of kijk wat er al staat bij [Issues](../../issues) |
@@ -148,36 +147,23 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 
 GDE Groningen is een gratis hobbyproject in ontwikkeling. Het verhaal is helemaal uit te
 spelen, maar er komen nog functies en missies bij, er zitten ruwe randen aan en vóór 1.0
-kan een savegame nog breken. Elke versie is een pre-release. Je kunt het spel ook direct in je
-browser nog de oude versie (tot en met 0.74) spelen via [GitHub Pages](https://natuspella.github.io/GDE-Groningen/play/). Het spel is **18+** (geweld, bloed en gokken met spelgeld; zie
+kan een savegame nog breken. Elke versie is een pre-release. De oude versie (tot en met 0.74) speel je nog direct in je
+[browser](https://natuspella.github.io/GDE-Groningen/play/). Het spel is **18+** (geweld, bloed en gokken met spelgeld; zie
 [docs/LEEFTIJD.md](docs/LEEFTIJD.md)).
 
 ## Downloads
 
-Op de [keuzepagina](https://natuspella.github.io/GDE-Groningen/) staat de uitleg en een knop per platform; ze wijzen naar de nieuwste release (zie [docs/DOWNLOADPAGINA-29-11.md](docs/DOWNLOADPAGINA-29-11.md)).
+**[Download het spel op de downloadpagina](https://natuspella.github.io/GDE-Groningen/).** Daar staan per apparaat de juiste knop en de uitleg.
 
-Pak de nieuwste pre-release bij de [releases](../../releases/latest). De builds zijn niet
-ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op de
-[spelersgids](docs/SPELERSGIDS.md).
-
-De launcher haalt versies van het spel op, werkt bij en start het:
-
-- **Windows** — `GDE-Groningen-Launcher-<versie>-windows-setup.exe` (installer).
-- **macOS** — `GDE-Groningen-Launcher-<versie>-mac.tar.gz` voor Apple Silicon en Intel.
-- **Linux en Steam Deck** — `GDE-Groningen-Launcher-<versie>-linux.tar.gz`.
-- **Android** — de APK van de release; het spel haalt zelf zijn gegevens op.
-
-Losse bestanden, zonder launcher: `GDE-Groningen-<versie>-windows.zip`, `…-mac.tar.gz`, `…-linux.tar.gz` en de AppImage.
-
-Niet elke release heeft elk platform; kijk in de release zelf wat erbij zit en welke databestanden
-(`…-data-N.zip`) je nodig hebt. Voortgang uit de oude versie (tot en met 0.74) exporteer je daar eerst
-en lees je in bij Opgeslagen spellen. Systeemeisen en installatiehulp staan in de
-[spelersgids](docs/SPELERSGIDS.md). Zelf bouwen kan ook: zie [godot/README.md](godot/README.md).
+Op Windows, macOS en Linux download je de launcher: een klein programma dat het spel ophaalt, bijwerkt en start. Op
+Android is het de APK. De programma's zijn niet ondertekend, dus je systeem waarschuwt de eerste keer; de downloadpagina
+zegt wat je dan doet. Voortgang uit de oude versie (tot en met 0.74) exporteer je daar eerst en lees je in bij
+Opgeslagen spellen. Systeemeisen en installatiehulp staan in de [spelersgids](docs/SPELERSGIDS.md). Zelf bouwen kan
+ook: zie [godot/README.md](godot/README.md). Oudere versies staan bij de [releases](../../releases).
 
 ## Documentatie, hulp en dit project
 
-- **Spelen:** [downloads](https://natuspella.github.io/GDE-Groningen/), de [oude webversie](https://natuspella.github.io/GDE-Groningen/play/),
-  [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
+- **Spelen:** [downloads](https://natuspella.github.io/GDE-Groningen/), [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
 - **Hulp:** de [spelersgids](docs/SPELERSGIDS.md), de [speelgids voor vier spelers](docs/SPEELGIDS-VIER-SPELERS.md)
   en [problemen melden](../../issues).
 - **Documentatie:** [docs/README.md](docs/README.md) is de ingang; de canonieke regels
@@ -189,7 +175,7 @@ en lees je in bij Opgeslagen spellen. Systeemeisen en installatiehulp staan in d
 
 ## Saves en privacy
 
-Saves, instellingen en prestaties staan alleen lokaal op je apparaat; er is geen account en geen telemetrie. Alleen Samen spelen en de openbare live bussen en treinen gebruiken het netwerk, en alleen als je dat toestaat (zie [docs/PRIVACY-EN-CREDITS.md](docs/PRIVACY-EN-CREDITS.md)). Eén uitzondering voor alleen de webversie op GitHub Pages: een anonieme paginatelling die alleen telt dat de pagina is geopend (geen cookies, geen naam, geen IP-adres opgeslagen, niet bij Do-Not-Track). Je zet haar uit onder Instellingen, Spelregels, Privacy; in de desktop-app en op Android bestaat ze niet. Zie [docs/TELLING-29-11.md](docs/TELLING-29-11.md).
+Saves, instellingen en prestaties staan alleen lokaal op je apparaat; er is geen account. Alleen als je er ja op zegt sturen spel en launcher foutmeldingen (Sentry) en speelgegevens (PostHog) naar servers in de EU, zonder je naam; zie [docs/TELEMETRIE.md](docs/TELEMETRIE.md). Alleen Samen spelen en de openbare live bussen en treinen gebruiken het netwerk, en alleen als je dat toestaat (zie [docs/PRIVACY-EN-CREDITS.md](docs/PRIVACY-EN-CREDITS.md)). Eén uitzondering voor alleen de webversie op GitHub Pages: een anonieme paginatelling die alleen telt dat de pagina is geopend (geen cookies, geen naam, geen IP-adres opgeslagen, niet bij Do-Not-Track). Je zet haar uit onder Instellingen, Spelregels, Privacy; in de desktop-app en op Android bestaat ze niet. Zie [docs/TELLING-29-11.md](docs/TELLING-29-11.md).
 
 ## Licenties
 

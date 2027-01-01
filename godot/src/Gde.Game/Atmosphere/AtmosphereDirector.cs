@@ -84,6 +84,9 @@ public partial class AtmosphereDirector : Node3D
 
     public double WaveTime { get; private set; }
 
+    /// <summary>The stroke of the wipers on screen (<see cref="Gde.Vehicles.Wipers.Stroke"/>), -1 when parked: for their sound.</summary>
+    public long WiperStroke { get; private set; } = -1;
+
     /// <summary>Underground: no rain falls on the view.</summary>
     public bool Sheltered { get; set; }
 
@@ -96,7 +99,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
-        foreach (var weather in (ReadOnlySpan<string>)["gde_pool", "gde_heat", "gde_drought", "gde_soak"])
+        foreach (var weather in (ReadOnlySpan<string>)["gde_pool", "gde_heat", "gde_drought", "gde_soak", "gde_wiper"])
             Add(weather, RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
@@ -104,6 +107,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_mirror", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_smooth_edges", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
         Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
         Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
@@ -155,7 +159,8 @@ public partial class AtmosphereDirector : Node3D
             Sky = new Sky { SkyMaterial = _skyMaterial, ProcessMode = Sky.ProcessModeEnum.Realtime, RadianceSize = Sky.RadianceSizeEnum.Size256 },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            // ACES crushes the shade on the desktop OpenGL path
+            TonemapMode = _openGl && !GameSettings.Phone ? Godot.Environment.ToneMapper.Filmic : Godot.Environment.ToneMapper.Aces,
             TonemapWhite = 6,
             FogEnabled = true,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
@@ -175,8 +180,6 @@ public partial class AtmosphereDirector : Node3D
         _light = new DirectionalLight3D
         {
             ShadowBias = 0.04f, ShadowNormalBias = 1.2f,
-            // the first cascade close by, so contact shadows of people and kerbs stay crisp
-            DirectionalShadowSplit1 = 0.06f, DirectionalShadowSplit2 = 0.16f, DirectionalShadowSplit3 = 0.42f,
             DirectionalShadowBlendSplits = true,
         };
         AddChild(_light);
@@ -256,6 +259,7 @@ public partial class AtmosphereDirector : Node3D
         _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
         _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1) * (FilmRender.On ? 2 : 1);
+        (_light.DirectionalShadowSplit1, _light.DirectionalShadowSplit2, _light.DirectionalShadowSplit3) = q.ShadowSplits;
         RenderingServer.DirectionalShadowAtlasSetSize(FilmRender.On ? 16384 : q.ShadowAtlas, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
         // OpenGL blooms from a clipped picture: sunlit crowns became white blobs with coloured fringes
@@ -274,10 +278,14 @@ public partial class AtmosphereDirector : Node3D
         RenderEffects.MistGrid = rich && _picture.Mist ? q.MistGrid : 0;
         RenderEffects.Reflections = rich && q.Probe && _picture.Reflections;
         RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
-        EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
+        _machine = Machine(rich && !viewport.UseXR);
+        _upscaling.Update(_picture.Upscaling, _machine, DrawScale);
+        EdgeSmoothing.Temporal = (_upscaling.Method, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
-        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
+        viewport.Scaling3DScale = DrawScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+        // window frames and bars drawn by the shader are out of reach of the smoothing of the edges (MSAA)
+        RenderingServer.GlobalShaderParameterSet("gde_smooth_edges", rich && quality >= QualityName.Hoog ? 1f : 0f);
         _environment.SsrMaxSteps = FilmRender.On ? 128 : q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
@@ -318,8 +326,32 @@ public partial class AtmosphereDirector : Node3D
         {
             if (value == _autoScale) return;
             _autoScale = value;
-            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
+            if (!IsNodeReady()) return;
+            var viewport = GetViewport();
+            var before = _upscaling.Method;
+            if (_upscaling.Update(_picture.Upscaling, _machine, DrawScale) != before)
+            {
+                EdgeSmoothing.Temporal = EdgeSmoothing.Temporal with { Upscaling = _upscaling.Method };
+                EdgeSmoothing.Apply(viewport);
+            }
+            viewport.Scaling3DScale = DrawScale;
         }
+    }
+
+    private readonly Upscaling _upscaling = new();
+    private UpscaleMachine _machine;
+
+    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
+
+    /// <summary>How the picture is upscaled now and the share of the screen it is drawn at; for reports and statistics.</summary>
+    public (UpscaleMethod Method, double Scale) Upscaled => (_upscaling.Method, IsNodeReady() ? GetViewport().Scaling3DScale : 1);
+
+    private static UpscaleMachine Machine(bool rich)
+    {
+        // none with OpenGL; MetalFX only with the system's own driver on macOS
+        var device = rich ? RenderingServer.GetRenderingDevice() : null;
+        return new(rich, device?.HasFeature(RenderingDevice.Features.MetalfxSpatial) ?? false,
+            device?.HasFeature(RenderingDevice.Features.MetalfxTemporal) ?? false);
     }
 
     /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>
@@ -390,6 +422,9 @@ public partial class AtmosphereDirector : Node3D
         // the sky there, morning and evening. Nothing with the sun high, and nothing once the night has its own
         var lowShade = (1 - dark) * (float)Sun.SmoothStep(38, 18, elevation);
         _environment.AmbientLightEnergy *= 1 + (_openGl ? 1 : 0.7f) * lowShade;
+        // a desktop that falls back to OpenGL (#2047) draws the shade almost black with the values of the phone;
+        // measured against the Vulkan picture at noon. At night the lift above is enough
+        if (_openGl && !GameSettings.Phone) _environment.AmbientLightEnergy *= Mathf.Lerp(4, 1, dark);
 
         if (Film is { } film) Grade(film, camera, elevation);
 
@@ -504,6 +539,9 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_hour", (float)clock.Hour);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
+        var wiping = Time.GetTicksMsec() / 1000.0;
+        RenderingServer.GlobalShaderParameterSet("gde_wiper", (float)Gde.Vehicles.Wipers.Sweep(rain, wiping));
+        WiperStroke = Gde.Vehicles.Wipers.Stroke(rain, wiping);
         RenderingServer.GlobalShaderParameterSet("gde_pool", (float)weather.Pool);
         RenderingServer.GlobalShaderParameterSet("gde_heat", heat);
         // straw belongs to the hot days; a clear summer day after one stays mostly green

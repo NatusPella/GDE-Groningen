@@ -38,6 +38,33 @@ public static class ReleaseTests
     }
 
     [Test]
+    public static void AndroidTakesTheApkAndOthersTheirDownload()
+    {
+        var apk = "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.0/x.apk";
+        var manifest = $$"""{"schema":1,"versie":"0.74.0","pagina":"{{Page}}","downloads":{"android":"{{Page}}"},"apk":"{{apk}}"}""";
+        Check.Equal(apk, ReleaseNotice.Read(manifest, "0.73.0", "android")!.Link);
+        Check.Equal(Page, ReleaseNotice.Read(manifest, "0.73.0", "windows")!.Link);
+        var foreign = manifest.Replace(apk, "https://elders.example/x.apk");
+        Check.Equal(Page, ReleaseNotice.Read(foreign, "0.73.0", "android")!.Link);
+    }
+
+    [Test]
+    public static void EveryPlatformIsCountedWithAnAgentTheCounterAccepts()
+    {
+        foreach (var channel in new[] { "windows", "macos", "linux", "android" })
+        {
+            var url = ReleaseNotice.CountUrl(channel)!;
+            var agent = ReleaseNotice.CountAgent(url);
+            // the counter's robot rules: shorter than 10, no space, no slash or calling itself a robot
+            Check.That(agent.Length >= 10 && agent.Contains(' ') && agent.Contains('/'), agent);
+            foreach (var word in new[] { "bot", "crawler", "spider" })
+                Check.That(!agent.Contains(word, StringComparison.OrdinalIgnoreCase), agent);
+        }
+        Check.Equal("https://natuspella.goatcounter.com/count?p=/android&t=GDE%20Groningen", ReleaseNotice.CountUrl("android"));
+        Check.That(ReleaseNotice.CountAgent(ReleaseNotice.CountUrl("android")!).Contains("Android", StringComparison.Ordinal), "the counter's systems list");
+    }
+
+    [Test]
     public static void OneQuestionAndOneCountPerStartAndTheSwitchesStopThem()
     {
         var source = new Fake(Manifest("0.74.0"));

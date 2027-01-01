@@ -536,6 +536,8 @@ public partial class Main
                 break;
             case "counter": OpenCounter(name == "garage" ? null : name); break;
             case "rebind": Rebind(); break;
+            // the consent question, for a picture; the answer is not kept
+            case "consent": AddChild(new Privacy.ConsentDialog(_texts, _ => { })); break;
             // "map:province" shows the whole province, "goal:x;y" sets your own waypoint there
             case "map":
                 _nav!.OpenMap();

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Gde.Core;
+using Gde.Game.Privacy;
 using Gde.Game.Ui;
 using Gde.Launcher;
 using Gde.Net;
@@ -55,20 +56,23 @@ public partial class ReleaseNode : Node
         if (!Session.Active) return;
         _played += delta;
         if (_played < CountAfter) return;
-        // the start count is for the downloaded desktop app; the Android app only reads the update notice (4e)
-        if (!OS.HasFeature("android")) Session.Count(Choices);
+        // one anonymous count per start of the downloaded app, on every platform (4c)
+        Session.Count(Choices);
         if (Session.Update(Choices) is not { } update || _played < TellAfter || Choices.SeenVersion == update.Version) return;
         Store(Choices with { SeenVersion = update.Version });
         _say(string.Format(_texts[new TextKey("release.available")], update.Version));
     }
 
-    /// <summary>The two switches, and the download when there is a newer version.</summary>
+    /// <summary>The privacy switches, and the download when there is a newer version.</summary>
     public Control Settings()
     {
         var page = UiTheme.Column(10);
         page.AddChild(UiTheme.Label(_texts[new TextKey("release.privacy")], UiTheme.ButtonSize, true, UiTheme.Green));
         Switch(page, "release.check", Choices.CheckForUpdate, on => Store(Choices with { CheckForUpdate = on }));
-        if (!OS.HasFeature("android")) Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
+        Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
+        var consent = GameTelemetry.Client.Consent ?? new();
+        Switch(page, "telemetry.crashes", consent.Crashes, on => GameTelemetry.Client.Answer((GameTelemetry.Client.Consent ?? new()) with { Crashes = on }));
+        Switch(page, "telemetry.statistics", consent.Statistics, on => GameTelemetry.Client.Answer((GameTelemetry.Client.Consent ?? new()) with { Statistics = on }));
         if (Session.Update(Choices) is not { } update) return page;
         page.AddChild(UiTheme.Label(string.Format(_texts[new TextKey("release.newer")], update.Version)));
         if (OS.HasFeature("android") && update.Link.EndsWith(".apk", StringComparison.Ordinal)) InstallButton(page, new Uri(update.Link));

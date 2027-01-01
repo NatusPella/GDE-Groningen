@@ -6,7 +6,7 @@ namespace Gde.Game.VehicleModels;
 public enum Surface { Paint, Matte, Glass, HeadLamp, TailLamp, IndicatorLeft, IndicatorRight, BeaconA, BeaconB, LitWindow, NavLamp, Sign, Chrome, BrakeLamp, ReverseLamp }
 
 /// <summary>How a vertex moves: the shader turns wheels and rotors, so one mesh serves the whole model.</summary>
-public enum Motion { Static, Wheel, SteeredWheel, RotorUp, RotorForward, Leg, LoadArm, Bucket, PedalLeft, PedalRight, Bumper, Crank, Steer }
+public enum Motion { Static, Wheel, SteeredWheel, RotorUp, RotorForward, Leg, LoadArm, Bucket, PedalLeft, PedalRight, Bumper, Crank, Steer, Wiper, WipedGlass }
 
 /// <summary>Flat shaded triangle soup, built without the engine. +Z is forward, +X is left, y = 0 is the ground or waterline.</summary>
 public sealed class MeshData
