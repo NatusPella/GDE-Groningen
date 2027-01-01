@@ -538,7 +538,7 @@ public partial class CountrysideView : Node3D
             for (var j = (long)((u - far) / length); j * length <= u + far; j++)
             {
                 double x = j * length * cos - k * width * sin, y = j * length * sin + k * width * cos;
-                if (parcel.Contains(x, y) && _system.Fields.Passed(parcel, progress, x, y, -Gde.Countryside.Fields.Reach))
+                if (parcel.Contains(x, y) && _system.Fields.Passed(parcel, progress, x, y, Gde.Countryside.Fields.Reach - 1.0))
                     Plant(crop, ground, new Transform3D(turn, Place(x, y)));
             }
         }
