@@ -84,8 +84,10 @@ public sealed class CabinSystem(BusSystem? buses, VehicleSystem vehicles, Func<d
                 }
                 // whoever stood and had that chair has the old one now
                 if (ride.Seat >= 0)
-                    foreach (var (other, theirs) in _spots.Where(s => s.Key != c.Player.Value && s.Value.Key == ride.Key && s.Value.Chair == c.Chair).ToList())
-                        _spots[other] = theirs with { Chair = ride.Seat };
+                    // no lambda here: one capturing c and ride would make every command allocate, also other systems' ones
+                    foreach (var (other, theirs) in _spots.ToList())
+                        if (other != c.Player.Value && theirs.Key == ride.Key && theirs.Chair == c.Chair)
+                            _spots[other] = theirs with { Chair = ride.Seat };
                 _spots[c.Player.Value] = spot with { Chair = c.Chair, Standing = false };
                 break;
             case BusWalkCommand c when Of(c.Player) is { Standing: true } spot && RideOf(c.Player) is { } ride:
