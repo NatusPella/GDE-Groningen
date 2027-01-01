@@ -80,7 +80,7 @@ Wat werkt: elke missie heeft één herkenbare grap en één plaats (Noordpolderz
 
 Wat niet werkt:
 - **Een tweede doel verdringt het eerste zonder aankondiging.** Tot en met M06 is het doel *de bal*. In M07.1 zegt Tessa in één regel: "Eerlijk winnen kan nog: jouw oma won in 1953", gevolgd door het vet. De speler hoort pas in M08.3 (acht missies na het begin, via een monoloog van Oma) *waarom* ze een recept met vijf vrienden nodig hebben. Het ingrediëntenspel (vet, eieren, zout, meel, mosterd) is een goed idee en moet in akte 1 al zichtbaar zijn.
-- **Oma Trijntje valt uit de lucht.** Eerste verschijning is een telefoontje op de radio (R2.2) vóór ze ooit is genoemd; Tammo zegt dan pas in M08.1 "oma". Dat zij 92 is, Tammo's oma, winnares van 1953 en Jelles moeders rivale blijkt uit één lange scène (M08.3, regel van 32 woorden).
+- **Oma Trijntje valt uit de lucht.** Eerste verschijning is een telefoontje op de radio (R2.2) vóór ze ooit is genoemd; Tammo zegt dan pas in M08.1 "oma". Dat zij 92 is, Tessa's oma, winnares van 1953 en Jelles moeders rivale blijkt uit één lange scène (M08.3, regel van 32 woorden).
 - **Mem (Jelles moeder) bestaat alleen als stil appje** aan Tessa ("Pas op dysels, famke. – M.", M07.3) zonder dat de speler weet wie M is of waarom ze Tessa kent. De uitleg (Tessa logeerde elke zomer naast Mem) komt in M22.4. Daardoor leest de latere ruzie in M20.5 als uit de lucht, terwijl ze de romantische spanning van de hele middenakte is.
 - **De koffer is eerst de bal, dan chocola, dan weer de bal** (M10.1, M11.3 "oefenbal", M16.5 "hij heeft hem echt"): drie keer hetzelfde ontdekken zonder verandering.
 - **De politie** ("de politie zoekt twee Stadjers in het zwart", R1.3) is de enige stakes van de kraak en verdwijnt dan tot de epiloog.
@@ -203,7 +203,7 @@ Gerangschikt op schade voor een speler zonder context (1 is het ergst).
 2. **Het doel verspringt zonder aankondiging:** de bal (akte 1) wordt ingrediënten (M07/M08) wordt bewijs (M18) wordt jury (M19) wordt finale. Nergens zegt iemand: "oké, nieuw plan, en dit is waarom". (M07.1, M08.3, M18.1, M19.3)
 3. **Mem is een stil appje zonder uitleg:** de belangrijkste verborgen lijn (Tessa en Jelles moeder) leeft in `app-stil` en blijkt uit de lucht in M20.3 en M20.5; de achtergrond (zomers naast Mem) komt in M22.4. (A2.1, M07.3, M10.4, M20.3)
 4. **De regels van het spel zijn te ingewikkeld voor de eerste echte keuze:** bewaarder, jurylid, artikel 9, notaris, bisschop. (M03.2, M03.4, M19.3, M26.2)
-5. **Oma Trijntje valt via de radio uit de lucht** (R2.2) en haar rol (winnares 1953, Tammo's oma, rivale van Gerda) wordt in één monoloog gegeven (M08.3).
+5. **Oma Trijntje valt via de radio uit de lucht** (R2.2) en haar rol (winnares 1953, Tessa's oma, rivale van Gerda) wordt in één monoloog gegeven (M08.3).
 6. **Jelle is afwezig waar de inzet het hoogst is:** akte 4 heeft 7 regels van hem, akte 3 acht; hij verschijnt als telefoontje in bijzinnen, niet als tegenstander in scènes. (akte 3 en 4)
 7. **De romance heeft geen begin:** niemand heeft gezegd dat Tammo verliefd is. De kus (M16.4), de jaloezie (M16.1) en de vijf woorden (M26.7) landen daardoor minder. De peiling van Rikus (R5.2) is het eerste expliciete signaal en komt in akte 5.
 8. **Tessa legt in bijna elke intro uit:** ze is de informatiebron voor de speler (459 regels tegen 350 van Tammo), waardoor de gesprekken een uitleg-met-grapje zijn. (M07.1, M12.1, M13.1, M14.1, T3, M15.1, M19.1)

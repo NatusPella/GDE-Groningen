@@ -143,9 +143,9 @@ Gerangschikt op impact voor een speler zonder context (1 is belangrijkst).
 
 ### 3. Oma Trijntje introductie te laat (R-14)
 
-**Probleem:** Oma verschijnt eerste keer op radio (R2.2) zonder ooit genoemd te zijn. Haar rol (winnares 1953, Tammo's oma, rivale van Mem) komt in één lange scène (M08.3).
+**Probleem:** Oma verschijnt eerste keer op radio (R2.2) zonder ooit genoemd te zijn. Haar rol (winnares 1953, Tessa's oma, rivale van Mem) komt in één lange scène (M08.3).
 
-**Fix:** Tammo noemt haar in M07 of M05 ("Mijn oma won in 1953, ik bel haar"). Dan is R2.2 een uitnodiging, niet een verrassing. M08.3 splits monoloog met vragen Tammo/Tessa.
+**Fix:** Tessa noemt haar in M07 of M05 ("Mijn oma won in 1953, ik bel haar"). Dan is R2.2 een uitnodiging, niet een verrassing. M08.3 splits monoloog met vragen Tammo/Tessa.
 
 **Ernst:** belangrijk. Impact: hoog. Kosten: M (nieuwe regel in M07, tekstEdit in M08.3, mogelijk opnieuw opnemen).
 

@@ -66,7 +66,7 @@ Vaste cast, stem uit `scripts/tts_cast.mjs` en `scripts/tts_lines_list.mjs`
 | Rikus | nacht-dj Nachtstreek | Schedar, warm en droog |
 | Jelle Terpstra | tegenstander, Us Mem Snacks | Fenrir, Nederlands met Friese woorden |
 | Mem (Gerda) Terpstra | Jelles oma, 91, werd tweede in 1953; Jelle en Tessa noemen haar Mem. Jelles moeder blijft onbenoemd en zonder stem (O6, J5) | Gacrux, Nederlands met Friese woorden |
-| Oma Trijntje | mentor, won in 1953 | Sulafat, Gronings, stellig |
+| Oma Trijntje | Tessa's oma, mentor, won in 1953 | Sulafat, Gronings, stellig |
 | Berend Bos | Bommen Berend, jurylid | Charon, nors |
 | Durk en Douwe | Jelles tweeling | Algieba en Algenib, traag |
 | Femke | keeper van Tessa's dorpsteam en vriendin van Tessa; belt Rikus (R4.0b), dubbele date met Rikus (J4), appjes (A4.2) | stem in J4 |
