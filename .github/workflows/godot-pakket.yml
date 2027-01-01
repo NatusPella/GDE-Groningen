@@ -299,7 +299,10 @@ jobs:
           case "$PRESET" in
             Windows) zip -qr "$stem-windows.zip" . ;;
             Linux) tar czf "$stem-linux.tar.gz" . ;;
-            macOS) tar czf "$stem-mac.tar.gz" . ;;
+            # the tar.gz is what the launcher installs; a player without it takes the DMG (ADR 0133)
+            macOS)
+              tar czf "$stem-mac.tar.gz" .
+              bash "$GITHUB_WORKSPACE/godot/scripts/make_dmg.sh" . "$stem-mac.dmg" "GDE Groningen" ;;
           esac
           system="$(printf '%s' "$PRESET" | tr '[:upper:]' '[:lower:]')"
           (cd "${RUNNER_TEMP:?}/server" && zip -qry "$stem-server-$system.zip" .)

@@ -37,7 +37,8 @@ Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md) en [docs/RELEASEN.md](../..
 
 **Launcher en bijwerken (ADR 0115).** Een Godot-release die de launcher kan installeren heeft `GDE-Groningen-<v>-windows.zip`,
 `-mac.tar.gz`, `-linux.tar.gz`, `-data-N.zip` en `SHA256SUMS.txt`, plus `launcher.json` (`godot/scripts/launcher_manifest.mjs`)
-voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
+voor het protocol van Samen spelen. Voor de Mac komt er naast elk `-mac.tar.gz` een `-mac.dmg` mee, van het spel en van
+de launcher (`godot/scripts/make_dmg.sh`, [ADR 0133](adr/0133-downloadpagina-vanzelf-en-schijfkopie.md)). De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
 `GDE-Groningen-Launcher-<l>-<systeem>` mee, met `<l>` het eigen nummer van de launcher (`godot/LAUNCHER_VERSION`, ADR 0129). De enige Windows-installer is die van de launcher
 (`GDE-Groningen-Launcher-<l>-windows-setup.exe`, `godot/installer/launcher.iss`, ADR 0127); `update_manifest.mjs` zet die
 onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel. De launcher werkt zichzelf na een klik bij als de
@@ -134,8 +135,9 @@ merk of een andere game. De disclaimer staat in README, `NOTICE.md` en Over.
 
 ### Webversie op GitHub Pages
 
-De webversie (`/play/`) en de marketingpagina (root) komen in één Pages-site, met de hand gedeployd door de
-eigenaar via `pages-deploy.yml` (#1090, ADR 0048): de wereld uit `gde-world.tgz` van de release, alleen Opus-audio,
+De downloadpagina (root) en de oude webversie (`/play/`) komen in één Pages-site via `pages-deploy.yml`: vanzelf bij
+een nieuwe `update/latest.json` of downloadpagina op `main`, of met de hand, alleen door de eigenaar (#1090, ADR 0048,
+[ADR 0133](adr/0133-downloadpagina-vanzelf-en-schijfkopie.md)): de wereld uit `gde-world.tgz` van de release, alleen Opus-audio,
 geen telemetrie. Draaiboek: `docs/PAGES-WORKFLOW-21-11.md`.
 
 ### Niets naar buiten zonder akkoord

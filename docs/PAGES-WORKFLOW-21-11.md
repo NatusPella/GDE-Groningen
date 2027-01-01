@@ -121,7 +121,7 @@ het gaat om verlies of knoeien met een spelstand, niet om lekken van privacygevo
 - Nog te doen: de coordinator pusht de branch, merget en start `gh workflow run pages-deploy.yml -f ref=main -f tag=v0.64.0`.
   Daarna kan `pages_site_check` nog een eigen bevinding geven (bijv. site > 950 MB: 594,7 MB past) en moet de beoordelaar van `github-pages` akkoord geven.
 
-## Downloadpagina op de root (28-12, nog niet aan)
+## Downloadpagina op de root (28-12; aan, en vanzelf ververst sinds ADR 0133)
 
 Besluit eigenaar: de root wijst naar de nieuwste downloads, met een knop naar de oude webversie. Klaar in de code, standaard uit.
 

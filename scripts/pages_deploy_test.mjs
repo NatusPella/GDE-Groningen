@@ -1,5 +1,5 @@
 // Test van de Pages-workflow (#1090): geen YAML-parser nodig, de afspraken staan als tekst.
-// Bewaakt: alleen handmatig starten, owner-guard op beide jobs, de rechten, het environment,
+// Bewaakt: alleen handmatig of bij een push naar main, owner-guard op beide jobs, de rechten, het environment,
 // de wereld uit de release (geen lokale cache), geen geheimen, en de controle van de webbuild.
 //   node scripts/pages_deploy_test.mjs
 import fs from 'node:fs';
@@ -17,8 +17,9 @@ const wf = read('.github/workflows/pages-deploy.yml');
 const jobs = wf.split(/^jobs:\n/m)[1] || '';
 const jobBlock = (name) => (jobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || '').split(/^  \S+:\n/m)[0];
 
-ok(/^on:\n  workflow_dispatch:/m.test(wf), 'start alleen met workflow_dispatch');
-ok(!/^\s*(push|pull_request|schedule|workflow_run):/m.test(wf), 'geen andere triggers');
+ok(/^on:\n  push:\n    branches: \[main\]\n    paths:\n      - update\/latest\.json\n/m.test(wf) && /^  workflow_dispatch:/m.test(wf), 'vanzelf bij een nieuw updatebestand op main, of met de hand (ADR 0133)');
+ok(!/^\s*(pull_request|pull_request_target|schedule|workflow_run):/m.test(wf), 'geen andere triggers');
+ok(/github\.event_name == 'push' \|\| inputs\.opus_only/.test(wf), 'een push heeft geen invoer: toch alleen Opus');
 ok(!/^      ref:/m.test(wf) && !/inputs\.ref/.test(wf), 'geen vrije ref: de webversie komt altijd van een release-tag');
 const topPerms = (t) => (t.split(/^jobs:\n/m)[0] || '').match(/^permissions:\n(?:  .*\n)*/m)?.[0] || '';
 ok(/^permissions:\n  contents: read\n$/m.test(topPerms(wf)), 'rechten op topniveau: alleen contents: read');

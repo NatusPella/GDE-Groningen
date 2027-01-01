@@ -98,7 +98,8 @@ export function downloadKnoppen(html, manifestTekst) {
   const bestand = {
     windows: setup,
     'windows-zip': downloads['windows-zip'],
-    macos: downloads.mac,
+    // downloads.mac is the launcher since ADR 0133; the game has its own field
+    macos: (m && m.dmg) || (/-Launcher-/.test(downloads.mac) ? null : downloads.mac),
     linux: downloads.linux,
     android: m && m.apk,
     'launcher-windows-zip': launcher['windows-zip'] || (oudeZip ? launcher.windows : null),

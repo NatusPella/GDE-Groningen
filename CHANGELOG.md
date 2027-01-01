@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ### Nieuw
 
+- Nieuw: op de Mac download je de launcher en het spel als schijfkopie: open haar en sleep het programma naar Programma's. De downloadpagina wijst vanzelf naar de nieuwste versie, en op een telefoon installeert de knop voor een nieuwe versie haar weer zelf. Samen spelen: geen gevolgen.
 - Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen, crashmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Bij speelgegevens horen ook je speeltijd, de beeldsnelheid, alleen of samen spelen en grove gegevens over je apparaat (zoals videokaart, processor en geheugen). Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
 
 ### Overig
