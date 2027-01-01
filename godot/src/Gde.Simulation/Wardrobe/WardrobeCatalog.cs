@@ -111,11 +111,6 @@ public sealed class WardrobeCatalog
     /// <summary>What a character has in the wardrobe at the start without wearing it: the jacket stays indoors in summer.</summary>
     public IReadOnlyList<string> AtHome(Hero hero) => Data.StartOwned?.GetValueOrDefault(hero.Id()) ?? [];
 
-    /// <summary>The start clothes and what hangs at home, as one outfit each, for the choices in the creator.</summary>
-    public IEnumerable<IReadOnlyDictionary<string, string>> StartWardrobe() =>
-        Data.DefaultWorn.Values.Cast<IReadOnlyDictionary<string, string>>()
-            .Concat((Data.StartOwned?.Values.SelectMany(p => p) ?? []).Select(p => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { [SlotOf(p)!] = p }))
-            .Concat(Appearance.StartOutfits.Values.SelectMany(l => l).Select(l => (IReadOnlyDictionary<string, string>)l.Worn));
     public AppearanceData Appearance { get; }
     public WardrobeRules Rules => Data.Rules;
 

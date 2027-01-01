@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ### Nieuw
 
+- Nieuw: in de karaktermaker kies je nu uit alle kleding: zwemkleding, werk- en bedrijfskleding, sportkleding, hoeden, brillen, tassen, sieraden, handschoenen en alle complete outfits, met een 3D-plaatje van elk kledingstuk en kapsel en filters per soort. Wat je bij het afronden aan hebt, is van jou; de rest koop je nog steeds in de winkel. Een badpak draag je zonder shirt. Ook zijn de strepen op voetbalshirts, de schorten, sjaals, kettingen en scheenbeschermers hersteld. Samen spelen: ieder kiest eigen kleren en de anderen zien ze.
 - Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen, crashmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Bij speelgegevens horen ook je speeltijd, de beeldsnelheid, alleen of samen spelen en grove gegevens over je apparaat (zoals videokaart, processor en geheugen). Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
 
 ### Overig

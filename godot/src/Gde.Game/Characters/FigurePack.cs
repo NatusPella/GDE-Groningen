@@ -187,7 +187,14 @@ public sealed class FigurePack
             var mesh = colors[color][item.Cap is not null && level == 1 ? 0 : level];
             if (mesh < 0) continue;
             if (HandBag(id) && Bag is { } carry) into.Add(id, Read(mesh), item.Groups, color, false, false, Hung(Read(mesh).Positions, carry), hangs: true);
-            else if (item.Hold is null) into.Add(id, id.StartsWith("rugzak", StringComparison.Ordinal) ? Rounded(Read(mesh)) : Read(mesh), item.Groups, color, false, false);
+            else if (item.Hold is null)
+            {
+                var raw = id.StartsWith("rugzak", StringComparison.Ordinal) ? Rounded(Read(mesh))
+                    : id.StartsWith("voetbalshirt_", StringComparison.Ordinal) ? Painted(Read(mesh), level) : Read(mesh);
+                into.Add(id, raw, item.Groups, color, false, false);
+                // the bib and the skirt of the aprons are as narrow as a tie
+                if (id is "schort" or "horecaschort") into.Broaden(id, 1.7f);
+            }
             else if ((item.Hold == "ground" ? Ground : Hand) is { } grip) into.Add(id, Read(mesh), item.Groups, color, false, false, grip);
         }
 
@@ -198,8 +205,17 @@ public sealed class FigurePack
         into.Shoulders([.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)], "body");
         foreach (var (id, _, _) in worn.Where(w => w.Id.StartsWith("rugzak", StringComparison.Ordinal) || w.Id == "schoudertas"))
             into.Straps(id, [.. worn.Where(w => w.Item.Slot is "top" or "outer").Select(w => w.Id)]);
-        // the strings of the apron stood out from the body as sticks: the same
-        if (worn.Any(w => w.Id == "schort")) into.Straps("schort", [.. worn.Where(w => w.Item.Slot is "top" or "outer" && w.Id != "schort").Select(w => w.Id)]);
+
+        // scarves and necklaces were baked a hand wide of the neck, and shin guards beside the leg
+        foreach (var (id, item, _) in worn)
+        {
+            if (item.Slot is "neck" or "jewel")
+            {
+                into.Collar(id);
+                into.Straps(id, [.. worn.Where(w => w.Item.Slot is "top" or "outer" or "bottom").Select(w => w.Id)]);
+            }
+            if (item.Slot == "guard") into.OnShins(id);
+        }
 
         var frame = _frames[rig].GetValueOrDefault(headId);
         foreach (var (id, item, _) in worn)
@@ -221,7 +237,8 @@ public sealed class FigurePack
                     if (TuckedIn(id, under.Id)) into.TuckIn(id, under.Id);
                     else into.Tuck(under.Id, id, hem: true);
                 // the midriff and the shoulders came through a top in ragged patches
-                into.Tuck("body", id, hem: true);
+                // the halter dress is a bodice and a skirt: its midriff is bare, so the skin there stays
+                into.Tuck("body", id, hem: true, bare: id == "halter_minijurk" ? (0.96f, 1.09f) : default);
             }
             if (item.Slot == "outer")
             {
@@ -256,7 +273,7 @@ public sealed class FigurePack
 
     // over a skirt every top goes in, over trousers a shirt does; a hoodie or a sweater hangs outside
     private static bool TuckedIn(string top, string bottom) =>
-        !top.Contains("jurk") && (bottom.Contains("rok") || top.StartsWith("tshirt", StringComparison.Ordinal) || top.StartsWith("polo", StringComparison.Ordinal));
+        !top.Contains("jurk") && !bottom.StartsWith("badpak", StringComparison.Ordinal) && (bottom.Contains("rok") || top.StartsWith("tshirt", StringComparison.Ordinal) || top.StartsWith("polo", StringComparison.Ordinal));
 
     /// <summary>A person of the story or the police in their own clothes; <paramref name="head"/> is <see cref="CastFigure.Head"/>.</summary>
     public Figure CastDressed(string figure, FigureMesh head, int level)
@@ -413,6 +430,69 @@ public sealed class FigurePack
         return new Raw([.. positions], [.. skin], [.. groups], [.. indices]);
     }
 
+    // The stripes, halves and hoops of a football shirt (group 3) were cut for a slimmer trunk than the shirt they are
+    // on, so that only shards of them came through. Instead the shirt itself is cut fine and painted where the pattern
+    // lies, seen from the front or from the back; the loose pattern is dropped.
+    private static Raw Painted(Raw raw, int level)
+    {
+        const ushort Body = 0, Pattern = 3;
+        // coarser further off: a team of eleven wears these at once
+        var fine = level switch { 0 => 0.022f, 1 => 0.035f, _ => 0.06f };
+        Vector3 At(int v) => new(raw.Positions[v * 3], raw.Positions[v * 3 + 1], raw.Positions[v * 3 + 2]);
+        var triangles = Enumerable.Range(0, raw.Indices.Length / 3).ToList();
+        var stripes = triangles.Where(t => raw.Groups[raw.Indices[t * 3]] == Pattern)
+            .Select(t => (A: At(raw.Indices[t * 3]), B: At(raw.Indices[t * 3 + 1]), C: At(raw.Indices[t * 3 + 2]))).ToList();
+        if (stripes.Count == 0) return raw;
+        float Middle(IEnumerable<float> x) => (x.Min() + x.Max()) / 2;
+        var behind = Middle(stripes.SelectMany(s => new[] { s.A.X, s.B.X, s.C.X }));
+        var middle = Middle(Enumerable.Range(0, raw.Groups.Length).Where(v => raw.Groups[v] == Body).Select(v => At(v).X));
+        static float Side(Vector3 p, Vector3 a, Vector3 b) => (p.Z - b.Z) * (a.Y - b.Y) - (a.Z - b.Z) * (p.Y - b.Y);
+        bool Striped(Vector3 p) => stripes.Any(s =>
+        {
+            if ((s.A.X + s.B.X + s.C.X) / 3 > behind != p.X > middle) return false;
+            float ab = Side(p, s.A, s.B), bc = Side(p, s.B, s.C), ca = Side(p, s.C, s.A);
+            return !((ab < 0 || bc < 0 || ca < 0) && (ab > 0 || bc > 0 || ca > 0));
+        });
+
+        var positions = new List<float>();
+        var skin = new List<byte>();
+        var groups = new List<ushort>();
+        var indices = new List<int>();
+        var made = new Dictionary<(Vector3, ushort), int>();
+        int Vertex(Vector3 p, ushort group, int like)
+        {
+            if (made.TryGetValue((p, group), out var found)) return found;
+            positions.Add(p.X); positions.Add(p.Y); positions.Add(p.Z);
+            skin.AddRange(raw.Skin.AsSpan(like * 3, 3));
+            groups.Add(group);
+            return made[(p, group)] = groups.Count - 1;
+        }
+        foreach (var t in triangles)
+        {
+            int a = raw.Indices[t * 3], b = raw.Indices[t * 3 + 1], c = raw.Indices[t * 3 + 2];
+            var group = raw.Groups[a];
+            if (group == Pattern) continue;
+            var longest = MathF.Max(Vector3.Distance(At(a), At(b)), MathF.Max(Vector3.Distance(At(b), At(c)), Vector3.Distance(At(c), At(a))));
+            var cuts = group == Body ? Math.Clamp((int)MathF.Ceiling(longest / fine), 1, 12) : 1;
+            Vector3 Point(int i, int j) => At(a) + (At(b) - At(a)) * (i / (float)cuts) + (At(c) - At(a)) * (j / (float)cuts);
+            // a point between the corners bends with the nearest of them
+            int Near((int I, int J) p) => cuts - p.I - p.J >= Math.Max(p.I, p.J) ? a : p.I >= p.J ? b : c;
+            void Small((int I, int J) p, (int I, int J) q, (int I, int J) r)
+            {
+                Vector3 one = Point(p.I, p.J), two = Point(q.I, q.J), three = Point(r.I, r.J);
+                var paint = group == Body && Striped((one + two + three) / 3) ? Pattern : group;
+                indices.AddRange([Vertex(one, paint, Near(p)), Vertex(two, paint, Near(q)), Vertex(three, paint, Near(r))]);
+            }
+            for (var i = 0; i < cuts; i++)
+                for (var j = 0; j < cuts - i; j++)
+                {
+                    Small((i, j), (i + 1, j), (i, j + 1));
+                    if (j < cuts - i - 1) Small((i + 1, j), (i + 1, j + 1), (i, j + 1));
+                }
+        }
+        return new Raw([.. positions], [.. skin], [.. groups], [.. indices]);
+    }
+
     private static float Linear(float share) => MathF.Pow(share, 2.2f);
 
     private sealed class Builder
@@ -515,7 +595,7 @@ public sealed class FigurePack
         }
 
         /// <summary>Draws the shirt or trousers that stick out of the coat in: seen from the middle of the body at its height.</summary>
-        public void Tuck(string inner, string coat, bool hem = false)
+        public void Tuck(string inner, string coat, bool hem = false, (float Low, float High) bare = default)
         {
             if (Chunk(coat) is not { } over || Chunk(inner) is not { } under) return;
             // the trunk and the legs share one middle, an arm has its own
@@ -544,7 +624,8 @@ public sealed class FigurePack
                     }
             }
             // what lies wholly under the cover is never seen, and bending it came through in jagged edges
-            bool Gone(int i) => _indices[i] - under.FirstVertex is var v && v >= 0 && v < under.Vertices && covered[v];
+            bool Gone(int i) => _indices[i] - under.FirstVertex is var v && v >= 0 && v < under.Vertices && covered[v]
+                && !(At(_indices[i]).Y > bare.Low && At(_indices[i]).Y < bare.High);
             for (var i = under.FirstIndex; i + 2 < under.FirstIndex + under.Indices; i += 3)
                 if (Gone(i) && Gone(i + 1) && Gone(i + 2)) _indices[i + 1] = _indices[i + 2] = _indices[i];
         }
@@ -727,6 +808,52 @@ public sealed class FigurePack
                     _positions[v * 3 + 1] = MathF.Min(at.Y, roof - 0.004f - inside);
                     _positions[v * 3 + 2] = middle + side * out_;
                 }
+        }
+
+        /// <summary>Makes a flat panel in front of the body wider, about the middle of the trunk; the loops round the neck stay.</summary>
+        public void Broaden(string garment, float by)
+        {
+            if (Chunk(garment) is not { } cloth) return;
+            for (var v = cloth.FirstVertex; v < cloth.FirstVertex + cloth.Vertices; v++)
+                if (_positions[v * 3] > 0.165f && _positions[v * 3 + 1] < 1.35f) _positions[v * 3 + 2] = -0.027f + (_positions[v * 3 + 2] + 0.027f) * by;
+        }
+
+        /// <summary>Draws the ring of a scarf or a necklace in round the neck and lets it sit on the shoulders.</summary>
+        public void Collar(string garment)
+        {
+            if (Chunk(garment) is not { } chunk) return;
+            for (var v = chunk.FirstVertex; v < chunk.FirstVertex + chunk.Vertices; v++)
+            {
+                if (_positions[v * 3 + 1] < 1.44f) continue;
+                _positions[v * 3] = NeckX + (_positions[v * 3] - NeckX) * 0.82f;
+                _positions[v * 3 + 1] -= 0.012f;
+                _positions[v * 3 + 2] = NeckZ + (_positions[v * 3 + 2] - NeckZ) * 0.82f;
+            }
+        }
+
+        /// <summary>Puts each of the two shin guards on the front of its own shin, bent with that shin.</summary>
+        public void OnShins(string garment)
+        {
+            if (Chunk(garment) is not { } guard || Chunk("body") is not { } body) return;
+            var leg = Enumerable.Range(body.FirstVertex, body.Vertices).Where(v => _positions[v * 3 + 1] is > 0.08f and < 0.52f).ToList();
+            var mine = Enumerable.Range(guard.FirstVertex, guard.Vertices).ToList();
+            foreach (var side in mine.GroupBy(v => _positions[v * 3 + 2] > 0).ToList())
+            {
+                var shin = leg.Where(v => _positions[v * 3 + 2] > 0 == side.Key).ToList();
+                if (shin.Count == 0) continue;
+                var (x, z) = (side.Average(v => _positions[v * 3]), side.Average(v => _positions[v * 3 + 2]));
+                foreach (var v in side.ToList())
+                {
+                    var y = _positions[v * 3 + 1];
+                    var near = shin.OrderBy(b => MathF.Abs(_positions[b * 3 + 1] - y)).Take(8).ToList();
+                    var front = near.Max(b => _positions[b * 3]);
+                    var middle = (near.Min(b => _positions[b * 3 + 2]) + near.Max(b => _positions[b * 3 + 2])) / 2;
+                    var on = near.MaxBy(b => _positions[b * 3]);
+                    _positions[v * 3] = front + 0.004f + (_positions[v * 3] - x);
+                    _positions[v * 3 + 2] = middle + (_positions[v * 3 + 2] - z);
+                    for (var k = 0; k < 4; k++) (_bones[v * 4 + k], _weights[v * 4 + k]) = (_bones[on * 4 + k], _weights[on * 4 + k]);
+                }
+            }
         }
 
         /// <summary>
