@@ -236,8 +236,40 @@ public sealed class LauncherCore : IDisposable
         return new Plan(target, here, Releases.FirstOrDefault(r => r.Version == target), installed.FirstOrDefault(v => v != target));
     }
 
+    /// <summary>
+    /// What is known about a run of a version that just stopped, or that could not be started. Only a log written
+    /// since <paramref name="since"/> counts: an older one tells about another run.
+    /// </summary>
+    public CrashFacts Facts(Version version, DateTime since, int? exitCode, bool openGl = false, int? startError = null)
+    {
+        var log = string.Join('\n', new[] { RendererFallback.Log(_userData), Path.Combine(_userData, "fouten.log") }
+            .Where(file => File.Exists(file) && File.GetLastWriteTimeUtc(file) >= since.ToUniversalTime().AddSeconds(-2))
+            .Select(RendererFallback.ReadShared));
+        long? free = null;
+        try
+        {
+            free = new DriveInfo(Path.GetFullPath(_userData)).AvailableFreeSpace;
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException)
+        {
+        }
+        var canWrite = true;
+        try
+        {
+            Directory.CreateDirectory(_userData);
+            var probe = Path.Combine(_userData, "schrijftest.tmp");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            canWrite = e is IOException io && LauncherException.Full(io);
+        }
+        return new CrashFacts(exitCode, log, openGl, Installer.Missing(version), free, startError, canWrite);
+    }
+
     /// <summary>Prepares the saves and starts an installed version.</summary>
-    public Process Start(Version version)
+    public Process Start(Version version, bool openGl = false)
     {
         var program = Installer.ProgramOf(version) ?? throw new LauncherException("incomplete");
         // two games at once would write the same saves
@@ -253,6 +285,9 @@ public sealed class LauncherCore : IDisposable
         Store(State with { SavesVersion = shared?.ToString(3) });
         var start = StartInfo(program);
         if (folder is not null) start.Environment["GDE_SAVES"] = folder;
+        if (openGl)
+            foreach (var argument in (string[])[.. RendererFallback.OpenGlArguments, "--", RendererFallback.Trial])
+                start.ArgumentList.Add(argument);
         var game = Run(start);
         Remember(version, game);
         return game;

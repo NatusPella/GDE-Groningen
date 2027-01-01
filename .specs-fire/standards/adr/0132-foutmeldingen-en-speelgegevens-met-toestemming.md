@@ -25,6 +25,8 @@ De eigenaar wil zien waar spelers vastlopen, afhaken of een crash krijgen (beslu
 7. **Geen profiling.** Het gratis Developer-abonnement heeft 0 profieluren; die bestaan alleen als betaald verbruik. Profiling voor .NET is bovendien alfa en voor Godot niet beschreven. Er wordt geen betaalbudget ingesteld.
 8. Geen schermafbeeldingen, sessie-opnames of meegestuurde logbestanden.
 
+9. **Melding na een crash** (eigenaar, 01-01-2027, #2047). Loopt het spel vast en kan de speler het niet zelf oplossen (`CrashAdvice`), dan biedt de launcher "Meld dit probleem". De speler ziet precies wat er gaat en kiest "Versturen" of "Niet versturen"; dat ja geldt voor dit ene bericht, ook als de schakelaars uit staan. Inhoud: versie, besturingssysteem, videokaart, geheugen, foutcode en een geschoond stukje logboek (alleen motorversie, fouten, waarschuwingen en hun stacks, hooguit 40 regels). Alleen in een uitgeleverde launcher. Dit is de enige uitzondering op punt 8.
+
 ## Afgewezen
 
 - **Alleen een eigen verzender** (eerste versie van dit besluit): die ziet geen native crashes.
