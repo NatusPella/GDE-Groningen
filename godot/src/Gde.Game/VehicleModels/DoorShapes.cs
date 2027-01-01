@@ -33,7 +33,8 @@ internal static class DoorShapes
     private static readonly Dictionary<string, Body> Bodies = new()
     {
         ["escapade"] = new(
-            [new(-0.105f, 0.32f), new(0.82f, 0.32f), new(0.82f, 0.95f), new(0.27f, 1.335f), new(-0.19f, 1.335f)],
+            // the front edge above the belt runs along the rear edge of the windscreen pillar, which stays on the body
+            [new(-0.105f, 0.32f), new(0.82f, 0.32f), new(0.82f, 0.9165f), new(0.245f, 1.27f), new(-0.19f, 1.335f)],
             [new(-0.69f, 0.32f), new(-0.105f, 0.32f), new(-0.19f, 1.335f), new(-0.69f, 1.31f)],
             0.94f),
     };
@@ -73,15 +74,22 @@ internal static class DoorShapes
     private static bool Moving(MeshData data, int i) => (int)data.Uv[i].X / 32 % 16 != (int)Motion.Static;
 
     // the outer shell of one side and what hangs on it: mirror, handle, stickers, rust, side windows
-    private static bool OnSide(MeshData data, int i, int side)
+    private static bool OnSide(MeshData data, int i, int side) =>
+        !Moving(data, i) && (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > 0.55f;
+
+    // the mirror stands out of the door and up past its front edge; it goes along as a whole
+    private static bool Mirror(MeshData data, int i, DoorPlan plan)
     {
-        if (Moving(data, i)) return false;
-        // the black cover of the windscreen pillar stays on the body as a whole, a cut through it leaves teeth
-        if (data.Colors[i].IsEqualApprox(CardTrim) && Middle(data, i).Y > CardTop) return false;
-        return (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > 0.55f;
+        if (plan.Seat >= 2 || Moving(data, i)) return false;
+        for (var k = i; k < i + 3; k++)
+        {
+            var v = data.Vertices[k];
+            if (v.X * plan.Side < 0.64f || v.Y < 0.84f || v.Y > 0.96f || v.Z < plan.Front - 0.2f || v.Z > plan.Front + 0.001f) return false;
+        }
+        return true;
     }
 
-    // no baked door card reaches higher than this; the trim above it belongs to the pillars
+    // no baked door card reaches higher than this
     private const float CardTop = 0.95f;
 
     private static Vector3 Middle(MeshData data, int i) => (data.Vertices[i] + data.Vertices[i + 1] + data.Vertices[i + 2]) / 3;
@@ -134,7 +142,7 @@ internal static class DoorShapes
         var result = new MeshData { WheelRadius = data.WheelRadius };
         for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
         {
-            if (OldCard(data, i, plans)) continue;
+            if (OldCard(data, i, plans) || plans.Any(p => Mirror(data, i, p))) continue;
             var pieces = new List<List<Vector3>> { new() { data.Vertices[i], data.Vertices[i + 1], data.Vertices[i + 2] } };
             foreach (var plan in plans)
             {
@@ -156,7 +164,12 @@ internal static class DoorShapes
             }
             foreach (var piece in pieces) Copy(result, data, i, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(piece));
         }
-        var shape = new BodyShape(data);
+        // the jambs follow the paint, not the mirror that stands out of it
+        var paint = new MeshData { WheelRadius = data.WheelRadius };
+        for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
+            if (!plans.Any(p => Mirror(data, i, p)))
+                Copy(paint, data, i, [data.Vertices[i], data.Vertices[i + 1], data.Vertices[i + 2]]);
+        var shape = new BodyShape(paint);
         var added = new MeshBuilder(false);
         foreach (var plan in plans) Opening(added, shape, plan);
         result.Add(added.Data);
@@ -184,6 +197,11 @@ internal static class DoorShapes
         var outline = plan.Outline;
         for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
         {
+            if (Mirror(data, i, plan))
+            {
+                Copy(result, data, i, [data.Vertices[i], data.Vertices[i + 1], data.Vertices[i + 2]]);
+                continue;
+            }
             if (!OnSide(data, i, plan.Side) || OldCard(data, i, plans)) continue;
             var piece = new List<Vector3> { data.Vertices[i], data.Vertices[i + 1], data.Vertices[i + 2] };
             for (var e = 0; e < outline.Length && piece.Count >= 3; e++)
