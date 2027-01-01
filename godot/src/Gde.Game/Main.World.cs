@@ -75,7 +75,7 @@ public partial class Main
     private void SetupWorldViews()
     {
         Models.Prepare(_session.VehicleCatalog);
-        _fleet = new VehicleFleet(this, _session.VehicleCatalog);
+        _fleet = new VehicleFleet(this, _session.VehicleCatalog) { IdleBusText = _texts[new TextKey("economy.bus.idle")] };
         AddChild(_effects = new WorldEffects(_session.World, _session.CoreRoads, _atmosphere));
         AddChild(_policeView = new PoliceView());
         AddChild(_closureView = new ClosureView(_session.Closures));

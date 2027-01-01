@@ -255,8 +255,8 @@ public partial class AtmosphereDirector : Node3D
         _skyWait = 0;
         _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
-        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
-        RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
+        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1) * (FilmRender.On ? 2 : 1);
+        RenderingServer.DirectionalShadowAtlasSetSize(FilmRender.On ? 16384 : q.ShadowAtlas, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
         // OpenGL blooms from a clipped picture: sunlit crowns became white blobs with coloured fringes
         _environment.GlowEnabled = q.Bloom && _picture.Bloom && !_openGl;
@@ -276,9 +276,9 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
         EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
-        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
+        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
-        _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
+        _environment.SsrMaxSteps = FilmRender.On ? 128 : q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
@@ -318,7 +318,7 @@ public partial class AtmosphereDirector : Node3D
         {
             if (value == _autoScale) return;
             _autoScale = value;
-            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
         }
     }
 
@@ -493,6 +493,8 @@ public partial class AtmosphereDirector : Node3D
         _rain.Emitting = rain > 0.05f && !Sheltered;
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
         _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
+        // unlit drops of the day's brightness stand as white stripes against a dark street
+        ((StandardMaterial3D)((BoxMesh)_rain.DrawPass1).Material).AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.35f).Lerp(new Color(0.4f, 0.45f, 0.6f, 0.2f), night);
         _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
         _drift.Update(_picture.Particles && !Indoors ? _level.Motes : 0, Effects.SummerDrift.Share(night, weather.Rain, weather.WindStrength),
             camera.GlobalPosition, -camera.GlobalBasis.Z, wind);

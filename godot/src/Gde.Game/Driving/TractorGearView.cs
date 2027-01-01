@@ -16,6 +16,9 @@ public partial class TractorGearView : Node3D
     /// <summary>How far from the viewer implements and drivers are drawn, metres along each axis.</summary>
     public double Reach = 120;
 
+    /// <summary>The side a combine at this spot swings its unloading pipe out to, 0: folded along its back.</summary>
+    public Func<double, double, int>? Pouring;
+
     private sealed class Gear
     {
         public required Node3D Root, Lift, Shaft;
@@ -24,8 +27,7 @@ public partial class TractorGearView : Node3D
         public bool Lowered, Pto;
         public long Seen;
         public int Implement;
-        public bool Harvester, Placed, Manned;
-        public Node3D? Driver;
+        public bool Harvester, Placed;
         public Tool? Tool;
         public int Built;
         public CpuParticles3D? Smoke;
@@ -41,7 +43,7 @@ public partial class TractorGearView : Node3D
     {
         if (!_gears.TryGetValue(id, out var gear)) _gears[id] = gear = Make(lowered);
         (gear.At, gear.Heading, gear.Length, gear.Lowered, gear.Pto, gear.Seen) = (at, heading, length, lowered, pto, _frame);
-        (gear.Implement, gear.Harvester, gear.Manned) = (implement, harvester, manned);
+        (gear.Implement, gear.Harvester) = (implement, harvester);
     }
 
     public void Advance(double delta, double originX, double originY, double focusX, double focusY)
@@ -61,7 +63,6 @@ public partial class TractorGearView : Node3D
             if (gear.Pto) gear.Shaft.RotateX((float)delta * Turns);
             // a self propelled harvester has no lift behind it
             gear.Lift.Visible = gear.Shaft.Visible = !gear.Harvester;
-            Seat(gear);
             DrawTool(gear, delta);
         }
         foreach (var id in _gone)
@@ -103,7 +104,16 @@ public partial class TractorGearView : Node3D
         // broken: the implement hangs askew and nothing on it moves
         gear.Lift.Rotation = new Vector3(broken ? 0.16f : 0, broken ? 0.1f : 0, 0);
         if (gear.Tool is not { } tool) return;
-        if (tool.Heap is { } heap) heap.Scale = new Vector3(1, Math.Max(0.02f, (float)load), 1);
+        var side = gear.Harvester && !broken ? Pouring?.Invoke(gear.At.X, gear.At.Y) ?? 0 : 0;
+        var pouring = side != 0;
+        // the tank runs empty through the pipe
+        if (tool.Heap is { } heap) heap.Scale = new Vector3(1, Math.Max(0.02f, (float)(pouring ? (1 - load) * 4 : load)), 1);
+        if (tool.Pipe is { } pipe)
+        {
+            // folded along the back, or out over the side
+            pipe.Rotation = new Vector3(0, Mathf.MoveToward(pipe.Rotation.Y, pouring ? side * Mathf.Pi / 2 : 0, (float)delta * 1.4f), 0);
+            tool.Grain!.Emitting = pouring && Math.Abs(pipe.Rotation.Y) > 1.4f;
+        }
         if (tool.Spray is { } spray) spray.Emitting = !broken && gear.Pto && load > 0 && moved > 0.5f;
         if (broken) return;
         if (gear.Pto) foreach (var rotor in tool.Rotors) Turn(rotor, (float)delta * Turns);
@@ -115,24 +125,6 @@ public partial class TractorGearView : Node3D
     {
         if (rotor.GetChildCount() > 1 && rotor.GetChildCount() < 4) rotor.RotateY(angle);
         else rotor.RotateZ(angle);
-    }
-
-    // the farmer in the cab, in the loonwerker's colours
-    private void Seat(Gear gear)
-    {
-        if (gear.Manned && gear.Driver is null)
-        {
-            // forward is +X and the node sits at the back of the machine
-            var beets = gear.Length > BeetLength;
-            var x = gear.Harvester ? (float)gear.Length / 2 + (beets ? 2.15f : 1.85f) : (float)gear.Length / 2 - 0.35f;
-            var y = gear.Harvester ? beets ? 2.62f : 2.5f : 1.55f;
-            var driver = new Node3D { Position = new Vector3(x, y, 0) };
-            driver.AddChild(Box(new Vector3(0.28f, 0.48f, 0.5f), new Vector3(0, 0.24f, 0), Overalls));
-            driver.AddChild(Box(new Vector3(0.26f, 0.24f, 0.26f), new Vector3(0.02f, 0.6f, 0), Skin));
-            driver.AddChild(Box(new Vector3(0.32f, 0.08f, 0.32f), new Vector3(0.04f, 0.75f, 0), Green));
-            gear.Root.AddChild(gear.Driver = driver);
-        }
-        if (gear.Driver is { } seated) seated.Visible = gear.Manned;
     }
 
     private Gear Make(bool lowered)

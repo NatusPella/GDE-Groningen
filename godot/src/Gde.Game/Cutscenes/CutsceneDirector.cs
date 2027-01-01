@@ -81,6 +81,8 @@ public partial class CutsceneDirector : Node3D
 
     /// <summary>The black between the game and a film; over the HUD, under the screens of the game.</summary>
     public CanvasLayer Veil => _veil;
+    /// <summary>A film for a recording: without the key hints of the player.</summary>
+    public bool Clean { get; set; }
 
     /// <summary>The keys of the game are not read: a film runs, or the picture is going to or coming from one.</summary>
     public bool Locks => Filming || _dark > 0.5;
@@ -420,7 +422,7 @@ public partial class CutsceneDirector : Node3D
     private void Hint()
     {
         var on = Riding && _time is > 0.5 and < 11 && RideHint is not null;
-        _rideHint.Visible = on;
+        _rideHint.Visible = on && !Clean;
         if (on && _rideHint.Text.Length == 0) _rideHint.Text = RideHint!();
     }
 
@@ -460,7 +462,7 @@ public partial class CutsceneDirector : Node3D
             return;
         }
         _plates.Hold(_hold.Progress);
-        _plates.Offer(!paused);
+        _plates.Offer(!paused && !Clean);
         var bare = Bare();
         if (paused)
         {

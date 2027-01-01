@@ -29,9 +29,16 @@ public partial class Main
 
     private void SetupTrailer(Dictionary<string, string> args)
     {
+        // --film-quality is the same mode for a recorded cutscene, where --film already names the films
+        if (args.ContainsKey("--film-quality") || args.ContainsKey("--film") && args.ContainsKey("--trailer")) FilmRender.Start();
         if (!args.TryGetValue("--trailer", out var file)) return;
         _trailer = TrailerPlan.Parse(File.ReadAllText(file));
-        if (_trailer.Validate() is { Count: > 0 } wrong) throw new InvalidDataException("trailer: " + string.Join("; ", wrong));
+        if (_trailer.Validate() is { Count: > 0 } wrong)
+        {
+            // a recording with a wrong plan would run on for ever
+            GetTree().Quit(1);
+            throw new InvalidDataException("trailer: " + string.Join("; ", wrong));
+        }
         _trailerReport = args.GetValueOrDefault("--trailer-report");
         _trailerTexts = Ui.Texts.Load();
 
@@ -98,7 +105,9 @@ public partial class Main
         _trailerSaid.Clear();
         foreach (var node in _trailerProps) node.QueueFree();
         _trailerProps.Clear();
+        if (shot.Day is { } day) _session.Clock.StageDay(day);
         _session.Clock.StageHour(shot.Hour);
+        FilmRenderShot(shot);
         PlaceTrailerPlayer();
         ShowTrailerWords(shot, 0);
         StageTrailerShot(shot);
@@ -145,6 +154,45 @@ public partial class Main
         _trailerSounds.Add(player);
     }
 
+    private Dictionary<string, object>? _trailerPicture;
+
+    // What the frames are really drawn at, for the report: Movie Maker stretches a smaller window to the size of the
+    // film, which no probe of the film shows. The smallest size of the run counts.
+    private void MeasureTrailerPicture()
+    {
+        var view = GetViewport();
+        var window = DisplayServer.WindowGetSize();
+        var scale = view.Scaling3DScale;
+        var (width, height) = ((int)Math.Round(window.X * scale), (int)Math.Round(window.Y * scale));
+        if (_trailerPicture is not null && width >= (int)_trailerPicture["width"] && height >= (int)_trailerPicture["height"]) return;
+        var environment = view.FindWorld3D().Environment;
+        var sun = GetTree().Root.FindChildren("*", nameof(DirectionalLight3D), true, false).OfType<DirectionalLight3D>().FirstOrDefault(l => l.ShadowEnabled);
+        var level = Gde.Game.Atmosphere.QualityLevel.Of(_atmosphere.Quality);
+        _trailerPicture = new()
+        {
+            ["width"] = width,
+            ["height"] = height,
+            ["scale3d"] = scale,
+            ["quality"] = _atmosphere.Quality.ToString(),
+            ["msaa3d"] = view.Msaa3D.ToString(),
+            ["screenSpaceAa"] = view.ScreenSpaceAA.ToString(),
+            ["taa"] = view.UseTaa,
+            ["shadows"] = sun is not null,
+            ["shadowDistance"] = sun?.DirectionalShadowMaxDistance ?? 0,
+            ["shadowSplits"] = sun?.DirectionalShadowMode.ToString() ?? "-",
+            ["shadowAtlas"] = level.ShadowAtlas,
+            ["shadowFilter"] = level.ShadowFilter.ToString(),
+            ["ssao"] = environment?.SsaoEnabled ?? false,
+            ["ssil"] = environment?.SsilEnabled ?? false,
+            ["ssr"] = environment?.SsrEnabled ?? false,
+            ["glow"] = environment?.GlowEnabled ?? false,
+            ["meshLodThreshold"] = view.MeshLodThreshold,
+            ["cameraFar"] = _camera.Far,
+            ["horizonRadius"] = _streamer.HorizonRadius,
+        };
+        GD.Print("trailer: picture " + string.Join(", ", _trailerPicture.Select(p => $"{p.Key}={p.Value}")));
+    }
+
     /// <summary>After each frame's world: is this frame part of the film, and what does the next one show?</summary>
     private void RunTrailer(double focusX, double focusY)
     {
@@ -179,6 +227,7 @@ public partial class Main
         foreach (var sound in _trailerSounds) sound.StreamPaused = false;
         ShowTrailerWords(shot, t);
 
+        MeasureTrailerPicture();
         var frame = (int)Engine.GetProcessFrames();
         if (_trailerKept.Count > 0 && _trailerKept[^1][1] == frame - 1 && _trailerFrame > 0) _trailerKept[^1][1] = frame;
         else _trailerKept.Add([frame, frame]);
@@ -192,7 +241,7 @@ public partial class Main
             return;
         }
         if (_trailerReport is not null)
-            File.WriteAllText(_trailerReport, JsonSerializer.Serialize(new { fps = _trailer.Fps, last = frame, kept = _trailerKept, shots = _trailerCuts }));
+            File.WriteAllText(_trailerReport, JsonSerializer.Serialize(new { fps = _trailer.Fps, last = frame, kept = _trailerKept, shots = _trailerCuts, picture = _trailerPicture }));
         _trailer = null;
         Quit();
     }

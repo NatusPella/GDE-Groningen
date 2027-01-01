@@ -558,7 +558,9 @@ public partial class Main
         UpdateForum(delta);
         UpdateMuseum();
         UpdateMarkt();
-        _landmarks!.Update(FocusX, FocusY, _originX, _originY);
+        // a film looks elsewhere than where the player stands: the landmark in its picture is drawn in full
+        var (seenX, seenY) = _director?.Elsewhere ?? (FocusX, FocusY);
+        _landmarks!.Update(seenX, seenY, _originX, _originY);
         DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();

@@ -624,7 +624,7 @@ function cityShots(all) {
   crowd('vis', 24, 218, 16, 14);
   put('standbord', 'standplaatsbord', 20, 215, 60);
   [[10, 206], [32, 208], [6, 224]].forEach(([x, y], i) => put(`viskraam${i}`, 'marktkraam', x, y, 20 + 30 * i));
-  show(at(37) - 0.4, end(37) + 0.1, ['travel', [68, 262, 6], [56, 248, 3], [18, 212, 1.4]]);
+  show(at(37) - 0.4, end(37) + 0.1, ['travel', [22, 258, 7], [19, 246, 5], [20, 214, 1.4]]);
   face('tammo', 38, 0.1);
   // the boat that is still there
   put('woonboot', 'zeilboot', 48, -302, 100);
@@ -654,7 +654,7 @@ function cityShots(all) {
   show(
     report,
     report + 4 * quarter,
-    ['outside', [1760, 1390, 5], [1782, 1418, 1], 44, report],
+    ['outside', [1762, 1416, 5], [1782, 1416, 1], 44, report],
     ['outside', [-5122, -8340, 7], [-5142, -8364, 1], 46, report + quarter],
     ['outside', [1455, -1340, 60], [1530, -1395, 90], 30, report + 2 * quarter],
     ['outside', [-586, -532, 3], [-600, -548, 1.5], 50, report + 3 * quarter],
@@ -674,7 +674,7 @@ function cityShots(all) {
   put('friettent', 'frituuraanhanger', 34, 226, 240);
   put('wout', 'politie', 40, 233, 150);
   crowd('agent', 35, 231, 3, 2.5);
-  show(at(45) - 0.4, end(45) + 0.2, ['travel', [56, 252, 5], [51, 246, 3], [34, 227, 1.3]]);
+  show(at(45) - 0.4, end(45) + 0.2, ['travel', [30, 244, 5], [26, 238, 3.5], [36, 229, 1.4]]);
   face('evert', 49, 0.3);
   face('tammo', 53, 0.4, 0.05);
   face('evert', 54, 0.1, 0.4);

@@ -81,6 +81,9 @@ public sealed class ClockSystem : ISystem, IClock
     public void ImportDay(int day, SimContext context) => SetDay(Math.Max(Day, day), context);
 
     /// <summary>For missions and scenes that stage a time of day; this is not a night passing.</summary>
+    /// <summary>For the trailer: the camera stands on a chosen date.</summary>
+    public void StageDay(int day) => Day = day;
+
     public void StageHour(double hour) => _daySeconds = DayClock.ToDaySeconds(hour);
 
     public int Nights { get; private set; }

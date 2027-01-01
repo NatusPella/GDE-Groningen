@@ -308,6 +308,7 @@ public partial class Main : Node3D
         _ground!.Update(focusX, focusY, !_ready);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
+        FilmRenderCutscene();
         TitleCamera(delta);
         DrawLookout(delta);
         UpdateLoading(focusX, focusY);

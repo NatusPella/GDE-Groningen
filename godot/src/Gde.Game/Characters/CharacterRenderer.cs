@@ -35,7 +35,9 @@ public enum CharacterAction : byte
 /// </summary>
 public partial class CharacterRenderer : Node3D, IRiderSink
 {
-    private const float Near = 15, Middle = 45, Far = 170;
+    private static float Near => 15 * FilmRender.Far;
+    private static float Middle => 45 * FilmRender.Far;
+    private static float Far => 170 * FilmRender.Far;
     private const int Stride = 20;
     private static readonly Aabb Everywhere = new(new Vector3(-5000, -20, -5000), new Vector3(10000, 200, 10000));
 
@@ -953,7 +955,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (!_riders.TryGetValue(ride.Id, out var person)) person = _riders[ride.Id] = New(ride.Id);
         var who = ride.Who;
         var cab = seat is >= RideSeats.Wheel and not RideSeats.Paddle;
-        PersonStyle Dressed(PersonStyle style) => cab ? style.WithoutBag() : Helmeted(style, seat);
+        // on a bike or a motorbike the backpack stays on; what hangs from a hand or a shoulder stood before the leg
+        var saddle = seat is RideSeats.Saddle or RideSeats.Pillion;
+        PersonStyle Dressed(PersonStyle style) => cab ? style.WithoutBag() : saddle ? Helmeted(style, seat).WithoutHandBag() : Helmeted(style, seat);
         if (who.Player != 0 && Dresser is not null) Wear(person, Dressed(Dresser(who.Player)), who.Player);
         else if (Lead(who.Seed) is { } lead && !who.Police) Wear(person, Dressed(lead), who.Seed);
         else
@@ -962,8 +966,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             {
                 Ordinary(person, who.Seed, AgeGroup.Adult);
                 if (who.Police) Portray(person, person.Look.Rig == 1 ? "politie_vrouw" : "politie");
-                else if (cab && StreetOutfits.Style(StreetOutfits.Choose(who.Seed, AgeGroup.Adult)) is var street && street.WithoutBag() != street)
-                    person.Outfit = Worn(_rigs, street.WithoutBag());
+                else if ((cab || saddle) && StreetOutfits.Style(StreetOutfits.Choose(who.Seed, AgeGroup.Adult)) is var street && (cab ? street.WithoutBag() : street.WithoutHandBag()) is var bare && bare != street)
+                    person.Outfit = Worn(_rigs, bare);
             }
         }
         var rig = _rigs[person.Look.Rig];
@@ -975,8 +979,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2) - ride.Heading);
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
         var look = person.Look;
-        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048 + (int)look.Face * 2097152);
+        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + (32 + (cab ? OverTheShoulder(ride) : 0)) * 2048 + (int)look.Face * 2097152);
         if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
+    }
+
+    // somebody driving a farm machine looks back at the implement now and then; in steps of the head turn of Look
+    private static int OverTheShoulder(in Rider ride)
+    {
+        if (!ride.Model.StartsWith("trekker", StringComparison.Ordinal) && ride.Model is not ("maaidorser" or "bietenrooier")) return 0;
+        var swing = Math.Sin(Engine.GetProcessFrames() / 60.0 * 0.7 + (uint)ride.Who.Seed % 63 / 10.0);
+        return (int)Math.Round(Math.Clamp((swing - 0.65) * 4, 0, 1) * 31);
     }
 
     private static PersonStyle Helmeted(PersonStyle style, int seat) => RideSeats.Helmet(seat) ? style.UnderHelmet() : style;
