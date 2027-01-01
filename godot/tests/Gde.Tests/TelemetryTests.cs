@@ -186,4 +186,45 @@ public static class TelemetryTests
         none.Flush(Long);
         Check.Equal(0, untraced.Posts.Count);
     });
+
+    [Test]
+    public static void FramesGiveAMedianAndASlowestFew()
+    {
+        var window = new FrameWindow();
+        for (var i = 0; i < 94; i++) window.Add(0.010);
+        for (var i = 0; i < 6; i++) window.Add(0.200);
+        var report = window.Take()!;
+        Check.Equal(100, report.FpsMedian);
+        Check.Equal("60_plus", report.Bucket);
+        Check.Equal(200.0, report.P95Ms);
+        Check.Equal(6, report.Hitches);
+        Check.That(window.Take() is null, "starts over");
+    }
+
+    [Test]
+    public static void PlaytimeAddsUpAndGoesWithTheNo()
+    {
+        var folder = Directory.CreateTempSubdirectory("gde-playtime").FullName;
+        var path = Path.Combine(folder, "playtime.json");
+        var first = new Playtime(path);
+        first.Add(60, "a");
+        first.Add(30, "b");
+        first.Save();
+        var again = new Playtime(path);
+        Check.Equal(90L, again.Total);
+        Check.Equal(60L, again.Of("a"));
+        Check.Equal(0L, again.Of(null));
+        again.Forget();
+        Check.That(!File.Exists(path), "gone");
+        Directory.Delete(folder, true);
+    }
+
+    [Test]
+    public static void HardwareNamesAreTheOnlyWordsAnEventCarries()
+    {
+        var made = PlayEvent.Make("performance", DateTime.UtcNow, ("gpu", new DeviceText("NVIDIA GeForce RTX 3080 <x>\n\"")),
+            ("note", "free text here"), ("fps", 59.5), ("odd", double.NaN));
+        Check.Equal("gpu,fps", string.Join(',', made.Properties.Select(p => p.Key)));
+        Check.Equal("NVIDIA GeForce RTX 3080 x", (string)made.Properties[0].Value);
+    }
 }

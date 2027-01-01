@@ -3,6 +3,7 @@ using Gde.Core;
 using Gde.Game.Privacy;
 using Gde.Story;
 using Godot;
+using System.Linq;
 
 namespace Gde.Game;
 
@@ -17,6 +18,9 @@ public partial class Main
         GameTelemetry.Playing = () => IsInstanceValid(this) && _ready && _hud is { MenuOpen: false, Title: null } && !(_director?.Filming ?? false)
             && Godot.DisplayServer.WindowIsFocused();
         GameTelemetry.Step = () => session.Story.CurrentStep(me)?.Id;
+        GameTelemetry.Game = () => session.Identity.Id;
+        GameTelemetry.Group = () => (_lan is { Online: true }, Math.Max(1, session.Simulation.Players.Count(p => p.Connected)));
+        GameTelemetry.Quality = () => IsInstanceValid(this) ? _atmosphere.Quality.ToString().ToLowerInvariant() : null;
         // deferred: the loaded game is on screen then
         var hud = _hud!;
         hud.GameLoaded += () => Callable.From(() =>
@@ -37,8 +41,13 @@ public partial class Main
         }
     }
 
+    // the story can announce the start of a step twice; a new try after a failure counts again
+    private string? _reportedStart;
+
     private void ReportStep(string what, string step)
     {
+        if (what == "started" && step == _reportedStart) return;
+        _reportedStart = what == "started" ? step : null;
         var name = _session.StoryWorld.Sides.Find(step) is null ? "step_" + what
             : what == "completed" ? "side_story_finished" : "side_story_" + what;
         GameTelemetry.Track(name, ("step", step));
