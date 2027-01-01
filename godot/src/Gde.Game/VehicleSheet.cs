@@ -274,6 +274,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Page("inzittenden", driven.SelectMany(s => new[] { (s.Id + " voor", s, "bezet", TuningParts.None, 40f), (s.Id + " zij", s, "bezet", TuningParts.None, -90f) }));
             return;
         }
+        if (wanted is ["busbinnen", ..])
+        {
+            // inside the buses: from the back, from a chair, from the front, and from above without the roof
+            Columns = 2;
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["stadsbus", "midibus"])
+                Page("busbinnen-" + id, Enumerable.Range(0, 4).Select(n => ($"{id} binnen {n}", catalog[id], "binnen" + n, TuningParts.None, 0f)));
+            return;
+        }
         if (wanted is ["lucht"])
         {
             // plane and helicopter from close by: who sits inside, and the door of the cockpit
@@ -346,6 +354,11 @@ public partial class VehicleSheet(string output, string only) : Node3D
     private void Put((string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw) cell)
     {
         foreach (var child in _stage.GetChildren()) child.Free();
+        if (cell.Look.StartsWith("binnen", StringComparison.Ordinal))
+        {
+            Inside(cell.Spec, cell.Look[^1] - '0', cell.Label);
+            return;
+        }
         var paint = Models.DefaultPaint(cell.Spec);
         void Add(Mesh mesh)
         {
@@ -534,14 +547,16 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var door = Boarding.Door(spec, seat);
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
-        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf && !VehiclePanels.DoorGone(_gone, seat, door.Side < 0), door.Tall) { Stairs = door.Kind == BoardKind.Stairs }, t, car, seat, from, out var pose)) _pose = pose;
+        var aboard = spec.Family == VehicleFamily.Bus ? Boarding.AboardTime(car, door, seat) : 0;
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf && !VehiclePanels.DoorGone(_gone, seat, door.Side < 0), door.Tall) { Stairs = door.Kind == BoardKind.Stairs, Aboard = aboard }, t, car, seat, from, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 
     private static double Span(VehicleSpec spec, bool exit, int seat)
     {
         var door = Boarding.Door(spec, seat);
-        return new BoardChain(exit, 0.6, door.HasLeaf, door.Tall) { Astep = door.Kind is BoardKind.Step or BoardKind.Edge, Stairs = door.Kind == BoardKind.Stairs }.Duration;
+        var aboard = spec.Family == VehicleFamily.Bus ? Boarding.AboardTime(new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0), door, seat) : 0;
+        return new BoardChain(exit, 0.6, door.HasLeaf, door.Tall) { Astep = door.Kind is BoardKind.Step or BoardKind.Edge, Stairs = door.Kind == BoardKind.Stairs, Aboard = aboard }.Duration;
     }
 
     private (BoardPose Pose, double Wait)? _victim;
@@ -601,9 +616,48 @@ public partial class VehicleSheet(string output, string only) : Node3D
         });
     }
 
+    private (BusSheet Look, Node3D Node)? _bus;
+
+    private readonly record struct BusSheet(Gde.Transit.BusLayout Layout, int View);
+
+    // the inside as BusRideView shows it, half full, somebody standing in the aisle
+    private void Inside(VehicleSpec spec, int view, string label)
+    {
+        _bus?.Node.QueueFree();
+        var layout = Gde.Transit.BusInterior.Of(spec.Id);
+        var node = Transit.BusInsideMesh.Build(layout, roof: view != 3);
+        _view.AddChild(node);
+        _bus = (new BusSheet(layout, view), node);
+        var back = layout.Chairs[^1];
+        var (from, to, fov) = view switch
+        {
+            0 => (new Vector3((float)layout.Rear + 0.2f, 2.07f, 0), new Vector3((float)layout.Front, 1.2f, 0), 70f),
+            1 => (new Vector3((float)back.X + 2, 1.77f, (float)back.Z), new Vector3((float)layout.Front, 1.4f, 0), 75f),
+            2 => (new Vector3((float)layout.Front - 0.3f, 2.07f, 0.4f), new Vector3((float)layout.Rear, 1f, 0), 70f),
+            _ => (new Vector3(-1.5f, 10.5f, (float)layout.Length * 0.8f), new Vector3(0, 0.8f, 0), 45f),
+        };
+        _camera.Fov = fov;
+        _camera.LookAtFromPosition(from, to, Vector3.Up);
+        _label.Text = label;
+    }
+
+    private void Aboard(in BusSheet bus)
+    {
+        foreach (var p in Gde.Transit.BusInterior.Passengers(bus.Layout, 7, 0.4))
+        {
+            var chair = bus.Layout.Chairs[p.Index];
+            // in the sheet x of the world is along the bus and y to the right, as in BusRideView
+            _people.Set(100 + p.Index, new Gde.Core.WorldPos(chair.X, chair.Z, chair.Hip - 0.1 - _people.SeatContact(p.Seed)), 0, 0, p.Seed,
+                Gde.Pedestrians.AgeGroup.Adult, Characters.CharacterAction.Sit);
+        }
+        _people.Set(99, new Gde.Core.WorldPos(1.2, 0, Gde.Transit.BusInterior.FloorY), Math.PI, 0, 4127, Gde.Pedestrians.AgeGroup.Adult,
+            Characters.CharacterAction.Move);
+    }
+
     public override void _Process(double delta)
     {
         _people.Begin();
+        if (_bus is { } inside) Aboard(inside.Look);
         if (_carriage is not null)
         {
             _train ??= new ExtraFleet(_view, 4) { Drivers = _people };

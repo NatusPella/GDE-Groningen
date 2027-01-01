@@ -346,6 +346,28 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         Sit(v, command.Seat, player, context);
     }
 
+    /// <summary>
+    /// Down into another chair of the bus one walks about in. Whoever stands and had that chair gets the old one; a
+    /// chair somebody sits on is not to be had.
+    /// </summary>
+    public bool Reseat(PlayerId id, int seat, Func<PlayerId, bool> standing, SimContext context)
+    {
+        if (context.Find(id) is not { } player || VehicleOf(id) is not { } v || seat < 0 || seat >= Boarding.SeatsOf(v.Spec)) return false;
+        var from = v.SeatOf(id);
+        if (seat == from) return true;
+        if (v.Occupants[seat] is { } other && context.Find(other) is { Connected: true })
+        {
+            if (seat == 0 || !standing(other)) return false;
+            (v.Occupants[from], v.Occupants[seat]) = (other, id);
+            player.Position = v.SeatPosition(seat);
+            context.Publish(new VehicleEntered(id, v.Id, seat));
+            return true;
+        }
+        v.Occupants[from] = null;
+        Sit(v, seat, player, context);
+        return true;
+    }
+
     private void Steer(DriveCommand c)
     {
         if (VehicleOf(c.Player) is not { } v || v.Driver != c.Player) return;

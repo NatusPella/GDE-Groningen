@@ -2,7 +2,7 @@
   "families": {
     "car": {"grip": 23, "seats": 5, "shop": "auto", "hitch": "ball"},
     "truck": {"grip": 23, "seats": 5, "shop": "auto", "hitch": "fifthwheel", "tankLitres": 200, "litresPerKm": 0.3},
-    "bus": {"grip": 3.9, "seats": 8, "shop": "auto", "topSpeed": 21, "accel": 2.9, "brake": 7},
+    "bus": {"grip": 3.9, "seats": 40, "shop": "auto", "topSpeed": 21, "accel": 2.9, "brake": 7},
     "tractor": {"grip": 23, "seats": 2, "shop": "auto", "offroad": 0.9},
     "motorcycle": {"grip": 17, "seats": 1, "shop": "fietsen", "turnRadius": 3.2},
     "scooter": {"grip": 11, "seats": 1, "shop": "fietsen", "turnRadius": 1.8},

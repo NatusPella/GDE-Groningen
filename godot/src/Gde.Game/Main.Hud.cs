@@ -313,6 +313,7 @@ public partial class Main
             : null);
         SkySounds();
         CabinFrame();
+        WiperSound();
         AdTaxiFrame(delta, !(_director?.Filming ?? false));
         if (_guide is { } guide) guide.Speed = _speed;
         var weather = _session.Weather.At(FocusX, FocusY);

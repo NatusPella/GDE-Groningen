@@ -297,6 +297,8 @@ public sealed partial class GameSession
         Machinist.DriverFor = player => Trains.Rider(player) is { } rider && Crew?.ConductorOf(rider.Train) == player ? Trains.DriverOf(rider.Train) : null;
         Simulation.Add(Machinist);
         Simulation.Add(Buses);
+        Cabin = new CabinSystem(Buses, Vehicles, () => TrainInterior.FillAt(Clock.Hour));
+        Simulation.Add(Cabin);
         LineShifts = new LineShiftSystem(Buses, (at, heading) => Vehicles.Spawn("streekbus", at.X, at.Y, heading, lent: true).Id,
             id =>
             {

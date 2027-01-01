@@ -180,6 +180,10 @@ public sealed class Vehicle
     public WorldPos SeatPosition(int seat)
     {
         double along = 0, side = 0;
+        // a bus: its own chairs
+        if (Spec.Family == VehicleFamily.Bus && Gde.Traffic.Occupants.Places(Spec) is var chairs && seat >= 0 && seat < chairs.Length)
+            (along, side) = (chairs[seat].Along, chairs[seat].Right);
+        else
         // the pillion sits behind the rider, not beside them
         if (Spec.TwoWheeled) along = -0.45 * seat;
         else if (Spec.Seats > 1)

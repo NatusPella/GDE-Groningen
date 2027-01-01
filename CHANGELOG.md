@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Deuken aan alle vier de kanten van een voertuig blijven nu bewaard na opslaan en laden. Samen spelen: de deuken horen bij de wereld en zijn voor iedereen dezelfde.
+- Nieuw: in je eigen voertuig hoor je de ruitenwissers heen en weer gaan. Samen spelen: elke speler hoort alleen de wissers van het eigen voertuig.
+- Het portier van de bestelbus en de ambulance is niet meer rafelig als het openstaat: alleen de buitenkant van de deur zwaait nog mee. Samen spelen: iedereen ziet dezelfde deur.
+- Nieuw: rondlopen in de bus. Als passagier kun je opstaan, door het gangpad lopen terwijl de bus rijdt en op een vrije stoel gaan zitten, ook in de lijnbus; met C kijk je van binnen of weer van buiten. De bussen hebben nu veel meer stoelen, precies op de plaatsen die je ziet, en wie instapt loopt na elkaar door de deur en het gangpad naar zijn stoel. Samen spelen: iedereen ziet elkaar zitten, staan en lopen; een bezette stoel is niet te krijgen en niemand heeft voorrang.
 - Opgelost: op je telefoon kon het spel een nieuwe versie wel downloaden, maar het installatiescherm niet openen. Vanaf deze versie lukt dat; heb je een oudere, installeer de nieuwe dan nog een keer zelf of met de launcher. Samen spelen: geen gevolgen.
 - Nieuw: een losse launcher-app voor je telefoon. Hij toont het nieuws en de versies, downloadt en controleert het spel, laat je telefoon het installeren, en kan het op verzoek weer verwijderen. Een oudere versie kan alleen na verwijderen; daarbij verdwijnen je savegames, dus de launcher waarschuwt eerst. Staand en liggend. Samen spelen: alleen met wie dezelfde versie speelt.
 - De launcher is te vergroten en verkleinen, schikt zich naar elke maat en onthoudt waar zijn venster stond. Samen spelen: geen gevolgen.
