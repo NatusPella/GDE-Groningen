@@ -464,6 +464,14 @@ internal static class DoorShapes
     }
 
     /// <summary>The leaf swung open by 0 to 1 about its front edge.</summary>
+    public static Transform3D Hung(DoorPlan plan, float swing)
+    {
+        // a door sprung by a crash: off its catch and sagging on the lower hinge
+        var hinge = new Vector3(plan.Side * plan.Skin, plan.Sill, plan.Front);
+        var sag = new Basis(Vector3.Right, -0.07f);
+        return new Transform3D(sag, hinge - sag * hinge) * Swung(plan, Math.Max(swing, 0.45f));
+    }
+
     public static Transform3D Swung(DoorPlan plan, float swing)
     {
         var hinge = new Vector3(plan.Side * plan.Skin, 0, plan.Front);

@@ -25,7 +25,7 @@ public sealed partial class VehicleSystem
                 ["flat"] = v.FlatTyre, ["flatWheel"] = (int)v.FlatWheel, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["lent"] = v.Lent, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["sink"] = (int)v.Sink, ["sinkTime"] = v.SinkTime, ["sinkDir"] = v.SinkDirection, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["low"] = v.Lowered, ["pto"] = v.Pto, ["implementBroken"] = v.ImplementBroken, ["work"] = v.Work, ["load"] = v.Load, ["nitro"] = v.Nitro,
-                ["dents"] = new JsonArray(v.Dents.Front, v.Dents.Rear, v.Dents.Side), ["lamps"] = (int)v.Lamps, ["locked"] = v.Locked, ["alarm"] = v.AlarmLeft, ["clean"] = v.CleanMetres, ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
+                ["dents"] = new JsonArray(v.Dents.Front, v.Dents.Rear, v.Dents.Side, v.Dents.Right), ["lamps"] = (int)v.Lamps, ["locked"] = v.Locked, ["alarm"] = v.AlarmLeft, ["clean"] = v.CleanMetres, ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
             });
             if (v.Boost != DriveBoost.None)
                 list[^1]!["boost"] = new JsonArray(v.Boost.Speed, v.Boost.Accel, v.Boost.Brake, v.Boost.Turn, v.Boost.Diff ? 1 : 0);
@@ -70,7 +70,7 @@ public sealed partial class VehicleSystem
                 Lamps = (LampParts)o["lamps"].Int(), Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
             };
             if (o["dents"] is JsonArray { Count: 3 } d)
-                v.Dents = new VehicleDents { Front = d[0].Num(), Rear = d[1].Num(), Side = d[2].Num() };
+                v.Dents = new VehicleDents { Front = d[0].Num(), Rear = d[1].Num(), Side = d[2].Num(), Right = d.Count > 3 ? d[3].Num() : 0 };
             var seats = o["seats"];
             for (var i = 0; i < v.Occupants.Length; i++)
                 v.Occupants[i] = seats.At(i) is { } p ? new PlayerId(p.Int()) : null;

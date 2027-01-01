@@ -356,6 +356,9 @@ public readonly record struct BoardVehicle(long Id, VehicleSpec Spec, WorldPos P
     /// <summary>In the water and going down: the way out is by the window.</summary>
     public bool Sunk { get; init; }
 
+    /// <summary>The code of <see cref="VehiclePanels"/>: a door that is off is not opened or shut.</summary>
+    public int Panels { get; init; }
+
     public WorldPos ToWorld((double Along, double Right) p)
     {
         double c = Math.Cos(Heading), s = Math.Sin(Heading);
@@ -471,7 +474,7 @@ public sealed class BoardingWatch
         // out of a moving or flying vehicle is a jump: no door to stand still by
         var drop = vehicle.Position.Height - foot.Height;
         var jump = exit && (Math.Abs(vehicle.Speed) > Boarding.GrabSpeed || drop > Boarding.FallHeight);
-        var chain = new BoardChain(exit, walk, door.HasLeaf && !jump && !vehicle.Sunk && Math.Abs(vehicle.Speed) <= Boarding.GrabSpeed, door.Tall && !vehicle.Sunk)
+        var chain = new BoardChain(exit, walk, door.HasLeaf && !VehiclePanels.DoorGone(vehicle.Panels, by, door.Side < 0) && !jump && !vehicle.Sunk && Math.Abs(vehicle.Speed) <= Boarding.GrabSpeed, door.Tall && !vehicle.Sunk)
         {
             Jump = jump, Fall = jump && drop > Boarding.FallHeight ? drop : 0, Astep = door.Kind is BoardKind.Step or BoardKind.Edge,
             Takes = !exit && now - p.Takes < 0.5,

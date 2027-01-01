@@ -214,7 +214,11 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // whoever gets in or out by a door of this vehicle: it is drawn with that opening and the leaf on its hinge
             var open = DoorStates.For(spec, now.Position.X, now.Position.Y, swings, out var sliding);
             // a bonnet or hatch that is not shut is part of the same variant of the mesh
-            if (DoorShapes.Hinged(spec)) open |= now.Panels << 4;
+            // a sprung or torn off door leaves the same hole in the body as an open one
+            var wrung = DoorShapes.Hinged(spec) ? now.Panels : 0;
+            for (var d = 0; d < VehiclePanels.Doors; d++)
+                if (VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
+            open |= (wrung & 15) << 4;
             if (open != 0 && !coarse) batch = OpenedFor(spec, open);
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
@@ -262,9 +266,11 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             for (var door = 0; open != 0 && !coarse && door < swings.Length; door++)
             {
                 if ((open >> door & 1) == 0) continue;
+                var state = VehiclePanels.DoorState(wrung, door);
+                if (state == PanelState.Off) continue;
                 var leaf = LeafFor(spec, door);
                 if (leaf.Count == leaf.Mesh.InstanceCount) Grow(leaf.Mesh);
-                leaf.Mesh.SetInstanceTransform(leaf.Count, pose * DoorShapes.Swung(Models.Doors(spec)[door], swings[door]));
+                leaf.Mesh.SetInstanceTransform(leaf.Count, pose * (state == PanelState.Sprung ? DoorShapes.Hung(Models.Doors(spec)[door], swings[door]) : DoorShapes.Swung(Models.Doors(spec)[door], swings[door])));
                 leaf.Mesh.SetInstanceCustomData(leaf.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
                 leaf.Count++;
             }

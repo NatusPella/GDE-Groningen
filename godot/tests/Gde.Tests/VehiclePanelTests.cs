@@ -31,10 +31,28 @@ public static class VehiclePanelTests
     }
 
     [Test]
+    public static void ASideHitSpringsThenTearsTheDoorsOfThatSide()
+    {
+        var car = Car();
+        // heading 0: hit from +y, which is the right of the car
+        car.Dents.Add(0, 0, -1, 20);
+        Check.Equal(PanelState.Sprung, VehiclePanels.DoorState(VehiclePanels.Code(car, Nobody), 1));
+        Check.Equal(PanelState.Shut, VehiclePanels.DoorState(VehiclePanels.Code(car, Nobody), 0));
+        car.Dents.Add(0, 0, -1, 20);
+        var code = VehiclePanels.Code(car, Nobody);
+        Check.Equal((PanelState.Off, PanelState.Sprung), (VehiclePanels.DoorState(code, 1), VehiclePanels.DoorState(code, 2)));
+        Check.Equal((PanelState.Shut, PanelState.Shut), (VehiclePanels.DoorState(code, 0), VehiclePanels.DoorState(code, 3)));
+        Check.That(VehiclePanels.DoorGone(code, 1, false), "the passenger has no door left");
+        Check.That(!VehiclePanels.DoorGone(code, 0, true), "the driver has");
+        car.Dents = default;
+        Check.Equal(0, VehiclePanels.Code(car, Nobody));
+    }
+
+    [Test]
     public static void TheCodeTravelsBesideTheArmAndImplement()
     {
         var arm = VehicleWear.ArmCode(0.7, 1.2) | VehicleWear.ImplementCode(7, 1, true);
-        for (var code = 0; code < 16; code++)
+        for (var code = 0; code < 4096; code++)
         {
             var packed = VehiclePanels.Pack(arm, code);
             Check.Equal(code, VehiclePanels.Unpack(packed));

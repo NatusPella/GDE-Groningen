@@ -40,7 +40,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "panelen" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "wrak" or "panelen" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -157,6 +157,19 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} instappen {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
                 Page("straat-" + id, cells);
             }
+            return;
+        }
+        if (wanted is ["wrak", ..])
+        {
+            Columns = 6;
+            var chosen = catalog.All.Where(s => DoorShapes.Hinged(s) && (wanted.Length == 1 || wanted.Contains(s.Id))).ToList();
+            foreach (var spec in chosen)
+                Page("wrak-" + spec.Id, new (string Label, string Look, float Yaw)[]
+                {
+                    ("portier ontzet", "paneel32", 60), ("portier ontzet", "paneel32", 90), ("alle ontzet", "paneel2720", 45), ("alle ontzet", "paneel2720", 0), ("voorportier eraf", "paneel48", 90), ("achterportier eraf", "paneel3072", 90),
+                    ($"instappen {0.25}", "gat48", 90), ($"instappen {0.5}", "gat48", 90), ($"instappen {0.75}", "gat48", 90), ($"instappen {1.2}", "gat48", 90), ($"instappen {1.8}", "gat48", 60), ("zit 9", "gat48", 90),
+                    ("links eraf", "paneel3120", 70), ("alles eraf", "paneel4095", 45), ("alles eraf", "paneel4095", -120), ("op de weg", "los4080", 40), ("op de weg", "los3120", 80), ("op de weg", "los4095", 150),
+                }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
             return;
         }
         if (wanted is ["panelen", ..])
@@ -295,6 +308,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     private ExtraFleet? _train;
     private string? _carriage;
     private bool _open;
+    private int _gone;
 
     private void Put((string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw) cell)
     {
@@ -333,12 +347,37 @@ public partial class VehicleSheet(string output, string only) : Node3D
         else if (cell.Look == "muur") ByTheWall(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else _doors.Draw(1, null, default, 0, 0);
         // bonnet and boot: "paneel" and the code of VehiclePanels, "los" also lays the torn off ones in the road
-        if (cell.Look.StartsWith("paneel", StringComparison.Ordinal) || cell.Look.StartsWith("los", StringComparison.Ordinal))
+        if (cell.Look.StartsWith("paneel", StringComparison.Ordinal) || cell.Look.StartsWith("los", StringComparison.Ordinal) || cell.Look.StartsWith("gat", StringComparison.Ordinal))
         {
-            var code = int.Parse(cell.Look.TrimStart("panelos".ToCharArray()), System.Globalization.CultureInfo.InvariantCulture);
+            var code = int.Parse(cell.Look.TrimStart("panelosgt".ToCharArray()), System.Globalization.CultureInfo.InvariantCulture);
             foreach (var child in _stage.GetChildren())
                 if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
-            Add(Models.Opened(cell.Spec, code << 4));
+            var gaps = 0;
+            for (var d = 0; d < VehiclePanels.Doors; d++)
+                if (VehiclePanels.DoorState(code, d) != PanelState.Shut) gaps |= 1 << d;
+            Add(Models.Opened(cell.Spec, gaps | (code & 15) << 4));
+            for (var d = 0; d < Models.Doors(cell.Spec).Length; d++)
+            {
+                var state = VehiclePanels.DoorState(code, d);
+                if (state == PanelState.Off && cell.Look[0] == 'l')
+                {
+                    var lost = Driving.LoosePartsView.LooseDoor(cell.Spec, d, paint);
+                    lost.Position = new Vector3(Models.Doors(cell.Spec)[d].Side * 2.1f, 0.08f, (d < 2 ? 0.6f : -0.9f));
+                    _stage.AddChild(lost);
+                }
+                if (state == PanelState.Off) continue;
+                Add(Models.Leaf(cell.Spec, d));
+                var leaf = (MeshInstance3D)_stage.GetChild(_stage.GetChildCount() - 1);
+                if (state == PanelState.Sprung) leaf.Transform = DoorShapes.Hung(Models.Doors(cell.Spec)[d], 0);
+            }
+            // getting in by a door that is gone
+            if (cell.Look[0] == 'g')
+            {
+                _gone = code;
+                Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint, false, 0);
+                _gone = 0;
+                if (_pose is null) (_manned, _sitting) = (cell.Spec, 0);
+            }
             var (bonnet, boot) = VehiclePanels.Of(code);
             var lying = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.5f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
             if (cell.Look[0] == 'l')
@@ -432,7 +471,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var door = Boarding.Door(spec, seat);
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
-        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf, door.Tall), t, car, seat, from, out var pose)) _pose = pose;
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf && !VehiclePanels.DoorGone(_gone, seat, door.Side < 0), door.Tall), t, car, seat, from, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
     }
 
