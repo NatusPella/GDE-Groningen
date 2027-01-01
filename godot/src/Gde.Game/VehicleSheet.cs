@@ -183,7 +183,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 {
                     ("portier ontzet", "paneel32", 60), ("portier ontzet", "paneel32", 90), ("alle ontzet", "paneel2720", 45), ("alle ontzet", "paneel2720", 0), ("voorportier eraf", "paneel48", 90), ("achterportier eraf", "paneel3072", 90),
                     ($"instappen {0.25}", "gat48", 90), ($"instappen {0.5}", "gat48", 90), ($"instappen {0.75}", "gat48", 90), ($"instappen {1.2}", "gat48", 90), ($"instappen {1.8}", "gat48", 60), ("zit 9", "gat48", 90),
-                    ("links eraf", "paneel3120", 70), ("alles eraf", "paneel4095", 45), ("alles eraf", "paneel4095", -120), ("on the road", "los4080", 40), ("op de weg", "los3120", 80), ("op de weg", "los4095", 150),
+                    ("links eraf", "paneel3120", 70), ("alles eraf", "paneel4095", 45), ("alles eraf", "paneel4095", -120), ("on the road", "los4080", 40), ("on the road", "los3120", 80), ("on the road", "los4095", 150),
                 }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
             return;
         }
