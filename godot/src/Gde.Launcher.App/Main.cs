@@ -29,7 +29,13 @@ public partial class Main : Control
     private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!, _restore = null!, _logs = null!;
     // the game of this version stopped with an error: offer where it wrote what happened
     private bool _crashed, _logged;
-    private CheckBox _check = null!;
+    private CheckBox _check = null!, _old = null!;
+    // a newer launcher: a card on the first tab with one button
+    private Control _updateCard = null!;
+    private Label _updateNote = null!;
+    private Button _update = null!, _byHand = null!;
+    private bool _updateFailed;
+    private string _program = OS.GetExecutablePath();
     private Label _status = null!, _note = null!, _newsTitle = null!;
     private TextureRect _statusIcon = null!;
     private VBoxContainer _news = null!;
@@ -38,6 +44,8 @@ public partial class Main : Control
     private readonly List<Version?> _items = [];
 
     private static string T(string key, params object[] values) => LauncherTexts.Get("launcher." + key, values);
+
+    private static Version? Own => ReleaseList.Parse(ProjectSettings.GetSetting("application/config/version").AsString());
 
     public override void _Ready()
     {
@@ -54,6 +62,7 @@ public partial class Main : Control
             string? oldProfile = null;
 #if TOOLS
             (origin, userData, oldProfile) = Demo.Places(home, origin, userData);
+            _program = Demo.Program(_program);
 #endif
             _core = new LauncherCore(home, userData, platform, origin, oldProfile);
         }
@@ -65,6 +74,9 @@ public partial class Main : Control
             return;
         }
         _check.SetPressedNoSignal(_core.State.CheckOnOpen);
+        _old.SetPressedNoSignal(_core.State.ShowOld);
+        Try(() => _updateFailed = Own is { } own && _core.UpdateFailed(own, _program));
+        if (_updateFailed) Say(T("error.update"), "x-circle", true);
         Redraw();
         if (_core.State.CheckOnOpen) Search();
 #if TOOLS
@@ -126,7 +138,7 @@ public partial class Main : Control
         {
             await _core.Refresh();
             _offline = false;
-            Say("");
+            Say(_updateFailed ? T("error.update") : "", _updateFailed ? "x-circle" : "info", _updateFailed);
         }
         catch (LauncherException e)
         {
@@ -155,7 +167,8 @@ public partial class Main : Control
         _items.Add(null);
         var latest = all.FirstOrDefault(v => !ReleaseList.IsOld(v));
         _versions.AddItem(latest is not null ? T("latest.of", latest.ToString(3)) : T("latest"));
-        foreach (var version in all)
+        // the old game stays out of the list unless asked for; what is installed or chosen is always there
+        foreach (var version in all.Where(v => !ReleaseList.IsOld(v) || _core.State.ShowOld || v == chosen || installed.Any(i => i.Version == v)))
         {
             _items.Add(version);
             var here = installed.Any(i => i.Version == version);
@@ -188,10 +201,16 @@ public partial class Main : Control
         // one line about the chosen version, unless something else is going on
         var record = installed.FirstOrDefault(i => i.Version == plan.Target).Record;
         var old = plan.Target is not null && ReleaseList.IsOld(plan.Target);
-        var note = old ? T("old.note") : record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
+        var note = old ? T(plan.Target < ReleaseList.FirstWithOwnProfile ? "old.note.empty" : "old.note") : record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
         if (!old && plan.Target is not null && latest is not null && plan.Target < latest) note += " " + T("older");
         _note.Text = plan.Target is null ? "" : note;
         _noteCard.Visible = plan.Target is not null;
+        var offer = _core.Update(Own);
+        var byHand = SelfUpdate.Kind(_core.Platform, _program) == UpdateKind.Manual;
+        _updateCard.Visible = offer is not null || _updateFailed;
+        _updateNote.Text = offer is null ? T("update.failed") : T("update.available", offer.Version.ToString(3));
+        _update.Visible = offer is not null && !byHand && !busy;
+        _byHand.Visible = byHand || _updateFailed;
         if (!_play.Visible && !busy && !_offline && !_searching && _message.Length == 0) Say(T("none"));
         else if (_message.Length == 0 && !busy && plan.Target is not null)
             Say(plan.Installed ? T("installed.yes", target) : T("installed.none"), plan.Installed ? "check" : "info");
@@ -272,7 +291,7 @@ public partial class Main : Control
             return;
         }
         var (body, buttons) = OpenDialog(T("old.title"), "info");
-        Look.Text(body, T("old.warning", version.ToString(3)));
+        Look.Text(body, T(version < ReleaseList.FirstWithOwnProfile ? "old.warning.empty" : "old.warning", version.ToString(3)));
         Look.Button(buttons, T("no"), Redraw);
         var accept = Look.Button(buttons, T("old.accept"), () =>
         {
@@ -370,6 +389,35 @@ public partial class Main : Control
         {
             Report(e);
         }
+        Redraw();
+    }
+
+    private async void UpdateLauncher()
+    {
+        if (_work is not null || _game is not null || _core?.Update(Own) is not { } offer) return;
+        _work = new CancellationTokenSource();
+        _progress = default;
+        _updateFailed = false;
+        Say("");
+        Redraw();
+        try
+        {
+            var token = _work.Token;
+            await Task.Run(() => _core.UpdateLauncher(offer, _program, p => _progress = p, token), token);
+            // the new launcher, or its setup, is on its way
+            GetTree().Quit();
+            return;
+        }
+        catch (OperationCanceledException)
+        {
+            Say(T("update.stopped"));
+        }
+        catch (Exception e)
+        {
+            _updateFailed = true;
+            Report(e);
+        }
+        _work = null;
         Redraw();
     }
 
@@ -540,6 +588,18 @@ public partial class Main : Control
         var play = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
         _playPage = play;
         margin.AddChild(play);
+        var update = Card();
+        update.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        _updateCard = update;
+        update.Visible = false;
+        play.AddChild(update);
+        var updateRow = Look.Row(update, 16);
+        updateRow.AddChild(Look.Picture("info", 24, Look.Green));
+        _updateNote = Look.Text(updateRow);
+        _updateNote.CustomMinimumSize = new Vector2(360, 0);
+        _updateNote.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _update = Look.Button(updateRow, T("update.now"), UpdateLauncher, null, 44);
+        _byHand = Look.Button(updateRow, T("update.byhand"), () => OS.ShellOpen(SelfUpdate.Page), null, 44);
         var note = Card();
         note.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         _noteCard = note;
@@ -571,6 +631,13 @@ public partial class Main : Control
         _check = new CheckBox { Text = T("check"), ButtonPressed = true, CustomMinimumSize = new Vector2(0, 44) };
         _check.Toggled += on => Try(() => _core?.CheckOnOpen(on));
         column.AddChild(_check);
+        _old = new CheckBox { Text = T("old.show"), CustomMinimumSize = new Vector2(0, 44) };
+        _old.Toggled += on =>
+        {
+            Try(() => _core?.ShowOld(on));
+            Redraw();
+        };
+        column.AddChild(_old);
         _refresh = Look.Button(column, T("refresh"), () => { ShowTab(0); Search(); }, "magnifying-glass");
         _restore = Look.Button(column, T("old.restore"), ShowBackups, "floppy-disk");
         _remove = Look.Button(column, "", AskRemove, "x-circle");

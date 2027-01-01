@@ -17,6 +17,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - De portieren van de Escapade kunnen bij een harde klap van opzij krom openhangen en bij een volgende eraf vliegen; ze liggen even op de weg en repareren zet ze terug. Door een portier dat weg is stap je zo in. Samen spelen: iedereen ziet dezelfde portieren open, krom of eraf.
 - De motorkap en de achterklep van de Escapade gaan open, met een motorruimte en een bagageruimte eronder. De klep opent als je achter de geparkeerde auto staat. Een harde klap buigt kap of klep open en een tweede slaat hem eraf; hij vliegt weg en ligt even op de weg. Repareren zet alles terug. Samen spelen: iedereen ziet dezelfde kap en klep open, krom of eraf.
 - De Escapade heeft echte portieren: vier losse deuren met lak, binnenkant, raam en randen in een carrosserie met een echte opening. Dicht sluiten ze vlak aan, met alleen de smalle naad ertussen. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.
+- Nieuw: de launcher kan zichzelf bijwerken met een klik, als er een nieuwere is. Lukt dat niet, dan blijft de oude werken. Samen spelen: geen verschil.
+- Nieuw: de launcher kan elke oude versie spelen, terug tot 0.0.0. Ze staan achter "Oude versies tonen" bij Instellingen. Versies van vóór 0.60.2 beginnen met een lege eigen savegame en lezen je gewone savegames niet. Samen spelen: niet tussen oude en nieuwe versies.
+- De launcher heeft een eigen versienummer (nu 1.0.0), los van dat van het spel: het verandert alleen als de launcher zelf anders is. Samen spelen: geen gevolgen; dat hangt aan de versie van het spel.
 ### Opgelost
 
 - De anonieme telling per start kwam niet aan: de teller zag het verzoek als een robot. Nu telt hij op computer en telefoon (alleen het soort systeem; uit te zetten in Instellingen). Samen spelen: elke speler telt voor zichzelf.
