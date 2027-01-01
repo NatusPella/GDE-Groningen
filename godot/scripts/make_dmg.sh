@@ -16,6 +16,9 @@ cleanup() {
     rm -rf "$work"
 }
 trap cleanup EXIT
+# hdiutil says little when it fails: name the command that did
+trap 'echo "::error::make_dmg.sh stopte op regel $LINENO: $BASH_COMMAND" >&2' ERR
+set -E
 
 mkdir -p "$work/root/.background"
 # -c: a clone on APFS, so the game does not take its size twice
@@ -30,7 +33,9 @@ app="$(basename "${apps[0]}")"
 
 # some room above the content, for the layout Finder writes
 megabytes=$(($(du -sm "$work/root" | cut -f1) + 100))
-hdiutil create -quiet -srcfolder "$work/root" -volname "$volume" -fs HFS+ -format UDRW -size "${megabytes}m" "$work/rw.dmg"
+df -h "$work"
+echo "schijfkopie van ${megabytes} MB"
+hdiutil create -srcfolder "$work/root" -volname "$volume" -fs HFS+ -format UDRW -size "${megabytes}m" "$work/rw.dmg"
 attached="$(hdiutil attach "$work/rw.dmg" -readwrite -noverify -noautoopen)"
 device="$(printf '%s\n' "$attached" | awk '/^\/dev\// { print $1; exit }')"
 mounted="$(printf '%s\n' "$attached" | sed -n 's#^.*\(/Volumes/.*\)$#\1#p' | head -1)"
@@ -91,7 +96,8 @@ for attempt in 1 2 3 4 5; do
     sleep 5
 done
 [ -z "$device" ] || { hdiutil detach "$device" -force; device=""; }
-hdiutil convert -quiet "$work/rw.dmg" -format UDZO -imagekey zlib-level=9 -o "$out"
+df -h "$work"
+hdiutil convert "$work/rw.dmg" -format UDZO -o "$out"
 
 # what a player gets: mounted read only, the program still verifies and the shortcut is there
 check="$work/check"
