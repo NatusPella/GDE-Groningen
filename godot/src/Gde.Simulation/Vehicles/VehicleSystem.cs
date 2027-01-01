@@ -283,7 +283,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), dx = p.X - v.X, dy = p.Y - v.Y;
         double along = Math.Max(0, Math.Abs(dx * c + dy * s) - v.Spec.Length / 2), side = Math.Max(0, Math.Abs(-dx * s + dy * c) - v.Spec.Radius);
-        return Math.Sqrt(along * along + side * side);
+        var body = Math.Sqrt(along * along + side * side);
+        if (!v.Spec.Heavy) return body;
+        // the foot of the stairs of the airliner stands well clear of its side
+        var (x, y) = Boarding.Entry(v.Spec, v.X, v.Y, v.Heading);
+        return Math.Min(body, Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)));
     }
 
     /// <summary>A seat of somebody who is not connected (after loading) counts as free.</summary>

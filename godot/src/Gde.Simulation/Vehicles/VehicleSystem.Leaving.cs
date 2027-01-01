@@ -26,7 +26,8 @@ public sealed partial class VehicleSystem
         for (var attempt = 0; attempt < 4; attempt++)
         {
             // own door, the other one, behind, in front
-            double lateral = attempt < 2 ? (attempt == 0 ? near : -near) * side : 0, along = attempt < 2 ? door : attempt == 2 ? -end : end;
+            // the airliner has one door, and one is down its stairs
+            double lateral = attempt < 2 ? (attempt == 0 ? near : -near) * (v.Spec.Heavy ? v.Spec.Radius + Boarding.StairRun : side) : 0, along = attempt < 2 ? door : attempt == 2 ? -end : end;
             double x = v.X + c * along - s * lateral, y = v.Y + s * along + c * lateral;
             if (Blocked(v, x, y)) continue;
             v.Occupants[seat] = null;

@@ -45,7 +45,8 @@ public static class Occupants
         double len = spec.Length, half = len / 2;
         // the airliner: the flight deck in the nose, the others on the first rows behind it
         if (spec.Heavy)
-            return [new(11.4, -0.45, 2.75), new(11.4, 0.45, 2.75), new(6.4, -0.6, 2.75), new(6.4, 0.6, 2.75), new(5.5, -0.6, 2.75), new(5.5, 0.6, 2.75)];
+            // low enough for the pilots to stay under the roof of the nose
+            return [new(11.1, -0.45, 2.4), new(11.1, 0.45, 2.4), new(6.4, -0.6, 2.75), new(6.4, 0.6, 2.75), new(5.5, -0.6, 2.75), new(5.5, 0.6, 2.75)];
         switch (spec.Family)
         {
             // a motorbike with a buddy seat

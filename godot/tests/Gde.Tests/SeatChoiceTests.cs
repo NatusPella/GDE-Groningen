@@ -106,6 +106,30 @@ public static class SeatChoiceTests
     }
 
     [Test]
+    public static void TheAirlinerIsBoardedUpItsStairsAndThroughTheDoor()
+    {
+        var plane = new BoardVehicle(1, Catalog["lijnvliegtuig"], new WorldPos(0, 0, 0), 0, 0);
+        var door = Boarding.Door(plane.Spec, 0);
+        var chain = new BoardChain(false, 1, true, door.Tall) { Stairs = true };
+        var foot = plane.ToWorld(door.Approach);
+        double open = 0, atTop = 0;
+        BoardPose last = default;
+        for (var t = 0.0; Boarding.Pose(chain, t, plane, 0, foot, out var pose); t += 0.02)
+        {
+            if (pose.Swing > 0.5 && open == 0) (open, atTop) = (t, pose.At.Height);
+            if (pose.Phase == BoardPhase.Approach) Check.That(pose.At.Height < 0.1, "walks on the ground");
+            last = pose;
+        }
+        Check.That(Math.Abs(atTop - door.Sill) < 0.3, $"the door opens at the top of the stairs, at {atTop:0.0} m");
+        Check.That(last.Swing < 0.1 && last.At.DistanceTo(Boarding.Seat(plane, 0)) < 0.3, "inside with the door shut");
+        var down = new BoardChain(true, 1, true, door.Tall) { Stairs = true };
+        var ground = double.MaxValue;
+        for (var t = 0.0; Boarding.Pose(down, t, plane, 0, foot, out var pose); t += 0.02)
+            if (pose.Phase == BoardPhase.DoorShut) ground = pose.At.Height;
+        Check.That(ground < 0.1, "and out, down to the ground");
+    }
+
+    [Test]
     public static void TheWalkIsAtWalkingSpeed()
     {
         var car = Car("koopman");
