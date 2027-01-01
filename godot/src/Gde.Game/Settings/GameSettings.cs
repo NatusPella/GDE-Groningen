@@ -83,6 +83,8 @@ public sealed record GameSettings
     /// <summary>What a fresh install starts with; the game sets it from the graphics card before the settings are read.</summary>
     public static GraphicsLevel DefaultGraphics { get; set; } = GraphicsLevel.Hoog;
     public GraphicsLevel Graphics { get; init; } = DefaultGraphics;
+    /// <summary>The player picked the level in the settings: then the game never changes it (#2068).</summary>
+    public bool GraphicsChosen { get; init; }
     /// <summary>Set from the graphics card, like <see cref="DefaultGraphics"/>.</summary>
     public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
     public EdgeMode Edges { get; init; } = DefaultEdges;

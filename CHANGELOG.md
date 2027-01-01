@@ -19,6 +19,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ### Opgelost
 
+- Oudere en zwakkere videokaarten beginnen op de stand Laag en laden minder vooraf. Loopt het spel een halve minuut lang traag, dan gaat een zelf niet gekozen beeldkwaliteit een stap omlaag, of krijg je het advies dat te doen; Zelf bijstellen zakt dan ook verder.
 - Op een computer met een oude videodriver crasht het spel niet meer bij het starten: het schakelt zelf over op OpenGL en onthoudt dat tot de videodriver nieuwer is. Bij Instellingen kies je de renderer (Automatisch, Vulkan of OpenGL). Samen spelen: per speler op de eigen computer.
 - Onder OpenGL (ook op de telefoon) bewegen personages, deeltjes en bandensporen weer goed; iedereen stond in dezelfde houding. Samen spelen: per speler.
 - Stopt het spel met een fout, dan toont de launcher wat er mis is en wat je kunt doen, met een knop (bijvoorbeeld Start met OpenGL of Opnieuw installeren). Alleen wat je niet zelf kunt oplossen kun je melden, nadat je hebt gezien wat er gaat. Samen spelen: per speler.

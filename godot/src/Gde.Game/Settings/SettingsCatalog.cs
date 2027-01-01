@@ -115,7 +115,7 @@ public static class SettingsCatalog
             Choice("renderer", "overzicht", [Gde.Launcher.RendererChoice.Auto, Gde.Launcher.RendererChoice.Vulkan, Gde.Launcher.RendererChoice.OpenGl],
                 s => s.Renderer, (s, v) => s with { Renderer = v }, words: "renderer vulkan opengl videokaart stuurprogramma driver zwart beeld crash");
         Choice("graphics", "ster", [GraphicsLevel.Laag, GraphicsLevel.Middel, GraphicsLevel.Hoog, GraphicsLevel.Ultra],
-            s => s.Graphics, (s, v) => s with { Graphics = v }, words: "kwaliteit licht prestaties");
+            s => s.Graphics, (s, v) => s with { Graphics = v, GraphicsChosen = true }, words: "kwaliteit licht prestaties");
         Choice("edges", "ster", [EdgeMode.Off, EdgeMode.Soft, EdgeMode.Sharp, EdgeMode.Extra],
             s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],

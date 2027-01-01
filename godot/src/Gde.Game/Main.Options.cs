@@ -174,7 +174,27 @@ public partial class Main
     private void FollowPicture(double delta)
     {
         _atmosphere.AutoScale = (float)_autoResolution.Update(delta, 1.0 / (_options.Saver ? 30 : 60), _options.AutoResolution && !_fixedQuality);
+        WatchSlow(delta);
         WatchHitches();
+    }
+
+    private readonly SlowWatch _slow = new();
+    private bool _slowSaid;
+
+    // a machine that cannot keep up (#2068): once a session
+    private void WatchSlow(double delta)
+    {
+        // loading and warming up say nothing about play
+        if (_slowSaid || !_ready || _warm > 0 || _fixedQuality || _vrAsked || _options.Saver || _hud is null || !_slow.Update(delta)) return;
+        _slowSaid = true;
+        if (_options.Graphics == GraphicsLevel.Laag) return;
+        // a level that differs from what the card gets was picked too, also in a file from before the flag
+        // Hoog on a weak card is what the game itself used to choose there
+        var now = _hud.Settings;
+        var own = _hud.Settings.GraphicsChosen || now.Graphics != GameSettings.DefaultGraphics
+            && !(now.Graphics == GraphicsLevel.Hoog && WeakGpu.Is(RenderingServer.GetVideoAdapterName()));
+        if (!own) _hud.Change(s => s with { Graphics = s.Graphics - 1 });
+        _hud.SayText(_texts[new TextKey(own ? "ui.advice.slow" : "ui.advice.slow.lowered")]);
     }
 
     /// <summary>Without a built world there is nothing to play; say so instead of stopping on a black screen.</summary>

@@ -320,6 +320,8 @@
   "ui.bus.live_near": "Deze bus rijdt op zijn echte plek, uit de openbare gegevens. Uitzetten kan bij Instellingen.",
   "ui.outskirts": "De Ommelanden. Koeien, sloten en een horizon. Heerlijk.",
   "ui.advice.video": "Je videokaart is {0}. Het beeld staat op de stand die daarbij past; aanpassen kan bij Instellingen, Beeld.",
+  "ui.advice.slow": "Het spel loopt traag op deze computer. Kies bij Instellingen, Beeld, een lagere kwaliteit.",
+  "ui.advice.slow.lowered": "Het spel liep traag. De beeldkwaliteit staat nu een stap lager; aanpassen kan bij Instellingen, Beeld.",
   "ui.diagnostics.copied": "Gekopieerd. Plak het in je bericht over het probleem.",
   "ui.transit.from_stop": "Reis vanaf deze halte"
 }
