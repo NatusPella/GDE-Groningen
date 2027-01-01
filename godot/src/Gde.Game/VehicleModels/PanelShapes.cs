@@ -33,6 +33,8 @@ internal sealed record PanelPlan(float Half, float Belt, float Nose, float Tail,
         if (!plan.Hatch) plan = plan with { BootIn = 0.12f, LidUp = 0.3f };
         while (plan.BonnetIn > 0.04f && PanelShapes.Panel(plan, data, PanelKind.Bonnet).Triangles < 8) plan = plan with { BonnetIn = plan.BonnetIn - 0.05f };
         while (plan.BootIn > 0.04f && PanelShapes.Panel(plan, data, PanelKind.Boot).Triangles < 8) plan = plan with { BootIn = plan.BootIn - 0.05f };
+        // a boxy tail has a wide window: a hatch without it is no more than the rail above it
+        while (plan.Hatch && plan.BootIn > 0.04f && PanelShapes.LeavesWindow(plan, data)) plan = plan with { BootIn = plan.BootIn - 0.05f };
         // a long sloping nose: a bonnet of the usual box would be no more than a strip down the middle
         if (!plan.Hatch && PanelShapes.Panel(plan, data, PanelKind.Bonnet).Triangles < 30) plan = plan with { BonnetIn = 0.08f, NoseIn = 0.14f };
         return plan;
@@ -77,6 +79,15 @@ internal static class PanelShapes
         // on a measured model only what faces up is bonnet or lid, not the grille under its edge
         && (p.Authored || kind == PanelKind.Boot && p.Hatch || data.Normals[i].Y > (kind == PanelKind.Bonnet ? 0.35f : p.LidUp))
         && (kind == PanelKind.Bonnet || MathF.Abs(data.Normals[i].X) < 0.65f && OfHatch(p, data, i));
+
+    /// <summary>Glass that looks back and is not part of the hatch yet.</summary>
+    internal static bool LeavesWindow(PanelPlan p, MeshData data)
+    {
+        for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
+            if (data.Colors[i].A < 0.99f && data.Normals[i].Z < -0.5f && data.Vertices[i].Y > p.Belt - 0.02f && data.Vertices[i].Z < p.HeadZ + 0.07f && !Part(p, data, i, PanelKind.Boot))
+                return true;
+        return false;
+    }
 
     // bodywork, the rear window and the strip over it; the headrests and lamps behind it stay in the car
     private static bool OfHatch(PanelPlan p, MeshData data, int i)
