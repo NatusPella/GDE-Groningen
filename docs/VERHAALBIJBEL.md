@@ -153,7 +153,7 @@ is opgeteld uit de regellengtes, niet in het spel gemeten.
 film is over te slaan en daarna staat het doel in beeld [5][11][14]. Richtwaarde: hoogstens 60 seconden aaneen zonder
 besturing of keuze.
 **Alleen de opening en de afsluiting mogen langer (besluit eigenaar, 01-01-2027).** De opening moet een goed beeld geven
-van het hele spel en sfeer, personages en wereld neerzetten. De afsluiting is het laatste van het verhaal: die krijgt de
+van het hele spel en sfeer, personages en wereld neerzetten. De afsluiting is het slot van het hoofdverhaal en ook het slot van de nazomer: die krijgen de
 tijd voor een mooi, emotioneel einde. Voor beide geldt geen maximum; overslaan en het doel daarna blijven verplicht.
 Lang is geen vrijbrief: elke minuut laat iets nieuws zien of voelen.
 *Toets:* tel de spreektijd tussen twee handelingen. *Goed:* M04 en M05 geven na ongeveer een halve minuut het stuur.
