@@ -15,6 +15,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
     /// <summary>Told the loose parts of every vehicle it draws.</summary>
     public Action<long, Gde.Vehicles.LooseParts, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Parts;
+
+    /// <summary>The bonnet and boot of a vehicle, for the ones torn off.</summary>
+    public Action<long, int, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Panels;
     /// <summary>Every tractor drawn, with its lift and PTO.</summary>
     public Action<long, double, WorldPos, double, bool, bool, int, bool, bool>? Gear { get; set; }
 
@@ -414,9 +417,11 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             if (spec.HasImplements) Gear?.Invoke(id, spec.Length, grounded(pose.Position), pose.Heading, (b.Lamps & 1024) != 0, (b.Lamps & 2048) != 0, b.Arm, Gde.Economy.FarmDriveSystem.IsHarvester(b.Spec), (b.Lamps & 4096) != 0);
             Parts?.Invoke(id, (Gde.Vehicles.LooseParts)(b.Looks >> 4), grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
+            var panels = Gde.Vehicles.VehiclePanels.Unpack(b.Arm);
+            Panels?.Invoke(id, panels, grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, panels: panels, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
                 crewed: driven || (b.Lamps & 8192) != 0, aboard: b.Occupants,
                 tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,

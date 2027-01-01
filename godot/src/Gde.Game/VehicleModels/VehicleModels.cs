@@ -274,7 +274,29 @@ public static class Models
 
     /// <summary>The model with the doors that do not stand open shut in it (a bit per door of <see cref="Doors"/>).</summary>
     public static ArrayMesh Opened(VehicleSpec spec, int open) =>
-        Cached($"{spec.Id}|open{open}", () => DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open), Lined(spec) ? LinedMaterial : Material);
+        // the doors that stand open in the low four bits, the code of the bonnet and boot above them
+        Cached($"{spec.Id}|open{open}", () => PanelShapes.Apply(DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open & 15), open >> 4), Lined(spec) ? LinedMaterial : Material);
+
+    /// <summary>A bonnet or hatch by itself, in the colour of its car, around its own middle and lying flat: what a crash throws off.</summary>
+    public static ArrayMesh Loose(VehicleSpec spec, PanelKind kind, Color paint) => LoosePanels.GetOrAdd((spec.Id, kind, paint), key =>
+    {
+        var data = PanelShapes.Panel(Raw(spec, VehicleLod.Near, false), kind);
+        var middle = data.Vertices.Aggregate(Vector3.Zero, (sum, v) => sum + v) / Math.Max(1, data.Vertices.Count);
+        var normal = data.Normals.Aggregate(Vector3.Zero, (sum, n) => sum + (n.Y > 0 ? n : Vector3.Zero)).Normalized();
+        var flat = new Basis(new Quaternion(normal, Vector3.Up));
+        var tool = new SurfaceTool();
+        tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
+        for (var i = 0; i < data.Vertices.Count; i++)
+        {
+            var colour = (int)data.Uv[i].X % 32 == (int)VehicleModels.Surface.Paint ? data.Colors[i] * paint : data.Colors[i];
+            tool.SetColor(new Color(colour, 1));
+            tool.SetNormal(flat * data.Normals[i]);
+            tool.AddVertex(flat * (data.Vertices[i] - middle));
+        }
+        return tool.Commit();
+    });
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, PanelKind, Color), ArrayMesh> LoosePanels = new();
 
     /// <summary>One door of a model as a mesh of its own, placed by <see cref="DoorShapes.Swung"/>.</summary>
     public static ArrayMesh Leaf(VehicleSpec spec, int door) =>

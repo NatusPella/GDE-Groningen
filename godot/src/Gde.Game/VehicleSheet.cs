@@ -40,7 +40,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "panelen" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -157,6 +157,18 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} instappen {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
                 Page("straat-" + id, cells);
             }
+            return;
+        }
+        if (wanted is ["panelen", ..])
+        {
+            Columns = 6;
+            var chosen = catalog.All.Where(s => DoorShapes.Hinged(s) && (wanted.Length == 1 || wanted.Contains(s.Id))).ToList();
+            foreach (var spec in chosen)
+                Page("panelen-" + spec.Id, new (string Label, string Look, float Yaw)[]
+                {
+                    ("dicht", "paneel0", 45), ("motorkap ontzet", "paneel2", 45), ("motorkap ontzet", "paneel2", 90), ("klep open", "paneel4", -140), ("klep open", "paneel4", -90), ("klep ontzet", "paneel8", -140),
+                    ("beide ontzet", "paneel10", 60), ("beide los", "paneel15", 45), ("beide los", "paneel15", -140), ("op de weg", "los15", 55), ("op de weg", "los15", -125), ("motorkap los", "paneel3", 20),
+                }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
             return;
         }
         if (wanted is ["deurstand", ..])
@@ -320,6 +332,20 @@ public partial class VehicleSheet(string output, string only) : Node3D
         else if (cell.Look == "straat") _doors.Draw(1, null, default, 0, 0);
         else if (cell.Look == "muur") ByTheWall(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else _doors.Draw(1, null, default, 0, 0);
+        // bonnet and boot: "paneel" and the code of VehiclePanels, "los" also lays the torn off ones in the road
+        if (cell.Look.StartsWith("paneel", StringComparison.Ordinal) || cell.Look.StartsWith("los", StringComparison.Ordinal))
+        {
+            var code = int.Parse(cell.Look.TrimStart("panelos".ToCharArray()), System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var child in _stage.GetChildren())
+                if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
+            Add(Models.Opened(cell.Spec, code << 4));
+            var (bonnet, boot) = VehiclePanels.Of(code);
+            var lying = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.5f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+            if (cell.Look[0] == 'l')
+                foreach (var (kind, state, z) in new[] { (PanelKind.Bonnet, bonnet, 1.9f), (PanelKind.Boot, boot, -1.9f) })
+                    if (state == PanelState.Off)
+                        _stage.AddChild(new MeshInstance3D { Mesh = Models.Loose(cell.Spec, kind, paint), MaterialOverride = lying, Position = new Vector3(1.9f, 0.12f, z), Rotation = new Vector3(0, z, 0) });
+        }
         // as the fleet draws a vehicle with a door open: the body with the opening, and the leaf on its hinge
         Span<float> swings = stackalloc float[4];
         var open = DoorStates.For(cell.Spec, 0, 0, swings, out _);

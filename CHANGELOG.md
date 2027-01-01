@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De motorkap en de achterklep van de Escapade gaan open, met een motorruimte en een bagageruimte eronder. De klep opent als je achter de geparkeerde auto staat. Een harde klap buigt kap of klep open en een tweede slaat hem eraf; hij vliegt weg en ligt even op de weg. Repareren zet alles terug. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde kap en klep open, krom of eraf.
 - De Escapade heeft echte portieren: vier losse deuren met lak, binnenkant, raam en randen in een carrosserie met een echte opening. Dicht sluiten ze vlak aan, met alleen de smalle naad ertussen. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.
 - In- en uitstappen is opnieuw gemaakt: je loopt naar de greep, trekt de deur open, zet eerst het ene en dan het andere been naar binnen en trekt de deur dicht; eruit andersom. Op een fiets of motor zwaai je je been over het zadel, in een vrachtwagen of trekker klim je met je handen aan de beugels, in een boot stap je over de rand. Neem je een bezette auto, dan trek je de bestuurder eruit. Gas geven versnelt het instappen en wegloop je gewoon. Samen spelen: iedereen ziet bij elkaar hetzelfde in- en uitstappen; het uit de auto trekken van een bestuurder zie je alleen bij je eigen instappen.
 - Passagiers achterin stapten door de deur aan de verkeerde kant in en uit. Samen spelen: voor iedereen goed.
