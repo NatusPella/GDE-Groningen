@@ -13,15 +13,14 @@
 > affiliated with any game publisher.
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/play/"><img src="docs/screenshots/stad-grote-markt-kermis.webp" alt="De Grote Markt in Groningen met kermis en reuzenrad, in de avondzon" width="100%"></a>
+  <a href="https://natuspella.github.io/GDE-Groningen/"><img src="docs/screenshots/stad-grote-markt-kermis.webp" alt="De Grote Markt in Groningen met kermis en reuzenrad, in de avondzon" width="100%"></a>
 </p>
 
 <h2 align="center">Een zomer in Grunn. Kon minder.</h2>
 
-<p align="center"><b>Download het spel:</b> <a href="https://natuspella.github.io/GDE-Groningen/">Windows, macOS, Linux en Android</a>. De <a href="https://natuspella.github.io/GDE-Groningen/play/">oude webversie</a> speel je nog in je browser.</p>
+<p align="center"><b>Download het spel:</b> <a href="https://natuspella.github.io/GDE-Groningen/">Windows, macOS, Linux en Android</a>.</p>
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/play/"><b>🎮 Oude webversie in je browser</b></a> ·
   <a href="https://natuspella.github.io/GDE-Groningen/"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
   <a href="../../issues/new/choose"><b>🐞 Fout of idee? Meld het</b></a>
 </p>
@@ -137,9 +136,8 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 
 | Waar je naartoe wilt | Waar je moet zijn |
 |---|---|
-| **De oude webversie in je browser** | [natuspella.github.io/GDE-Groningen](https://natuspella.github.io/GDE-Groningen/play/) |
-| **Installeren, besturing, samen spelen of een probleem oplossen** | [spelersgids](docs/SPELERSGIDS.md) |
 | **De nieuwste versie downloaden** | [downloadpagina](https://natuspella.github.io/GDE-Groningen/) |
+| **Installeren, besturing, samen spelen of een probleem oplossen** | [spelersgids](docs/SPELERSGIDS.md) |
 | **Wat er in het spel zit (spelersgids)** | [docs/SPELERSGIDS.md](docs/SPELERSGIDS.md) |
 | **Documentatie, architectuur en ontwerp** | [docs/README.md](docs/README.md) |
 | **Een bug, idee of opmerking melden** | [Een melding maken](../../issues/new/choose) (kort mag), of kijk wat er al staat bij [Issues](../../issues) |
@@ -165,8 +163,7 @@ ook: zie [godot/README.md](godot/README.md). Oudere versies staan bij de [releas
 
 ## Documentatie, hulp en dit project
 
-- **Spelen:** [downloads](https://natuspella.github.io/GDE-Groningen/), de [oude webversie](https://natuspella.github.io/GDE-Groningen/play/),
-  [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
+- **Spelen:** [downloads](https://natuspella.github.io/GDE-Groningen/), [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
 - **Hulp:** de [spelersgids](docs/SPELERSGIDS.md), de [speelgids voor vier spelers](docs/SPEELGIDS-VIER-SPELERS.md)
   en [problemen melden](../../issues).
 - **Documentatie:** [docs/README.md](docs/README.md) is de ingang; de canonieke regels

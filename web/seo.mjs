@@ -14,8 +14,8 @@ export const GAME_PAGE = {
   description: 'GDE Groningen: Zomer vol misdaad. Een gratis open-wereld-komedie in een low-poly Groningen. Speel direct in je browser of download de volledige versie voor Windows, macOS, Linux en Android.',
 };
 export const START_PAGE = {
-  title: 'GDE Groningen – Zomer vol misdaad: speel in je browser of download',
-  description: 'GDE Groningen: Zomer vol misdaad, een gratis open-wereld-komedie in een low-poly Groningen. Speel direct in je browser, of download de volledige versie voor Windows, macOS, Linux of Android: sneller laden, offline spelen en Samen spelen.',
+  title: 'GDE Groningen – Zomer vol misdaad: download het spel',
+  description: 'Download GDE Groningen: Zomer vol misdaad, een gratis open-wereld-komedie in een low-poly Groningen, voor Windows, macOS, Linux en Android. Met Samen spelen, 18+ en zonder account.',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

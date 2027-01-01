@@ -30,15 +30,9 @@
   h1, h2 { font-family: var(--ds-font-kop); font-weight: 400; line-height: 1.05; letter-spacing: var(--ds-ls-kop); margin: 0 0 .4em; }
   h1 { font-size: clamp(2.4rem, 7vw, 3.8rem); }
   h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
-  .dl-verder-tekst { margin-left: 8px; color: var(--ds-c-inkt-zacht, #4d483c); }
   .dl-lead { font-size: 1.15rem; max-width: 38em; margin: 0 0 18px; }
   .dl-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; margin-bottom: 30px; }
   .dl-hero img { width: 100%; height: auto; display: block; border: 3px solid var(--ds-c-inkt, #1d1b17); box-shadow: 6px 6px 0 var(--ds-c-inkt, #1d1b17); background: var(--ds-c-papier-2, #ebe2cb); }
-  .dl-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
-  .dl-kaart { background: var(--ds-c-wit, #fff); border: 3px solid var(--ds-c-inkt, #1d1b17); padding: 18px 20px 20px; box-shadow: 5px 5px 0 var(--ds-c-inkt, #1d1b17); }
-  .dl-kaart ul { margin: 0 0 14px; padding-left: 1.2em; }
-  .dl-kaart li { margin: .2em 0; }
-  .dl-kaart .dl-min { color: var(--ds-c-inkt-zacht, #4d483c); }
   .dl-knop { display: inline-block; font: inherit; font-weight: 700; text-decoration: none; color: var(--ds-c-inkt, #1d1b17); background: var(--ds-c-geel, #f9c80e); border: 3px solid var(--ds-c-inkt, #1d1b17); padding: 12px 20px; box-shadow: 4px 4px 0 var(--ds-c-inkt, #1d1b17); }
   .dl-knop:hover { background: var(--ds-c-geel-hover, #ffd633); }
   .dl-knop:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ds-c-inkt, #1d1b17); }
@@ -62,9 +56,11 @@
   .dl-hulp dt { font-weight: 700; margin-top: 8px; }
   .dl-hulp dd { margin: 2px 0 0; }
   section { margin-bottom: 30px; }
+  .dl-oud { font-size: .9rem; color: var(--ds-c-inkt-zacht, #4d483c); }
+  .dl-oud h2 { font-size: 1.3rem; }
   .dl-voet { max-width: 940px; width: calc(100% - 40px); margin: 0 auto; border-top: 3px solid var(--ds-c-inkt, #1d1b17); padding: 16px 0 48px; display: flex; gap: 8px 22px; flex-wrap: wrap; color: var(--ds-c-inkt-zacht, #4d483c); }
   @media (max-width: 760px) {
-    .dl-hero, .dl-twee { grid-template-columns: 1fr; }
+    .dl-hero { grid-template-columns: 1fr; }
     .dl-pf { grid-template-columns: 1fr; }
     body { font-size: 17px; }
   }
@@ -74,9 +70,8 @@
 <body>
 <a class="dl-skip" href="#inhoud">Direct naar de inhoud</a>
 <header class="dl-kop">
-  <a class="dl-logo" href="play/"><b>GDE</b> Groningen</a>
+  <a class="dl-logo" href="./"><b>GDE</b> Groningen</a>
   <nav aria-label="Snel naar">
-    <a href="play/">Oude webversie</a>
     <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout</a>
   </nav>
 </header>
@@ -121,14 +116,6 @@
     <p class="dl-alle"><a class="dl-knop dl-knop--stil" data-dl="pagina" href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Alle bestanden van deze versie</a></p>
   </section>
 
-  <section class="dl-kaart" aria-labelledby="h-oud">
-    <h2 id="h-oud">De oude webversie</h2>
-    <p>De browserversie krijgt geen nieuwe functies meer, maar je kunt haar nog gewoon spelen. Je opgeslagen spel staat nog in deze browser.</p>
-    <p id="verder" hidden><a class="dl-knop" href="play/">Verder spelen</a> <span class="dl-verder-tekst">Je opgeslagen spel staat klaar.</span></p>
-    <p><a class="dl-knop dl-knop--stil" href="play/">Speel de oude webversie</a></p>
-    <p>Je spel meenemen naar de app? Kies in de oude webversie bij <strong>Spellen</strong> voor <strong>Spel exporteren</strong> en lees dat bestand in de app in.</p>
-  </section>
-
   <section class="dl-let" aria-labelledby="h-let">
     <h2 id="h-let">Eerlijk vooraf</h2>
     <p>Elke versie is een <strong>pre-release</strong>: het verhaal is uit te spelen, maar er komen nog functies bij en vóór 1.0 kan een opgeslagen spel nog breken.</p>
@@ -148,9 +135,14 @@
     </details>
   </section>
 
+  <section class="dl-oud" aria-labelledby="h-oud">
+    <h2 id="h-oud">De oude webversie</h2>
+    <p id="verder" hidden><a href="play/">Verder spelen</a> in de browser: je opgeslagen spel staat klaar.</p>
+    <p>De browserversie krijgt geen nieuwe functies meer. <a href="play/">Speel de oude webversie</a>. Je spel meenemen? Kies daar bij <strong>Spellen</strong> voor <strong>Spel exporteren</strong> en lees dat bestand in de app in.</p>
+  </section>
+
 </main>
 <footer class="dl-voet">
-  <a href="play/">Speel de oude webversie</a>
   <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout of idee</a>
   <a href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Alle versies</a>
   <span>Gratis, 18+, alleen Nederlands. Een fan-parodie met verzonnen personages en bedrijven.</span>
