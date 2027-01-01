@@ -21,16 +21,49 @@ VLIEG. (trailer 31,2 s), de korte stilte op de laatste dorpen en de terugkeer va
 Op 69,6 s zakt het nummer in en dooft het uit. Stemmen en effecten komen uit de repo; er is geen nieuwe TTS en niets
 gedownload.
 
-| Tijd (s) | Beeld | Titel | Geluid |
-|---|---|---|---|
-| 0-4,8 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op 3,0) | Tessa: er komt een politieauto aan |
-| 4,8-14,4 | Martinitoren, Grote Markt, Forum, Groninger Museum, Vismarkt | GRONINGEN. | Rikus over Grunn |
-| 14,4-31,2 | De aankomst in Paddepoel en twee zinnen van Tessa (`opening-4`) | TWEE VRIENDEN. NUL BANEN. | De film zelf |
-| 31,2-48 | Auto, bus, fietsers, brommer, trekker, maaidorser, rondvaartboot, speedboot, helikopter | RIJD. BOER. VAAR. VLIEG. | Refrein, spelgeluid |
-| 48-52,8 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder vanaf 52,2, na hun zinnen |
-| 52,8-57,6 | Vier spelers op brommers en op een plein, met naamlabels | SAMEN SPELEN. | Spelgeluid |
-| 57,6-64,8 | Bourtange, Winsum, Appingedam, Zoutkamp, Lauwersoog | HEEL GRONINGEN. | Muziek, de stilte voor het slot |
-| 64,8-72 | De stad in de avond, eindkaart | Logo, slogan, 18+, NatusPella | Refrein; op 69,8 Tammo: kon minder |
+Opbouw: koude opening (establishing met de stem van de achtervolging erover), eerste akte de stad, tweede akte
+het verhaal, derde akte wat je doet, coda de provincie en terug naar de stad. Alle sneden vallen op de tel (0,6 s).
+Maten: TW = heel totaal, T = totaal, HT = halftotaal, M = medium.
+
+| Tijd (s) | Shot | Maat | Doel | Waarom deze snede |
+|---|---|---|---|---|
+| 0-3,0 | `martini`, titel GRONINGEN. | TW | Establishing: waar zijn we | Tessa's politiezin loopt er al onder (J-cut) |
+| 3,0-7,8 | `chase`, titel ZOMER VOL MISDAAD | HT | Haak: de belofte | Op de tel en de klap, direct na "Instappen"; kop-op |
+| 7,8-9,6 | `grotemarkt` | T | Establishing van het centrum | Rust na de haak, Rikus begint |
+| 9,6-10,8 | `fietsers` | M | Leven op straat | Van totaal naar dichtbij |
+| 10,8-12,6 | `forum` | TW | Nieuwe plek eerst ruim | Nieuwe maat, op de eerste tel |
+| 12,6-14,4 | `vismarkt` | T | Marktdag, zakt naar de straat | Sluit de stad af |
+| 14,4-18,6 | `aankomst` | HT | Establishing Paddepoel, Tammo stapt uit | Tweede akte, muziek terug |
+| 18,6-23,4 | `krentenbol` | M | Kennismaken met Tessa | Inkomen op de persoon na de plek |
+| 23,4-31,2 | `nulbanen`, titel TWEE VRIENDEN. NUL BANEN. | M en over de schouder | De inzet | Twee-shot; snede voor Tessa's volgende zin |
+| 31,2-33,6 | `auto`, RIJD. | HT | Derde akte begint | Op het refrein; kop-op, neutrale richting |
+| 33,6-34,8 | `bus` | M | Meer verkeer | Kop-op, versnelt |
+| 34,8-36,0 | `motor` | M | Zelf rijden | Richting naar rechts ingezet |
+| 36,0-38,4 | `oogst`, BOER. | HT | Het land | Houdt naar rechts |
+| 38,4-40,2 | `museum` | T | Establishing van het water | Adempauze en nieuwe richting |
+| 40,2-42,6 | `rondvaart`, VAAR. | HT | Op dat water | Zelfde plek, dichterbij; vaart naar links |
+| 42,6-44,4 | `speedboot` | HT | Open water | Houdt naar links, sneller |
+| 44,4-48,0 | `heli`, VLIEG. | TW | Omhoog | Grootste maat aan het eind van de reeks |
+| 48,0-52,8 | `nachtrit`, `onweer`, WEER OF GEEN WEER. | HT | Weer en nacht; Tammo en Tessa, dan donder | Licht slaat om op de maat |
+| 52,8-55,2 | `scooters`, SAMEN SPELEN. | M | Samen | Dag terug, namen in beeld |
+| 55,2-57,6 | `plein` | HT | Vier spelers op het plein uit akte een | Terugkeer op bekende plek |
+| 57,6-64,8 | `bourtange`, `winsum`, `appingedam`, `zoutkamp`, `lauwersoog`, HEEL GRONINGEN. | TW en T | Schaal van de wereld | Steeds korter, de stilte voor het slot |
+| 64,8-72 | `avond`, eindkaart met 18+ en NatusPella | TW | Afsluiten waar het begon | Terugkeer van het refrein; op 69,8 "kon minder" |
+
+### Nog op te nemen (na de fixes aan voertuigen en wereld)
+
+| Shot | Maat | Waarvoor |
+|---|---|---|
+| Openingsestablishing: lage zon, camera zakt van heel Groningen naar de ring | TW naar T | Eerste shot; sluit aan op de achtervolging in dezelfde richting |
+| Achtervolging: close op wielen of zwaailicht, en Tammo en Tessa in de auto | C | Maatwisseling in de haak |
+| Paddepoel van bovenaf voor de aankomst | TW | Nu begint akte twee op straathoogte |
+| De drie filmshots uit de nieuwe openingsfilms, met een close van Tessa en van Tammo | M en C | Na `godot/opening-film` |
+| Details: handen aan het stuur, trapper, roer, bel | C | De derde akte heeft geen enkele close |
+| Instappen en wegrijden in een doorlopende beweging | M | Snijden op actie; met het huidige materiaal kan dat niet |
+| Auto, bus, motor en oogst allemaal van links naar rechts | HT | Schermrichting zonder kunstgrepen |
+| Trekker op een akker, niet door een hek | HT | Nu weggelaten |
+| `heli` met zichtbare stad vanaf het eerste beeld; `speedboot` met een natuurlijke hekgolf | HT | Zwakke beelden |
+| Per dorp een tweede, lager shot | HT | De provincie is nu alleen luchtbeeld |
 
 Bewust niet in de trailer: de frietwagen als doel, de kraak, de kus en de finale (canon 21-11 en 23-11), geen
 menuschermen, geen minderjarigen en geen getoond geweld.
@@ -67,7 +100,7 @@ Na het mergen van meer werk zijn deze shots het eerst aan de beurt:
 ## Stand op 31-12
 
 Alle shots zijn opgenomen en per shot op beelden bekeken; de trailer (72 s) is gemonteerd en geëxporteerd naar
-`.scr/trailer/GDE-trailer-godot-31-12-v3.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
+`.scr/trailer/GDE-trailer-godot-31-12-v4.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
 (`01-trailer-edit-90s.m4a`, hetzelfde nummer met dezelfde timing als het bestand in de repo), aan `edit.mjs` mee te
 geven met `--music`.
 
@@ -82,6 +115,6 @@ Nog open:
 - De filmshots (`aankomst`, `krentenbol`, `nulbanen`, uit `opening-4`) zijn opgenomen van de films zoals ze nu op
   `main` staan. **Opnieuw opnemen na de nieuwe openingsfilms** (`godot/opening-film`), met nieuwe tijden.
 - Zwakker: in `nulbanen` kijkt de film een paar seconden naar Tessa's rug; `speedboot` heeft een strakke witte
-  hekgolf; de trekker en de maaidorser rijden over gras, niet over een akker; in `heli` is de eerste seconde een
+  hekgolf; de maaidorser rijdt over gras, niet over een akker; in `heli` is de eerste seconde een
   leeg stuk grond te zien.
 - `TrailerPlanTests` en de beluistering van de geluidsmix door een mens zijn niet gedaan.

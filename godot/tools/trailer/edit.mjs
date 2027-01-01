@@ -23,32 +23,33 @@ const voice = (path) => audio(`voicelines/${path}`);
 
 // [shot, in point in the clip, seconds, gain of the game sound in dB]
 const picture = [
-  // the hook
+  // cold: the city, wide, with the police line running over it; the chase it announces follows on the beat at 3 s
+  ['martini', 2.0, 3.0, -18],
   ['chase', 1.0, 4.8, -5],
-  // the setting
-  ['martini', 2.0, 4.8, -18],
-  ['grotemarkt', 1.0, 1.2, -16],
-  ['forum', 1.5, 1.2, -16],
-  ['museum', 1.5, 1.2, -16],
-  ['vismarkt', 1.5, 1.2, -16],
-  // the story, with the films' own voices
+  // act one, the city: wide, closer, wide, closer
+  ['grotemarkt', 1.0, 1.8, -16],
+  ['fietsers', 1.5, 1.2, -12],
+  ['forum', 1.5, 1.8, -16],
+  ['vismarkt', 1.5, 1.8, -16],
+  // act two, the story, with the films' own voices
   ['aankomst', 0.4, 4.2, 2],
   ['krentenbol', 0.2, 4.8, 2],
   ['nulbanen', 0.0, 7.8, 2],
-  // the chorus: on the road, on the land, on the water, in the air
+  // act three, on the chorus. Road and land: head-on first, then travelling to the right
   ['auto', 1.0, 2.4, -7],
   ['bus', 2.0, 1.2, -7],
-  ['fietsers', 1.5, 1.2, -10],
   ['motor', 3.2, 1.2, -8],
-  ['trekker', 1.5, 2.4, -10],
-  ['oogst', 1.5, 1.2, -10],
+  ['oogst', 1.5, 2.4, -10],
+  // water: the place first (the museum on its canal), then the boats on it, both travelling to the left
+  ['museum', 1.5, 1.8, -16],
   ['rondvaart', 1.5, 2.4, -12],
-  ['speedboot', 1.0, 1.2, -10],
+  ['speedboot', 1.0, 1.8, -10],
+  // air
   ['heli', 1.0, 3.6, -12],
   // weather
   ['nachtrit', 1.5, 2.4, -7],
   ['onweer', 1.0, 2.4, -7],
-  // together
+  // together, ending on the square of act one
   ['scooters', 1.0, 2.4, -9],
   ['plein', 3.2, 2.4, -12],
   // the province, into the break of the song
@@ -57,16 +58,16 @@ const picture = [
   ['appingedam', 1.0, 1.2, -18],
   ['zoutkamp', 1.0, 1.2, -18],
   ['lauwersoog', 1.0, 1.2, -18],
-  // the end card, on the return of the chorus
+  // the end card, on the return of the chorus: back to the city of the first shot
   ['avond', 2.0, 7.2, -24],
 ];
 // [card, from shot (its index in the picture), seconds after its start, seconds, moved down by pixels, pops in]
 const titles = [
-  ['hook', 'chase', 3.0, 1.8, 0, true],
-  ['grunn', 'martini', 1.2, 3.6, 0],
+  ['grunn', 'martini', 0.6, 2.4, 0],
+  ['hook', 'chase', 0.6, 2.4, 0, true],
   ['vrienden', 'nulbanen', 3.6, 3.6, 0],
   ['rijd', 'auto', 0.0, 2.4, 0, true],
-  ['boer', 'trekker', 0.0, 2.4, 0, true],
+  ['boer', 'oogst', 0.0, 2.4, 0, true],
   ['vaar', 'rondvaart', 0.0, 2.4, 0, true],
   ['vlieg', 'heli', 0.0, 2.4, 0, true],
   ['weer', 'nachtrit', 0.6, 3.6, 0],
@@ -77,10 +78,10 @@ const titles = [
 // [file, shot it belongs to, seconds after its start, gain dB, part of the file {from, seconds}]
 // Voices go on A3 and effects on A4; checkLines refuses an edit in which anything cuts or covers a spoken line.
 const sounds = [
-  [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'chase', 0.15, 3],
-  // a beat later than the police line ends: its last word is "Instappen"
-  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 3.0, -2],
-  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'martini', 0.6, 3],
+  [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'martini', 0.15, 3],
+  // on the cut to the chase, just after the police line: its last word is "Instappen"
+  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 0.0, -2],
+  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'grotemarkt', 0.3, 3],
   [voice('banter/si-storm_0_t_2b4a77.mp3'), 'nachtrit', 0.3, 2],
   [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.1, 3],
   [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 1.8, -4, { from: 0.48, seconds: 2.4 }],
