@@ -21,6 +21,7 @@ export const VOICE_OF = {
   Gezagvoerder: 'Gezagvoerder',
   Evert: 'Evert',
   Mevrouw: 'Mevrouw',
+  Beppe: 'Beppe',
   'Man in het blauw': 'Jelle Terpstra',
 };
 
@@ -38,6 +39,8 @@ const lady = say('Mevrouw');
 const captain = say('Gezagvoerder');
 const driver = say('Evert');
 const man = say('Man in het blauw');
+const radio = (text, how, more) => say('Rikus')(text, how, { channel: 'radio', ...more });
+const beppe = say('Beppe');
 const tammoOld = before('Tammo');
 const tessaOld = before('Tessa');
 const phone = { channel: 'telefoon' };
@@ -83,38 +86,59 @@ export const OPENING = {
     tammo('Tureluur.', 'kort, moe', { gap: 0.3 }),
     driver('Stap in, dan huil je zittend.', 'warm en droog', { gap: 0.15 }),
     // the voice on the radio gets its name before it is heard
-    driver('Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.', 'gemoedelijk, gastvrij', { gap: 1.6 }),
+    driver('Mooi. Kijk gerust rond, dat zit bij de prijs in. Ik had gids willen worden. En dit is Rikus, van Radio Grunn.', 'gemoedelijk, gastvrij, trots', { gap: 1.6 }),
     before('Rikus')('Augustus. In Grunn heet dat zomer.', 'trailer:audio/voicelines/trailer/rikus_augustus.mp3', {
       channel: 'radio',
       gap: 1.2,
     }),
+    // Tammo is from the city: the driver would rather be a guide and does not hear that
+    tammo('Ik ben een Stadjer. Ik ken dit allemaal.', 'vriendelijk maar beslist', { gap: 1.4 }),
+    driver('Wat zeg je, jongen? Links zie je zo Grunn op zijn mooist!', 'doet alsof hij doof is, opgewekt, harder', { gap: 0.4 }),
     before('Evert')(
       'Zie je dat water? Daar leert half Grunn zeilen. De andere helft leert er zwemmen.',
       'evert/op_zie_je_dat_water_daar_leert_half_411117a4.mp3',
       { gap: 1.8 },
     ),
-    tammo('En welke helft bent u?', 'droog'),
-    driver('De helft met een taxi.', 'zonder nadenken', { gap: 0.1 }),
+    tammo('Weet ik. Daar heb ik zwemles gehad.', 'droog', { gap: 0.6 }),
+    driver('Wat zeg je? Zeilles? Mooi man!', 'doet alsof hij doof is, enthousiast', { gap: 0.3 }),
+    tammo('Oosterpark. Daar ben ik opgegroeid, met Rikus van de radio.', 'warm, vertelt zelf maar, kijkt naar buiten', { gap: 3.5 }),
+    driver('Nee hoor, de radio staat goed.', 'doet alsof hij het verkeerd verstond', { gap: 0.6 }),
     tessa('Waar ben je? Niet zeggen: in een taxi.', 'aan de telefoon, gehaast, streng', { ...phone, gap: 2.4 }),
     tammo('In een taxi.', 'betrapt', { gap: 0.15 }),
     tessa('Wat kost dat, Tammo.', 'vlak, geen vraag', { ...phone, gap: 0.05 }),
-    driver('Niks bijzonders, mevrouw!', 'roept vrolijk door het gesprek heen', { gap: -0.35 }),
+    driver('Niks bijzonders, mevrouw!', 'roept vrolijk door het gesprek heen', { gap: 0.05 }),
     tessa('Wie is dat?', 'scherp', phone),
     tammo('Dat is Evert. Hoe ging het bij de—', 'sussend, dan voorzichtig, breekt midden in de zin af'),
-    tessa('Heb je het leuk gehad? Was het warm? Je klinkt bruin.', 'ratelt door, ontwijkt', { ...phone, gap: -0.2 }),
-    tammo('Tes. De bank.', 'rustig en ernstig'),
+    tessa('Heb je het leuk gehad? Was het warm? Je klinkt bruin.', 'ratelt door, ontwijkt', { ...phone, gap: 0.05 }),
+    tessa('O, en vraag of hij langs de Vismarkt rijdt.', 'zacht, terloops, bijna fluisterend', { ...phone, gap: 0.5 }),
+    driver('Vismarkt, mevrouw. Met alle plezier, twee minuten om.', 'meteen, haarscherp verstaan, beleefd', { gap: 0.15 }),
+    tammo('U hóórt haar wel.', 'verbijsterd', { gap: 0.5 }),
+    driver('Wat zeg je, jongen?', 'weer helemaal doof', { gap: 0.4 }),
+    tammo('Tes. De bank.', 'rustig en ernstig', { gap: 0.9 }),
     tessa('Ik heb een matras de trap op geduwd. Alleen. Dus eerst dát even.', 'buiten adem, koppig', { ...phone, gap: 0.4 }),
     tammo('Er is een lift.', 'voorzichtig'),
-    tessa('Er is nú een lift. Ik hang op. Er valt iets.', 'gestrest, dan haastig', { ...phone, gap: -0.15 }),
+    tessa('Er is nú een lift. Ik hang op. Er valt iets.', 'gestrest, dan haastig', { ...phone, gap: 0.05 }),
     driver('Die bank heeft nee gezegd.', 'rustig, zeker', { gap: 0.9 }),
     tammo('Dat weet u niet.', 'koppig', { gap: 0.25 }),
     driver('Jongen. Ik rij twintig jaar. Niemand begint over een matras als het ja was.', 'vaderlijk, droog'),
+    tammo('Niet zeggen. Ik weet hoe die toren heet.', 'waarschuwend, voor de gids begint', { gap: 2 }),
     before('Evert')(
       "Daar, de Martinitoren. Wij noemen hem d'Olle Grieze. We kijken elke dag even of hij er nog staat.",
       'evert/op_daar_de_martinitoren_wij_noemen__a47f2e8e.mp3',
-      { gap: 1.8 },
+      { gap: 0.5 },
     ),
     tammo('Hé, ouwe.', 'heel zacht, ontroerd, voor zichzelf', { gap: 0.8 }),
+    tammo('Academiegebouw. Daar heb ik twee weken gestudeerd.', 'droog, met een glimlach', { gap: 4 }),
+    driver('Twee jaar? Netjes!', 'doet alsof hij doof is, bewonderend', { gap: 0.4 }),
+    driver('Nieuws van deze week: op de Vismarkt staat een standplaats leeg. Die wil iedereen.', 'samenzweerderig, echt nieuws', { gap: 3 }),
+    tammo('Dat wist ik niet.', 'verrast, eindelijk iets nieuws', { gap: 0.7 }),
+    tammo('Die boot ligt er nog.', 'tevreden, herkent hem', { gap: 4 }),
+    driver('Van mij. Het huwelijk is weg, de boot niet.', 'gemoedelijk, droog', { gap: 0.5 }),
+    radio('Vandaag in Grunn: voetbal, koeien, een lesvliegtuig en een frietwagen zonder plan.', 'opgewekte nachtradiostem', { gap: 5 }),
+    radio('Tip van de dag: barbecue niet waar al iemand ligt te slapen.', 'laconiek', { gap: 7 }),
+    beppe('Ben je geland, jonge? Er staat soep. Er staat altijd soep.', 'aan de telefoon, warm en nuchter, Nederlands met een Friese klank', { ...phone, gap: 4 }),
+    tammo('Morgen, Beppe.', 'zacht en lief', { gap: 0.4 }),
+    radio('Bij een snackkraam zijn drie zakken friet ontvreemd. De politie houdt rekening met trek.', 'plechtig nieuwsbericht', { gap: 4 }),
     before('Rikus')(
       'Het is vrijdag 14 augustus. Een luisteraar meldt een Fries in een blauw colbert die Grunn aan het opkopen is. Ik zeg niks.',
       'rikus/het_is_vrijdag_14_augustus_een_l_14dd8ee4.mp3',
@@ -122,10 +146,13 @@ export const OPENING = {
     ),
     tammo('Dat is hem. Dat is mijn taxi.', 'fel, wijst', { gap: 0.3 }),
     driver('Dan zou ik hem onthouden.', 'droog', { gap: 0.4 }),
+    driver('Die komt er wel mee weg. Dat soort komt altijd ergens mee weg.', 'nadenkend, een beetje somber', { gap: 2.5 }),
     // nothing about the flat or its floor before the player has seen it
     driver('Paddepoel. Daar zie je de zee, zegt de makelaar. De makelaar liegt.', 'droog, gemoedelijk', { gap: 2 }),
     driver('En die schelp: gewoon geven. Niet zo’n hele toestand van maken.', 'vertrouwelijk, langs zijn neus weg', { gap: 0.8 }),
     tammo('Kijk naar de weg.', 'snel, gegeneerd', { gap: 0.1 }),
+    tammo('Stokdoof.', 'fluisterend, tegen zichzelf', { gap: 3 }),
+    driver('Dat heb ik gehóórd.', 'gepikeerd maar vrolijk', { gap: 0.3 }),
   ],
   // at the door: the mattress, the punch and the hug, the boxes
   'C00.3': [

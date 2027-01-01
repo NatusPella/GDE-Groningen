@@ -11796,8 +11796,8 @@
 "dur": 1.87
 },
 "Tammo|Dat wist ik niet.": {
-"src": "tammo/dat_wist_ik_niet_7b3a1e67.mp3",
-"dur": 0.77
+"src": "tammo/op_dat_wist_ik_niet_7b3a1e67.mp3",
+"dur": 1.34
 },
 "Tammo|Dat wist ik.": {
 "src": "tammo/dat_wist_ik_019f3db2.mp3",
@@ -68626,5 +68626,105 @@
 "Evert|Mooi. Kijk gerust rond, dat zit bij de prijs in. En op de radio: Rikus, van Radio Grunn.": {
 "src": "evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",
 "dur": 6.22
+},
+"Evert|Mooi. Kijk gerust rond, dat zit bij de prijs in. Ik had gids willen worden. En dit is Rikus, van Radio Grunn.": {
+"src": "evert/op_mooi_kijk_gerust_rond_dat_zit_bi_f9b788b1.mp3",
+"dur": 6.21
+},
+"Tammo|Ik ben een Stadjer. Ik ken dit allemaal.": {
+"src": "tammo/op_ik_ben_een_stadjer_ik_ken_dit_al_3fbc8327.mp3",
+"dur": 2.17
+},
+"Evert|Wat zeg je, jongen? Links zie je zo Grunn op zijn mooist!": {
+"src": "evert/op_wat_zeg_je_jongen_links_zie_je_z_d56160c4.mp3",
+"dur": 3.44
+},
+"Tammo|Weet ik. Daar heb ik zwemles gehad.": {
+"src": "tammo/op_weet_ik_daar_heb_ik_zwemles_geha_a0319099.mp3",
+"dur": 1.71
+},
+"Evert|Wat zeg je? Zeilles? Mooi man!": {
+"src": "evert/op_wat_zeg_je_zeilles_mooi_man_4d744336.mp3",
+"dur": 2.54
+},
+"Tammo|Oosterpark. Daar ben ik opgegroeid, met Rikus van de radio.": {
+"src": "tammo/op_oosterpark_daar_ben_ik_opgegroei_4b6c38b6.mp3",
+"dur": 3.34
+},
+"Evert|Nee hoor, de radio staat goed.": {
+"src": "evert/op_nee_hoor_de_radio_staat_goed_350a512c.mp3",
+"dur": 1.73
+},
+"Anita|O, en vraag of hij langs de Vismarkt rijdt.": {
+"src": "anita/op_o_en_vraag_of_hij_langs_de_visma_0be2a8bb.mp3",
+"dur": 2.25
+},
+"Evert|Vismarkt, mevrouw. Met alle plezier, twee minuten om.": {
+"src": "evert/op_vismarkt_mevrouw_met_alle_plezie_c10a1f0f.mp3",
+"dur": 2.68
+},
+"Tammo|U hóórt haar wel.": {
+"src": "tammo/op_u_hoort_haar_wel_8ed82f2b.mp3",
+"dur": 1.15
+},
+"Evert|Wat zeg je, jongen?": {
+"src": "evert/op_wat_zeg_je_jongen_e840d20c.mp3",
+"dur": 0.85
+},
+"Tammo|Niet zeggen. Ik weet hoe die toren heet.": {
+"src": "tammo/op_niet_zeggen_ik_weet_hoe_die_tore_bd51a9c6.mp3",
+"dur": 2.14
+},
+"Tammo|Academiegebouw. Daar heb ik twee weken gestudeerd.": {
+"src": "tammo/op_academiegebouw_daar_heb_ik_twee__4598bddc.mp3",
+"dur": 3.38
+},
+"Evert|Twee jaar? Netjes!": {
+"src": "evert/op_twee_jaar_netjes_5055abdd.mp3",
+"dur": 2.01
+},
+"Evert|Nieuws van deze week: op de Vismarkt staat een standplaats leeg. Die wil iedereen.": {
+"src": "evert/op_nieuws_van_deze_week_op_de_visma_0622caca.mp3",
+"dur": 4.28
+},
+"Tammo|Die boot ligt er nog.": {
+"src": "tammo/op_die_boot_ligt_er_nog_a4faf74d.mp3",
+"dur": 1.11
+},
+"Evert|Van mij. Het huwelijk is weg, de boot niet.": {
+"src": "evert/op_van_mij_het_huwelijk_is_weg_de_b_4a2d7a54.mp3",
+"dur": 3.52
+},
+"Rikus|Vandaag in Grunn: voetbal, koeien, een lesvliegtuig en een frietwagen zonder plan.": {
+"src": "rikus/op_vandaag_in_grunn_voetbal_koeien__543a63fc.mp3",
+"dur": 6.13
+},
+"Rikus|Tip van de dag: barbecue niet waar al iemand ligt te slapen.": {
+"src": "rikus/op_tip_van_de_dag_barbecue_niet_waa_8d7a411b.mp3",
+"dur": 3.48
+},
+"Beppe|Ben je geland, jonge? Er staat soep. Er staat altijd soep.": {
+"src": "beppe/op_ben_je_geland_jonge_er_staat_soe_a30ddf1b.mp3",
+"dur": 4.41
+},
+"Tammo|Morgen, Beppe.": {
+"src": "tammo/op_morgen_beppe_ed519992.mp3",
+"dur": 0.97
+},
+"Rikus|Bij een snackkraam zijn drie zakken friet ontvreemd. De politie houdt rekening met trek.": {
+"src": "rikus/op_bij_een_snackkraam_zijn_drie_zak_e6436e15.mp3",
+"dur": 6.36
+},
+"Evert|Die komt er wel mee weg. Dat soort komt altijd ergens mee weg.": {
+"src": "evert/op_die_komt_er_wel_mee_weg_dat_soor_bcdd0d3d.mp3",
+"dur": 3.18
+},
+"Tammo|Stokdoof.": {
+"src": "tammo/op_stokdoof_9de7f99f.mp3",
+"dur": 1.17
+},
+"Evert|Dat heb ik gehóórd.": {
+"src": "evert/op_dat_heb_ik_gehoord_ed8425a4.mp3",
+"dur": 1.66
 }
 }

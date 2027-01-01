@@ -12,6 +12,7 @@ const NAMES = {
   Tessa: 'speaker.tessa',
   Rikus: 'speaker.rikus',
   Mevrouw: 'speaker.mevrouw',
+  Beppe: 'speaker.beppe',
   'Man in het blauw': 'speaker.man-blauw',
 };
 const root = new URL('../../../', import.meta.url);

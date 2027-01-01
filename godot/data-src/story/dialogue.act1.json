@@ -316,8 +316,8 @@
      "speaker": "speaker.evert",
      "text": "story.scene.C00.2.5",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/evert/op_mooi_kijk_gerust_rond_dat_zit_bi_b74c677a.mp3",
-     "seconds": 6.22,
+     "clip": "audio/voicelines/lines/evert/op_mooi_kijk_gerust_rond_dat_zit_bi_f9b788b1.mp3",
+     "seconds": 6.21,
      "gap": 1.6
     },
     {
@@ -329,8 +329,24 @@
      "gap": 1.2
     },
     {
-     "speaker": "speaker.evert",
+     "speaker": "speaker.tammo",
      "text": "story.scene.C00.2.7",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_ik_ben_een_stadjer_ik_ken_dit_al_3fbc8327.mp3",
+     "seconds": 2.17,
+     "gap": 1.4
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.8",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_wat_zeg_je_jongen_links_zie_je_z_d56160c4.mp3",
+     "seconds": 3.44,
+     "gap": 0.4
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.9",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_zie_je_dat_water_daar_leert_half_411117a4.mp3",
      "seconds": 4.24,
@@ -338,22 +354,39 @@
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.8",
+     "text": "story.scene.C00.2.10",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/op_en_welke_helft_bent_u_1d9106e5.mp3",
-     "seconds": 1.18
+     "clip": "audio/voicelines/lines/tammo/op_weet_ik_daar_heb_ik_zwemles_geha_a0319099.mp3",
+     "seconds": 1.71,
+     "gap": 0.6
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.9",
+     "text": "story.scene.C00.2.11",
      "channel": "stem",
-     "clip": "audio/voicelines/lines/evert/op_de_helft_met_een_taxi_72f4e61e.mp3",
-     "seconds": 1.37,
-     "gap": 0.1
+     "clip": "audio/voicelines/lines/evert/op_wat_zeg_je_zeilles_mooi_man_4d744336.mp3",
+     "seconds": 2.54,
+     "gap": 0.3
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.12",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_oosterpark_daar_ben_ik_opgegroei_4b6c38b6.mp3",
+     "seconds": 3.34,
+     "gap": 3.5
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.13",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_nee_hoor_de_radio_staat_goed_350a512c.mp3",
+     "seconds": 1.73,
+     "gap": 0.6
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.C00.2.10",
+     "text": "story.scene.C00.2.14",
      "channel": "telefoon",
      "clip": "audio/voicelines/lines/anita/op_waar_ben_je_niet_zeggen_in_een_t_a3a8f2d6.mp3",
      "seconds": 2.61,
@@ -361,7 +394,7 @@
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.11",
+     "text": "story.scene.C00.2.15",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_in_een_taxi_0a1f8348.mp3",
      "seconds": 1.09,
@@ -369,7 +402,7 @@
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.C00.2.12",
+     "text": "story.scene.C00.2.16",
      "channel": "telefoon",
      "clip": "audio/voicelines/lines/anita/op_wat_kost_dat_tammo_6cd8fa8c.mp3",
      "seconds": 1.82,
@@ -377,44 +410,77 @@
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.13",
+     "text": "story.scene.C00.2.17",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_niks_bijzonders_mevrouw_8346d02f.mp3",
      "seconds": 1.35,
-     "gap": -0.35
+     "gap": 0.05
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.C00.2.14",
+     "text": "story.scene.C00.2.18",
      "channel": "telefoon",
      "clip": "audio/voicelines/lines/anita/op_wie_is_dat_a7528187.mp3",
      "seconds": 1.79
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.15",
+     "text": "story.scene.C00.2.19",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_dat_is_evert_hoe_ging_het_bij_de_2e313392.mp3",
      "seconds": 2.79
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.C00.2.16",
+     "text": "story.scene.C00.2.20",
      "channel": "telefoon",
      "clip": "audio/voicelines/lines/anita/op_heb_je_het_leuk_gehad_was_het_wa_7570face.mp3",
      "seconds": 2.99,
-     "gap": -0.2
-    },
-    {
-     "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.17",
-     "channel": "stem",
-     "clip": "audio/voicelines/lines/tammo/op_tes_de_bank_1e3feaae.mp3",
-     "seconds": 1.69
+     "gap": 0.05
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.C00.2.18",
+     "text": "story.scene.C00.2.21",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/anita/op_o_en_vraag_of_hij_langs_de_visma_0be2a8bb.mp3",
+     "seconds": 2.25,
+     "gap": 0.5
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.22",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_vismarkt_mevrouw_met_alle_plezie_c10a1f0f.mp3",
+     "seconds": 2.68,
+     "gap": 0.15
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.23",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_u_hoort_haar_wel_8ed82f2b.mp3",
+     "seconds": 1.15,
+     "gap": 0.5
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.24",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_wat_zeg_je_jongen_e840d20c.mp3",
+     "seconds": 0.85,
+     "gap": 0.4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.25",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_tes_de_bank_1e3feaae.mp3",
+     "seconds": 1.69,
+     "gap": 0.9
+    },
+    {
+     "speaker": "speaker.tessa",
+     "text": "story.scene.C00.2.26",
      "channel": "telefoon",
      "clip": "audio/voicelines/lines/anita/op_ik_heb_een_matras_de_trap_op_ged_1ad80a01.mp3",
      "seconds": 6.14,
@@ -422,22 +488,22 @@
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.19",
+     "text": "story.scene.C00.2.27",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_er_is_een_lift_9132cb00.mp3",
      "seconds": 1.04
     },
     {
      "speaker": "speaker.tessa",
-     "text": "story.scene.C00.2.20",
+     "text": "story.scene.C00.2.28",
      "channel": "telefoon",
      "clip": "audio/voicelines/lines/anita/op_er_is_nu_een_lift_ik_hang_op_er__3b00da21.mp3",
      "seconds": 3.42,
-     "gap": -0.15
+     "gap": 0.05
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.21",
+     "text": "story.scene.C00.2.29",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_die_bank_heeft_nee_gezegd_c83c2775.mp3",
      "seconds": 1.4,
@@ -445,7 +511,7 @@
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.22",
+     "text": "story.scene.C00.2.30",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_dat_weet_u_niet_25162eb4.mp3",
      "seconds": 1.35,
@@ -453,30 +519,126 @@
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.23",
+     "text": "story.scene.C00.2.31",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_jongen_ik_rij_twintig_jaar_niema_958d1f05.mp3",
      "seconds": 4.54
     },
     {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.32",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_niet_zeggen_ik_weet_hoe_die_tore_bd51a9c6.mp3",
+     "seconds": 2.14,
+     "gap": 2
+    },
+    {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.24",
+     "text": "story.scene.C00.2.33",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_daar_de_martinitoren_wij_noemen__a47f2e8e.mp3",
      "seconds": 5.49,
-     "gap": 1.8
+     "gap": 0.5
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.25",
+     "text": "story.scene.C00.2.34",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_he_ouwe_36b1b73d.mp3",
      "seconds": 0.79,
      "gap": 0.8
     },
     {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.35",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_academiegebouw_daar_heb_ik_twee__4598bddc.mp3",
+     "seconds": 3.38,
+     "gap": 4
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.36",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_twee_jaar_netjes_5055abdd.mp3",
+     "seconds": 2.01,
+     "gap": 0.4
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.37",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_nieuws_van_deze_week_op_de_visma_0622caca.mp3",
+     "seconds": 4.28,
+     "gap": 3
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.38",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_dat_wist_ik_niet_7b3a1e67.mp3",
+     "seconds": 1.34,
+     "gap": 0.7
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.39",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_die_boot_ligt_er_nog_a4faf74d.mp3",
+     "seconds": 1.11,
+     "gap": 4
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.40",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_van_mij_het_huwelijk_is_weg_de_b_4a2d7a54.mp3",
+     "seconds": 3.52,
+     "gap": 0.5
+    },
+    {
      "speaker": "speaker.rikus",
-     "text": "story.scene.C00.2.26",
+     "text": "story.scene.C00.2.41",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/op_vandaag_in_grunn_voetbal_koeien__543a63fc.mp3",
+     "seconds": 6.13,
+     "gap": 5
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.C00.2.42",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/op_tip_van_de_dag_barbecue_niet_waa_8d7a411b.mp3",
+     "seconds": 3.48,
+     "gap": 7
+    },
+    {
+     "speaker": "speaker.beppe",
+     "text": "story.scene.C00.2.43",
+     "channel": "telefoon",
+     "clip": "audio/voicelines/lines/beppe/op_ben_je_geland_jonge_er_staat_soe_a30ddf1b.mp3",
+     "seconds": 4.41,
+     "gap": 4
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.44",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_morgen_beppe_ed519992.mp3",
+     "seconds": 0.97,
+     "gap": 0.4
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.C00.2.45",
+     "channel": "radio",
+     "clip": "audio/voicelines/lines/rikus/op_bij_een_snackkraam_zijn_drie_zak_e6436e15.mp3",
+     "seconds": 6.36,
+     "gap": 4
+    },
+    {
+     "speaker": "speaker.rikus",
+     "text": "story.scene.C00.2.46",
      "channel": "radio",
      "clip": "audio/voicelines/lines/rikus/het_is_vrijdag_14_augustus_een_l_14dd8ee4.mp3",
      "seconds": 8.96,
@@ -484,7 +646,7 @@
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.27",
+     "text": "story.scene.C00.2.47",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_dat_is_hem_dat_is_mijn_taxi_effdcb0b.mp3",
      "seconds": 1.48,
@@ -492,7 +654,7 @@
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.28",
+     "text": "story.scene.C00.2.48",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_dan_zou_ik_hem_onthouden_0759684b.mp3",
      "seconds": 1.36,
@@ -500,7 +662,15 @@
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.29",
+     "text": "story.scene.C00.2.49",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_die_komt_er_wel_mee_weg_dat_soor_bcdd0d3d.mp3",
+     "seconds": 3.18,
+     "gap": 2.5
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.50",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_paddepoel_daar_zie_je_de_zee_zeg_0020c479.mp3",
      "seconds": 4,
@@ -508,7 +678,7 @@
     },
     {
      "speaker": "speaker.evert",
-     "text": "story.scene.C00.2.30",
+     "text": "story.scene.C00.2.51",
      "channel": "stem",
      "clip": "audio/voicelines/lines/evert/op_en_die_schelp_gewoon_geven_niet__aa252693.mp3",
      "seconds": 3.68,
@@ -516,11 +686,27 @@
     },
     {
      "speaker": "speaker.tammo",
-     "text": "story.scene.C00.2.31",
+     "text": "story.scene.C00.2.52",
      "channel": "stem",
      "clip": "audio/voicelines/lines/tammo/op_kijk_naar_de_weg_8f039072.mp3",
      "seconds": 1.24,
      "gap": 0.1
+    },
+    {
+     "speaker": "speaker.tammo",
+     "text": "story.scene.C00.2.53",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/tammo/op_stokdoof_9de7f99f.mp3",
+     "seconds": 1.17,
+     "gap": 3
+    },
+    {
+     "speaker": "speaker.evert",
+     "text": "story.scene.C00.2.54",
+     "channel": "stem",
+     "clip": "audio/voicelines/lines/evert/op_dat_heb_ik_gehoord_ed8425a4.mp3",
+     "seconds": 1.66,
+     "gap": 0.3
     }
    ]
   },

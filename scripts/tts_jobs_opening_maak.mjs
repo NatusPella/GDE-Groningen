@@ -16,6 +16,16 @@ const CAST = {
     accent: PLAIN,
     tag: 'kalm, droge humor',
   },
+  Rikus: {
+    voice: 'Schedar',
+    who: 'Rikus, Groningse nacht-dj en verteller, jeugdvriend van Tammo, warm en droog',
+    accent: 'spoken in standard Dutch with a warm Groningen accent',
+  },
+  Beppe: {
+    voice: 'Aoede',
+    who: 'Tammo\'s Friese beppe (oma), warm, zacht en nuchter',
+    accent: 'spoken in Dutch with a soft Frisian accent',
+  },
   Mevrouw: {
     voice: 'Gacrux',
     who: 'vriendelijke vrouw van rond de zeventig met een breitas, scherp en geamuseerd',
