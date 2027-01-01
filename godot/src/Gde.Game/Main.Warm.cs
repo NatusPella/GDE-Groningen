@@ -94,7 +94,8 @@ public partial class Main
         var jobs = _session.SideJobs.Data.Vehicles;
         var views = Warmup.Views(_session.VehicleCatalog, jobs, _session.CombatCatalog.Weapons.Where(w => w.Id != "fists").Select(w => w.Id), Device.Phone).ToList();
         // the journal is a page of plain rows: built once here, its first opening during play only lays them out
-        views.Add(() => JournalView(() => { }));
+        // without a screen (a benchmark, a demo) there is no journal
+        if (_journal is not null) views.Add(() => JournalView(() => { }));
         _toMake = new Queue<Func<Control>>(views);
         _toMakeAtStart = views.Count;
         _pictureHost = aside;
