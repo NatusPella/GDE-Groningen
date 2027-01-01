@@ -184,7 +184,7 @@ for (const arg of ['--shots', '--shot-at', '--press', '--open', '--title', '--de
 // update_manifest does not need game/js
 assert.ok(!read('scripts/update_manifest.mjs').includes('../game/js/'), 'update_manifest zonder game/js');
 
-// ADR 0133: a disk image for the game and for the launcher, next to the tar.gz that installed launchers use
+// ADR 0134: a disk image for the game and for the launcher, next to the tar.gz that installed launchers use
 for (const n of ['godot-pakket', 'godot-release']) {
   assert.match(workflow(n), /tar czf "\$stem-mac\.tar\.gz" \.\n +bash "\$GITHUB_WORKSPACE\/godot\/scripts\/make_dmg\.sh" \. "\$stem-mac\.dmg"/, n);
 }

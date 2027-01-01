@@ -4,7 +4,7 @@
 # (24-11 tot 29-11 stond het spel zelf op de root en verwees /play/ ernaar door; de oude root-worker ruimt zichzelf op via web/retire-sw.js.)
 # De marketingpagina is weggehaald; website/build.mjs blijft in de repo maar wordt niet meer gepubliceerd.
 #
-# Start vanzelf als update/latest.json of de downloadpagina op main verandert (ADR 0133), of met de hand; in beide gevallen
+# Start vanzelf als update/latest.json of de downloadpagina op main verandert (ADR 0134), of met de hand; in beide gevallen
 # alleen door de repository-eigenaar (constitutie 8): de actor van de push is wie de pull request merget.
 #   gh workflow run pages-deploy.yml                              (leeg = webversie en wereld uit de nieuwste v0.74.x)
 # De deploy-job draait in het environment github-pages (alleen vanaf main).

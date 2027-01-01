@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A disk image for macOS (ADR 0133): the program, a shortcut to Applications and a background that says "drag".
+# A disk image for macOS (ADR 0134): the program, a shortcut to Applications and a background that says "drag".
 # Usage: make_dmg.sh <folder with the .app> <out.dmg> <volume name>. Only on a Mac; only tools of the system.
 # Everything else in the folder (LEESMIJ.txt, licences) goes along, below the program. The layout is set through Finder;
 # when Finder does not answer, the image is still made, with a warning and without the layout.

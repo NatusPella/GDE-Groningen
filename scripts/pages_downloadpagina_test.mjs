@@ -92,7 +92,7 @@ assert.ok(over.includes('rel="canonical"') && !over.includes('<!--GDE_SEO-->'));
 assert.match(link('windows', over), /-0\.75\.0-windows-setup\.exe$/);
 assert.throws(() => downloadPage(html, JSON.stringify({ tag: 'v0.74.0' })), /Godot release/);
 assert.ok(downloadPage(html, '{}', { proef: true }).includes('data-dl="windows"'));
-// ADR 0133: the disk images. The launcher's is the download of a Mac; the game's is among the loose files
+// ADR 0134: the disk images. The launcher's is the download of a Mac; the game's is among the loose files
 const beeld = bouwManifest({
   tag: 'v0.81.0',
   datum: '2027-01-01',

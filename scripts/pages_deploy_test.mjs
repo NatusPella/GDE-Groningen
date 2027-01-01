@@ -17,7 +17,7 @@ const wf = read('.github/workflows/pages-deploy.yml');
 const jobs = wf.split(/^jobs:\n/m)[1] || '';
 const jobBlock = (name) => (jobs.split(new RegExp(`^  ${name}:\\n`, 'm'))[1] || '').split(/^  \S+:\n/m)[0];
 
-ok(/^on:\n  push:\n    branches: \[main\]\n    paths:\n      - update\/latest\.json\n/m.test(wf) && /^  workflow_dispatch:/m.test(wf), 'vanzelf bij een nieuw updatebestand op main, of met de hand (ADR 0133)');
+ok(/^on:\n  push:\n    branches: \[main\]\n    paths:\n      - update\/latest\.json\n/m.test(wf) && /^  workflow_dispatch:/m.test(wf), 'vanzelf bij een nieuw updatebestand op main, of met de hand (ADR 0134)');
 ok(!/^\s*(pull_request|pull_request_target|schedule|workflow_run):/m.test(wf), 'geen andere triggers');
 ok(/github\.event_name == 'push' \|\| inputs\.opus_only/.test(wf), 'een push heeft geen invoer: toch alleen Opus');
 ok(!/^      ref:/m.test(wf) && !/inputs\.ref/.test(wf), 'geen vrije ref: de webversie komt altijd van een release-tag');

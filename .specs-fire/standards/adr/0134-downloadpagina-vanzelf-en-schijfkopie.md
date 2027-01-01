@@ -1,4 +1,4 @@
-# 0133 - De downloadpagina ververst vanzelf; op de Mac een schijfkopie
+# 0134 - De downloadpagina ververst vanzelf; op de Mac een schijfkopie
 
 - **Status:** besloten (eigenaar, 01-01-2027: de Pages-pagina is leidend, en op de Mac een nette DMG om naar Programma's
   te slepen).

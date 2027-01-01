@@ -59,7 +59,7 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
   if (!downloads.linux && tar && !assets.some((a) => /-data-\d+\.zip$/.test(a))) downloads.linux = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(tar)}`;
   // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
-  // the disk image of the game (ADR 0133), for the loose files of the download page
+  // the disk image of the game (ADR 0134), for the loose files of the download page
   const dmg = assets.find((n) => /-mac\.dmg$/.test(n) && !/-Launcher-/.test(n));
   // the launcher (ADR 0115) is not the game: its own field, only for the download page (the games ignore it)
   const launcher = {};
@@ -67,7 +67,7 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
     const a = assets.find((n) => /-Launcher-/.test(n) && n.endsWith(end));
     if (a && !launcher[platform]) launcher[platform] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
-  // on a Mac the disk image of the launcher is the download, like its installer on Windows (ADR 0133)
+  // on a Mac the disk image of the launcher is the download, like its installer on Windows (ADR 0134)
   if (/-mac\.dmg$/.test(launcher.mac)) downloads.mac = launcher.mac;
   // the APK for the download page; downloads.android stays the release page (export the saves of 0.74 first)
   const apk = assets.find((n) => /-android\.apk$/.test(n) && !/-Launcher-/.test(n));

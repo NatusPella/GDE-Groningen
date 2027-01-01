@@ -32,7 +32,7 @@ launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen
 **Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait
 `godot/scripts/package_launcher.sh` per desktopsysteem en levert `GDE-Groningen-Launcher-L.M.N-windows.zip`,
 `-mac.tar.gz`, `-mac.dmg` en `-linux.tar.gz`. De DMG (`godot/scripts/make_dmg.sh`, ook voor het spel,
-[ADR 0133](../.specs-fire/standards/adr/0133-downloadpagina-vanzelf-en-schijfkopie.md)) is wat een speler downloadt; de
+[ADR 0134](../.specs-fire/standards/adr/0134-downloadpagina-vanzelf-en-schijfkopie.md)) is wat een speler downloadt; de
 `tar.gz` blijft, want daarmee werkt de launcher zichzelf bij en installeert hij het spel. De taak `launcher-installer` maakt van de Windows-versie
 `GDE-Groningen-Launcher-L.M.N-windows-setup.exe` (`godot/installer/launcher.iss`,
 [ADR 0127](../.specs-fire/standards/adr/0127-een-windows-installer-die-van-de-launcher.md)) en probeert installeren,
@@ -109,7 +109,7 @@ eerst de launcher (Windows: de installer, macOS: de DMG, Linux: het archief) en 
    `play/` en haar wereld komen uit de nieuwste `v0.74.x`-tag, ook als er al nieuwere releases zijn; de downloadpagina
    komt van de huidige `main`. Zo blijft dit werken nadat het JavaScript-spel uit `main` is gehaald.
 
-Daarna ververst de pagina vanzelf ([ADR 0133](../.specs-fire/standards/adr/0133-downloadpagina-vanzelf-en-schijfkopie.md)):
+Daarna ververst de pagina vanzelf ([ADR 0134](../.specs-fire/standards/adr/0134-downloadpagina-vanzelf-en-schijfkopie.md)):
 `pages-deploy.yml` start bij een push naar `main` die `update/latest.json` of de downloadpagina raakt, dus zodra de
 eigenaar de pull request met het updatebestand merget (stap 6 hierboven). Een merge door een ander of door
 `GITHUB_TOKEN` start niets; draai dan stap 3. Terug:
