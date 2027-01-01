@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opgelost: op je telefoon kon het spel een nieuwe versie wel downloaden, maar het installatiescherm niet openen. Vanaf deze versie lukt dat; heb je een oudere, installeer de nieuwe dan nog een keer zelf of met de launcher. Samen spelen: geen gevolgen.
 - Nieuw: een losse launcher-app voor je telefoon. Hij toont het nieuws en de versies, downloadt en controleert het spel, laat je telefoon het installeren, en kan het op verzoek weer verwijderen. Een oudere versie kan alleen na verwijderen; daarbij verdwijnen je savegames, dus de launcher waarschuwt eerst. Staand en liggend. Samen spelen: alleen met wie dezelfde versie speelt.
 - De launcher is te vergroten en verkleinen, schikt zich naar elke maat en onthoudt waar zijn venster stond. Samen spelen: geen gevolgen.
 - Sneller installeren en bijwerken: terwijl een deel wordt gecontroleerd en uitgepakt, komt het volgende al binnen, in de launcher en bij de eerste start van het spel. Twee balken laten zien wat er gedownload en wat er uitgepakt is. Er staan hooguit twee zips tegelijk op de schijf. Samen spelen: geen gevolgen; je installeert alleen je eigen spel.
