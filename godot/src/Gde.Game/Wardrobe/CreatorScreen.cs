@@ -16,14 +16,24 @@ namespace Gde.Game.Wardrobe;
 public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : PanelContainer, IFigurePages
 {
     private const string Body = "body", Hair = "hair", Face = "face", Outfit = "outfit";
-    private static readonly string[] Clothing = ["hat", "glasses", "top", "outer", "bottom", "shoes"];
-    private static readonly string[] Parts = [Body, Hair, Face, .. Creator.Slots, Outfit];
+    // the four headings of the rail, and under each the parts it holds: whole outfits first
+    private static readonly string[] Dressing = ["top", "outer", "bottom", "shoes"];
+    private static readonly (string Id, string[] Parts)[] Headings =
+    [
+        (Outfit, [Outfit]),
+        (Body, [Body, Hair, Face]),
+        ("clothes", Dressing),
+        ("accessories", [.. Creator.Slots.Where(slot => !Dressing.Contains(slot))]),
+    ];
+    private static readonly string[] Parts = [.. Headings.SelectMany(h => h.Parts)];
     // a picture and its name under it
-    private const int TileWide = 156, TileHigh = 244, PictureHigh = 130, OutfitHigh = 190;
+    private const int TileWide = 206, PictureHigh = 176, OutfitHigh = 236, NameHigh = 60;
+    // from this many pieces on a list gets filters
+    private const int Many = 12;
 
     private readonly Dictionary<string, Button> _keys = [];
-    private string _part = Body;
-    private string _focus = "part:" + Body;
+    private string _part = Outfit;
+    private string _focus = "part:" + Outfit;
     private HBoxContainer _who = null!;
     private VBoxContainer _nav = null!, _choices = null!;
     private FigurePreview _preview = null!;
@@ -97,10 +107,10 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         reset.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         mirror.AddChild(reset);
 
-        // in a small window the parts scroll, so the buttons along the bottom stay on screen
-        var parts = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(150, 0) };
+        // in a small window the headings scroll, so the buttons along the bottom stay on screen
+        var parts = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(148, 0) };
         body.AddChild(parts);
-        _nav = UiTheme.Column(3);
+        _nav = UiTheme.Column(10);
         _nav.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         parts.AddChild(_nav);
 
@@ -194,6 +204,21 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         return button;
     }
 
+    // a button with the picture of a part and its name
+    private Button Marked(string text, string icon, string key, bool on, Action pressed)
+    {
+        var button = UiTheme.Button(text, pressed);
+        button.Icon = CreatorIcons.Get(icon);
+        button.ExpandIcon = false;
+        button.TooltipText = text;
+        button.AddThemeConstantOverride("h_separation", 6);
+        foreach (var state in new[] { "normal", "hover", "pressed", "focus", "hover_pressed" })
+            UiTheme.Tint(button, $"icon_{state}_color", on ? UiTheme.Paper : UiTheme.Ink);
+        if (on) Chosen(button);
+        Keep(button, key);
+        return button;
+    }
+
     private static void Chosen(Button button)
     {
         foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, state, UiTheme.Sheet(UiTheme.Green, 0));
@@ -228,18 +253,33 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             _who.AddChild(button);
         }
-        var accessories = false;
-        foreach (var part in Parts)
+        foreach (var (id, held) in Headings)
         {
-            if (!accessories && Creator.Slots.Contains(part) && !Clothing.Contains(part))
-            {
-                accessories = true;
-                _nav.AddChild(UiTheme.Label(T("wardrobeui.creator.accessories"), UiTheme.HelpSize, true, UiTheme.Green));
-            }
-            var name = Creator.Slots.Contains(part) ? T($"wardrobe.slot.{part}.name") : T($"wardrobeui.creator.part.{part}");
-            var button = Small(name, "part:" + part, _part == part, () => { _part = part; Rebuild(); });
-            button.SizeFlagsHorizontal = SizeFlags.Fill;
+            var here = held.Contains(_part);
+            var button = Marked(T($"wardrobeui.creator.heading.{id}"), id == "clothes" ? "top" : id == "accessories" ? "glasses" : id,
+                id == Outfit ? "part:" + Outfit : "heading:" + id, here, () => { if (!held.Contains(_part)) _part = held[0]; Rebuild(); });
+            button.IconAlignment = HorizontalAlignment.Center;
+            button.VerticalIconAlignment = VerticalAlignment.Top;
+            button.AddThemeConstantOverride("icon_max_width", 44);
+            button.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+            button.CustomMinimumSize = new Vector2(128, 96);
             _nav.AddChild(button);
+        }
+
+        // the parts under the heading, as small buttons above the choices
+        var under = Headings.First(h => h.Parts.Contains(_part)).Parts;
+        if (under.Length > 1)
+        {
+            var chips = Strip();
+            foreach (var part in under)
+            {
+                var name = Creator.Slots.Contains(part) ? T($"wardrobe.slot.{part}.name") : T($"wardrobeui.creator.part.{part}");
+                var chip = Marked(name, part, "part:" + part, _part == part, () => { _part = part; Rebuild(); });
+                chip.AddThemeConstantOverride("icon_max_width", 28);
+                chip.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+                chip.CustomMinimumSize = new Vector2(0, 48);
+                chips.AddChild(chip);
+            }
         }
 
         switch (_part)
@@ -262,7 +302,8 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         Callable.From(() =>
         {
             if (!IsInsideTree()) return;
-            var button = _keys.GetValueOrDefault(_focus) is { } kept && IsInstanceValid(kept) && kept.IsInsideTree() ? kept : _keys.GetValueOrDefault("part:" + _part);
+            Button? Alive(string key) => _keys.GetValueOrDefault(key) is { } kept && IsInstanceValid(kept) && kept.IsInsideTree() ? kept : null;
+            var button = Alive(_focus) ?? Alive("part:" + _part);
             button?.GrabFocus();
             _scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, at);
         }).CallDeferred();
@@ -272,6 +313,20 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     {
         _choices.AddChild(UiTheme.Label(heading, UiTheme.ButtonSize, true, UiTheme.Green));
         return Flow();
+    }
+
+    // a small window (a phone) has little room under each other: one line each for chips and colours, smaller pictures
+    private bool Low => GetViewportRect().Size.Y < 900;
+
+    // a row of chips: it wraps, and in a low window it slides sideways so the pictures stay in sight
+    private Container Strip()
+    {
+        if (!Low) return Flow();
+        var slide = new ScrollContainer { FollowFocus = true, VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var row = UiTheme.Row(8);
+        slide.AddChild(row);
+        _choices.AddChild(slide);
+        return row;
     }
 
     private HFlowContainer Flow()
@@ -356,8 +411,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private Button Tile(string name, string key, bool on, PersonStyle? look, Crop crop, Action pressed)
     {
         var button = UiTheme.Button("", pressed);
-        var tall = crop == Crop.Full ? OutfitHigh : PictureHigh;
-        button.CustomMinimumSize = new Vector2(TileWide, TileHigh + tall - PictureHigh);
+        var tall = crop == Crop.Full ? Low ? 180 : OutfitHigh : Low ? 132 : PictureHigh;
         button.TooltipText = name;
         if (on) Chosen(button);
         Keep(button, key);
@@ -380,10 +434,11 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         label.VerticalAlignment = VerticalAlignment.Center;
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         label.SizeFlagsVertical = SizeFlags.ExpandFill;
-        label.MaxLinesVisible = 3;
-        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         label.MouseFilter = MouseFilterEnum.Ignore;
         inside.AddChild(label);
+        // the tile is as high as its whole name needs, whatever the text size: a name is never cut off
+        var text = label.GetThemeFont("font").GetMultilineStringSize(name, HorizontalAlignment.Center, TileWide - 12, UiTheme.HelpSize).Y;
+        button.CustomMinimumSize = new Vector2(TileWide, tall + Math.Max(NameHigh, text + 24) + 14);
         return button;
     }
 
@@ -399,7 +454,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         // the colours of what is on above the long list, where they are in reach
         if (worn is { } piece)
         {
-            var colors = Group(T("wardrobeui.creator.color"));
+            var colors = Strip();
             foreach (var id in piece.Item.Colors)
             {
                 var def = catalog.Data.Palette.First(c => c.Id == id);
@@ -410,13 +465,14 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         var categories = creator.Categories(slot);
         var category = _category.GetValueOrDefault(slot, "alles");
         if (!categories.Contains(category)) category = "alles";
-        if (categories.Count > 2)
+        // filters only where the list is long
+        if (categories.Count > 2 && creator.Items(slot).Count() > Many)
         {
-            var tabs = Flow();
-            foreach (var id in categories)
-                tabs.AddChild(Small(T(CategoryName(id)), "cat:" + id, id == category, () => { _category[slot] = id; Rebuild(); }));
+            var tabs = Strip();
+            foreach (var id in categories) tabs.AddChild(Filter(T(CategoryName(id)), slot, id, id == category));
         }
-        var items = Group(T($"wardrobe.slot.{slot}.name"));
+        else category = "alles";
+        var items = Flow();
         foreach (var item in creator.Items(slot))
         {
             if (item != "" && !creator.In(catalog.Item(item)!, category)) continue;
@@ -426,6 +482,14 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             Peek(tile, () => creator.Appearanced(creator.With(slot, item)));
             items.AddChild(tile);
         }
+    }
+
+    private Button Filter(string name, string list, string id, bool on)
+    {
+        var button = Small(name, "cat:" + id, on, () => { _category[list] = id; Rebuild(); });
+        button.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+        button.CustomMinimumSize = new Vector2(0, 44);
+        return button;
     }
 
     private static TextKey CategoryName(string id) => new(id switch
@@ -440,11 +504,15 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         var all = creator.Outfits();
         var number = 0;
         var numbers = all.Where(o => creator.GroupOf(o.Id) == "start" && o.Worn is not null).ToDictionary(o => o.Id, _ => ++number);
-        foreach (var group in Creator.Groups)
+        // one group at a time: all of them together is a wall of pictures
+        var filled = Creator.Groups.Where(g => all.Any(o => creator.GroupOf(o.Id) == g)).ToList();
+        var chosen = _category.GetValueOrDefault(Outfit) is { } kept && filled.Contains(kept) ? kept : filled[0];
+        var filters = Strip();
+        foreach (var group in filled) filters.AddChild(Filter(T($"wardrobeui.creator.group.{group}"), Outfit, group, group == chosen));
+        foreach (var group in filled.Where(g => g == chosen))
         {
             var here = all.Where(o => creator.GroupOf(o.Id) == group).ToList();
-            if (here.Count == 0) continue;
-            var flow = Group(T($"wardrobeui.creator.group.{group}"));
+            var flow = Flow();
             foreach (var (id, worn) in here)
             {
                 var name = worn is null ? T("wardrobeui.creator.own")

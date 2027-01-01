@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using Gde.Game.Settings;
 using Gde.Game.Ui;
+using Gde.Settings;
 using Gde.Ui;
 using Gde.Wardrobe;
 using Godot;
@@ -22,6 +24,15 @@ public sealed partial class CreatorSheets(string output) : Node
         var catalog = WardrobeCatalog.Load(GamePaths.DataSource("wardrobe"));
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var clock = Stopwatch.StartNew();
+        // --creator=dir,gsm,... is the window of a small phone held sideways
+        if (output.Split(',').Contains("gsm"))
+        {
+            DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+            DisplayServer.WindowSetSize(new Vector2I(1280, 590));
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        }
+        // scaled as the game scales it in this window, so a phone size is judged as a phone shows it
+        SettingsApplier.Fit(new GameSettings(), GetTree().Root);
         var creator = new Creator(catalog);
         // --creator=dir,vrouw,... looks at her
         if (output.Split(',').Contains("vrouw")) creator.Hero = Hero.Anita;
@@ -34,7 +45,7 @@ public sealed partial class CreatorSheets(string output) : Node
         Directory.CreateDirectory(folder);
         await Wait(30);
         Save(folder, "open");
-        foreach (var part in asked[1..].Where(p => p != "vrouw"))
+        foreach (var part in asked[1..].Where(p => p is not ("vrouw" or "gsm")))
         {
             clock.Restart();
             _screen.Open(part);
