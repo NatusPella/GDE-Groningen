@@ -9,7 +9,7 @@
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): het automatische pad, niets publiceren
 #
 # Versie: godot/VERSION (bump_version.mjs). Windows (zip), macOS, Linux, Android, de launcher voor de drie
-# desktopsystemen (ADR 0115) met voor Windows een installer (ADR 0127); geen Pages.
+# desktopsystemen (ADR 0115) met voor Windows een installer (ADR 0127) en die voor Android (ADR 0131); geen Pages.
 # Uitleg: docs/RELEASEN.md.
 # Geheimen: de standaard GITHUB_TOKEN, de Android-sleutel en optioneel GDE_RELEASE_TOKEN (environment release): de regelset
 # 'tags: alleen de eigenaar' laat GITHUB_TOKEN geen tag maken. Geen code signing (macOS alleen ad hoc).
@@ -323,6 +323,7 @@ jobs:
       versie: ${{ needs.plan.outputs.stempel }}
       wereldtests: true
       beeldproef: true
+      android_launcher: true
     secrets: inherit
     permissions:
       contents: read

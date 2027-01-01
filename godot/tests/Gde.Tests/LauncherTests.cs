@@ -292,6 +292,19 @@ public static class LauncherTests
     }
 
     [Test]
+    public static void BothProgressBarsEndFull()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.75.0");
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        var steps = new List<InstallProgress>();
+        rig.Core.Installer.Install(rig.Core.Releases[0], p => { lock (steps) steps.Add(p); }).GetAwaiter().GetResult();
+        Check.Equal(steps[^1].Total, steps[^1].Done);
+        Check.Equal(steps[^1].Total, steps[^1].Unpacked);
+        Check.That(steps.Zip(steps.Skip(1)).All(s => s.Second.Done >= s.First.Done && s.Second.Unpacked >= s.First.Unpacked), "no bar goes back");
+    }
+
+    [Test]
     public static void RefusesAWrongChecksumAndKeepsThePreviousVersion()
     {
         using var rig = new Rig();

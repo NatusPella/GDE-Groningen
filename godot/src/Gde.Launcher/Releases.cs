@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Gde.Launcher;
 
-public enum Platform { Windows, MacOS, Linux }
+public enum Platform { Windows, MacOS, Linux, Android }
 
 public sealed record ReleaseFile(string Name, Uri Url, long Size, string? Digest);
 
@@ -64,7 +64,7 @@ public static partial class ReleaseList
 
     public static IReadOnlyList<Release> Read(string json, Platform platform, Origin origin) => Read([json], platform, origin);
 
-    [GeneratedRegex(@"^GDE-Groningen-Launcher-(\d{1,4}\.\d{1,4}\.\d{1,4})-(windows-setup\.exe|linux\.tar\.gz|mac\.tar\.gz)$")]
+    [GeneratedRegex(@"^GDE-Groningen-Launcher-(\d{1,4}\.\d{1,4}\.\d{1,4})-(windows-setup\.exe|linux\.tar\.gz|mac\.tar\.gz|android\.apk)$")]
     private static partial Regex LauncherFile();
 
     /// <summary>
@@ -73,7 +73,10 @@ public static partial class ReleaseList
     /// </summary>
     public static LauncherOffer? Launcher(IEnumerable<string> pages, Platform platform, Origin origin)
     {
-        var end = platform switch { Platform.Windows => "windows-setup.exe", Platform.MacOS => "mac.tar.gz", _ => "linux.tar.gz" };
+        var end = platform switch
+        {
+            Platform.Windows => "windows-setup.exe", Platform.MacOS => "mac.tar.gz", Platform.Android => "android.apk", _ => "linux.tar.gz",
+        };
         (Version Game, LauncherOffer Offer)? newest = null;
         foreach (var page in pages)
         {
@@ -110,7 +113,8 @@ public static partial class ReleaseList
     /// Newest first. Left out: drafts, trial tags, releases without the program of this platform or a checksum, Godot
     /// releases without SHA256SUMS.txt or a data part, on Linux JavaScript releases before
     /// <see cref="FirstWithOwnProfile"/> (their saves cannot be kept apart there) and on macOS (a disk image is not
-    /// installed by the launcher) all of the JavaScript game.
+    /// installed by the launcher) all of the JavaScript game. Android (ADR 0131): the APK is the whole release, the
+    /// game fetches its data itself; before <see cref="Oldest"/> that is the debug APK.
     /// </summary>
     public static IReadOnlyList<Release> Read(IEnumerable<string> pages, Platform platform, Origin origin)
     {
@@ -128,25 +132,30 @@ public static partial class ReleaseList
             var match = Tag().Match(Text(item, "tag_name") ?? "");
             if (!match.Success || Parse(match.Groups[2].Value) is not { } version) continue;
             var (prefix, old) = (match.Groups[1].Value, IsOld(version));
+            var phone = platform == Platform.Android;
             if (old ? platform == Platform.MacOS || prefix == "godot-v" : prefix.Length == 0) continue;
             if (old && platform == Platform.Linux && version < FirstWithOwnProfile) continue;
             var files = Files(item, origin);
 
             var stem = $"GDE-Groningen-{match.Groups[2].Value}";
-            var suffix = platform switch { Platform.Windows => "-windows.zip", Platform.MacOS => "-mac.tar.gz", _ => "-linux.tar.gz" };
+            var suffix = platform switch
+            {
+                Platform.Windows => "-windows.zip", Platform.MacOS => "-mac.tar.gz", Platform.Linux => "-linux.tar.gz",
+                _ => old ? "-android-debug.apk" : "-android.apk",
+            };
             var data = new List<ReleaseFile>();
-            while (!old && files.TryGetValue($"{stem}-data-{data.Count + 1}.zip", out var part)) data.Add(part);
+            while (!old && !phone && files.TryGetValue($"{stem}-data-{data.Count + 1}.zip", out var part)) data.Add(part);
             var program = files.GetValueOrDefault(stem + suffix);
             // before 0.70 the JavaScript game for Windows was one program that unpacks itself
             if (program is null && old && platform == Platform.Windows) program = files.GetValueOrDefault(stem + "-windows-portable.exe");
             var sums = files.GetValueOrDefault("SHA256SUMS.txt");
             // an old release without the list has the checksum that GitHub computed for the file itself
-            if (program is null || !old && (data.Count == 0 || sums is null)
+            if (program is null || !old && (!phone && data.Count == 0 || sums is null)
                 || sums is null && program.Digest?.StartsWith("sha256:", StringComparison.Ordinal) != true) continue;
             // the tag of the Godot game wins over a plain one with the same number
             if (found.ContainsKey(version) && prefix != "godot-v") continue;
             var date = Text(item, "published_at") is { Length: >= 10 } at ? at[..10] : null;
-            found[version] = new Release(version, date, program, data, sums, old ? null : files.GetValueOrDefault("launcher.json"))
+            found[version] = new Release(version, date, program, data, sums, old || phone ? null : files.GetValueOrDefault("launcher.json"))
                 { News = News(Text(item, "body") ?? "") };
         }
     }
