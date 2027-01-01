@@ -19,6 +19,40 @@ public static class EeldeRunwayTests
     }
 
     [Test]
+    public static void NothingTallStandsInTheWayOfAPlaneThatLandsOrTakesOff()
+    {
+        var strip = Airfield.Runway;
+        foreach (var along in (double[])[-590, -420, -200, -20, 0, strip.Length + 20, strip.Length + 590])
+            foreach (var across in (double[])[-60, 0, 60])
+            {
+                var (x, y) = Airfield.Point(strip, along, across);
+                Check.That(EeldeRunway.Clear(x, y), $"free at {along:F0}, {across:F0}");
+            }
+        var (farX, farY) = Airfield.Point(strip, -700);
+        var (sideX, sideY) = Airfield.Point(strip, -300, 160);
+        Check.That(!EeldeRunway.Clear(farX, farY) && !EeldeRunway.Clear(sideX, sideY), "trees stay beyond and beside the funnel");
+    }
+
+    // every aircraft the opening lands, rolls out or lets take off at Eelde stays inside that free space
+    [Test]
+    public static void TheAircraftOfTheOpeningStayInTheFreeSpace()
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "cutscenes", "cutscenes.act0.json")));
+        var film = json.RootElement.GetProperty("cutscenes").EnumerateArray().Single(f => f.GetProperty("id").GetString() == "opening-2");
+        var flown = 0;
+        foreach (var cue in film.GetProperty("cues").EnumerateArray())
+        {
+            if (!cue.TryGetProperty("prop", out var prop) || prop.GetString() is not ("kist3" or "vertrek") || !cue.TryGetProperty("path", out var path)) continue;
+            var points = path.EnumerateArray().Select(p => (X: p[0].GetDouble(), Y: p[1].GetDouble())).ToList();
+            for (var i = 1; i < points.Count; i++)
+                for (var share = 0.0; share <= 1; share += 0.05, flown++)
+                    Check.That(EeldeRunway.Clear(points[i - 1].X + (points[i].X - points[i - 1].X) * share, points[i - 1].Y + (points[i].Y - points[i - 1].Y) * share),
+                        $"{prop.GetString()} flies where trees may stand");
+        }
+        Check.That(flown > 40, "landing and take-off were both followed");
+    }
+
+    [Test]
     public static void TheRunwayOfEeldeIsPartOfTheWorld()
     {
         // a border far north of the airport, as the one with Drenthe is
