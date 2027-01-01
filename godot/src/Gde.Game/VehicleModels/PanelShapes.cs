@@ -15,6 +15,9 @@ internal sealed record PanelPlan(float Half, float Belt, float Nose, float Tail,
     /// <summary>How far in from the skin a lid ends; a model with a wide bonnet or tail needs less.</summary>
     public float BonnetIn { get; init; } = 0.15f;
     public float BootIn { get; init; } = 0.19f;
+    /// <summary>How far behind the nose the bonnet ends, and how much a lid has to face up to be one.</summary>
+    public float NoseIn { get; init; } = 0.19f;
+    public float LidUp { get; init; } = 0.5f;
 
     // the numbers the Escapade was drawn with, which the other models are measured against
     private static readonly PanelPlan Escapade = new(0.82f, 0.94f, 2.02f, -2.23f, 0.93f, -1.49f, 0.98f, -1.11f, 1.33f, true, true);
@@ -24,9 +27,14 @@ internal sealed record PanelPlan(float Half, float Belt, float Nose, float Tail,
         if (!BodyMeasure.Car(spec.Id)) return Escapade;
         var m = BodyMeasure.Of(data);
         var plan = new PanelPlan(m.Half, m.Glass.Belt, m.Nose, m.Tail, m.Screen.FootZ, m.Window.FootZ, m.Window.FootY, m.Window.HeadZ, m.Window.HeadY,
-            m.Window.FootZ - m.Tail < 0.8f, false);
+            // behind the window of a saloon lies a deck, with a lid of its own
+            m.Window.FootZ - m.Tail < 0.63f, false);
+        // a saloon lid goes down the sloping back to the lamps and reaches nearly to the sides
+        if (!plan.Hatch) plan = plan with { BootIn = 0.12f, LidUp = 0.3f };
         while (plan.BonnetIn > 0.04f && PanelShapes.Panel(plan, data, PanelKind.Bonnet).Triangles < 8) plan = plan with { BonnetIn = plan.BonnetIn - 0.05f };
         while (plan.BootIn > 0.04f && PanelShapes.Panel(plan, data, PanelKind.Boot).Triangles < 8) plan = plan with { BootIn = plan.BootIn - 0.05f };
+        // a long sloping nose: a bonnet of the usual box would be no more than a strip down the middle
+        if (!plan.Hatch && PanelShapes.Panel(plan, data, PanelKind.Bonnet).Triangles < 30) plan = plan with { BonnetIn = 0.08f, NoseIn = 0.14f };
         return plan;
     }
 }
@@ -47,17 +55,27 @@ internal static class PanelShapes
     {
         var x = MathF.Abs(v.X);
         // a measured nose may slope further down than that of the Escapade
-        if (kind == PanelKind.Bonnet) return v.Z > p.Cowl - 0.075f && v.Z < p.Nose - 0.19f && v.Y > p.Belt - (p.Authored ? 0.205f : 0.31f) && v.Y < p.Belt + 0.02f && x < p.Half - p.BonnetIn;
+        if (kind == PanelKind.Bonnet) return v.Z > p.Cowl - 0.075f && v.Z < p.Nose - p.NoseIn && v.Y > p.Belt - (p.Authored ? 0.205f : 0.31f) && v.Y < p.Belt + 0.02f && x < p.Half - p.BonnetIn;
         if (!p.Hatch) return x < p.Half - p.BootIn + 0.02f && v.Z < p.FootZ + 0.02f && v.Y > p.Belt - 0.22f && v.Y < p.FootY + 0.04f;
         return x < p.Half - p.BootIn && v.Y < p.HeadY + 0.04f && v.Z < p.HeadZ + 0.07f && v.Y > p.Belt - 0.02f
             || x < p.Half - p.BootIn - 0.145f && v.Z < p.FootZ - 0.13f && v.Y > p.Belt - 0.255f && v.Y < p.Belt + 0.02f;
     }
 
+    // what is fixed on a hatch goes up with it: the spoiler on its roof edge and a lamp strip across its back
+    private static bool Fitted(PanelPlan p, MeshData data, int i)
+    {
+        if (p.Authored || !p.Hatch || (int)data.Uv[i].X / 32 % 16 != (int)Motion.Static || (int)data.Uv[i].X % 32 == (int)VehicleModels.Surface.Paint || data.Colors[i].A < 0.99f) return false;
+        Vector3 a = data.Vertices[i], b = data.Vertices[i + 1], c = data.Vertices[i + 2];
+        var low = MathF.Min(a.Y, MathF.Min(b.Y, c.Y));
+        return MathF.Max(a.Z, MathF.Max(b.Z, c.Z)) < p.FootZ - 0.05f && low > p.Belt - 0.28f && (low > p.Belt - 0.03f || MathF.Abs(a.X + b.X + c.X) < 0.9f);
+    }
+
     private static bool Part(PanelPlan p, MeshData data, int i, PanelKind kind) =>
+        kind == PanelKind.Boot && Fitted(p, data, i) ||
         (int)data.Uv[i].X / 32 % 16 == (int)Motion.Static && Inside(p, data.Vertices[i], kind) && Inside(p, data.Vertices[i + 1], kind) && Inside(p, data.Vertices[i + 2], kind)
         // the pillars beside the rear window face sideways and stay on the body
         // on a measured model only what faces up is bonnet or lid, not the grille under its edge
-        && (p.Authored || kind == PanelKind.Boot && p.Hatch || data.Normals[i].Y > (kind == PanelKind.Bonnet ? 0.35f : 0.5f))
+        && (p.Authored || kind == PanelKind.Boot && p.Hatch || data.Normals[i].Y > (kind == PanelKind.Bonnet ? 0.35f : p.LidUp))
         && (kind == PanelKind.Bonnet || MathF.Abs(data.Normals[i].X) < 0.65f && OfHatch(p, data, i));
 
     // bodywork, the rear window and the strip over it; the headrests and lamps behind it stay in the car
@@ -65,8 +83,12 @@ internal static class PanelShapes
     {
         var surface = (int)data.Uv[i].X % 32;
         var colour = data.Colors[i];
-        return surface == 0 || colour.A < 0.99f || data.Vertices[i].Y > p.HeadY - 0.05f && colour.R < 0.15f && colour.G < 0.15f;
+        // the white of a police car is not tinted paint, so its deck counts by its colour
+        return surface == 0 || IsLivery(data, i) || colour.A < 0.99f || data.Vertices[i].Y > p.HeadY - 0.05f && colour.R < 0.15f && colour.G < 0.15f;
     }
+
+    private static bool IsLivery(MeshData data, int i) =>
+        (int)data.Uv[i].X % 32 == (int)VehicleModels.Surface.Matte && data.Colors[i].R > 0.8f && data.Colors[i].G > 0.8f && data.Colors[i].B > 0.8f;
 
     private static void Take(MeshData into, MeshData from, int i, Transform3D? turn = null)
     {
@@ -107,7 +129,7 @@ internal static class PanelShapes
         for (var i = 0; i + 2 < panel.Vertices.Count; i += 3)
         {
             // only the outer bodywork: glass stays see-through, and the spoiler strip has faces of its own
-            if ((int)panel.Uv[i].X % 32 != (int)VehicleModels.Surface.Paint || panel.Colors[i].A < 0.99f || panel.Normals[i].Dot(up) <= 0.1f) continue;
+            if ((int)panel.Uv[i].X % 32 != (int)VehicleModels.Surface.Paint && !IsLivery(panel, i) || panel.Colors[i].A < 0.99f || panel.Normals[i].Dot(up) <= 0.1f) continue;
             painted.Add(i);
             var centre = (panel.Vertices[i] + panel.Vertices[i + 1] + panel.Vertices[i + 2]) / 3;
             for (var k = 0; k < 3; k++)
@@ -122,7 +144,8 @@ internal static class PanelShapes
         // the lower part of a tailgate is a box of its own, the top and a bonnet are thinner
         Vector3 Under(Vector3 v) => v - normals.GetValueOrDefault(Key(v)).Normalized() * (kind == PanelKind.Bonnet ? 0.045f : v.Y < plan.Belt + 0.08f && plan.Hatch ? 0.12f : 0.06f);
         var solid = new MeshBuilder(false);
-        var paint = panel.Colors.Count > 0 && painted.Count > 0 ? panel.Colors[painted[0]] : Colors.White;
+        var paint = painted.Count > 0 ? panel.Colors[painted[0]] : Colors.White;
+        var finish = painted.Count > 0 ? (VehicleModels.Surface)((int)panel.Uv[painted[0]].X % 32) : VehicleModels.Surface.Paint;
         foreach (var i in painted)
         {
             Vector3 a = panel.Vertices[i], b = panel.Vertices[i + 1], c = panel.Vertices[i + 2];
@@ -130,7 +153,7 @@ internal static class PanelShapes
         }
         foreach (var e in edges.Values)
             if (e.Count == 1)
-                solid.Quad(e.A, e.B, Under(e.B), Under(e.A), (e.A + e.B) / 2 - e.Middle, paint, VehicleModels.Surface.Paint);
+                solid.Quad(e.A, e.B, Under(e.B), Under(e.A), (e.A + e.B) / 2 - e.Middle, paint, finish);
         panel.Add(solid.Data);
         return panel;
     }
