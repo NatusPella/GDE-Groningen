@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "versie": "0.78.1",
-  "tag": "v0.78.1",
+  "versie": "0.78.3",
+  "tag": "v0.78.3",
   "datum": "2027-01-01",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.78.1",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.78.3",
   "downloads": {
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.1/GDE-Groningen-Launcher-0.78.1-windows-setup.exe",
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.78.1",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.78.1"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.3/GDE-Groningen-Launcher-0.78.3-windows-setup.exe",
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.78.3",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.78.3"
   },
   "launcher": {
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.1/GDE-Groningen-Launcher-0.78.1-windows-setup.exe",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.1/GDE-Groningen-Launcher-0.78.1-windows.zip",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.1/GDE-Groningen-Launcher-0.78.1-mac.tar.gz",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.1/GDE-Groningen-Launcher-0.78.1-linux.tar.gz"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.3/GDE-Groningen-Launcher-0.78.3-windows-setup.exe",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.3/GDE-Groningen-Launcher-0.78.3-windows.zip",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.3/GDE-Groningen-Launcher-0.78.3-mac.tar.gz",
+    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.3/GDE-Groningen-Launcher-0.78.3-linux.tar.gz"
   },
-  "apk": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.1/GDE-Groningen-0.78.1-android.apk"
+  "apk": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.78.3/GDE-Groningen-0.78.3-android.apk"
 }
