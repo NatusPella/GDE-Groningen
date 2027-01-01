@@ -151,7 +151,11 @@ is opgeteld uit de regellengtes, niet in het spel gemeten.
 
 **G1. Spelen gaat voor kijken (hard: overslaan en doel; richtlijn: lengte).** Wat de speler kan doen, is geen film. Elke
 film is over te slaan en daarna staat het doel in beeld [5][11][14]. Richtwaarde: hoogstens 60 seconden aaneen zonder
-besturing of keuze, opening en slot 120.
+besturing of keuze.
+**Alleen de opening en de afsluiting mogen langer (besluit eigenaar, 01-01-2027).** De opening moet een goed beeld geven
+van het hele spel en sfeer, personages en wereld neerzetten. De afsluiting is het laatste van het verhaal: die krijgt de
+tijd voor een mooi, emotioneel einde. Voor beide geldt geen maximum; overslaan en het doel daarna blijven verplicht.
+Lang is geen vrijbrief: elke minuut laat iets nieuws zien of voelen.
 *Toets:* tel de spreektijd tussen twee handelingen. *Goed:* M04 en M05 geven na ongeveer een halve minuut het stuur.
 *Werk:* M06 ongeveer 104 seconden vóór de eerste handeling.
 
@@ -230,7 +234,7 @@ het nodige ook in het doel, en voor ieder iets te doen [6].
 
 ### Checklist per missie
 
-- [ ] Eerste handeling binnen 60 seconden (G1); overslaan werkt en het doel staat daarna in beeld.
+- [ ] Eerste handeling binnen 60 seconden, behalve in opening en afsluiting (G1); overslaan werkt en het doel staat daarna in beeld.
 - [ ] Geen noodzakelijke informatie alleen in drukte (G2); ritten hebben eigen tekst (G3).
 - [ ] Hoogstens één nieuwe handeling, eerst veilig (G4); ander patroon dan de vorige missie (G5).
 - [ ] Opnieuw proberen binnen seconden (G6); een andere route breekt niets (G7).
@@ -250,14 +254,15 @@ het nodige ook in het doel, en voor ieder iets te doen [6].
 
 Gemeten aan de data, niet in beeld bekeken; er is geen verhaaldata aangepast.
 
-1. **M26, de finale (G1, G14):** 76 seconden vóór de eerste ronde en na de jurykeuzes ongeveer vier minuten aaneen
-   (`M26.10` tot en met de outro).
+1. **M26, de finale (G14):** na de jurykeuzes ongeveer vier minuten film aaneen (`M26.10` tot en met de outro).
+   Hoort dit bij de afsluiting, dan mag de lengte (G1); de 76 seconden vóór de eerste ronde vallen er niet onder.
 2. **Bijverhalen (G5, G12):** 33 van de 39 hebben hetzelfde patroon en alle 39 een klok van 300 seconden, ook de rustige.
 3. **Lange rijen van lopen, rijden en praten (G5):** H7 van `N11` tot en met `d7x-wassink` (14 stappen), H9 van
    `dlx-brevet` tot en met `h9g-donker` (13), H3 rond `h3-fiets` tot en met `h3x-pakketten` (9).
 4. **Weinig eigen tekst onderweg (G3):** 185 van de 241 reisfasen hebben geen eigen regel of cue (algemene autopraat kan
    er wel klinken); sterk bij M15, M18, M27 en M29.
-5. **Lang wachten op besturing (G1):** M00 (ongeveer 140 s), E (145 s), `N5` (126 s), M06 (104 s).
+5. **Lang wachten op besturing (G1):** `N5` (ongeveer 126 s) en M06 (104 s); ook E (145 s), tenzij dat bij de opening of de
+   afsluiting hoort. De opening (M00) telt niet mee.
 6. **Dubbele titel (G12):** M20 en `schansbeleg`.
 7. **H3 (G11):** al bekend, zie "Ritme".
 
