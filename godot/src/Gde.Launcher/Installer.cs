@@ -43,6 +43,14 @@ public sealed class Installer(string home, Platform platform, Downloads download
         return Directory.Exists(binaries) ? Directory.EnumerateFiles(binaries).Order(StringComparer.Ordinal).FirstOrDefault() : null;
     }
 
+    /// <summary>Whether the program or one of the unpacked data files of a version is gone.</summary>
+    public bool Missing(Version version)
+    {
+        var folder = FolderOf(version);
+        return Program(folder) is null || Read(folder) is { } record
+            && record.Parts.Any(part => part.Files.Any(file => !File.Exists(Path.Combine(folder, file))));
+    }
+
     /// <summary>Newest first.</summary>
     public IReadOnlyList<(Version Version, InstalledVersion Record)> Installed()
     {

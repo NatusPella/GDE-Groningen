@@ -30,6 +30,7 @@ public partial class Main : Control
     // the game of this version stopped with an error: offer where it wrote what happened
     private bool _crashed, _logged, _openGl;
     private Version? _running;
+    private DateTime _startedAt;
     private CheckBox _check = null!, _old = null!;
     // a newer launcher: a card on the first tab with one button
     private Control _updateCard = null!;
@@ -91,21 +92,17 @@ public partial class Main : Control
     {
         if (_work is not null && _progress.Total > 0) ShowProgress();
         if (_game is not { HasExited: true } game) return;
-        var failed = game.ExitCode != 0;
+        var code = game.ExitCode;
+        var failed = code != 0;
         _game = null;
-        // a video driver too old for the shaders: once more, on OpenGL
-        if (failed && _logged && !_openGl && _running is { } version && _core!.OpenGlWouldHelp())
-        {
-            Start(version, openGl: true);
-            if (_game is not null) Say(T("started.opengl"), "info");
-            return;
-        }
         if (failed)
         {
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
             _crashed = _logged;
-            Say((_openGl ? T("failed.renderer") : T("failed", game.ExitCode)) + (_logged ? " " + T("failed.report") : ""), "x-circle", true);
+            Say(T("failed", code), "x-circle", true);
             Redraw();
+            // the JavaScript game keeps no log to tell from
+            if (_logged && _running is { } version) ShowCrash(version, code);
         }
         else GetTree().Quit();
     }
@@ -392,7 +389,7 @@ public partial class Main : Control
     {
         try
         {
-            (_running, _openGl) = (version, openGl);
+            (_running, _openGl, _startedAt) = (version, openGl, DateTime.UtcNow);
             _game = _core!.Start(version, openGl);
             // the JavaScript game keeps no such files
             (_logged, _crashed) = (!ReleaseList.IsOld(version), false);
@@ -404,6 +401,11 @@ public partial class Main : Control
         catch (Exception e)
         {
             Report(e);
+            Redraw();
+            // the system refused the program, or part of it is gone
+            if (e is LauncherException { Reason: "start" or "incomplete" } && !ReleaseList.IsOld(version))
+                ShowCrash(version, null, (e.InnerException as System.ComponentModel.Win32Exception)?.NativeErrorCode);
+            return;
         }
         Redraw();
     }

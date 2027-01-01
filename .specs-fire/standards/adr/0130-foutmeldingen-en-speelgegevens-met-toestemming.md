@@ -19,6 +19,8 @@ De eigenaar wil zien waar spelers vastlopen, afhaken of een crash krijgen (beslu
 7. **Geen profiling.** Het gratis Developer-abonnement heeft 0 profieluren; die bestaan alleen als betaald verbruik. Profiling voor .NET is bovendien alfa en voor Godot niet beschreven. Er wordt geen betaalbudget ingesteld.
 8. Geen schermafbeeldingen, sessie-opnames of meegestuurde logbestanden.
 
+9. **Melding na een crash** (eigenaar, 01-01-2027, #2047). Loopt het spel vast en kan de speler het niet zelf oplossen (`CrashAdvice`), dan biedt de launcher "Meld dit probleem". De speler ziet precies wat er gaat en kiest "Versturen" of "Niet versturen"; dat ja geldt voor dit ene bericht, ook als de schakelaars uit staan. Inhoud: versie, besturingssysteem, videokaart, geheugen, foutcode en een geschoond stukje logboek (alleen motorversie, fouten, waarschuwingen en hun stacks, hooguit 40 regels). Alleen in een uitgeleverde launcher.
+
 ## Afgewezen
 
 - **`sentry-godot` 2.6.1** (officiële SDK, met native crashes). Niet veilig in te bouwen: (a) op Android is het een Godot-plugin die een Gradle-bouw vraagt, en onze APK-export heeft die uit; (b) een minidump van een native crash bevat geheugen van de stack en volledige modulepaden (dus de Windows-gebruikersnaam) en gaat buiten de schoonmaak van de client om; (c) zo'n 60 MB binaire bestanden in git of een extra downloadstap in elke workflow; (d) macOS, Linux en Android zijn hier niet te controleren.

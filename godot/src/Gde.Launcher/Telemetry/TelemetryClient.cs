@@ -166,6 +166,25 @@ public sealed class TelemetryClient(ITelemetryTransport? transport, TelemetryApp
         }
     }
 
+    /// <summary>
+    /// The one report a player sends with a button, after seeing what goes and saying yes: that yes covers this report
+    /// only, whatever the two switches say. Never in tests or development, which have no transport.
+    /// </summary>
+    public Task Report(CrashReport report, TelemetryApp about)
+    {
+        if (transport is null) return Task.CompletedTask;
+        var (url, auth) = Sentry(about);
+        var sent = transport.Post(url, "application/x-sentry-envelope", report.Envelope(about, Guid.NewGuid(), DateTime.UtcNow), auth);
+        lock (_gate) _worker = Task.WhenAll(_worker, sent);
+        return sent;
+    }
+
+    private static (string Url, string Auth) Sentry(TelemetryApp about)
+    {
+        var dsn = new Uri(about.Dsn);
+        return ($"https://{dsn.Host}/api{dsn.AbsolutePath}/envelope/", $"Sentry sentry_version=7, sentry_key={dsn.UserInfo}, sentry_client=gde/1.0");
+    }
+
     /// <summary>Waits at most this long for what is queued; only for when the program ends.</summary>
     public void Flush(TimeSpan longest)
     {
@@ -210,9 +229,7 @@ public sealed class TelemetryClient(ITelemetryTransport? transport, TelemetryApp
                 var consent = Consent;
                 if (consent is { Crashes: true })
                 {
-                    var dsn = new Uri(app.Dsn);
-                    var url = $"https://{dsn.Host}/api{dsn.AbsolutePath}/envelope/";
-                    var auth = $"Sentry sentry_version=7, sentry_key={dsn.UserInfo}, sentry_client=gde/1.0";
+                    var (url, auth) = Sentry(app);
                     List<byte[]> envelopes = [.. reports.Select(r => r.Envelope(app, Guid.NewGuid(), DateTime.UtcNow))];
                     if (logs.Length > 0) envelopes.Add(SentryData.Logs(app, _trace, logs));
                     if (metrics.Length > 0) envelopes.Add(SentryData.Metrics(app, _trace, metrics));

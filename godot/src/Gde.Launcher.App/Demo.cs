@@ -32,6 +32,12 @@ internal static class Demo
         async Task Wait(double seconds) => await screen.ToSignal(screen.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
         // after the list has come in
         await Wait(2.5);
+        // the screen after a crash, of a made-up run: "driver" or "unknown"
+        if (System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_CRASH") is { Length: > 0 } crash)
+            screen.ShowCrash(new Version(0, 76, 0), new CrashFacts(unchecked((int)0xC0000005), crash == "driver"
+                ? "Couldn't create Vulkan compute pipelines (VkResult error -1000012000)."
+                : "Godot Engine v4.8\nVulkan 1.4.0 - Forward+ - Using Device #0: Videokaart\nERROR: Proefmelding.\n   at: proef (main.cpp:1)"));
+        await Wait(0.5);
         foreach (var step in (System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_DEMO") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             var focus = step.StartsWith('+');

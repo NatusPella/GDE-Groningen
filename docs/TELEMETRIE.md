@@ -31,6 +31,8 @@ Projecten: spel `gde-groningen`, launcher `gde-launcher` (`gde-game` is ongebrui
 | Metingen | `game.load_time`, `game.save_load_time`, `game.fps` (met bak), `game.hitches`, `launcher.install_time`, `launcher.download_failed` |
 | Tracing | `app.start`, `save.load`, `frame.hitch` (beeld boven 250 ms tijdens spelen), `launcher.install` met download, controle en uitpakken |
 
+Los van de schakelaars: "Meld dit probleem" in de launcher na een crash stuurt, na het tonen van de inhoud en een ja, één fout (`GameExit`) met versie, OS, videokaart, geheugen, foutcode en een geschoond stukje logboek (ADR 0130, punt 9).
+
 Grenzen per start staan in `TelemetryLimits`. Getimede handelingen gaan bij 1 op de 5 starts mee.
 
 ## In te stellen door de eigenaar (dit kan de code niet)

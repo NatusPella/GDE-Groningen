@@ -236,10 +236,36 @@ public sealed class LauncherCore : IDisposable
     }
 
     /// <summary>
-    /// Whether the run that just crashed could not make its shaders: then it is started again on OpenGL, once. Also
-    /// for a crash before any code of the game ran, and for versions that cannot switch by themselves (#2047).
+    /// What is known about a run of a version that just stopped, or that could not be started. Only a log written
+    /// since <paramref name="since"/> counts: an older one tells about another run.
     /// </summary>
-    public bool OpenGlWouldHelp() => RendererFallback.PipelinesFailed(RendererFallback.ReadShared(RendererFallback.Log(_userData)));
+    public CrashFacts Facts(Version version, DateTime since, int? exitCode, bool openGl = false, int? startError = null)
+    {
+        var log = string.Join('\n', new[] { RendererFallback.Log(_userData), Path.Combine(_userData, "fouten.log") }
+            .Where(file => File.Exists(file) && File.GetLastWriteTimeUtc(file) >= since.ToUniversalTime().AddSeconds(-2))
+            .Select(RendererFallback.ReadShared));
+        long? free = null;
+        try
+        {
+            free = new DriveInfo(Path.GetFullPath(_userData)).AvailableFreeSpace;
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException)
+        {
+        }
+        var canWrite = true;
+        try
+        {
+            Directory.CreateDirectory(_userData);
+            var probe = Path.Combine(_userData, "schrijftest.tmp");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            canWrite = e is IOException io && LauncherException.Full(io);
+        }
+        return new CrashFacts(exitCode, log, openGl, Installer.Missing(version), free, startError, canWrite);
+    }
 
     /// <summary>Prepares the saves and starts an installed version.</summary>
     public Process Start(Version version, bool openGl = false)
