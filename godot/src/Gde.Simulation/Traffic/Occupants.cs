@@ -20,6 +20,9 @@ public static class Occupants
     /// <summary>About one car in twelve is full.</summary>
     public const double FullChance = 1.0 / 12;
 
+    /// <summary>The most that ride a passing bus that is not full.</summary>
+    public const int BusUsual = 14;
+
     /// <summary>
     /// Somebody is at the wheel. <paramref name="crewed"/> is what the caller knows; without that a moving vehicle
     /// always has a driver.
@@ -77,14 +80,9 @@ public static class Occupants
                 var x = half - 1.25;
                 return [new(x, -0.6, 1.66), new(x, 0.6, 1.66), new(x, 0, 1.66)];
             }
+            // the chairs that are to be seen in it, the driver first
             case VehicleFamily.Bus:
-            {
-                var places = new CabSeat[8];
-                places[0] = new(half - 1.35, -0.7, 1.45);
-                for (var i = 1; i < places.Length; i++)
-                    places[i] = new(half - 3.1 - (i - 1) / 2 * 1.35 - (i % 2 == 0 ? 0 : 0.2), i % 2 == 0 ? -0.65 : 0.65, 1.55);
-                return places;
-            }
+                return [.. Gde.Transit.BusInterior.Of(spec.Id).Chairs.Select(c => new CabSeat(c.X, c.Z, c.Hip))];
             // on the chair of the cab, not in the grain tank behind it
             case VehicleFamily.Tractor when spec.Id == "maaidorser":
                 return [new(half - 1.95, 0, 2.5)];
@@ -137,7 +135,8 @@ public static class Occupants
         if (spec.Id == "ambulance" || spec.Id.StartsWith("politie", StringComparison.Ordinal) || spec.Id.StartsWith("surveillant", StringComparison.Ordinal)
             || spec.Id.StartsWith("achtervolger", StringComparison.Ordinal))
             return roll < 0.6 ? 1 : 0;
-        if (spec.Family == VehicleFamily.Bus) return roll < FullChance ? most : (int)(Roll(key, 29) * most);
+        // a bus is often well filled, now and then every chair
+        if (spec.Family == VehicleFamily.Bus) return roll < FullChance ? most : (int)(Roll(key, 29) * BusUsual);
         if (roll < FullChance) return most;
         // mostly the driver alone, sometimes one or two, seldom three
         var (one, two, three) = IsTaxi(spec.Id) ? (0.4, 0.08, 0.02) : (0.2, 0.08, 0.03);
