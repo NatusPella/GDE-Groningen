@@ -460,10 +460,10 @@ public partial class CutsceneView : Node3D
     private float Yaw(double facing) => (float)(Math.PI / 2 - (facing + _spot.Facing));
 
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
-    private static void Glint(bool on) => Gde.Game.VehicleModels.Models.GlassMaterial.SetShaderParameter("glint", on ? 1f : 0f);
+    private static void Inside(bool cab) => Gde.Game.VehicleModels.Models.GlassMaterial.SetShaderParameter("inside", cab ? 1f : 0f);
 
-    // the panes of the world flash again when the film is gone
-    public override void _ExitTree() => Glint(true);
+    // the world keeps its panes when the film is gone
+    public override void _ExitTree() => Inside(false);
 
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
@@ -528,7 +528,10 @@ public partial class CutsceneView : Node3D
         _fill.Position = look + towards * Mathf.Min(1.2f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 1.2f + Vector3.Up * 0.8f;
         // in the cab of a ride the lamp sits inside with the lens, or the roof leaves the faces in the dark
         if (seat is not null && _def.Interactive) _fill.Position = at - towards * 0.25f + Vector3.Up * 0.08f;
-        Glint(seat is null || !_def.Interactive);
+        var cab = seat is not null && _def.Interactive;
+        Inside(cab);
+        // the edge light of the scene would stand in the back of the cab, as a blot on the rear window
+        if (cab) _rim.Visible = false;
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);

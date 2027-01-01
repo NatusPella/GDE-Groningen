@@ -154,9 +154,9 @@ function plane() {
       cut(0, [38, 30, 712], 'prop:toestel', 30),
       cut(2.6, [-46, 22, 690], 'prop:toestel', 34),
       // the shell in his hand, then the two of them from the front
-      seat(5, 'cabine', [0.05, 0.12, 1.36], [-0.55, 0.55, 0.86], 44),
+      seat(5, 'cabine', [0.35, -0.05, 1.46], [-0.65, 0.55, 1.14], 48),
       seat(snore.at - 1, 'cabine', [0.25, -0.05, 1.5], [-0.8, 0.4, 1.05], 48),
-      seat(forWhom.at - 0.15, 'cabine', [-0.15, -0.3, 1.3], [-0.8, 0.2, 1.15], 40),
+      seat(forWhom.at - 0.15, 'cabine', [0, -0.42, 1.34], [-0.8, 0.22, 1.17], 44),
       seat(which.at - 0.1, 'cabine', [-0.22, 0.34, 1.12], [-0.5, 0.58, 0.74], 36),
       seat(which.at + which.dur + 0.1, 'cabine', [0.2, 0.9, 1.5], [-0.8, 0.3, 1.08], 50),
       // she has her doubts about that house mate
@@ -233,7 +233,6 @@ function flight() {
     prop('akkers', 'akkers', [-5190, -8400, 0], 0),
     prop('piepers', 'aardappels', [-5139, -8360, 0], -127),
     prop('wei', 'weiland', [-5147.4, -8371.2, 0], -127),
-    ...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => prop(`draad${i}`, 'weidehek', [round(-5140.8 + 2.08 * i), round(-8362.4 - 1.56 * i), 0], -127)),
     ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0], 38 + i * 11)),
   );
   props.push(
@@ -754,7 +753,7 @@ function tellingShots(lines, cues, seats, light, duration, city) {
     liftFrom,
     end(20) + 0.2,
     lift([0.96, -0.35, 1.5], [-0.5, 0.2, 1.25], 66),
-    lift([0.92, 0.6, 1.45], [-0.5, -0.1, 1.1], 66, lines[20].at + 0.8),
+    lift([0.92, 0.6, 1.45], [-0.5, -0.1, 1.24], 66, lines[20].at + 0.8),
   );
   // "the bank said no": a bank by the road, shutter half down
   const bankAt = lines[21].at - 0.1;
@@ -1021,7 +1020,7 @@ function arrival() {
       // the taxi pulls up at the door and he gets out on the pavement side
       dolly(0, [1.2, 4.4, 1.75], [2.0, 3.6, 1.7], 'prop:taxi', 55),
       // the mattress, with her voice from under it
-      dolly(smothered.at - 1, [6.4, 1.8, 1.5], [5.4, 1.2, 1.2], [2.6, -0.6, 0.5], 44),
+      dolly(smothered.at - 1, [8.2, 2.8, 1.8], [7.3, 2.2, 1.65], [2.8, -0.6, 1], 46),
       cut(lift, [5.6, -2.8, 1.7], [2.6, -0.6, 1.1], 40),
       cut(there.at - 0.2, [4.9, 1.3, 1.65], 'tessa', 34),
       dolly(punch - 0.2, [5.0, 2.8, 1.7], [4.4, 2.1, 1.65], 'mid:tammo,tessa', 40),
