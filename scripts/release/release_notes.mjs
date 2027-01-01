@@ -159,8 +159,8 @@ export function godotRegels(version, names = []) {
   ].filter(Boolean);
   const intro = first.length
     ? `**Download dit.** De launcher haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
-bewaart oudere versies ernaast. Hij werkt zichzelf niet bij en heeft een eigen versienummer: dat verandert alleen als
-de launcher zelf anders is. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
+bewaart oudere versies ernaast. Is er een nieuwere launcher, dan werkt hij zichzelf na een klik bij. Zijn versienummer
+is een eigen nummer: dat verandert alleen als de launcher zelf anders is. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
 mee starten; je oude savegames krijgen eerst een back-up.
 
 ${first.join('\n')}

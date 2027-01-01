@@ -34,7 +34,8 @@ launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen
 `-mac.tar.gz` en `-linux.tar.gz`. De taak `launcher-installer` maakt van de Windows-versie
 `GDE-Groningen-Launcher-L.M.N-windows-setup.exe` (`godot/installer/launcher.iss`,
 [ADR 0127](../.specs-fire/standards/adr/0127-een-windows-installer-die-van-de-launcher.md)) en probeert installeren,
-eroverheen installeren en verwijderen. De taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
+eroverheen installeren (ook zoals de launcher zichzelf bijwerkt,
+[ADR 0130](../.specs-fire/standards/adr/0130-de-launcher-werkt-zichzelf-bij.md)) en verwijderen. De taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
 `SHA256SUMS.txt`. Zonder launcher geen release.
 
 **Eigen versienummer van de launcher** ([ADR 0129](../.specs-fire/standards/adr/0129-de-launcher-heeft-een-eigen-versie.md)).

@@ -19,6 +19,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ### Overig
 
+- Nieuw: de launcher kan zichzelf bijwerken met een klik, als er een nieuwere is. Lukt dat niet, dan blijft de oude werken. Samen spelen: geen verschil.
+- Nieuw: de launcher kan elke oude versie spelen, terug tot 0.0.0. Ze staan achter "Oude versies tonen" bij Instellingen. Versies van vóór 0.60.2 beginnen met een lege eigen savegame en lezen je gewone savegames niet. Samen spelen: niet tussen oude en nieuwe versies.
 - De launcher heeft een eigen versienummer (nu 1.0.0), los van dat van het spel: het verandert alleen als de launcher zelf anders is. Samen spelen: geen gevolgen; dat hangt aan de versie van het spel.
 - Bussen, auto's, fietsers, politie, ambulance en brandweer rijden nu op de weg zelf, ook waar die hoog ligt. Eerst reden ze onder een viaduct of dijkweg door het talud: bussen overal op vaste hoogte, het andere verkeer op de kale grond. Wie meerijdt met een bus zit nu ook op de goede hoogte. Op een viaduct bots je weer op het verkeer dat daar rijdt, en eronder niet meer op wat boven je rijdt. Samen spelen: het verkeer krijgt zijn hoogte van de wereld en staat voor iedereen op dezelfde plek; bussen rekent elk spel zelf uit dezelfde wereld.
 - Onder een viaduct kijk je niet meer in een hol talud: waar het brugdek begint staat nu een stenen landhoofd, en het gras langs een dijkweg heeft geen gat meer waar een afrit aansluit of de weg smaller wordt. Zichtbaar na een nieuwe bake. Samen spelen: de wereld is voor iedereen dezelfde.

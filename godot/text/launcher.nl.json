@@ -19,6 +19,9 @@
   "launcher.item.old.installed": "{0} (oud spel, geïnstalleerd)",
   "launcher.old.title": "Let op: dit is het oude spel",
   "launcher.old.warning": "Versie {0} is het oude spel van vóór de nieuwe versie.\n\n• Het krijgt geen updates of verbeteringen meer.\n• Samen spelen met de nieuwe versies kan niet.\n• Het speelt op een eigen kopie van je oude savegames. Wat je hier speelt, zie je niet in je gewone oude spel.\n\nVoor elke start maakt de launcher eerst een back-up van je oude savegames.",
+  "launcher.old.warning.empty": "Versie {0} is een heel oude versie van het spel.\n\n• Ze krijgt geen updates of verbeteringen meer.\n• Samen spelen met de nieuwe versies kan niet.\n• Ze begint met een lege, eigen savegame. Je gewone savegames blijven onaangeroerd en zie je hier niet.\n\nStarten kan een paar minuten duren.",
+  "launcher.old.note.empty": "Heel oude versie: geen updates, geen samen spelen. Speelt op een eigen, aanvankelijk lege savegame. Starten kan even duren.",
+  "launcher.old.show": "Oude versies tonen (het spel van vóór 0.75.0)",
   "launcher.old.accept": "Ik begrijp het, verder",
   "launcher.old.note": "Oud spel: geen updates, geen samen spelen met de nieuwe versies. Speelt op een eigen kopie van je oude savegames.",
   "launcher.old.restore": "Oude savegames terugzetten",
@@ -72,6 +75,7 @@
   "launcher.error.saves": "De veiligheidskopie van je savegames lukte niet. Het spel is daarom niet gestart.",
   "launcher.error.warning": "Lees eerst de waarschuwing over het oude spel.",
   "launcher.error.start": "Het spel kon niet worden gestart.",
+  "launcher.error.isolation": "Deze oude versie kan op deze computer niet apart van je eigen bestanden draaien. Ze is daarom niet gestart.",
   "launcher.error.running": "De launcher staat al open.",
   "launcher.error.game": "Het spel draait al. Sluit het eerst en probeer het opnieuw.",
   "launcher.error.limit": "GitHub vraagt even geduld: er is te vaak gezocht. Probeer het later opnieuw. Wat al geïnstalleerd is kun je gewoon spelen.",
@@ -81,5 +85,11 @@
   "launcher.unsigned.mac": "macOS: houdt macOS het spel tegen, ga dan naar Systeeminstellingen > Privacy en beveiliging en kies “Toch openen”.",
   "launcher.unsigned.linux": "Linux: je hoeft niets toe te staan. Bij Samen spelen kan je firewall in de weg zitten.",
   "launcher.unsigned.accept": "Begrepen, installeren",
-  "launcher.own.version": "Launcher versie {0}. Hij werkt zichzelf niet bij; een nieuwere staat op de GitHub-pagina."
+  "launcher.own.version": "Launcher versie {0}. Is er een nieuwere, dan kun je hem op het tabblad Spelen met een klik bijwerken.",
+  "launcher.update.available": "Er is een nieuwe launcher: versie {0}.",
+  "launcher.update.now": "Launcher bijwerken",
+  "launcher.update.byhand": "Zelf downloaden",
+  "launcher.update.failed": "De nieuwe launcher kun je ook zelf downloaden.",
+  "launcher.update.stopped": "Gestopt. Er is niets veranderd.",
+  "launcher.error.update": "Het bijwerken van de launcher lukte niet. Deze blijft gewoon werken; download de nieuwe zelf."
 }
