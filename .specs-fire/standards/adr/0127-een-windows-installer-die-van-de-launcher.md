@@ -34,5 +34,6 @@ alleen voor deze gebruiker); verwijderen haalt de sleutel weg als die naar een v
 - Wie het spel met de oude installer heeft, houdt het tot hij het zelf verwijdert; de launcher haalt het spel opnieuw op.
 - Een zip of versie die verwijderd wordt kan een `gde://`-sleutel achterlaten die nergens heen wijst; de volgende start van
   het spel zet hem goed.
-- De launcher werkt zichzelf niet bij: een nieuwere launcher is de nieuwere installer, die eroverheen gaat.
+- Een nieuwere launcher is de nieuwere installer, die eroverheen gaat. Sinds
+  [0130](0130-de-launcher-werkt-zichzelf-bij.md) kan de launcher dat na een klik zelf.
 - De installer is alleen in CI te bouwen en te proberen.

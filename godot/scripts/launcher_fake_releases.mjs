@@ -2,7 +2,7 @@
 // README "Launcher"). Publishes nothing. The "game" is the program you give, under the name of the game.
 // Usage: node launcher_fake_releases.mjs <empty folder> <program> [--port=8765] [--data-mb=40] [--kbps=0] [--bad-sum]
 //   --kbps slows the data part down (to see the progress bar), --bad-sum lists a wrong checksum for it, --limit
-//   answers the list as GitHub does after too many questions.
+//   answers the list as GitHub does after too many questions, --old adds two versions of the JavaScript game (listed only), --launcher=L.M.N offers a newer launcher (a dummy file).
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -49,9 +49,28 @@ const sha = (name) =>
     .update(fs.readFileSync(path.join(served, name)))
     .digest('hex');
 const names = [programName, dataName, 'launcher.json'];
+const newer = args.find((a) => a.startsWith('--launcher='))?.split('=')[1];
+if (newer)
+  for (const end of ['windows-setup.exe', 'linux.tar.gz', 'mac.tar.gz']) {
+    names.push(`GDE-Groningen-Launcher-${newer}-${end}`);
+    fs.writeFileSync(path.join(served, names.at(-1)), 'dummy');
+  }
 const sums = names.map((n) => `${n === dataName && args.includes('--bad-sum') ? '0'.repeat(64) : sha(n)}  ${n}\n`);
 fs.writeFileSync(path.join(served, 'SHA256SUMS.txt'), sums.join(''));
 
+// versions of the JavaScript game as their releases have them: one program, and the checksum GitHub computed
+const old = (args.includes('--old') ? ['0.74.1', '0.0.0'] : []).map((v) => ({
+  tag_name: `v${v}`,
+  draft: false,
+  assets: [
+    {
+      name: `GDE-Groningen-${v}-windows-portable.exe`,
+      size: 1e8,
+      digest: `sha256:${'0'.repeat(64)}`,
+      browser_download_url: `http://127.0.0.1:${port}/old`,
+    },
+  ],
+}));
 const list = JSON.stringify([
   {
     tag_name: `v${version}`,
@@ -64,6 +83,7 @@ const list = JSON.stringify([
       browser_download_url: `http://127.0.0.1:${port}/${name}`,
     })),
   },
+  ...old,
 ]);
 
 http
