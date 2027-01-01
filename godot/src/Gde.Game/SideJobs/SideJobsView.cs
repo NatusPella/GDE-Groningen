@@ -352,6 +352,7 @@ public sealed partial class SideJobsView : Node3D
         {
             var (action, pace) = VehicleDoorView.ActionOf(pose);
             _people.Set(Riding, pose.At, pose.Heading, pace, Passenger, AgeGroup.Adult, action);
+            _people.Limbs(Riding, pose.Body);
             _people.Draw(1, originX, originY, GetViewport().GetCamera3D(), (float)delta);
             return;
         }

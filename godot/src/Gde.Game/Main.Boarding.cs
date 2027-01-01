@@ -52,6 +52,7 @@ public partial class Main
     {
         var (action, speed) = VehicleDoorView.ActionOf(pose);
         _people.Set(person, Grounded(pose.At), pose.Heading, speed, seed, action: action);
+        _people.Limbs(person, pose.Body);
     }
 
     private void CrewLeaving()
@@ -84,7 +85,7 @@ public partial class Main
     {
         if (!Guest)
             return _session.Vehicles.VehicleOf(player) is { } v
-                ? (new BoardVehicle(v.Id.Value, v.Spec, Grounded(v.Position), v.Heading, v.Speed), v.SeatOf(player)) : null;
+                ? (new BoardVehicle(v.Id.Value, v.Spec, Grounded(v.Position), v.Heading, v.Speed) { Sunk = v.Sink != SinkPhase.None }, v.SeatOf(player)) : null;
         var seated = _lan!.Guest!.TryGetVehicleOf(player, out var seen);
         // the own door swings as soon as it was asked for
         if (player == Me && _lan.Mirror!.Boarding(seated) is { } asked) seated = _lan.Guest.TryGetVehicle(asked, out seen);
@@ -99,9 +100,14 @@ public partial class Main
         return _lan!.Guest!.TryGetVehicle(key, out var seen) ? seen.Position : null;
     }
 
-    // no pulling away while somebody is still getting in by a door
-    private double DoorsShut(long vehicle, double throttle, double speed) =>
-        _options.BoardAnimation && Math.Abs(speed) <= Boarding.GrabSpeed && Boarders.Watch.Holds(vehicle, Time.GetTicksMsec() / 1000.0) ? 0 : throttle;
+    // no pulling away while somebody is still getting in by a door; a foot on the pedal hurries them along
+    private double DoorsShut(long vehicle, double throttle, double speed)
+    {
+        var now = Time.GetTicksMsec() / 1000.0;
+        if (!_options.BoardAnimation || Math.Abs(speed) > Boarding.GrabSpeed || !Boarders.Watch.Holds(vehicle, now)) return throttle;
+        if (throttle != 0) Boarders.Watch.Hurry(Me.Value, now);
+        return 0;
+    }
 
     private BoardPose? OwnBoarding()
     {

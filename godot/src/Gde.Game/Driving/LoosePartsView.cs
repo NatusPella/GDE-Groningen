@@ -17,6 +17,38 @@ public partial class LoosePartsView : Node3D
     {
         public required MeshInstance3D Node;
         public double X, Y, Z, Vx, Vy, Vz, Ground, Age;
+        // a flat panel comes down flat, whatever way it tumbled
+        public bool Flat;
+    }
+
+    private readonly Dictionary<long, (int Code, long Seen)> _panels = [];
+
+    /// <summary>The bonnet and boot of every vehicle in view: one that is torn off flies and lies in the road.</summary>
+    public void Panels(long id, int code, WorldPos at, double heading, VehicleSpec spec, Color paint)
+    {
+        var known = _panels.TryGetValue(id, out var was);
+        _panels[id] = (code, _frame);
+        if (!known || code == was.Code || !VehicleModels.DoorShapes.Hinged(spec)) return;
+        var (bonnet, boot) = VehiclePanels.Of(code);
+        var (hadBonnet, hadBoot) = VehiclePanels.Of(was.Code);
+        if (bonnet == PanelState.Off && hadBonnet != PanelState.Off) Throw(VehicleModels.PanelKind.Bonnet, spec.Length / 3);
+        if (boot == PanelState.Off && hadBoot != PanelState.Off) Throw(VehicleModels.PanelKind.Boot, -spec.Length / 3);
+
+        void Throw(VehicleModels.PanelKind kind, double along)
+        {
+            var node = new MeshInstance3D
+            {
+                Mesh = VehicleModels.Models.Loose(spec, kind, paint),
+                MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.5f, CullMode = BaseMaterial3D.CullModeEnum.Disabled },
+            };
+            AddChild(node);
+            double outX = Math.Cos(heading) * along, outY = Math.Sin(heading) * along;
+            _pieces.Add(new Piece
+            {
+                Node = node, Flat = true, X = at.X + outX, Y = at.Y + outY, Z = at.Height + 1.1, Ground = at.Height + 0.12,
+                Vx = outX * 2 + _random.RandfRange(-1.5f, 1.5f), Vy = outY * 2 + _random.RandfRange(-1.5f, 1.5f), Vz = _random.RandfRange(3, 5),
+            });
+        }
     }
 
     private readonly Dictionary<long, (LooseParts Loose, long Seen)> _known = [];
@@ -106,13 +138,21 @@ public partial class LoosePartsView : Node3D
                 p.Y += p.Vy * delta;
                 p.Z = Math.Max(p.Ground, p.Z + p.Vz * delta);
                 p.Node.Rotate(Vector3.Right, (float)(delta * 7));
-                if (p.Z <= p.Ground) (p.Vx, p.Vy, p.Vz) = (0, 0, 0);
+                if (p.Z <= p.Ground)
+                {
+                    (p.Vx, p.Vy, p.Vz) = (0, 0, 0);
+                    if (p.Flat) p.Node.Rotation = new Vector3(0, _random.RandfRange(0, Mathf.Tau), 0);
+                }
             }
             p.Node.Position = new Vector3((float)(p.X - originX), (float)p.Z, (float)(p.Y - originY));
         }
         // forget vehicles that have been gone a while
         if (++_frame % 600 != 0) return;
         foreach (var (id, entry) in _known.ToArray())
-            if (_frame - entry.Seen > 600) _known.Remove(id);
+            if (_frame - entry.Seen > 600)
+            {
+                _known.Remove(id);
+                _panels.Remove(id);
+            }
     }
 }
