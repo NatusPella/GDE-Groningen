@@ -18,10 +18,34 @@ public static class FilmCoherenceTests
 
     private static string Source(params string[] parts) => File.ReadAllText(Path.Combine([RulesSource.Godot, "src", "Gde.Game", .. parts]));
 
+    // the director walks the list once: an effect out of order comes late and holds back those after it
+    [Test]
+    public static void TheEffectsOfAFilmAreInOrderOfTime()
+    {
+        var late = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(RulesSource.Godot, "data-src", "cutscenes"), "cutscenes.act*.json"))
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+            foreach (var film in json.RootElement.GetProperty("cutscenes").EnumerateArray())
+            {
+                if (!film.TryGetProperty("fx", out var effects)) continue;
+                var last = 0.0;
+                foreach (var effect in effects.EnumerateArray())
+                {
+                    var at = effect.GetProperty("t").GetDouble();
+                    if (at < last) late.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{film.GetProperty("id").GetString()} at {at}"));
+                    last = at;
+                }
+            }
+        }
+        Check.That(late.Count == 0, "effects out of order: " + string.Join(", ", late.Take(8)));
+    }
+
     [Test]
     public static void AFilmDressesNobodyOverTheirOwnClothes()
     {
-        Check.That(!Source("Cutscenes", "CutsceneView.cs").Contains(".Dress("), "a film puts a fixed kit over its actors");
+        // only an actor that the film marks as playing a sport gets a kit; the leads never are
+        Check.That(Source("Cutscenes", "CutsceneView.cs").Split('\n').Where(l => l.Contains(".Dress(")).All(l => l.Contains(".Sport)")), "a film puts a fixed kit over its actors");
         Check.That(Source("Characters", "CharacterRenderer.cs").Contains("person.Style.Length > 0 && (!kit.Sport"), "fixed colours overwrite a wardrobe style");
     }
 

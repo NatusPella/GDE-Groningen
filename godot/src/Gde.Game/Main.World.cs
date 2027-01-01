@@ -397,7 +397,11 @@ public partial class Main
         _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
         (_countrysideView.Hour, _countrysideView.Wetness) = (_session.Clock.Hour, weather.Wet);
-        _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
+        _countrysideView.Staged.Clear();
+        _director?.FieldWork(_countrysideView.Staged);
+        // a film looks elsewhere than where the player stands: its machines and their implements are there
+        var (countryX, countryY) = _director?.Elsewhere ?? (FocusX, FocusY);
+        _countrysideView.Update(_originX, _originY, countryX, countryY, delta);
         DrawStreet();
         _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);

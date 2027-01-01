@@ -96,23 +96,28 @@ public static class PropShapes
 
     private static Part[] Potatoes()
     {
-        List<Part> parts = [B(26f, 0.04f, 7.6f, 0.02f, 0x6b5a48)];
-        for (var i = -17; i < 18; i++)
+        List<Part> parts = [];
+        for (var i = -23; i < 24; i++)
         {
             var x = i * 0.75f;
-            parts.Add(B(0.34f, 0.16f, 7.4f, 0.1f, 0x7a6650, x));
-            for (var k = 0; k < 15; k++)
+            // the rows end where they end: a straight edge all round reads as a deck of planks
+            var seed = (uint)(i * 2654435761L);
+            var length = 12f + seed % 60 * 0.1f;
+            var shift = (seed >> 8) % 30 * 0.1f - 1.5f;
+            parts.Add(new(Solid.Ball, 0.62f, 0.3f, length, x, 0.02f, shift, 0x5f4a36));
+            var plants = (int)(length / 0.48f) - 2;
+            for (var k = 0; k < plants; k++)
             {
                 var roll = (uint)((i * 7919 + k * 104729) ^ (k << 5));
-                var z = -3.4f + k * 0.48f + (roll % 7) * 0.02f;
+                var z = shift - length / 2 + 0.6f + k * 0.48f + (roll % 7) * 0.02f;
                 var green = (roll % 3) switch { 0 => 0x4f7a30, 1 => 0x3f6a2a, _ => 0x5d8a38 };
-                for (var leaf = 0; leaf < 5; leaf++)
+                for (var leaf = 0; leaf < 4; leaf++)
                 {
-                    var turn = leaf * 1.257f + roll % 11;
-                    var d = 0.13f + (roll >> leaf & 3) * 0.018f;
-                    parts.Add(new(Solid.Ball, d, d * 0.55f, d, x + MathF.Cos(turn) * 0.1f, 0.24f + (leaf & 1) * 0.05f, z + MathF.Sin(turn) * 0.1f, green));
+                    var turn = leaf * 1.571f + roll % 11;
+                    var d = 0.2f + (roll >> leaf & 3) * 0.025f;
+                    parts.Add(new(Solid.Ball, d, d * 0.6f, d, x + MathF.Cos(turn) * 0.1f, 0.2f + (leaf & 1) * 0.06f, z + MathF.Sin(turn) * 0.1f, green));
                 }
-                if (roll % 4 == 0) parts.Add(O(0.05f, 0.37f, roll % 8 == 0 ? 0xd9c8e6 : White, x, z));
+                if (roll % 5 == 0) parts.Add(O(0.05f, 0.36f, roll % 10 == 0 ? 0xd9c8e6 : White, x, z));
             }
         }
         return [.. parts];
@@ -130,7 +135,7 @@ public static class PropShapes
                 if (kind == 3) continue;
                 // thin ridges close together: from up here a field, not a row of slabs
                 for (var row = -15; row <= 15; row++)
-                    parts.Add(B(1.7f, 0.25f, 102, 0.2f, kind == 0 ? 0x4a6636 : kind == 1 ? 0x57713c : 0x657a44, x + row * 4.6f, z));
+                    parts.Add(new(Solid.Ball, 1.8f, 0.55f, 108, x + row * 4.6f, 0.12f, z, kind == 0 ? 0x4a6636 : kind == 1 ? 0x57713c : 0x657a44));
             }
         return [.. parts];
     }
@@ -252,6 +257,8 @@ public static class PropShapes
         "boompje" => [P(0.22f, 2.2f, 1.1f, Wood), O(2.0f, 3.0f, 0x3b7f40), O(1.3f, 3.8f, 0x4c9446, 0.35f, 0.2f), B(1.5f, 0.3f, 1.5f, 0.15f, 0x8a857c), B(1.3f, 0.05f, 1.3f, 0.32f, 0x45702f), .. Enumerable.Range(0, 10).Select(i => O(0.16f, 0.4f, i % 2 == 0 ? Yellow : Red, -0.55f + i % 5 * 0.27f, i < 5 ? 0.5f : -0.5f))],
         // potatoes as they stand: ridges of clay 75 cm apart with a plant every step
         "aardappels" => Potatoes(),
+        // nothing to see of its own: the countryside view draws the machine and its driver there
+        "veldwerk" => [B(0.05f, 0.05f, 0.05f, -0.5f, Dark)],
         // grass behind them with a ditch along the far side: where the cows belong
         "weiland" => [B(34f, 0.14f, 20f, 0.07f, 0x6c8c40), B(34f, 0.03f, 1.6f, 0.15f, 0x4d6a74, z: 9f)],
         // the platform beside the runway and the way from it onto the runway, with its yellow line

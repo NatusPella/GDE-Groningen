@@ -92,7 +92,8 @@ const music = (t, file) => ({ t: round(t), fx: 'music', kind: file });
 const ask = (t, kind, dur) => ({ t: round(t), fx: 'prompt', kind, dur });
 const THEME = 'theme/moi_grunn_thema.mp3';
 const WARM = 'scenario/missie_warm.mp3';
-const film = (id, scene, more) => ({ id, scenes: [scene], ...more });
+// the film reads its effects in order: one listed late would hold back everything before it
+const film = (id, scene, more) => ({ id, scenes: [scene], ...more, fx: [...(more.fx ?? [])].sort((a, b) => a.t - b.t) });
 
 // ---- in the plane, high over the Ommeland, heading south. The player has not made him yet: until the reflection
 // he is seen from behind, from the side of the lady, or as a hand with a shell
@@ -229,11 +230,11 @@ function flight() {
   // the Wad at low water under the first leg, potato country with its cows under the second
   props.push(
     prop('wad', 'wadplaat', [758, -26700, 30], 90),
-    prop('akkers', 'akkers', [-5190, -8400, 0.3], 0),
-    prop('piepers', 'aardappels', [-5139, -8360, 0.5], -127),
-    prop('wei', 'weiland', [-5147.4, -8371.2, 0.5], -127),
-    ...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => prop(`draad${i}`, 'weidehek', [round(-5140.8 + 2.08 * i), round(-8362.4 - 1.56 * i), 0.55], -127)),
-    ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0.5], 38 + i * 11)),
+    prop('akkers', 'akkers', [-5190, -8400, 0], 0),
+    prop('piepers', 'aardappels', [-5139, -8360, 0], -127),
+    prop('wei', 'weiland', [-5147.4, -8371.2, 0], -127),
+    ...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => prop(`draad${i}`, 'weidehek', [round(-5140.8 + 2.08 * i), round(-8362.4 - 1.56 * i), 0], -127)),
+    ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0], 38 + i * 11)),
   );
   props.push(
     ground('plein', 'eeldeplein', 520, 68),
@@ -490,9 +491,9 @@ function taxi() {
     // of them small in the frame, and past one shoulder by the side window
     const [eye, fov] = [
       [[1.3, 0.02, 1.52], 64],
-      [[0.62, 0, 1.38], 66],
+      [[0.62, 0, 1.3], 66],
       [[1.3, 0.02, 1.52], 64],
-      [[0.25, 0.62, 1.46], 66],
+      [[0.1, 0.55, 1.3], 66],
     ][i % 4];
     // from the mirror one looks back at the two, from the side window out at what passes
     if (i % 4 === 1 || i % 4 === 3) {
@@ -571,6 +572,8 @@ function taxi() {
       ask(lines[10].at - 4.6, 'answer', 4.6),
       ask(lines[27].at - 1.5, 'horn', 7),
       ...told.fx,
+      // over the friends at football: everything here can be done together
+      card(city.together, 133, 4.5),
       sfx(duration - 1.2, 'auto_deur_open', 0.8),
     ],
   });
@@ -634,19 +637,19 @@ function cityShots(all) {
   const quarter = (end(41) + 1.2 - report) / 4;
   crowd('bal', 1785, 1420, 10, 14, ['idle', 'look', 'wave']);
   put('voetbal', 'bal', 1778, 1412);
+  actors.filter((a) => a.id.startsWith('bal')).forEach((a, i) => Object.assign(a, { sport: true, shirt: i % 2 ? '#c8372f' : '#2a62b8' }));
   actors.filter((a) => a.id.startsWith('bal')).forEach((a, i) =>
     moves.push({ t: round(report), actor: a.id, walk: [[round(1780 + Math.sin(i * 2.4) * 14 * (0.3 + (i % 5) / 5)), round(1414 + Math.cos(i * 1.7) * 14 * (0.3 + (i % 3) / 3))]], speed: 3 }),
   );
   // a farmer at work: the tractor crosses the potatoes while the cows look on
-  props.push(prop('akker', 'aardappels', [-5139, -8360, 0.5]));
-  props.push(prop('trekker1', 'trekker', [-5150, -8358, 0.5], 90));
-  actors.push(actor('boer', [-0.2, 0, 0.9], 0, { on: 'trekker1', sit: 0.9, shirt: '#3f6b4a', gaze: null }));
+  props.push(prop('akker', 'aardappels', [-5139, -8360, 0]));
+  props.push(prop('spuit', 'veldwerk', [-5150, -8358, 0], 90));
   [[-5146, -8372], [-5139, -8374], [-5132, -8370]].forEach(([x, y], i) => put(`boerkoe${i}`, 'koe', x, y, 70 * i));
   props.push(prop('lesvliegtuig', 'lijnvliegtuig_vlucht', [1500, -1400, 90], 0, { hidden: true }));
   put('kar', 'snackwagen', -600, -548, 120);
   crowd('klant', -594, -544, 5, 3);
   moves.push(
-    { t: round(report + quarter), prop: 'trekker1', path: [[-5148, -8358, 0.5], [-5134, -8362, 0.5]], dur: round(quarter) },
+    { t: round(report + quarter), prop: 'spuit', path: [[-5148, -8358, 0], [-5134, -8362, 0]], dur: round(quarter) },
     { t: round(report + 2 * quarter), prop: 'lesvliegtuig', show: true },
     { t: round(report + 2 * quarter), prop: 'lesvliegtuig', path: [[1480, -1420, 85], [1580, -1370, 95]], dur: round(quarter) },
     { t: round(report + 3 * quarter), prop: 'lesvliegtuig', hide: true },
@@ -678,7 +681,7 @@ function cityShots(all) {
   face('evert', 49, 0.3);
   face('tammo', 53, 0.4, 0.05);
   face('evert', 54, 0.1, 0.4);
-  return { shows, actors, props, moves, titleFrom: end(54) + 0.8 };
+  return { shows, actors, props, moves, titleFrom: end(54) + 0.8, together: round(report + 0.4) };
 }
 
 // ---- the ride shows what is talked about, from outside and inside the cab, with the two looking at each other
@@ -710,9 +713,9 @@ function tellingShots(lines, cues, seats, light, duration, city) {
   const travel = (from, to, look, fov, t) => ({ ...dolly(0, from, to, look, fov), t });
   // the driver to the player, the player to the driver, and the two of them as the mirror has them
   // past the shoulder of the one at the other who looks back at him
-  const atEvert = (t) => inside([-0.5, 0.7, 1.34], [-0.1, -0.3, 1.14], 46, t);
-  const atTammo = (t) => inside([-0.5, -0.7, 1.34], [-0.1, 0.3, 1.14], 46, t);
-  const mirror = (t) => inside([0.62, 0, 1.38], [-0.2, 0, 1.06], 66, t);
+  const atEvert = (t) => inside([-0.5, 0.62, 1.3], [-0.1, -0.3, 1.14], 46, t);
+  const atTammo = (t) => inside([-0.5, -0.62, 1.3], [-0.1, 0.3, 1.14], 46, t);
+  const mirror = (t) => inside([0.62, 0, 1.3], [-0.2, 0, 1.06], 66, t);
   const moves = [];
   const look = (from, to) =>
     moves.push(

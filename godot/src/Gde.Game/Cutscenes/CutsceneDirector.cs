@@ -226,6 +226,12 @@ public partial class CutsceneDirector : Node3D
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
     public (double X, double Y)? Elsewhere => _film is not null && (_film.Travels || _away) ? _view!.Focus(_time) : null;
 
+    /// <summary>The machines the film on screen has at work on the land.</summary>
+    public void FieldWork(List<Gde.Countryside.FarmerView> into)
+    {
+        if (_film is not null) _view!.FieldWork(into);
+    }
+
     /// <summary>The next far place of the film on screen, to be loaded while the present picture is still up.</summary>
     public (double X, double Y)? Coming =>
         Elsewhere is not null && _view!.Coming(_time) is var (_, x, y) ? (x, y) : _following;
@@ -255,9 +261,12 @@ public partial class CutsceneDirector : Node3D
         return _bare = _bare && Unloaded;
     }
 
+    // the clock of a film is a sum of frames: a jump that falls on one is not missed by a rounding
+    private const double Rounding = 1e-6;
+
     private bool Lingers(double delta)
     {
-        if (Elsewhere is null || _view!.Coming(_time) is not var (at, x, y) || _time + delta < at || !(Loading?.Invoke(x, y) ?? false))
+        if (Elsewhere is null || _view!.Coming(_time) is not var (at, x, y) || _time + delta < at - Rounding || !(Loading?.Invoke(x, y) ?? false))
         {
             _lingered = 0;
             return false;

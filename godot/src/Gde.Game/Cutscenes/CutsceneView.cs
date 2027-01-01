@@ -46,24 +46,6 @@ public partial class CutsceneView : Node3D
         return null;
     }
 
-    private readonly Dictionary<Gde.Game.VehicleModels.RollingVehicle, Mesh> _whole = [];
-
-    // from a seat in a taxi the roof and pillars would stand across the lens: they are left off for that shot
-    private void CutCabs(bool inside)
-    {
-        for (var i = 0; i < _def.Props.Length; i++)
-        {
-            if (_def.Props[i].Kind != "taxi" || Rolling(_props[i]) is not { Spec: { } spec } car) continue;
-            if (inside && !_whole.ContainsKey(car))
-            {
-                _whole[car] = car.Mesh;
-                car.Mesh = Gde.Game.VehicleModels.Models.CutAway(spec, CabCut);
-            }
-            else if (!inside && _whole.Remove(car, out var mesh)) car.Mesh = mesh;
-        }
-    }
-
-    private const float CabCut = 1.18f;
 
     // who got in by the door drives it; a seated actor on screen leaves no room for another
     private void Seat(Gde.Game.VehicleModels.RollingVehicle car, int prop, Point at, double t)
@@ -116,6 +98,20 @@ public partial class CutsceneView : Node3D
         AddChild(Camera);
         // nobody is dressed here: Tammo and Tessa wear what the player chose, the people of the story their own
         // clothes and a passer-by their own look; a fixed kit over all of them made everyone the same (#1659)
+    }
+
+    private (double X, double Y) _drawnFrom;
+
+    /// <summary>The field work of the film: a machine per prop of the kind "veldwerk", where that prop is now.</summary>
+    public void FieldWork(List<Gde.Countryside.FarmerView> into)
+    {
+        for (var i = 0; i < _props.Length; i++)
+        {
+            if (_def.Props[i].Kind != "veldwerk" || !_props[i].Visible) continue;
+            var (at, ahead) = (_props[i].Position, _props[i].Basis.Z);
+            into.Add(new Gde.Countryside.FarmerView(-1 - i, Gde.Countryside.FieldTask.Spray, _drawnFrom.X + at.X, _drawnFrom.Y + at.Z,
+                Math.Atan2(ahead.Z, ahead.X), true, 0.4));
+        }
     }
 
     private List<(double X, double Y)>? _walked;
@@ -229,6 +225,9 @@ public partial class CutsceneView : Node3D
             if (hold is not null && action is not (CharacterAction.Move or CharacterAction.Sit or CharacterAction.Passenger)
                 && !(hold != CarryHold.Both && action is CharacterAction.Phone or CharacterAction.Wave or CharacterAction.LookAround))
                 action = seated ? CharacterAction.Sit : CharacterAction.Move;
+            // who plays wears sports clothes and carries no bag
+            if (_def.Actors[i].Sport) _people.Dress(Cast + i, new Color(_def.Actors[i].Shirt), Colors.White, sport: true);
+            else _people.Undress(Cast + i);
             _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], Age(_def.Actors[i].Id), action);
             // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
             if (CharacterRenderer.FigureFor(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
@@ -439,6 +438,7 @@ public partial class CutsceneView : Node3D
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
+        _drawnFrom = (originX, originY);
         // asked at the first picture: by then the world around a far place has been loaded
         if (!_grounded)
         {
@@ -461,7 +461,6 @@ public partial class CutsceneView : Node3D
         var at = Place(camera.At, originX, originY);
         var look = Place(camera.Look, originX, originY);
         var seat = _choreography.Seat(t);
-        CutCabs(seat is not null);
         if (seat is { } ride)
         {
             var up = Vector3.Up * Lift(ride.At);
@@ -498,6 +497,8 @@ public partial class CutsceneView : Node3D
         var towards = (at - look).Normalized();
         // well to one side and above: a lamp right beside the lens would press a face flat
         _fill.Position = look + towards * Mathf.Min(1.2f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 1.2f + Vector3.Up * 0.8f;
+        // in the cab of a ride the lamp sits inside with the lens, or the roof leaves the faces in the dark
+        if (seat is not null && _def.Interactive) _fill.Position = at - towards * 0.25f + Vector3.Up * 0.08f;
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);

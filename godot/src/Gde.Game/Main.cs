@@ -301,6 +301,7 @@ public partial class Main : Node3D
         WakeWater();
         _streamer.Ahead = _director?.Coming;
         _streamer.Rush = _director?.Waiting ?? false;
+        _streamer.Tidy = _director?.Filming ?? false;
         _streamer.Home = Device.Phone ? null : _director?.Home;
         _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Eye = (_originX + _camera.Position.X, _originY + _camera.Position.Z);

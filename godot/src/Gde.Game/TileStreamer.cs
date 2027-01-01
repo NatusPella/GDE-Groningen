@@ -243,6 +243,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private Point _ahead;
     private ulong _looked;
 
+    /// <summary>Whether a film is on screen, which shows no bicycles lying about.</summary>
+    public bool Tidy
+    {
+        set => _bikes.Tidy = value;
+    }
+
     /// <summary>Where the camera stands, when that is known.</summary>
     public (double X, double Y)? Eye { get; set; }
 

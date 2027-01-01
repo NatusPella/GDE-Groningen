@@ -110,6 +110,9 @@ public partial class CountrysideView : Node3D
     }
 
     /// <summary>Call every frame with the floating origin of the scene and the point the camera looks at.</summary>
+    /// <summary>Machines a film puts to work where no field is loaded; drawn as the field work of the province is.</summary>
+    public List<FarmerView> Staged { get; } = [];
+
     public void Update(double originX, double originY, double focusX, double focusY, double delta)
     {
         var moved = originX != _originX || originY != _originY;
@@ -282,6 +285,8 @@ public partial class CountrysideView : Node3D
     private void DrawFarmers(double focusX, double focusY, double delta)
     {
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
+        foreach (var staged in Staged)
+            if (n < _farmers.Length) _farmers[n++] = staged;
         _machines.Begin();
         _people.Begin();
         _pouring.Clear();
