@@ -13,7 +13,7 @@ internal sealed partial class TileBaker
         for (var row = 0; row < t.Rows; row++)
         {
             var source = t.Points("pts", row);
-            if (source.Length < 2 || !Inside(source[0])) continue;
+            if (source.Length < 2 || !Owns(source)) continue;
             // a filled dip (the continuous viaduct) replaces the profile of the row
             var profile = Decks?.Of(source) is { } deck && deck.Length == source.Length ? deck
                 : t.Get("z", row) is double[] known && known.Length == source.Length ? known : null;
@@ -131,7 +131,13 @@ internal sealed partial class TileBaker
             if (Polygons.Area(ring) < 0) ring.Reverse();
             var centre = Centre(ring);
             var ground = Terrain(centre);
-            var top = ground + (float)t.Number("hm", row, 4);
+            var area = Polygons.Area(ring);
+            if (IsForecourt(centre, area))
+            {
+                Forecourt(ring, centre, ground);
+                continue;
+            }
+            var top = ground + CanopyTop(t.Number("hm", row, 4), area);
             var mesh = Mesh(Cell(centre), MeshKind.BuildingNear);
             var glass = t.Text("mat", row) == "glass";
             var color = Style.Rgb(glass ? 0x8fa9b4 : 0x6c6e70, Surface.FlatRoof);

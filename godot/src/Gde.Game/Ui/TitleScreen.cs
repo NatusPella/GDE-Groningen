@@ -26,7 +26,10 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
 
     /// <summary>Opens the download of a newer version; null while there is none.</summary>
     public Func<Action?>? Update { get; init; }
-    private Control? _back, _logo;
+    private Control? _back, _logo, _dot;
+
+    /// <summary>Whether the news of this version has not been opened yet.</summary>
+    public Func<bool>? Unread { get; init; }
     private bool _sheeted, _newer;
     private double _looked;
 
@@ -36,6 +39,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
     public event Action? TogetherChosen;
     public event Action? SettingsChosen;
     public event Action? AboutChosen;
+    public event Action? NewsChosen;
     public event Action? QuitChosen;
 
     public override void _Ready()
@@ -161,6 +165,7 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         foot.GrowVertical = GrowDirection.Begin;
         _menu.AddChild(foot);
         // a fixed address with nothing of the player in it; the browser opens it on this click only
+        News(foot);
         Round(foot, "bericht", "title.report", () => OS.ShellOpen(ReportUrl));
         Round(foot, "info", "title.about", () => AboutChosen?.Invoke());
         Round(foot, "aan_uit", "ui.quit", () => QuitChosen?.Invoke());
@@ -320,6 +325,31 @@ public partial class TitleScreen(Texts texts, TitleSummary summary, bool canLoad
         }
         row.AddChild(button);
         return button;
+    }
+
+    // a button with its name on it, so a first player finds it; the dot says there is something unread
+    private void News(Container row)
+    {
+        var button = Item(() => NewsChosen?.Invoke(), UiTheme.Paper, P(24), UiTheme.Yellow);
+        var name = TitleArt.Label(texts[new("title.news")], P(17));
+        name.HorizontalAlignment = HorizontalAlignment.Center;
+        name.VerticalAlignment = VerticalAlignment.Center;
+        name.MouseFilter = MouseFilterEnum.Ignore;
+        name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        button.AddChild(name);
+        button.CustomMinimumSize = new Vector2(name.GetMinimumSize().X + P(40), P(Controls.GameInput.Shared is { Touching: true } ? 66 : 48));
+        button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        var unread = Unread?.Invoke() == true;
+        button.AccessibilityName = texts[new(unread ? "title.news.unread" : "title.news")];
+        _dot = unread ? UiKit.Dot(P(14)) : null;
+        if (_dot is not null) UiKit.Pin(button, _dot, P(14), -P(3));
+        row.AddChild(button);
+    }
+
+    public void HideNewsDot()
+    {
+        if (_dot is not null && IsInstanceValid(_dot)) _dot.Visible = false;
+        _dot = null;
     }
 
     // every arrow steps through everything, 1 to 9 choose, as hoofdmenu.js menuToets does

@@ -121,6 +121,7 @@ public partial class Hud : CanvasLayer
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
+        AddChild(new HudReferee());
         _view = new HudView(_model, _texts)
         {
             Seen = () => _settings.Current.SeenLessons,
@@ -153,7 +154,7 @@ public partial class Hud : CanvasLayer
     public void Connect(UiSystems systems)
     {
         _systems = systems;
-        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText, CardSaysDone = systems.StepCard is not null };
+        _model = new HudModel(systems.Player) { Mode = _settings.Current.Hud, DoneText = systems.DoneText, CardSaysDone = systems.StepCard is not null, Words = key => _texts[key] };
         _model.Notices.Level = _settings.Current.Notices;
         _view.Use(_model);
         _saves = systems.Saves is null ? null : new SaveMenu(systems.Saves, systems.Simulation, systems.Player, systems.PlayerName, systems.Identity)
@@ -288,11 +289,12 @@ public partial class Hud : CanvasLayer
         _title.TogetherChosen += ShowTogether;
         _title.SettingsChosen += () => OpenMenu("systeem", "instellingen");
         _title.AboutChosen += () => OpenMenu("systeem", "over");
+        _title.NewsChosen += OpenNews;
         _title.QuitChosen += () => QuitChosen?.Invoke();
+        CheckNews();
         _root.AddChild(_title);
         _root.MoveChild(_title, _menu.GetIndex());
         MenuChanged();
-        CheckNews();
     }
 
     private void Continue()
@@ -539,8 +541,8 @@ public partial class Hud : CanvasLayer
             StepCompleted e when e.Player == me && e.Step != HudModel.OpeningStep => _systems?.StepCard?.Invoke(e) ?? BigMoment.Of(MomentKind.Passed, reward: e.Reward),
             StageStarted { Stage: 0 } e when e.Player == me && e.Step != HudModel.OpeningStep => _systems?.StepCard?.Invoke(e),
             PaceMilestoneReached e when e.Player == me => BigMoment.Of(MomentKind.Milestone, _texts[e.Name], e.Bonus),
-            MissionFailed e when e.Player == me => e.Reason is { } why
-                ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed),
+            MissionFailed e when e.Player == me => _systems?.StepCard?.Invoke(e) ?? (e.Reason is { } why
+                ? BigMoment.Of(MomentKind.Failed) with { Line = why } : BigMoment.Of(MomentKind.Failed)),
             WantedChanged e when e.Player == me && e.Stars != e.Previous =>
                 BigMoment.Of(e.Stars > e.Previous ? MomentKind.WantedUp : MomentKind.WantedDown, stars: e.Stars),
             JobEnded e when e.Members.Contains(me) => BigMoment.Of(MomentKind.ShiftDone) with { Line = e.Reason },

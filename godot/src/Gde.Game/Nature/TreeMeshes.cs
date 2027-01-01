@@ -33,8 +33,8 @@ public static class TreeMeshes
     public static (Vector3 Scale, Color Tint) Shape(TreeSpec s, double x, double y, float baked)
     {
         float a = Roll(x, y), b = Roll(y, x);
-        // a mapped height gets a few per cent of play: an avenue of equal trees reads as copied
-        var height = baked * 10 * (0.94f + 0.12f * a);
+        // a mapped height gets play: with a few per cent an avenue of equal trees still read as copied (#1973)
+        var height = baked * 10 * (0.76f + 0.32f * a);
         var own = TreeSpecies.Dims(s, height, b);
         var reference = TreeSpecies.Dims(s, s.ReferenceHeight, 0.5f);
         var across = Math.Clamp(own.Radius / reference.Radius, 0.45f, 1.7f);
@@ -134,8 +134,12 @@ public static class TreeMeshes
                 var to = new Vector3(MathF.Cos(turn) * out_, MathF.Max(1.2f, d.Centre - d.Vertical * 0.9f + (i % 4) * 0.35f), MathF.Sin(turn) * out_);
                 var shade = leaf * (0.88f + 0.08f * (i % 3));
                 Vector2 high = new(1, 1), low = new(1.7f, 1);
-                m.Triangle(from - side, from + side, to, shade, high, high, low, centre);
-                m.Triangle(from + side, from - side, to, shade, high, high, low, centre + (to - centre) * 3);
+                // a curtain with a ragged hem, not a row of points: those looked like icicles
+                Vector3 left = to - side * 0.7f, right = to + side * 0.7f + new Vector3(0, i % 2 == 0 ? 0.3f : -0.2f, 0), outer = centre + (to - centre) * 3;
+                m.Triangle(from - side, from + side, right, shade, high, high, low, centre);
+                m.Triangle(from - side, right, left, shade, high, low, low, centre);
+                m.Triangle(from + side, from - side, right, shade, high, high, low, outer);
+                m.Triangle(from - side, left, right, shade, high, low, low, outer);
             }
         }
         return m.Build(_material, d.Trunk);

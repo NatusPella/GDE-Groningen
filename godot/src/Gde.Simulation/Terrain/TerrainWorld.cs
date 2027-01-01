@@ -13,7 +13,9 @@ public sealed partial class TerrainWorld : IVehicleWorld
 {
     /// <summary>A road or deck this far above the asker is a step up; higher, it passes overhead (game/js/elevation.js STEP_UP).</summary>
     private const double StepUp = 1.1;
-    private const double CutDepth = 0.07, PumpReach = 16;
+    /// <summary>Cosine of how far a road may turn from the heading and still be the one that is driven.</summary>
+    private const double AlongRoad = 0.8;
+    private const double CutDepth = 0.07, PumpReach = 22;
 
     /// <summary>Price per litre in euros at a station (game/js/vrachtkosten.js DIESEL_PRIJS).</summary>
     public double PricePerLitre { get; set; } = 1.99;
@@ -73,6 +75,10 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return IsGreen(x, y) || !IsBuiltUp(x, y) ? Surface.Grass : Surface.Road;
     }
 
+    /// <summary>From the carriageway onto the pavement of a built up area.</summary>
+    public bool Kerb(double fromX, double fromY, double x, double y) =>
+        !RoadAt(x, y).Road && RoadAt(fromX, fromY).Road && WaterAt(x, y) is null && !IsGreen(x, y) && IsBuiltUp(x, y);
+
     public GroundKind KindAt(double x, double y)
     {
         var road = RoadAt(x, y);
@@ -108,6 +114,14 @@ public sealed partial class TerrainWorld : IVehicleWorld
 
     /// <summary>Where a boat floats; bridges do not count.</summary>
     public bool Floatable(double x, double y) => IsWater(x, y);
+
+    /// <summary>Whether a spot lies on the forecourt of a fuel station, where nobody parks.</summary>
+    public bool OnForecourt(double x, double y)
+    {
+        foreach (var p in _stations)
+            if (Math.Abs(p.X - x) < PumpReach && Math.Abs(p.Y - y) < PumpReach) return true;
+        return false;
+    }
 
     public double FuelPrice(double x, double y)
     {
@@ -161,6 +175,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
     /// </summary>
     public double GroundHeight(double x, double y, double from)
     {
+        if (RoofAt(x, y, from) is { } roof) return roof;
         if (NearForum(x, y))
         {
             var at = Gde.Forum.ForumPlan.ToLocal(x, y);
@@ -191,6 +206,63 @@ public sealed partial class TerrainWorld : IVehicleWorld
         }
         return best > double.NegativeInfinity ? best : lowest;
     }
+
+    /// <summary>
+    /// Height of the road that runs along a heading, for what follows a road and does not know its own height: on a viaduct it
+    /// is the deck, on the street below the street, in a tunnel its floor. Off every road that runs this way the other
+    /// overloads decide. Never waits for the disk: null while the tiles around are not in.
+    /// </summary>
+    /// <param name="from">Its height a moment ago, if known: decides between ways that run above or beside each other.</param>
+    public double? RoadHeight(double x, double y, double heading, double? from = null)
+    {
+        var (i, j) = TileOf(x, y);
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+            if (!IsLoaded(a, b)) return null;
+        var (uy, ux) = Math.SinCos(heading);
+        double best = double.PositiveInfinity, height = 0;
+        var kept = false;
+        for (var a = i - 1; a <= i + 1; a++)
+        for (var b = j - 1; b <= j + 1; b++)
+        {
+            if (Tile(a, b) is not { } tile) continue;
+            foreach (var n in tile.RoadGrid.At(x, y))
+            {
+                ref readonly var s = ref tile.Segments[n];
+                double dx = s.Bx - s.Ax, dy = s.By - s.Ay, length = Math.Sqrt(dx * dx + dy * dy);
+                if (length < 0.01 || Math.Abs(dx * ux + dy * uy) / length < AlongRoad || !On(s, x, y, out var z)) continue;
+                // the lane that is driven lies nearest to the middle of its own road
+                var off = Distance2(s.Ax, s.Ay, s.Bx, s.By, x, y);
+                var keeps = from is { } last && Math.Abs(z - last) <= StepUp;
+                if (kept && !keeps) continue;
+                if (keeps && !kept) (kept, best) = (true, double.PositiveInfinity);
+                if (off < best - 0.01 || off < best + 0.01 && z > height) (best, height) = (Math.Min(best, off), z);
+            }
+        }
+        return !double.IsPositiveInfinity(best) ? height : from is { } level ? GroundHeight(x, y, level) : GroundHeight(x, y);
+    }
+
+    /// <summary>The flat roof of the home tower, for whoever is up there already; else null.</summary>
+    public double? RoofAt(double x, double y, double from)
+    {
+        if (Math.Abs(x + 1289) > 25 || Math.Abs(y + 1083) > 25 || !Gde.World.HomeFootprint.InTower(x, y)) return null;
+        var roof = HomeRoof;
+        return from >= roof - StepUp - 1 ? roof : null;
+    }
+
+    /// <summary>The height of the roof of the home tower.</summary>
+    public double HomeRoof
+    {
+        get
+        {
+            var (x, y) = Gde.World.HomeFootprint.Centre;
+            var (i, j) = TileOf(x, y);
+            Need(i, j);
+            return TerrainHeight(x, y) + Gde.World.HomeFootprint.RoofAbove;
+        }
+    }
+
+    public double LandingHeight(double x, double y, double z) => RoofAt(x, y, z) ?? GroundHeight(x, y);
 
     // the car park and the bicycle store under the Forum, heights from the square
     private double? _forumFoot;

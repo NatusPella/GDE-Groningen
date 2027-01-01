@@ -864,7 +864,7 @@ Drenthe-extract erbij en knip daar alleen de rand uit die grenst aan de provinci
 curl -L -A 'GDE-Groningen-mapbuilder/1.0' -o data/cache/drenthe-latest.osm.pbf \
     https://download.geofabrik.de/europe/netherlands/drenthe-latest.osm.pbf
 data/cache/venv/bin/python scripts/world/extract_province.py \
-    --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.170,6.620 \
+    --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.200,6.620 \
     --out data/cache/province-drenthe
 ```
 
@@ -873,6 +873,9 @@ Dat levert 7 pakketten met 28.253 elementen (2,0 MB gzip), 25 plaatsen, 39 busro
 `data/cache/province*`-mappen al in (`provDirs`), dus een `npm run stage` pikt de nieuwe map automatisch op
 en bouwt de wereld opnieuw (de hash verandert mee). De caches staan niet in git; dit hoofdstuk is de
 reproduceerstap.
+
+Sinds 31-12 (#1973) loopt de strook tot 53,200 in plaats van 53,170: de N372 verlaat de provincie bij Hoogkerk
+op 53,196 en hield daar op in een wei. Een wereld met deze strook geeft 17 pakketten met 33.705 elementen.
 
 **Wat er daarna nog moet:** de zware sweep van `road_route_test` opnieuw draaien om te zien dat de omweg
 van 3,1 km weg is, en kijken of de stiklijn van #223 in dat gebied niet meer nodig is.

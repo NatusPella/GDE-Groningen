@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Gde.Tests;
 
-/// <summary>The shops and the closet (docs/ui-prototype-21-12): every product has a picture and every place a word.</summary>
+/// <summary>The shops and the closet (the design prototype of 21-12): every product has a picture and every place a word.</summary>
 public static class UiFTests
 {
     private static string Game(string file) => File.ReadAllText(Path.Combine(RulesSource.Godot, "src/Gde.Game", file));

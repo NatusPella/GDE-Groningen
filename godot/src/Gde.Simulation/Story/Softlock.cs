@@ -10,7 +10,7 @@ public enum StallAction { None, Hint, Bring, OfferSkip }
 public sealed class StallWatch
 {
     public const double HintSeconds = 120, AssistSeconds = 240, AgainSeconds = 120, NearSeconds = 240;
-    public const double MoveMetres = 12, NearRing = 150, NearGoal = 60, InputGrace = 10;
+    public const double MoveMetres = 12, NearRing = 150, NearGoal = 60, InputGrace = 10, AwayMetres = 80;
 
     private string _step = "";
     private double _x, _y, _best, _still, _next = HintSeconds, _idle, _near;
@@ -27,8 +27,11 @@ public sealed class StallWatch
             (_step, _x, _y, _best, _near, _nearAsked) = (step, x, y, goal, 0, false);
             Reset();
         }
-        // with a goal only getting closer counts: walking in circles is being stuck too. Without one, moving does.
-        var progress = double.IsFinite(goal) ? goal < _best - MoveMetres : (x - _x) * (x - _x) + (y - _y) * (y - _y) > MoveMetres * MoveMetres;
+        // close to a goal only getting closer counts: walking in circles is being stuck too. Without one, moving does;
+        // and far from it whoever covers ground is simply under way, to a race or the long way round.
+        var moved = (x - _x) * (x - _x) + (y - _y) * (y - _y);
+        var progress = !double.IsFinite(goal) ? moved > MoveMetres * MoveMetres
+            : goal < _best - MoveMetres || goal > NearRing && moved > AwayMetres * AwayMetres;
         if (progress)
         {
             (_x, _y, _best) = (x, y, goal);

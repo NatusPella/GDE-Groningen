@@ -24,6 +24,7 @@ internal sealed class Closet
             Worn[slot] = piece;
             Owned.Add(piece);
         }
+        Owned.UnionWith(catalog.AtHome(hero));
         Hair = catalog.Data.DefaultHair[hero.Id()];
         Presets = new Preset?[catalog.Rules.PresetCount];
         Appearance = Appearance.Default(catalog, hero);

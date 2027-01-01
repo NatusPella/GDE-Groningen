@@ -82,11 +82,18 @@ internal static class LoadClock
         (_seconds, _sum, _worst, _drawn, _slow) = (0, 0, 0, 0, 0);
     }
 
+    // running out of memory ends the game with the same code as any access violation (#2047): say what there was
+    private static string Memory()
+    {
+        var memory = OS.GetMemoryInfo();
+        return $", memory of the computer {memory["physical"].AsInt64() >> 20} MB, free {memory["free"].AsInt64() >> 20} MB, available {memory["available"].AsInt64() >> 20} MB";
+    }
+
     private static void Write()
     {
         try
         {
-            File.WriteAllText(ProjectSettings.GlobalizePath(LogFile), $"{OS.GetName()} {OS.GetModelName()}, {RenderingServer.GetCurrentRenderingMethod()}{Steps}\n{string.Concat(Plays.Select(play => play + "\n"))}");
+            File.WriteAllText(ProjectSettings.GlobalizePath(LogFile), $"{OS.GetName()} {OS.GetModelName()}, {RenderingServer.GetCurrentRenderingMethod()}{Memory()}{Steps}\n{string.Concat(Plays.Select(play => play + "\n"))}");
         }
         catch (IOException)
         {

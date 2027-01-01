@@ -10,6 +10,7 @@
   "news.bridge.0": "De brug bij {0} gaat open voor een schip. Wachten dus, en het uitzicht is gratis.",
   "news.bridge.1": "Brugwachter bij {0} draait het wiel: even stilstaan, de boot gaat voor.",
   "news.cards.title": "Nieuw in {0}",
+  "news.none": "Voor deze versie zijn er geen nieuwtjes.",
   "news.engine.title": "Een nieuwe motor",
   "news.engine.text": "Het spel is opnieuw gebouwd in Godot, met nieuw licht en nieuwe figuren.",
   "news.province.title": "De hele provincie",

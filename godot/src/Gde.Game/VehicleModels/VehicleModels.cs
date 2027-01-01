@@ -151,11 +151,25 @@ public static class Models
             var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
             if (rail) TurnRailWheels(data);
             if (rail && lod == VehicleLod.Near) MarkRailDoors(data);
+            if (BusDisplay.Is(key)) BusDisplay.Finish(data, key, lod == VehicleLod.Far);
             LampRig.Demote(data);
             Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
         }
         return mesh;
+    }
+
+    private static readonly Dictionary<string, BusDisplay.Spot[]> BusSpots = [];
+
+    /// <summary>Where the displays of a bus model are, for the text on them.</summary>
+    internal static BusDisplay.Spot[] Displays(string key)
+    {
+        if (!BusSpots.TryGetValue(key, out var spots))
+        {
+            var entry = Pack3D.Models[key];
+            spots = BusSpots[key] = BusDisplay.Finish(Unpack(entry.Near, entry.Wheel), key);
+        }
+        return spots;
     }
 
     /// <summary>A model of the pack with one of its colours exchanged, for a shot that sees only that part.</summary>
@@ -268,6 +282,9 @@ public static class Models
                 MarkGear(mesh);
                 if (!far) mesh.Add(CraftShapes.PlaneCockpit());
             }
+            if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id, far);
+            if (spec.Id == "maaidorser") WidenHeader(mesh);
+            if (spec.Family == VehicleFamily.Boat && !far) mesh.Add(CraftShapes.Gear(spec));
             Lamped(mesh, spec, far);
             return mesh;
         }
@@ -295,6 +312,20 @@ public static class Models
         }
         Lamped(b.Data, spec, lod == VehicleLod.Far);
         return b.Data;
+    }
+
+    // the header of the pack is no wider than the wheels; a real one cuts well beyond them, or the wheels flatten the grain
+    private const float HeaderFrom = 2.6f, HeaderTop = 2.0f, HeaderWider = 1.5f;
+
+    private static void WidenHeader(MeshData mesh)
+    {
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+        {
+            // the painted parts are the feeder house, which stays as it is
+            if ((int)(mesh.Uv[i].X + 0.5f) % 32 == (int)VehicleModels.Surface.Paint) continue;
+            if (Enumerable.Range(i, 3).Any(k => mesh.Vertices[k].Z < HeaderFrom || mesh.Vertices[k].Y > HeaderTop)) continue;
+            for (var k = i; k < i + 3; k++) mesh.Vertices[k] *= new Vector3(HeaderWider, 1, 1);
+        }
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, LampLayout> Layouts = new();
@@ -397,11 +428,21 @@ public static class Models
     /// </summary>
     public static Color Pack(Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0, int arm = 0, int wear = 0, int loose = 0)
     {
+        if (!Instancing.Colours) return Whole(paint, lights, spin, steer, arm, wear, loose);
+        var half = HalfState.Pack(paint.R8, paint.G8, paint.B8, (int)lights, (int)Broken(lights), Turned(spin), Wheel(steer), loose);
+        return new(half.R, half.G, half.B, half.A);
+    }
+
+    private static int Turned(float spin) => (int)(Mathf.PosMod(spin, 2 * Mathf.Tau) / (2 * Mathf.Tau) * 1024) & 1023;
+
+    private static int Wheel(float steer) => Math.Clamp((int)MathF.Round(steer * 80) + 128, 0, 255);
+
+    private static Color Whole(Color paint, VehicleLights lights, float spin, float steer, int arm, int wear, int loose)
+    {
         // every channel a whole number below 2^24, so a float keeps it exactly (vehicle_vertex.gdshaderinc)
         var broken = (int)Broken(lights);
-        var turned = (int)(Mathf.PosMod(spin, 2 * Mathf.Tau) / (2 * Mathf.Tau) * 1024) & 1023;
-        var wheel = Math.Clamp((int)MathF.Round(steer * 80) + 128, 0, 255);
-        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8),
+        var (turned, wheel) = (Turned(spin), Wheel(steer));
+        return new(paint.R8 * 65536 + paint.G8 * 256 + paint.B8, turned + 1024 * (wear & 127) + 131072 * (broken >> 8) + 2097152 * (int)Flat(lights),
             wheel + 256 * (loose & 255) + 65536 * (broken & 255), ((int)lights & 0xfff) + 1 + 4096 * (arm & 4095));
     }
 
@@ -410,13 +451,20 @@ public static class Models
 
     public static LampParts Broken(VehicleLights lights) => (LampParts)(((int)lights >> 16) & (int)LampParts.All);
 
+    /// <summary>The flat tyre rides along in the lights too, above the broken lamps.</summary>
+    public static VehicleLights With(VehicleLights lights, FlatWheel flat) => lights | (VehicleLights)((int)flat << FlatShift);
+
+    public static FlatWheel Flat(VehicleLights lights) => (FlatWheel)(((int)lights >> FlatShift) & 7);
+
+    private const int FlatShift = 28;
+
     /// <summary>The loader's arm and bucket as <see cref="Pack"/> takes them.</summary>
     public static int ArmCode(double lift, double tilt) => VehicleWear.ArmCode(lift, tilt);
 
     /// <summary>For a single MeshInstance3D; a multimesh takes <see cref="Pack"/> as custom data.</summary>
     public static void Apply(GeometryInstance3D instance, Color paint, VehicleLights lights = VehicleLights.None, float spin = 0, float steer = 0)
     {
-        var s = Pack(paint, lights, spin, steer);
+        var s = Whole(paint, lights, spin, steer, 0, 0, 0);
         instance.SetInstanceShaderParameter("state", new Vector4(s.R, s.G, s.B, s.A));
     }
 

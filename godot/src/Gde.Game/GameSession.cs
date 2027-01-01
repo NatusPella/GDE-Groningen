@@ -151,6 +151,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
         Traffic.ProfileAt = ProfileAt;
+        Traffic.Surface = RoadHeight;
         AddStreetData(dataDirectory);
     }
 
@@ -169,7 +170,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Closures.Apply(graph);
         var map = new TrafficMap();
         foreach (var tile in area.Tiles) map.Add(tile);
-        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut, new RoadFit(area.Tiles.SelectMany(t => t.Buildings), area.Tiles.SelectMany(t => t.Water ?? []))), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt, ParkingData),
+        return new Networks(new RoadProbe(graph), new TrafficNetwork(graph, map, area.LeadsOut, new RoadFit(area.Tiles.SelectMany(t => t.Buildings), area.Tiles.SelectMany(t => t.Water ?? []))), new WalkNetwork(graph), new RoadRouter(graph), new GameWorld.Walls(area.Tiles, Closures), new ParkingBays(graph, area.Tiles, ProfileAt, ParkingData, (x, y) => World.Terrain?.OnForecourt(x, y) == true),
             [.. area.Tiles.Where(t => !WorldIndex.InCore(t.Tile.I, t.Tile.J)).SelectMany(t => PolderRoad.From(t.Roads, t.Tile.I, t.Tile.J))]);
     }
 
@@ -233,6 +234,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         for (var i = 0; i < Police.UnitSlots && _carCount < _cars.Length; i++)
             if (Police.TryGetUnit(i, out var unit) && unit.Kind == PoliceUnitKind.Roadblock) _cars[_carCount++] = unit.Position;
     }
+
+    // what follows a road stands on that road, also where another one runs over or under it
+    private double? RoadHeight(double x, double y, double heading, double? from) => World.Terrain?.RoadHeight(x, y, heading, from);
 
     /// <summary>
     /// The traffic a driven vehicle bumps into. Cyclists are left out: a car that runs into one knocks the rider off

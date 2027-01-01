@@ -917,8 +917,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (distance > Far || (distance > Near && to.Dot(forward) < 0)) return;
         if (!_riders.TryGetValue(ride.Id, out var person)) person = _riders[ride.Id] = New(ride.Id);
         var who = ride.Who;
-        if (who.Player != 0 && Dresser is not null) Wear(person, Dresser(who.Player), who.Player);
-        else if (Lead(who.Seed) is { } lead && !who.Police) Wear(person, lead, who.Seed);
+        if (who.Player != 0 && Dresser is not null) Wear(person, Helmeted(Dresser(who.Player), seat), who.Player);
+        else if (Lead(who.Seed) is { } lead && !who.Police) Wear(person, Helmeted(lead, seat), who.Seed);
         else
         {
             if (person.Seed != who.Seed || (person.Cast is null) == who.Police)
@@ -939,6 +939,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048 + (int)look.Face * 2097152);
         if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
     }
+
+    private static PersonStyle Helmeted(PersonStyle style, int seat) => RideSeats.Helmet(seat) ? style.UnderHelmet() : style;
 
     private const long PassengerIds = 1L << 45;
     private MultiMeshInstance3D? _crates;

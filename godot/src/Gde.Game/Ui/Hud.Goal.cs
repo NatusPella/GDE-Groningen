@@ -11,7 +11,7 @@ namespace Gde.Game.Ui;
 /// </summary>
 public partial class Hud
 {
-    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress, Gde.Game.SideJobs.SideJobGoal? Shift, bool Brief, string Travel) _goalKey;
+    private (StoryRun? Run, int Stage, string? Step, PolicePhase Phase, int Stars, string? Pushed, string Progress, Gde.Game.SideJobs.SideJobGoal? Shift, bool Brief, string Travel, string Elsewhere) _goalKey;
     private GoalView? _goalView;
     private string _progress = "";
     private Gde.Game.SideJobs.SideJobGoal? _shift;
@@ -37,6 +37,9 @@ public partial class Hud
         _moment.Blocked = wheel || other;
     }
 
+    /// <summary>The banner of a failed mission has still to be seen.</summary>
+    public bool FailurePending => _moments.FailurePending;
+
     /// <summary>The player is put somewhere else: what was about the old place goes.</summary>
     public void Jumped() => _moments.Jumped();
 
@@ -47,8 +50,9 @@ public partial class Hud
     public string Overlaps()
     {
         var panels = new List<(string Name, ScreenPanel At)>();
-        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels).Concat(_moment.GetChildren()))
-            if (node is Godot.Control part && part.IsVisibleInTree() && part.Modulate.A > 0 && part.GetGlobalRect() is var at && at.HasArea())
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels).Concat(GetTree().GetNodesInGroup(UiZones.Yields)).Concat(_moment.GetChildren()))
+            if (node is Godot.Control part && UiZones.Visible(part) && !UiZones.Waiting(part)
+                && (part is Gde.Game.Map.Minimap map ? map.Footprint : part.GetGlobalRect()) is var at && at.HasArea())
                 panels.Add(($"{part.GetType().Name}({(int)at.Position.X},{(int)at.Position.Y} {(int)at.Size.X}x{(int)at.Size.Y})",
                     new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y)));
         var view = _moment.Size;
@@ -72,10 +76,14 @@ public partial class Hud
         var shift = run is null ? _shift : null;
         var pushed = run is null && step is null ? input.ObjectiveText : null;
         _brief.Tick(run?.Step.Id ?? step?.Id, delta, !_view.Visible);
-        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress, shift, _brief.Showing, _travel);
+        // every fact has one owner: the lead that the phone or the recap card shows is not in the goal bar as well
+        var elsewhere = GetTree().GetFirstNodeInGroup(Phone.PhoneCard.Group) is Phone.PhoneCard card ? card.Said : "";
+        if (_moments.Current is { Kind: MomentKind.Recap } recap) elsewhere += _texts[recap.Line];
+        var key = (run, run?.Stage ?? 0, step?.Title, input.Phase, input.Stars, pushed, run is null ? "" : _progress, shift, _brief.Showing, _travel, elsewhere);
         if (key != _goalKey)
         {
             _goalKey = key;
+            _elsewhere = elsewhere;
             _goalView = GoalFor(run, step, input, pushed, shift);
             // not over the police or a shift: only under the goal of the story
             if (_travel.Length > 0 && input.Stars == 0 && shift is null && _goalView is { } view)
@@ -115,9 +123,11 @@ public partial class Hud
         return input.Objective is { } objective ? new GoalView(HudIcon.Goal, _texts[objective]) : null;
     }
 
+    private string _elsewhere = "";
+
     // the first sentence of the lead, with who says it
-    private string? Why(StepDef step) => step.Lead is not { } lead ? null
-        : (step.LeadSpeaker is { } who ? T(who) + ": " : "") + StepBrief.FirstSentence(T(lead));
+    private string? Why(StepDef step) => step.Lead is { } lead && StepBrief.FirstSentence(T(lead)) is var first && !_elsewhere.Contains(first, StringComparison.Ordinal)
+        ? (step.LeadSpeaker is { } who ? T(who) + ": " : "") + first : null;
 
     private string T(string key) => _texts[new TextKey(key)];
 }

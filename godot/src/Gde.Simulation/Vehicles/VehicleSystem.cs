@@ -142,7 +142,8 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         v.Health = 100;
         v.Dents = default;
         v.Lamps = LampParts.None;
-        v.Disabled = v.Wrecked = v.FlatTyre = v.Fallen = false;
+        v.Disabled = v.Wrecked = v.Fallen = false;
+        v.FlatWheel = FlatWheel.None;
         v.AlarmLeft = 0;
         v.BurnLeft = 0;
         v.Sink = SinkPhase.None;

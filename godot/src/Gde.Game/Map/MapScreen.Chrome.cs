@@ -8,7 +8,7 @@ using Godot;
 namespace Gde.Game.Map;
 
 /// <summary>
-/// What lies on the map (docs/ui-prototype-21-12, "kaart"): the layers on the left with their switches beside them,
+/// What lies on the map (the design prototype of 21-12, "kaart"): the layers on the left with their switches beside them,
 /// round buttons and the zoom on the right, the card of a chosen place, the scale bar and the credit. Every part is a
 /// button, so the pad and the keys reach all of it from the map.
 /// </summary>

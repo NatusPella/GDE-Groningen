@@ -116,7 +116,11 @@ public sealed class BuildingIndex
         var height = table.Number("hm", row, table.Number("h", row, 2) * 3);
         // the home flat is its tower alone, the plinth is the garage
         var home = Gde.World.HomeFootprint.Trim(points, table.Number("h", row, 0));
-        if (home != points) ring = home.Select(p => (p.X, p.Y)).ToList();
+        if (home != points)
+        {
+            ring = home.Select(p => (p.X, p.Y)).ToList();
+            height = Gde.World.HomeFootprint.RoofAbove;
+        }
         double x = ring.Average(p => p.X), y = ring.Average(p => p.Y);
         var info = new BuildingInfo(id, ring, table.Text("type", row), height, Osm: (long)table.Number("osm", row, 0));
         if (!_buildings.TryAdd(id, info)) return null;

@@ -21,14 +21,48 @@ vec2 turn(vec2 p, float a) {
 	return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
 }
 
+// the fifteen bits of one channel under OpenGL (HalfState.cs)
+int word(float v) {
+	uint h = packHalf2x16(vec2(v, 0.0)) & 0xffffu;
+	int n = int(h & 0x7fffu) - 1024;
+	return (h & 0x8000u) != 0u ? n + 30720 : n;
+}
+
+// OpenGL keeps the custom data as half floats: unpacked here into the same four numbers as elsewhere
+vec4 whole(vec4 c) {
+	int a = word(c.r);
+	int b = word(c.g);
+	int d = word(c.b);
+	int e = word(c.a);
+	int red = ((a & 63) * 255 + 31) / 63;
+	int green = (((a >> 6) & 63) * 255 + 31) / 63;
+	int blue = ((b & 63) * 255 + 31) / 63;
+	int turned = ((a >> 12) | ((b >> 12) << 3)) * 16;
+	int parts = (d >> 12) | ((e >> 12) << 3);
+	int broken_lamps = e & 0xfff;
+	int loose = (parts & 15) | (((parts >> 4) * 5) << 4);
+	return vec4(float(red * 65536 + green * 256 + blue), float(turned + 131072 * (broken_lamps >> 8)),
+			float(((b >> 6) & 63) * 4 + 256 * loose + 65536 * (broken_lamps & 255)), float((d & 0xfff) + 1));
+}
+
 void vertex() {
-	vec4 s = INSTANCE_CUSTOM.a > 0.5 ? INSTANCE_CUSTOM : state;
+	vec4 s = state;
+	if (OUTPUT_IS_SRGB) {
+		if (INSTANCE_CUSTOM != vec4(0.0)) {
+			s = whole(INSTANCE_CUSTOM);
+		}
+	} else if (INSTANCE_CUSTOM.a > 0.5) {
+		s = INSTANCE_CUSTOM;
+	}
 	paint = vec3(floor(s.r / 65536.0), mod(floor(s.r / 256.0), 256.0), mod(s.r, 256.0)) / 255.0;
 	// lights, then the arm and the bucket of the loader in six bits each
 	int packed = int(s.a + 0.5);
 	lights = (packed % 4096) - 1;
 	// the wheel angle over two turns, the wear and the high bits of the broken lamps
-	int turning = int(s.g + 0.5);
+	// no half added here: with a flat tyre the number passes 2^23, where that would round up
+	int turning = int(s.g + 0.25);
+	// the flat tyre, one to four: bit 0 of one less is the right side, bit 1 the rear
+	int flat_wheel = turning / 2097152;
 	wear = (turning / 1024) % 128;
 	float spin = float(turning % 1024) / 1024.0 * 4.0 * PI;
 	float arm = float((packed / 4096) % 64) * 0.012;
@@ -42,7 +76,7 @@ void vertex() {
 	int steering = int(s.b + 0.5);
 	int packed_parts = (steering / 256) % 256;
 	float steer = float(steering % 256 - 128) / 80.0;
-	broken = steering / 65536 + 256 * (turning / 131072);
+	broken = steering / 65536 + 256 * ((turning / 131072) % 16);
 	int loose = packed_parts % 16;
 	// how far the doors of a bus are open, in sixteenths
 	float open = float(packed_parts / 16) / 15.0;
@@ -105,6 +139,10 @@ void vertex() {
 		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
 		vec3 p = VERTEX - pivot;
 		vec3 n = NORMAL;
+		// the wheels of a two wheeler stand in the middle, so there the side says nothing
+		bool two_wheels = abs(VERTEX.x) < 0.2;
+		bool flat_here = flat_wheel > 0 && motion <= 2 && (pivot.z > 0.0) == (flat_wheel <= 2)
+				&& (two_wheels || (VERTEX.x < 0.0) == ((flat_wheel - 1) % 2 == 1));
 		if (motion <= 2) {
 			p.yz = turn(p.yz, spin);
 			n.yz = turn(n.yz, spin);
@@ -119,8 +157,34 @@ void vertex() {
 			p.xy = turn(p.xy, spin);
 			n.xy = turn(n.xy, spin);
 		}
+		// a shredded tyre: flaps of rubber stick out of the flat one, and go round with the wheel
+		vec3 rest = VERTEX - pivot;
+		bool tyre = flat_here && length(rest.yz) > pivot.y * 0.72;
+		float flap = 0.0;
+		if (tyre) {
+			float sector = mod(floor(atan(rest.z, rest.y) / (PI / 5.0) + 10.5), 10.0);
+			flap = (sector == 2.0 || sector == 3.0 || sector == 7.0) ? 1.0 : 0.0;
+			p.yz *= 1.0 + 0.3 * flap;
+		}
 		VERTEX = pivot + p;
 		NORMAL = n;
+		if (flat_wheel > 0 && motion <= 2) {
+			// take the lean of the body back out of the wheel, so it stays on the road (FlatLook.cs)
+			float roll = two_wheels ? 0.0 : ((flat_wheel - 1) % 2 == 1 ? 0.16 : -0.16);
+			float pitch = (two_wheels ? 0.07 : 0.06) * (flat_wheel <= 2 ? 1.0 : -1.0);
+			VERTEX.y += (two_wheels ? 0.06 : 0.075) - VERTEX.x * sin(roll) + pivot.z * sin(pitch);
+			if (flat_here) {
+				// the wheel drops onto its rim; the tyre is squashed under it and spreads wide over the road
+				float radius = pivot.y;
+				if (tyre) {
+					float low = clamp((-p.y / radius - 0.15) / 0.45, 0.0, 1.0);
+					VERTEX.x += two_wheels ? VERTEX.x * 2.5 * low : sign(VERTEX.x) * radius * (0.55 * low + 0.2 * flap);
+					VERTEX.z += p.z * 0.45 * low;
+					VERTEX.y += max(0.0, -0.66 * radius - p.y);
+				}
+				VERTEX.y -= 0.34 * radius;
+			}
+		}
 	}
 	if (part == 6) {
 		// the landing gear folds up into the belly

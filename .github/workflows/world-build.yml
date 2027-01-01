@@ -22,7 +22,7 @@ on:
       ruwe_sleutel:
         description: 'Sleutel van de ruwe-data-cache; een nieuwe waarde haalt de extracten opnieuw bij Geofabrik'
         required: false
-        default: 'v1'
+        default: 'v2'
         type: string
       ruwe_release:
         description: 'Tag van een release met gde-province-cache.tgz (vastgepinde ruwe data); leeg = cache of Geofabrik'
@@ -39,7 +39,7 @@ on:
     inputs:
       ruwe_sleutel:
         required: false
-        default: 'v1'
+        default: 'v2'
         type: string
       ruwe_release:
         required: false
@@ -79,7 +79,7 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      SLEUTEL: ${{ inputs.ruwe_sleutel || 'v1' }}
+      SLEUTEL: ${{ inputs.ruwe_sleutel || 'v2' }}
       RUWE_RELEASE: ${{ inputs.ruwe_release }}
     steps:
       - uses: actions/checkout@v7
@@ -115,9 +115,10 @@ jobs:
             sha256sum data/cache/*.osm.pbf | tee "$RUNNER_TEMP/pbf-sha256.txt"
             ls -l data/cache/*.osm.pbf
             time data/cache/venv/bin/python scripts/world/extract_province.py
-            # de rand van Drenthe tegen het gat bij de provinciegrens (docs/PROVINCIE-PLAN.md)
+            # de rand van Drenthe tegen het gat bij de provinciegrens (docs/PROVINCIE-PLAN.md); tot 53,200 omdat de
+            # N372 bij Hoogkerk op 53,196 de provincie verlaat (#1973)
             time data/cache/venv/bin/python scripts/world/extract_province.py \
-              --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.170,6.620 \
+              --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.200,6.620 \
               --out data/cache/province-drenthe
             # de ruwe extracten blijven buiten de cache: alleen de afgeleide pakketten tellen
             rm -f data/cache/*.osm.pbf
@@ -188,7 +189,7 @@ jobs:
           persist-credentials: false
 
       # de wereldbouw is C# (godot/tools/Gde.WorldBuilder, ADR 0119): zonder Node
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 

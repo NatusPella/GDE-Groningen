@@ -130,7 +130,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         var record = VehicleRecord.Read(to);
         var seat = Array.IndexOf(record.Occupants, null);
         if (seat < 0) return false;
-        vehicle = new GuestVehicle(id, record.Spec, record.Position, record.Heading, record.Speed, seat);
+        vehicle = new GuestVehicle(id, record.Spec, record.Position, record.Heading, record.Speed, seat, record.Flat);
         return true;
     }
 
@@ -191,6 +191,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             _ride.Stop();
             if (!_own.Active || _ownId != id || tick != _correctedAt)
                 _own.Correct(new EntityId(id), record.Spec, record.Position, record.Heading, record.Speed, record.Flight, record.Stamp);
+            _own.SetFlat(record.Flat);
             (_ownId, _correctedAt) = (id, tick);
             Bodies(id, _own.Position);
             _own.Step(new DriveInput
@@ -369,7 +370,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                 people.Police(officer);
                 continue;
             }
-            var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));
+            var ground = kind is not (Gde.Police.PoliceUnitKind.Helicopter or Gde.Police.PoliceUnitKind.Boat) && OnRoad is { } road ? road(pose.Position, pose.Heading) : grounded(new WorldPos(pose.Position.X, pose.Position.Y));
             var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, down ? 0 : 12, sees, down);
             if (!police.Set(unit, PoliceFleet + id, fleet, ground, client.View.TryGetPlayer(target, out var chased) ? chased.Position : null))
                 fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, down ? 0 : 12, lights: down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren,
@@ -415,7 +416,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0, flat: (b.Lamps & 512) != 0,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
                 crewed: driven || (b.Lamps & 8192) != 0, aboard: b.Occupants,
                 tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
@@ -428,7 +429,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
                     | (driven && b.Speed < -0.3 ? VehicleLights.Reversing : VehicleLights.None)
                     | Models.With(VehicleLights.None, (Gde.Vehicles.LampParts)b.Broken)
-                    | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));
+                    | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None)
+                    | Models.With(VehicleLights.None, b.Flat));
         }
     }
 
@@ -449,7 +451,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             rest.I32();
             rest.Bool();
             if (rest.Bool() || kind is not (Gde.Police.PoliceUnitKind.Patrol or Gde.Police.PoliceUnitKind.Interceptor or Gde.Police.PoliceUnitKind.Roadblock)) continue;
-            crew.Car(PoliceFleet + id, catalog[Models.PoliceModel(id)], grounded(new WorldPos(pose.Position.X, pose.Position.Y)), pose.Heading, PolicePaint);
+            crew.Car(PoliceFleet + id, catalog[Models.PoliceModel(id)], OnRoad?.Invoke(pose.Position, pose.Heading) ?? grounded(new WorldPos(pose.Position.X, pose.Position.Y)), pose.Heading, PolicePaint);
         }
         client.View.Ids(ExtraPeopleSection.Key_, _ids);
         foreach (var id in _ids)
@@ -472,6 +474,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     }
 
     /// <summary>Position and heading of a moving record; <paramref name="rest"/> reads what follows them.</summary>
+    /// <summary>The place of a police car on the road it follows, given its heading.</summary>
+    public Func<WorldPos, double, WorldPos>? OnRoad { get; set; }
+
     private bool TryPose(string section, long id, out Pose2 pose, out PacketReader rest)
     {
         pose = default;

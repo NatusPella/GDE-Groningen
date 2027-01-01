@@ -304,6 +304,7 @@ Constitution 1 and 2 in [AGENTS.md](AGENTS.md) apply to every pixel of UI. In pr
 
 - **Dutch only** in everything a player sees or hears. Code names, file names and storage keys stay as they are. Where an English loanword tempts, take the word from [docs/WOORDENLIJST.md](docs/WOORDENLIJST.md)
   (opslaan not save, savegame, controlepunt, hervatpunt, uitzending, reeks, ronde, topscore, uitleg, einde spel); `node scripts/text_audit.mjs` fails on the English form. Allowed: app, HUD, minimap, cheat, score, update, minigame.
+- **News.** The game always opens on the main menu; no news screen opens by itself. The main menu has the button *Wat is er nieuw*, with a dot until the news of this version has been opened (no dot for a new player or a version without notes).
 - **Fixed names.** *Alleen spelen* and *Samen spelen* in the main menu; *Doorgaan* (back into the game), *Naar het hoofdmenu*, *Opgeslagen spellen*, *Spel opslaan / laden*; **Samen spelen** and never co-op, coöp or multiplayer; *wachtkamer* or *kamer*, never lobby.
 - **Who opened the game.** No role names in what is shown: not gastheer, gastgever or host. Use the player's name (Tammo, Tessa, the profile name) or "de ander": "Tammo heeft het spel geopend". Buttons: *Een spel openen*, *Meedoen*. "Gast" only where it must be.
 - **Grunn, not "de Grunn".** Gronings and Frisian only with care; a dialect line is shown as written with the Dutch translation under it (`subtitles.js`, `FY` and the Gronings tables), the voices speak Gronings and the subtitles stay Dutch.
@@ -395,10 +396,12 @@ Four moments get the full treatment; all respect Rustig drukwerk (no slow motion
 
 | Moment | Form |
 |---|---|
-| Mission passed or failed | a small `zomergeel` card in a column at the right edge, else the left one (Godot, owner 29 December: a popup never covers the middle, the player or vehicle, the minimap, the hint bar or the subtitles; it never takes input and waits while one drives or plays, or while neither column has room) |
+| Mission passed or failed | the banner: "Missie geslaagd" or "Missie mislukt" large, the mission, the reason of a failure and the money, `zomergeel` (paper when it failed) in the upper part under the goal bar, clear of the corners and the subtitles, also while driving. No sound, no input, no pause; a film, menu or wheel goes first. A small screen drops the extra lines. Straight and still with "Rustig beeld" (owner, 31 December) |
 | Opgepakt (busted) or knocked out | a stamp on a fine or a receipt with what it cost; no violence shown (constitution rule 6) |
 | New area or village | a place-name stamp like a postcard on the first visit |
 | Wanted up or down | a short misregistration flash at the edge next to the stars, not full screen, no flash above three a second |
+
+**The banner is for passing or failing a story mission and nothing else.** Never for tips, unlocks, areas, collectibles, money, errands, side job shifts or events: the big notice was removed once (29 December) because trivia used it. In code only `BigMoment.AsOutcomeOf` can raise it, and `ResultCardTests` checks that. Everything else is a small card in a column at the right edge, else the left one, that never covers the middle, the player or vehicle, the minimap, the hint bar or the subtitles, and waits while one drives or plays or while neither column has room (owner, 29 December).
 
 ### Voice
 
@@ -417,7 +420,7 @@ Layouts are designed at couch distance and on the Steam Deck: large targets, d-p
 
 ## Version 2: picture first (22 December, ADR 0096)
 
-> **Status.** This chapter is the target for every menu, HUD, map, shop and load screen. The material (inks, print effects, type) stays the summer screen print above; version 2 changes *how much* a screen says and *where* things live. The clickable reference is [docs/ui-prototype-21-12](docs/ui-prototype-21-12/route-b.html), "Route B". Where a chapter below describes the older menu (a rail with groups, green primary buttons, 125 words), this chapter wins.
+> **Status.** This chapter is the target for every menu, HUD, map, shop and load screen. The material (inks, print effects, type) stays the summer screen print above; version 2 changes *how much* a screen says and *where* things live. The clickable reference was the prototype "Route B" of 21-12 (`docs/ui-prototype-21-12`, removed; it is in the git history at commit `27ee03512`). Where a chapter below describes the older menu (a rail with groups, green primary buttons, 125 words), this chapter wins.
 
 **Eight rules you can measure**
 

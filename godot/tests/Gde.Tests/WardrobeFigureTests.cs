@@ -286,6 +286,30 @@ public static class WardrobeFigureTests
     }
 
     [Test]
+    public static void TheStreetShowsWhatTheJavaScriptStreetShowed()
+    {
+        var worn = StreetOutfits.All().SelectMany(p => StreetOutfits.Style(p).Pieces).Select(p => p[..p.IndexOf('.')]).ToHashSet();
+        foreach (var item in (string[])["bouwhelm", "hivisvest", "overall", "uniformjas", "operatorpet", "horecaschort", "schort",
+                     "wielershirt", "wielerbroek", "fietshelm", "cameratas", "rollator", "wandelstok", "koffiebeker", "bandshirt", "polsbandje", "kralen",
+                     "parels", "ketting", "krans", "bucket_hat", "baret", "klompjes", "yogamat", "bidon", "noppen_semi", "scheenbeschermers"])
+            Check.That(worn.Contains(item), $"nobody in the street wears {item}");
+    }
+
+    [Test]
+    public static void TheTabsSortAndNeverHideFromBoth()
+    {
+        var items = Data.Value.Data.Items;
+        foreach (var item in items)
+            Check.That(ClothingRules.InCut(item, "alles") && (ClothingRules.InCut(item, "heren") || ClothingRules.InCut(item, "dames")), item.Id);
+        var dress = items.First(i => i.Kind == "dress");
+        var blazer = items.First(i => i.Kind == "blazer");
+        var shirt = items.First(i => i.Id == "tshirt");
+        Check.That(ClothingRules.InCut(dress, "dames") && !ClothingRules.InCut(dress, "heren") && !ClothingRules.InCut(dress, "uni"), "a dress");
+        Check.That(ClothingRules.InCut(blazer, "heren") && !ClothingRules.InCut(blazer, "dames"), "a blazer");
+        Check.That((string[])["heren", "dames", "uni"] is var tabs && tabs.All(c => ClothingRules.InCut(shirt, c)), "a t-shirt");
+    }
+
+    [Test]
     public static void TheStreetWearsTheWardrobeWithoutGaps()
     {
         var catalog = Data.Value;
@@ -323,7 +347,7 @@ public static class WardrobeFigureTests
                 {
                     var seen = SkinAtTheHips(figure, style.Female, stride);
                     // a cropped top leaves a midriff on purpose
-                    if (seen > 0 && !style.Pieces.Any(p => p.StartsWith("crop_", StringComparison.Ordinal))) bare.Add($"{pick}/{level}/{stride} {seen}: {string.Join(' ', style.Pieces)}");
+                    if (seen > 0 && !style.Pieces.Any(p => p.StartsWith("crop_", StringComparison.Ordinal) || p.StartsWith("sportbh_", StringComparison.Ordinal) || p.StartsWith("halter_bloem", StringComparison.Ordinal))) bare.Add($"{pick}/{level}/{stride} {seen}: {string.Join(' ', style.Pieces)}");
                 }
             }
         }

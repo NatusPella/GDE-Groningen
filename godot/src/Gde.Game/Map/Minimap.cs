@@ -13,7 +13,7 @@ namespace Gde.Game.Map;
 public partial class Minimap : Control
 {
     /// <summary>294 square, 48 from the left and the bottom of the screen.</summary>
-    public const float Side = 294, Edge = 48;
+    public const float Side = MapSpace.Side, Edge = MapSpace.Edge;
     private const int Corner = 24;
     private const float Ring = 225, AreaSeconds = 4;
 
@@ -35,7 +35,7 @@ public partial class Minimap : Control
     public Minimap(MapState state, Texts texts)
     {
         (_state, _texts) = (state, texts);
-        AddToGroup(Ui.UiZones.Panels);
+        Ui.UiZones.Rank(this, HudRank.Map);
         MouseFilter = MouseFilterEnum.Pass;
         SetAnchorsPreset(LayoutPreset.BottomLeft);
         OffsetLeft = Edge;
@@ -56,6 +56,18 @@ public partial class Minimap : Control
         _frame = new MapCanvas(PaintFrame);
         AddChild(_frame);
     }
+
+    /// <summary>The square and, while it says something, the line over it.</summary>
+    public Rect2 Footprint
+    {
+        get
+        {
+            var at = GetGlobalRect();
+            return _labelled ? at.GrowIndividual(0, MapSpace.Label, 0, 0) : at;
+        }
+    }
+
+    private bool _labelled;
 
     public override void _Process(double delta)
     {
@@ -371,7 +383,8 @@ public partial class Minimap : Control
         MapPainter.Name(canvas, font, badge, _texts[new TextKey("map.north")], 21, MapStyle.Paper, MapStyle.Ink);
 
         var label = Above();
-        if (label.Length == 0) return;
+        _labelled = label.Length > 0;
+        if (!_labelled) return;
         var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, 27).X + 30;
         canvas.DrawStyleBox(_plate, new Rect2(0, -66, width, 48));
         canvas.DrawString(font, new Vector2(15, -32), label, HorizontalAlignment.Left, -1, 27, MapStyle.Ink);

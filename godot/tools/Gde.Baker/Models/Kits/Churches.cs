@@ -18,7 +18,8 @@ internal sealed partial class RegionKits
         _ => Brick(fallback),
     };
 
-    private static int Roof(string name) => name switch { "slate" => SlateRoof, "reed" => 0x6b5d45, _ => 0x9a4a30 };
+    // from far a tiled roof has no tiles to darken it, just as a wall has no joints
+    private static int Roof(string name, bool full) => name switch { "slate" => SlateRoof, "reed" => 0x6b5d45, _ => full ? 0x9a4a30 : HeritageLib.FarWall(0x9a4a30) };
 
     private static void Window(KitBuilder b, double x, double z, double nz, double y0, double w, double hgt, string kind, int frame)
     {
@@ -125,7 +126,7 @@ internal sealed partial class RegionKits
         var style = p.Str("tower");
         var windows = p.Str("windows");
         var seed = p.Or("seed", 0.3);
-        int wall = Brick(p.Str("brick")), roof = Roof(p.Str("roof"));
+        int wall = b.Full ? Brick(p.Str("brick")) : HeritageLib.FarWall(Brick(p.Str("brick"))), roof = Roof(p.Str("roof"), b.Full);
         const int frame = 0xd8d0c0;
         var nave = rects.First(r => r.Role == "nave");
         PlanRect? tower = rects.Where(r => r.Role == "tower").Select(r => (PlanRect?)r).FirstOrDefault();
@@ -234,7 +235,7 @@ internal sealed partial class RegionKits
         var style = p.Str("tower");
         var windows = p.Str("windows");
         var choir = p.Str("choir");
-        int wall = Brick(p.Str("brick")), roof = Roof(p.Str("roof"));
+        int wall = b.Full ? Brick(p.Str("brick")) : HeritageLib.FarWall(Brick(p.Str("brick"))), roof = Roof(p.Str("roof"), b.Full);
         const int frame = 0xd8d0c0;
         double x0 = -length / 2, x1 = length / 2;
         var (tw, cw, radius) = ChurchNumbers(p);

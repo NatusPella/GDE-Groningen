@@ -5,7 +5,7 @@ using Gde.Story;
 namespace Gde.Game.Story;
 
 /// <summary>"Zit je vast?": to the goal, past the step, or nothing at all.</summary>
-public sealed class StuckPages(PlayerId me, Func<TextKey, string> texts, Action bring, Action no, Action close) : Pages(texts)
+public sealed class StuckPages(PlayerId me, Func<TextKey, string> texts, Action bring, Action free, Action no, Action close) : Pages(texts)
 {
     /// <summary>Whether the offer is to skip the step; else to be taken to its goal.</summary>
     public bool Skip { get; set; }
@@ -22,6 +22,8 @@ public sealed class StuckPages(PlayerId me, Func<TextKey, string> texts, Action 
         sheet.Line("", Skip
             ? new Choice(T("story.ui.skip"), new SkipStoryStep(me), Local: close)
             : new Choice(T("story.stuck.bring"), Local: () => { bring(); close(); }));
+        // the plain help of the menu entry: out of a wall or a ditch, to the closest road
+        sheet.Line("", new Choice(T("story.stuck.free"), Local: () => { free(); close(); }));
         return sheet;
     }
 }

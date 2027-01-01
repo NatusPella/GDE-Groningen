@@ -91,6 +91,19 @@ public static class ClothingRules
     public static double OutfitStare(string? outfit, double hour) =>
         outfit == "look:agent" ? 0.5 : outfit == "set:incognito" && (hour >= 21 || hour < 5) ? 0.4 : 0;
 
+    /// <summary>The tabs of the closet and the shop (#1754): all clothes, or those for men, women or both.</summary>
+    public static readonly string[] Cuts = ["alles", "heren", "dames", "uni"];
+
+    /// <summary>
+    /// Whether a garment hangs under this tab. It only sorts: everybody may wear everything. Dresses and skirts count
+    /// as women's clothes, a jacket of a suit as men's, the rest is for both and shows in both.
+    /// </summary>
+    public static bool InCut(ItemDef item, string cut)
+    {
+        var own = item.Kind switch { "dress" or "skirt" => "dames", "blazer" => "heren", _ => "uni" };
+        return cut == "alles" || own == cut || cut != "uni" && own == "uni";
+    }
+
     /// <summary>Only what exists and sits in the right slot survives.</summary>
     public static Dictionary<string, string> Clean(WardrobeCatalog catalog, IEnumerable<KeyValuePair<string, string>> worn)
     {

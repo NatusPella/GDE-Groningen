@@ -39,7 +39,7 @@ public sealed class ParkedBikes(World3D world)
     private readonly Dictionary<object, Parked[]> _cells = [];
     private readonly Dictionary<(string, BikeDetail), Batch> _batches = [];
     private readonly Dictionary<BikeExtra, Batch> _extras = [];
-    private double _x = double.MaxValue, _y, _originX, _originY;
+    private double _x = double.MaxValue, _y, _eyeX, _eyeY, _originX, _originY;
     private bool _dirty;
 
     /// <summary>The bicycles of a baked kind at world position (x, y), as that spot has them.</summary>
@@ -127,10 +127,12 @@ public sealed class ParkedBikes(World3D world)
         RenderingServer.InstanceSetTransform(batch.Instance, new Transform3D(Basis.Identity, new Vector3((float)(_x - _originX), 0, (float)(_y - _originY))));
 
     /// <param name="down">Keys of the props that are knocked over: those are not drawn.</param>
-    public void Update(double x, double y, IReadOnlySet<long> down)
+    /// <param name="eye">Where the camera stands: a film or a photo can look from far off the focus, and what is right
+    /// before the lens needs its full shape as much as what is beside the player.</param>
+    public void Update(double x, double y, (double X, double Y) eye, IReadOnlySet<long> down)
     {
-        if (!_dirty && Math.Abs(x - _x) < Stride && Math.Abs(y - _y) < Stride) return;
-        (_x, _y, _dirty) = (x, y, false);
+        if (!_dirty && Math.Abs(x - _x) < Stride && Math.Abs(y - _y) < Stride && Math.Abs(eye.X - _eyeX) < Stride && Math.Abs(eye.Y - _eyeY) < Stride) return;
+        (_x, _y, _eyeX, _eyeY, _dirty) = (x, y, eye.X, eye.Y, false);
         foreach (var batch in _batches.Values) batch.Count = 0;
         foreach (var batch in _extras.Values) batch.Count = 0;
         const double reach = BikeModels.LowTo;
@@ -142,6 +144,8 @@ public sealed class ParkedBikes(World3D world)
             {
                 double dx = bike.X - x, dy = bike.Y - y, squared = dx * dx + dy * dy;
                 if (squared > reach * reach || down.Contains(bike.Key)) continue;
+                double ex = bike.X - eye.X, ey = bike.Y - eye.Y;
+                squared = Math.Min(squared, ex * ex + ey * ey);
                 var detail = squared < BikeModels.NearTo * BikeModels.NearTo ? BikeDetail.Near
                     : squared < BikeModels.MidTo * BikeModels.MidTo ? BikeDetail.Mid : BikeDetail.Low;
                 var key = (detail == BikeDetail.Low && bike.Model != "bakfiets" ? "stadsfiets" : bike.Model, detail);

@@ -4,6 +4,7 @@ using Gde.Game.Controls;
 using Gde.Game.Ui;
 using Gde.Net;
 using Gde.Story;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Multiplayer;
@@ -32,9 +33,10 @@ public partial class VotePanel : CanvasLayer
     private readonly LanGame _lan;
     private readonly Texts _texts;
     private readonly List<Question> _open = [];
-    private const int Wide = 900, Narrowest = 240, Side = 24;
+    private const int Wide = 900, Narrowest = 240, Low = 180, QuestionLine = 320;
     private float _fitted;
     private PanelContainer _card = null!;
+    private BoxContainer _lines = null!;
     private Label _question = null!, _seconds = null!;
     private HBoxContainer _dots = null!, _keys = null!;
     private readonly List<PlayerView> _players = [];
@@ -49,11 +51,16 @@ public partial class VotePanel : CanvasLayer
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
-        var row = UiTheme.Row(24);
-        row.AddChild(UiKit.Picture("users-three", 57, UiTheme.Ink));
+        // where the strip is too narrow for one line, the answers go under the question
+        _lines = UiTheme.Column(9);
+        var asked = UiTheme.Row(24);
+        asked.AddChild(UiKit.Picture("users-three", 57, UiTheme.Ink));
         _question = UiTheme.Label("", 36, true);
         _question.VerticalAlignment = VerticalAlignment.Center;
-        row.AddChild(_question);
+        asked.AddChild(_question);
+        _lines.AddChild(asked);
+        var row = UiTheme.Row(24);
+        _lines.AddChild(row);
         _dots = UiTheme.Row(9);
         row.AddChild(_dots);
         _keys = UiTheme.Row(12);
@@ -69,14 +76,11 @@ public partial class VotePanel : CanvasLayer
         _seconds = UiTheme.Label("", UiTheme.HelpSize, false, UiTheme.SoftInk);
         _seconds.VerticalAlignment = VerticalAlignment.Center;
         row.AddChild(_seconds);
-        _card = UiTheme.Card(row);
+        _card = UiTheme.Card(_lines);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         (sheet.ContentMarginLeft, sheet.ContentMarginRight, sheet.ContentMarginTop, sheet.ContentMarginBottom) = (27, 27, 18, 18);
         UiTheme.Panel(_card, sheet);
-        (_card.AnchorLeft, _card.AnchorRight, _card.AnchorTop, _card.AnchorBottom) = (0.5f, 0.5f, 1, 1);
-        (_card.OffsetTop, _card.OffsetBottom) = (-180, -180);
-        _card.GrowHorizontal = Control.GrowDirection.Both;
-        _card.GrowVertical = Control.GrowDirection.Begin;
+        UiZones.Rank(_card, HudRank.Question);
         _card.Visible = false;
         root.AddChild(_card);
         _lan.Happened += Observe;
@@ -190,7 +194,6 @@ public partial class VotePanel : CanvasLayer
             if ((_open[i].Left -= delta) <= 0) _open.RemoveAt(i);
         _card.Visible = _open.Count > 0;
         if (_open.Count == 0) return;
-        AboveHud();
         var q = Asked ?? _open[0];
         var fresh = _question.Text != q.Text;
         if (fresh) _question.Text = q.Text;
@@ -200,31 +203,76 @@ public partial class VotePanel : CanvasLayer
         Fit(fresh);
     }
 
-    // a long question wraps; a short one keeps the line as narrow as its words. In a small window the question takes
-    // what the marks and the keys beside it leave, so the line never runs off the screen
+    private (bool Low, float Left, float Room) _spot;
+
+    // between the corners low on the screen, or top left where a small window has no room there
+    private void Spot()
+    {
+        var view = GetViewport().GetVisibleRect().Size;
+        var (left, right, status, goal) = (0f, view.X, view.X, (float)SafeArea.Margins(Inset.Edge).Top);
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels))
+        {
+            if (node is not Control part || !UiZones.Visible(part)) continue;
+            var at = part is Map.Minimap map ? map.Footprint : part.GetGlobalRect();
+            if (!at.HasArea()) continue;
+            switch (UiZones.RankOf(part))
+            {
+                case HudRank.Goal: goal = at.End.Y; break;
+                case HudRank.Status: status = Math.Min(status, at.Position.X); break;
+                case HudRank.Map or HudRank.Health or HudRank.Arm when at.GetCenter().X < view.X / 2: left = Math.Max(left, at.End.X); break;
+                case HudRank.Map or HudRank.Health or HudRank.Arm: right = Math.Min(right, at.Position.X); break;
+            }
+        }
+        if (GetTree().GetFirstNodeInGroup(Touch.TouchControls.TopButtons) is Touch.TouchControls fingers)
+            right = Math.Min(right, view.X - fingers.Cluster.Width);
+        _spot = QuestionSpot.Place(view.X, Math.Max(left, QuestionSpot.Side), Math.Min(right, view.X - QuestionSpot.Side), status, HudStyle.Gap);
+        _below = goal + HudStyle.Gap;
+    }
+
+    private float _below;
+
+    private void Stand()
+    {
+        var view = GetViewport().GetVisibleRect().Size;
+        var size = _card.Size;
+        if (!_spot.Low)
+        {
+            _card.Position = new Vector2(_spot.Left, _below);
+            return;
+        }
+        if (_hud is null || !IsInstanceValid(_hud)) _hud = GetTree().Root.FindChildren("*", "", true, false).OfType<HudView>().FirstOrDefault();
+        // over the column low in the middle, never on the message or the key hint there
+        var bottom = Math.Min(view.Y - Low, _hud is { } hud && hud.LowTop < view.Y ? hud.LowTop - 18 : view.Y);
+        _card.Position = new Vector2(QuestionSpot.Left(view.X, size.X, _spot.Left, _spot.Room), bottom - size.Y);
+    }
+
+    // a long question wraps; a short one keeps the line as narrow as its words. Where the strip is small the question
+    // takes what the marks and the keys beside it leave
     private void Fit(bool fresh)
     {
-        var beside = _card.GetCombinedMinimumSize().X - _question.GetCombinedMinimumSize().X;
-        var room = Math.Clamp(GetViewport().GetVisibleRect().Size.X - beside - 2 * Side, Narrowest, Wide);
-        if (!fresh && Math.Abs(room - _fitted) < 8) return;
-        _fitted = (float)room;
-        // the label's own font: it is wider than the plain condensed one
-        var wide = _question.GetThemeFont("font").GetStringSize(_question.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
-        _question.AutowrapMode = wide > _fitted ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
-        _question.CustomMinimumSize = new Vector2(wide > _fitted ? _fitted : 0, 0);
+        Spot();
+        var asked = (Control)_lines.GetChild(0);
+        var answers = (Control)_lines.GetChild(1);
+        var frame = _card.GetCombinedMinimumSize().X - _lines.GetCombinedMinimumSize().X;
+        var sign = asked.GetCombinedMinimumSize().X - _question.GetCombinedMinimumSize().X;
+        var tail = answers.GetCombinedMinimumSize().X;
+        // one line where the question keeps a fair width beside its answers
+        var stack = _spot.Room - frame - sign - tail - 24 < QuestionLine;
+        if (_lines.Vertical != stack) (_lines.Vertical, fresh) = (stack, true);
+        var room = Math.Clamp(_spot.Room - frame - sign - (stack ? 0 : tail + 24), Narrowest, Wide);
+        if (fresh || Math.Abs(room - _fitted) >= 8)
+        {
+            _fitted = room;
+            // the label's own font: it is wider than the plain condensed one
+            var wide = _question.GetThemeFont("font").GetStringSize(_question.Text, HorizontalAlignment.Left, -1, _question.GetThemeFontSize("font_size")).X;
+            _question.AutowrapMode = wide > _fitted ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+            _question.CustomMinimumSize = new Vector2(wide > _fitted ? _fitted : 0, 0);
+        }
         _card.ResetSize();
+        Stand();
     }
 
     private HudView? _hud;
-
-    // the question stands over the column low in the middle, never on the message or the key hint there
-    private void AboveHud()
-    {
-        if (_hud is null || !IsInstanceValid(_hud)) _hud = GetTree().Root.FindChildren("*", "", true, false).OfType<HudView>().FirstOrDefault();
-        var view = GetViewport().GetVisibleRect().Size.Y;
-        var up = _hud is { } hud && hud.LowTop < view ? Math.Max(180, view - hud.LowTop + 18) : 180;
-        if (!Mathf.IsEqualApprox(_card.OffsetBottom, -(float)up)) (_card.OffsetTop, _card.OffsetBottom) = (-(float)up, -(float)up);
-    }
 
     // one mark per player: who proposed and the own answer are known, the rest still waits (raster)
     private void Dots(Question q)

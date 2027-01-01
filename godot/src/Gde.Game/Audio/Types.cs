@@ -6,7 +6,8 @@ public enum RoadSurface { Asphalt, Cobbles, Grass, Path }
 
 /// <summary>What the local player's vehicle does this frame. Speeds in m/s, throttle and slip 0..1 (throttle negative when braking).</summary>
 public readonly record struct VehicleSound(EngineKind Engine, double Speed, double MaxSpeed, double Throttle, double Slip = 0,
-    RoadSurface Surface = RoadSurface.Asphalt, bool Horn = false, bool EngineOn = true, double Health = 100);
+    RoadSurface Surface = RoadSurface.Asphalt, bool Horn = false, bool EngineOn = true, double Health = 100,
+    bool FlatTyre = false);
 
 /// <summary>Another vehicle close enough to hear.</summary>
 public readonly record struct TrafficSound(WorldPos Position, double Speed, EngineKind Engine);

@@ -211,7 +211,7 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
     /// <summary>At the start only garments of the start outfits, in any of their colours.</summary>
     private bool IsStartChoice(string slot, string piece) =>
         catalog.Parse(piece) is { } p && p.Item.Slot == slot
-        && catalog.Data.DefaultWorn.Values.Concat(catalog.Appearance.StartOutfits.Values.SelectMany(l => l).Select(l => l.Worn))
+        && catalog.StartWardrobe()
             .Any(w => w.TryGetValue(slot, out var other) && catalog.Parse(other)!.Value.Item == p.Item);
 
     private bool Closed(PlayerId player, SimContext context)

@@ -311,6 +311,7 @@ public partial class Main
         if (!_guestEntered) return;
         var inCabin = InCabin && _lan!.Guest!.TryGetMyVehicle(out var mine) && Gde.Game.Driving.CockpitView.HasCabin(_session.VehicleCatalog[mine.Spec])
             ? mine.Id.Value : 0;
+        _lan!.Guest!.OnRoad ??= OnRoad;
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), _policeView, _sirens,
             out _sirenCount, inCabin, _options.BoardAnimation ? Crew : null, Time.GetTicksMsec() / 1000.0, _originX, _originY);
         _walkerCount = _lan.Guest.CopyWalkers(_walkers);
