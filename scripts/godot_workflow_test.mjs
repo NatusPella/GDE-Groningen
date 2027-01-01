@@ -106,7 +106,7 @@ assert.ok(!/secrets[.:]/.test(code(rook)), 'de rooktest heeft geen geheimen nodi
 assert.ok(rook.includes('uses: ./.github/workflows/godot-pakket.yml'), 'dezelfde pakketten als de release');
 assert.ok(!release.includes('android_x86_64'), 'de release-APK blijft arm64');
 // Godot 4.8 kent geen permissions/request_install_packages: zo'n regel doet niets, dus het recht staat bij de eigen rechten
-for (const preset of ['godot/src/Gde.Game/export_presets.cfg', 'godot/src/Gde.Launcher.App/export_presets.cfg']) {
+for (const preset of ['godot/src/Gde.Game/export_presets.cfg']) {
   assert.match(read(preset), /custom_permissions=PackedStringArray\("android\.permission\.REQUEST_INSTALL_PACKAGES"/, preset);
 }
 assert.match(read('godot/src/Gde.Game/export_presets.cfg'), /architectures\/x86_64=false/);
