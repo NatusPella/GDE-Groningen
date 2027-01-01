@@ -1,5 +1,6 @@
 using Gde.Game.Ui;
 using Gde.Net;
+using Gde.Privacy;
 using Gde.Telemetry;
 using Godot;
 
@@ -48,6 +49,9 @@ public partial class GameTelemetry : Node
         var app = new TelemetryApp("game", version, OS.GetName(), OS.IsDebugBuild() ? "debug" : "production", OS.GetVersion(),
             RenderingServer.GetVideoAdapterName());
         var client = _client = new TelemetryClient(new HttpTelemetryTransport(), app, ConsentPath);
+        // crashes the logger never sees: on now if the answer was yes, and with every later answer
+        client.Answered = consent => NativeCrashes.Set(consent.Crashes, app, client.Session);
+        NativeCrashes.Set(client.Consent is { Crashes: true }, app, client.Session);
         ErrorLog.Warned = text => client.Log("warn", text);
         ErrorLog.Reported = (text, origin, fatal) =>
         {

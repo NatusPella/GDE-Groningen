@@ -12,7 +12,13 @@ De eigenaar wil zien waar spelers vastlopen, afhaken of een crash krijgen (beslu
 
 1. **Niets zonder ja.** Eén vraag, eenmalig, met ja en nee even groot; standaard uit. Twee schakelaars in Instellingen: "Foutmeldingen en techniek" (Sentry) en "Speelgegevens" (PostHog). Het antwoord staat in `privacy.json` in de gebruikersmap van het spel; launcher en spel delen dat bestand, dus wie eerst vraagt, vraagt voor beide. Het wordt vlak voor elk verzenden opnieuw gelezen. Wat vóór het antwoord gebeurt, wordt niet bewaard.
 2. **Alleen een uitgeleverd programma dat een speler zelf startte** (`TelemetryGate`): niet in de editor, tests, headless, dedicated server, speelbot, beeld- of meetruns, en niet met `--no-error-log`.
-3. **Eigen verzender, geen SDK** (`godot/src/Gde.Launcher/Telemetry`): gewone HTTPS-POSTs, wachtrij met maximum, vijf seconden time-out, stil falen, niets op schijf. Bij afsluiten wacht het programma hooguit 1,5 seconde.
+3. **Twee wegen.** Fouten uit onze eigen code, logs, metingen, tracing en speelgebeurtenissen gaan via een eigen verzender (`godot/src/Gde.Launcher/Telemetry`): gewone HTTPS-POSTs, wachtrij met maximum, vijf seconden time-out, stil falen, niets op schijf; bij afsluiten hooguit 1,5 seconde wachten. **Native crashes** (motor, stuurprogramma, geheugen) gaan via de officiële **Sentry SDK voor Godot 2.6.1** in de desktopprogramma's van spel en launcher (eigenaar, 01-01-2027: "dat is de officiële weg, en anders zien we de ergste fouten niet").
+   - De SDK wordt niet vooraf gestart (`auto_init` uit) en pas na een ja vanuit de code aangeroepen (`NativeCrashes`); een nee sluit hem en wist zijn map en `sentry.dat`. Dat laatste bestand, met een nummer voor de computer, schrijft de SDK al bij het laden, ook zonder ja; het wordt bij elke start zonder ja gewist en nooit verstuurd.
+   - Windows en Linux gebruiken de "native" backend in de stand alleen-stack (`crash_reporting_mode` = 1): **er gaat geen minidump of ander geheugen weg**. macOS gebruikt de Cocoa-SDK.
+   - De logger, broodkruimels, sessies, logbestanden, schermafbeeldingen en de apparaatbeschrijving van de SDK (met een blijvend apparaatnummer) staan uit of zijn vervangen; de gebruiker is het willekeurige nummer van deze start met adres `0.0.0.0`.
+   - Alleen de GDExtension wordt gebruikt, niet de .NET-laag: geen NuGet-pakketten, en bouwen en testen hebben de binaries niet nodig.
+   - De binaries (ongeveer 50 MB zip) staan niet in git: `godot/scripts/fetch_sentry.mjs` haalt de vastgepinde release op en controleert de SHA-256; `package.sh` en `package_launcher.sh` doen dat vóór het exporteren.
+   - **Android houdt alleen de eigen verzender** (geen native crashes): de SDK is daar een AAR-plugin die een Gradle-export vraagt. Die staat uit, deze machine heeft geen Android-SDK, en een ongeteste wijziging van de release-APK is niet verantwoord. `package.sh` haalt de addon voor Android weg.
 4. **Privacy.** Geen naam, account, e-mail, machine-id, chat, sessienaam of vrije tekst in gebeurtenissen (alleen getallen en inhouds-id's). Foutmeldingen worden geschoond (paden, adressen, e-mail, tekst tussen aanhalingstekens, gebruikers- en computernaam); van een bestand blijft alleen de naam. Sentry krijgt `infer_ip: never` en het vaste adres `0.0.0.0`: zonder dat laatste zette Sentry de proefmelding toch op de kaart (gezien op 01-01-2027, daarna niet meer). PostHog krijgt `$process_person_profile: false` en `$geoip_disable: true`.
 5. **Willekeurig nummer per start**, niet bewaard. Een blijvend nummer zou terugkerende spelers kunnen tellen, maar dat is niet gevraagd en maakt van de gegevens iets dat bij één apparaat hoort.
 6. **Grenzen per start**, omdat het gratis volume door alle spelers wordt gedeeld: 10 foutmeldingen, 100 logregels, 50 metingen, 10 getimede handelingen (en die alleen bij 1 op de 5 starts), 500 speelgebeurtenissen.
@@ -21,13 +27,18 @@ De eigenaar wil zien waar spelers vastlopen, afhaken of een crash krijgen (beslu
 
 ## Afgewezen
 
-- **`sentry-godot` 2.6.1** (officiële SDK, met native crashes). Niet veilig in te bouwen: (a) op Android is het een Godot-plugin die een Gradle-bouw vraagt, en onze APK-export heeft die uit; (b) een minidump van een native crash bevat geheugen van de stack en volledige modulepaden (dus de Windows-gebruikersnaam) en gaat buiten de schoonmaak van de client om; (c) zo'n 60 MB binaire bestanden in git of een extra downloadstap in elke workflow; (d) macOS, Linux en Android zijn hier niet te controleren.
-- **`Sentry` 7.1.1 (.NET, NuGet).** De fouten van het spel komen als tekst uit de logger van Godot, niet als uitzonderingsobject, dus het sterke punt van de SDK vervalt; de standaardwaarden zouden per stuk uitgezet en bewaakt moeten worden.
+- **Alleen een eigen verzender** (eerste versie van dit besluit): die ziet geen native crashes.
+- **Crashpad of minidumps** (standaard van de SDK): een minidump bevat geheugen van het programma en volledige paden, en wordt niet op de computer van de speler geschoond.
+- **De .NET-laag van de SDK en `Sentry` (NuGet):** de fouten van het spel komen als tekst uit de logger van Godot en worden al geschoond verstuurd; de laag zou de csproj, de restore en elke build raken.
+- **De binaries in git:** 40 tot 50 MB per versie.
 - **PostHog-SDK.** Drie POST-velden zijn niet genoeg reden voor een afhankelijkheid.
 
 ## Gevolgen
 
-- **Wat verloren gaat:** native crashes (motor, stuurprogramma, geheugen) komen niet binnen; het spel en de launcher melden alleen beheerde (.NET) fouten en wat Godot als fout of waarschuwing logt. Geen broodkruimels, geen release-health en geen herverzending na offline.
-- **Leesbare stacks:** functienamen en regelnummers komen uit de portable PDB's die Godot standaard meelevert (`dotnet/include_debug_symbols`); er is geen upload en geen auth-token nodig. Native symbolen zouden eigen exporttemplates met debuginfo en `sentry debug-files upload` vragen.
+- **Paden bij native crashes.** De lijst met geladen onderdelen draagt volledige paden, dus bij een installatie in de gebruikersmap de Windows-gebruikersnaam. De code kan die niet schonen (het hulpprogramma van de SDK stelt de lijst samen). Dit moet Sentry doen: een regel "Usernames in filepaths", zie [docs/TELEMETRIE.md](../../../docs/TELEMETRIE.md). **Die regel hoort er te staan vóór de eerste release hiermee.**
+- **Crashes vanuit C#.** Een fout in native code die rechtstreeks vanuit C# is aangeroepen, vangt .NET zelf af ("Fatal error"); Sentry ziet die niet (gezien op 01-01-2027 met `OS.Crash` vanuit C#; dezelfde crash vanuit de motor kwam wel binnen).
+- **Leesbare stacks.** Beheerde fouten hebben functienamen en regels uit de PDB's van de export. Native frames in de motor zijn adressen tot de officiële debugsymbolen van deze Godot-versie (release `godot-builds` 4.8-stable, `..._mono_debugsymbols_windows_release_x86_64.exe.zip` en de tegenhangers) met `sentry-cli debug-files upload` in beide projecten staan; dat vraagt een token van de eigenaar en is niet gedaan.
+- **Downloaden bij het bouwen:** een release heeft GitHub nodig voor de SDK.
+- Geen broodkruimels, release-health of herverzending na offline voor de eigen verzender.
 - De GoatCounter-starttelling (ADR 0059) verandert niet.
 - **Samen spelen:** per speler, na de eigen toestemming, alleen over wat die speler zelf deed. Geen gevolgen voor protocol, snapshots of voortgang.

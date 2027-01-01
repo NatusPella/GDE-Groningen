@@ -123,3 +123,6 @@ game/audio/voicelines/lines/career-barks.json
 
 
 # the frozen JavaScript game the world is built with (godot/scripts/legacy_js.mjs)
+
+# Sentry SDK for Godot, fetched pinned by godot/scripts/fetch_sentry.mjs (ADR 0130)
+godot/src/*/addons/sentry/

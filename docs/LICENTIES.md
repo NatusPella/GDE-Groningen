@@ -32,6 +32,7 @@ Korte versie:
 | Systeemlettertypen (Arial, Arial Narrow, Georgia, Segoe Print, Comic Sans, Menlo, Consolas, system-ui) | CSS en canvas-teksten | van het OS van de speler | niets: niet meegeleverd | ok |
 | **Electron** 44 | desktopapp | [MIT](https://github.com/electron/electron/blob/main/LICENSE); Chromium en Node onder eigen licenties | electron-builder zet `LICENSE.electron.txt` en `LICENSES.chromium.html` naast de app | ok, niet weghalen |
 | **electron-builder** 26 | alleen bouwtool | [MIT](https://github.com/electron-userland/electron-builder/blob/master/LICENSE) | niets: zit niet in de app | ok |
+| **Sentry SDK for Godot** 2.6.1 (met sentry-native en sentry-cocoa) | desktopprogramma's van spel en launcher; niet in git, opgehaald door `godot/scripts/fetch_sentry.mjs` (ADR 0130) | [MIT](https://github.com/getsentry/sentry-godot/blob/main/LICENSE) | copyrightregel + licentietekst bij kopieën | `licenses/MIT-sentry-godot.txt` |
 | Eigen code | `game/`, `desktop/`, `web/`, `scripts/` | GPL-3.0-or-later (`LICENSE`, gekozen 15 okt 2026, zie §7) | | ok |
 
 Geen andere vendored code, geen npm-afhankelijkheden in het spel zelf,

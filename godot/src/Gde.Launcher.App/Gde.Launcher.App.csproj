@@ -8,5 +8,9 @@
     <ProjectReference Include="../Gde.Launcher/Gde.Launcher.csproj" />
     <!-- the icons of the game (Phosphor) -->
     <Compile Include="../Gde.Game/Ui/Icons.Data.cs" Link="IconData.cs" />
+    <!-- native crash capture, shared with the game (ADR 0130) -->
+    <Compile Include="../Gde.Game/Privacy/NativeCrashes.cs" Link="NativeCrashes.cs" />
   </ItemGroup>
+  <!-- the addon of Sentry writes this line when it finds none; we fetch it without its .NET layer, so it does nothing -->
+  <Import Project="addons/sentry/dotnet/Sentry.Godot.props" Condition="Exists('addons/sentry/dotnet/Sentry.Godot.props')" />
 </Project>

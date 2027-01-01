@@ -11,7 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ### Nieuw
 
-- Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
+- Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen, crashmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
 
 ### Overig
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exports the launcher (ADR 0115) into a folder. Usage: package_launcher.sh [--dry-run] --preset=macOS|Windows|Linux [output directory]
-# Needs the export templates of Godot; this script downloads nothing. The release attaches the folder as
+# Needs the export templates of Godot; it downloads only the pinned Sentry SDK (fetch_sentry.mjs, ADR 0130). The release attaches the folder as
 # GDE-Groningen-Launcher-X.Y.Z-<system>.zip (tar.gz for Linux and macOS, which keeps the run permission). X.Y.Z is the
 # number of the launcher itself (godot/LAUNCHER_VERSION, ADR 0129), not that of the game.
 set -euo pipefail
@@ -53,6 +53,7 @@ else
         "$stamped/export_presets.cfg" > "$app/export_presets.cfg"
 fi
 
+run node "$GODOT_DIR/scripts/fetch_sentry.mjs" "$app"
 ensure_nuget_config
 run "$DOTNET" build -m:1 "$app/Gde.Launcher.App.csproj"
 run "$GODOT" --headless --path "$app" --import

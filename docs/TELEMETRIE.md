@@ -26,6 +26,7 @@ Projecten: spel `gde-groningen`, launcher `gde-launcher` (`gde-game` is ongebrui
 
 | Soort | Inhoud |
 |---|---|
+| Native crashes (alleen desktop, Sentry SDK) | stack en registers, geladen onderdelen met pad, besturingssysteem, videokaart, processorarchitectuur en -aantal, geheugengrootte, willekeurig nummer van deze start; geen minidump |
 | Fouten | type, geschoonde melding, functies met bestandsnaam en regel, OS, videokaart (spel) |
 | Logs | fouten en waarschuwingen (eerste regel, geschoond) en mijlpalen: `game.started`, `world.loaded`, `launcher.started`, `version.installed`, `game.launched`, `download.failed` |
 | Metingen | `game.load_time`, `game.save_load_time`, `game.fps` (met bak), `game.hitches`, `launcher.install_time`, `launcher.download_failed` |
@@ -33,8 +34,15 @@ Projecten: spel `gde-groningen`, launcher `gde-launcher` (`gde-game` is ongebrui
 
 Grenzen per start staan in `TelemetryLimits`. Getimede handelingen gaan bij 1 op de 5 starts mee.
 
+## De SDK voor native crashes
+
+`godot/scripts/fetch_sentry.mjs` haalt sentry-godot 2.6.1 met vaste SHA-256 in `addons/sentry` (niet in git); `package.sh` en `package_launcher.sh` doen dat zelf. Zonder die map (ontwikkeling, tests, Android) doet `NativeCrashes` niets.
+
 ## In te stellen door de eigenaar (dit kan de code niet)
 
+- **Vóór de eerste release:** Sentry, bij `gde-groningen` én `gde-launcher`: Project Settings, Security & Privacy, Advanced Data Scrubbing, Add Rule: Method **Replace**, Data Type **Usernames in filepaths**, Source `**`. Zonder die regel staat bij een native crash de Windows-gebruikersnaam in de paden van de geladen onderdelen.
+- Sentry, zelfde plek: **Store Minidumps As Attachments** uit laten (standaard; we sturen er geen).
+- Voor functienamen in crashes van de motor: de debugsymbolen van Godot 4.8-stable (.NET) uploaden met `sentry-cli debug-files upload`.
 - PostHog: project, Settings, "IP data capture configuration": **Discard client IP data** aanzetten. Zonder dit bewaart PostHog het IP-adres bij de gebeurtenis (`$geoip_disable` houdt alleen de plaatsbepaling tegen).
 - Sentry: bij `gde-groningen` en `gde-launcher` onder Security & Privacy **Prevent Storing of IP Addresses** aanzetten (de code stuurt al `0.0.0.0`).
 - Sentry en PostHog: geen betaalbudget (PAYG) instellen; boven het gratis volume wordt er dan niets in rekening gebracht. Controleer op de prijspagina wat er bij overschrijding met de gegevens gebeurt.

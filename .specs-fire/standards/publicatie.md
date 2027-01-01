@@ -177,4 +177,4 @@ Uit de docs:
 
 ## Foutmeldingen en speelgegevens
 
-Spel en launcher sturen na toestemming naar Sentry en PostHog (EU), zonder SDK, uit `godot/src/Gde.Launcher/Telemetry`. Regels: constitution 4k; besluit: [ADR 0130](adr/0130-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen en inhouds-id's en komt in die lijst.
+Spel en launcher sturen na toestemming naar Sentry en PostHog (EU): eigen verzender uit `godot/src/Gde.Launcher/Telemetry`, en op de desktop de officiële Sentry-SDK voor native crashes (`Privacy/NativeCrashes.cs`, vastgepind opgehaald door `godot/scripts/fetch_sentry.mjs`, niet in git). Regels: constitution 4k; besluit: [ADR 0130](adr/0130-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen en inhouds-id's en komt in die lijst.

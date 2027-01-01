@@ -14,6 +14,10 @@ boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
 boot_splash/image="res://branding/splash.png"
 boot_splash/stretch_mode=0
 
+[debug]
+
+settings/gdscript/always_track_call_stacks=true
+
 [display]
 
 window/size/viewport_width=1100
@@ -30,3 +34,16 @@ project/assembly_name="Gde.Launcher.App"
 renderer/rendering_method="gl_compatibility"
 ; the macOS export (universal) needs this
 textures/vram_compression/import_etc2_astc=true
+
+[sentry]
+
+; the Sentry SDK (fetched by scripts/fetch_sentry.mjs, ADR 0130): only native crashes, only after a yes. It starts from
+; code, sends a stack and no memory dump, and collects no logs, breadcrumbs or sessions.
+schema_version=5
+options/auto_init=false
+options/max_breadcrumbs=0
+options/auto_session_tracking=false
+options/attach_log=false
+options/app_hang/tracking=false
+godot_logger/enabled=false
+native/native_crash_backend/crash_reporting_mode=1

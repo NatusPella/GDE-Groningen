@@ -19,6 +19,10 @@ config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 [audio]
 general/text_to_speech=true
 
+[debug]
+
+settings/gdscript/always_track_call_stacks=true
+
 [display]
 window/size/viewport_width=1920
 window/size/viewport_height=1080
@@ -53,6 +57,19 @@ limits/opengl/max_renderable_lights.android=16
 limits/opengl/max_lights_per_object.android=4
 ; asked for by the universal export for macOS
 textures/vram_compression/import_etc2_astc=true
+
+[sentry]
+
+; the Sentry SDK (fetched by scripts/fetch_sentry.mjs, ADR 0130): only native crashes, only after a yes. It starts from
+; code, sends a stack and no memory dump, and collects no logs, breadcrumbs or sessions.
+schema_version=5
+options/auto_init=false
+options/max_breadcrumbs=0
+options/auto_session_tracking=false
+options/attach_log=false
+options/app_hang/tracking=false
+godot_logger/enabled=false
+native/native_crash_backend/crash_reporting_mode=1
 
 [threading]
 

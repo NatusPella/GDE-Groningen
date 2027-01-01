@@ -87,7 +87,17 @@ public sealed class TelemetryClient(ITelemetryTransport? transport, TelemetryApp
     /// <summary>Null: not asked yet.</summary>
     public Consent? Consent => ConsentFile.Read(consentFile);
 
-    public void Answer(Consent consent) => ConsentFile.Write(consentFile, consent);
+    public void Answer(Consent consent)
+    {
+        ConsentFile.Write(consentFile, consent);
+        Answered?.Invoke(consent);
+    }
+
+    /// <summary>Who has to start or stop something when the player changes the answer here.</summary>
+    public Action<Consent>? Answered { get; set; }
+
+    /// <summary>The random number of this start of the program.</summary>
+    public Guid Session => _session;
 
     public void Track(string name, params (string Key, object? Value)[] properties)
     {

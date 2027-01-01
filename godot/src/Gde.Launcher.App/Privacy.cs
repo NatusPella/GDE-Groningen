@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Gde.Launcher;
 using Gde.Telemetry;
+using Gde.Privacy;
 using Godot;
 
 namespace Gde.LauncherApp;
@@ -36,6 +37,8 @@ public partial class Main
         var client = _telemetry = new TelemetryClient(allowed ? new HttpTelemetryTransport() : null, app, Path.Combine(userData, ConsentFile.Name));
         ShowSwitches();
         if (!allowed) return;
+        client.Answered = consent => NativeCrashes.Set(consent.Crashes, app, client.Session);
+        NativeCrashes.Set(client.Consent is { Crashes: true }, app, client.Session);
         OS.AddLogger(new Errors(client));
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {

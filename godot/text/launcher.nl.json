@@ -52,7 +52,7 @@
   "launcher.privacy.crashes": "Foutmeldingen en techniek versturen (Sentry, EU)",
   "launcher.privacy.statistics": "Speelgegevens versturen (PostHog, EU)",
   "launcher.consent.title": "Mogen we meekijken?",
-  "launcher.consent.crashes": "Foutmeldingen en techniek: fouten en waarschuwingen met de plek in de code, laadtijden en haperingen, met de versie en je besturingssysteem, naar Sentry (servers in de EU).",
+  "launcher.consent.crashes": "Foutmeldingen en techniek: fouten en waarschuwingen met de plek in de code, laadtijden en haperingen, met de versie en je besturingssysteem, naar Sentry (servers in de EU). Bij een crash op de computer gaan ook de geladen onderdelen met hun map, je processor en geheugengrootte mee, nooit een kopie van het geheugen.",
   "launcher.consent.statistics": "Speelgegevens: wat je installeert en start, en in het spel welke missies en activiteiten je speelt, hoe lang en hoe vloeiend, naar PostHog (servers in de EU).",
   "launcher.consent.never": "Dit geldt voor de launcher en het spel. We sturen nooit je naam, account, berichten of bestanden mee. De dienst ziet bij het versturen je IP-adres, zoals elke website. Zonder ja gaat er niets weg, en in Instellingen zet je beide los aan of uit.",
   "launcher.consent.yes": "Ja, versturen",
