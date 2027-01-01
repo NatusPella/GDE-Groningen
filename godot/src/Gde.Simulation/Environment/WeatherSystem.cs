@@ -87,6 +87,18 @@ public sealed class WeatherSystem : ISystem
     /// <summary>A streek keeps the sky like this everywhere; null is ordinary weather.</summary>
     public WeatherKind? Forced { get; set; }
 
+    /// <summary>The forced sky at once, with the road as it belongs to it: a trailer shot does not inherit the shower before it.</summary>
+    public void Settle()
+    {
+        if (Forced is not { } forced) return;
+        var k = (int)forced;
+        foreach (ref var r in _regions.AsSpan())
+        {
+            (r.Kind, r.Age, r.Rain, r.Overcast, r.Mist) = (forced, 0, LookRain[k], LookOvercast[k], LookMist[k]);
+            (r.Wet, r.Pool) = (Math.Min(1, r.Rain * 1.4), Math.Clamp((r.Rain - 0.15) * 1.6, 0, 1));
+        }
+    }
+
     /// <summary>Compass sectors round the city centre; x east, y south.</summary>
     public static Region RegionAt(double x, double y)
     {

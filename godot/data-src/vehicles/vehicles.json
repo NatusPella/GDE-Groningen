@@ -83,7 +83,7 @@
     {"id": "zeilboot", "family": "boat", "length": 5.2, "width": 1.9, "topSpeed": 9, "accel": 1.4, "brake": 3.8, "turnRate": 0.9, "price": 1400, "turnRadius": 5.5},
     {"id": "watertaxi", "family": "boat", "length": 6.4, "width": 2.2, "topSpeed": 12, "accel": 3.6, "brake": 3.8, "turnRate": 1.2, "price": 2400, "turnRadius": 5.5},
     {"id": "kajuitboot", "family": "boat", "length": 7.4, "width": 2.5, "topSpeed": 10, "accel": 3, "brake": 3.8, "turnRate": 1.0, "price": 3100, "turnRadius": 5.5},
-    {"id": "rondvaartboot", "family": "boat", "length": 14, "width": 3.3, "topSpeed": 7.4, "accel": 1.7, "brake": 2.3, "turnRate": 0.75, "price": 3500, "turnRadius": 11.5},
+    {"id": "rondvaartboot", "family": "boat", "seats": 14, "length": 14, "width": 3.3, "topSpeed": 7.4, "accel": 1.7, "brake": 2.3, "turnRate": 0.75, "price": 3500, "turnRadius": 11.5},
     {"id": "politieboot", "family": "boat", "length": 5.5, "width": 2.0, "topSpeed": 9.8, "accel": 3.2, "brake": 3.8, "turnRate": 1.8, "price": 0, "turnRadius": 5.5},
     {"id": "kist", "family": "plane", "length": 8, "width": 10.6, "bodyWidth": 1.6, "price": 0},
     {"id": "lijnvliegtuig", "family": "plane", "length": 28.6, "width": 24.7, "bodyWidth": 3.0, "seats": 6, "topSpeed": 72, "accel": 5.0, "brake": 5, "turnRate": 0.45, "price": 0, "shop": null, "heavy": true},

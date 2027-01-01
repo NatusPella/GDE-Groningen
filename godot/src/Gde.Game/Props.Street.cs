@@ -180,9 +180,10 @@ public static partial class Props
                 break;
             case InstanceKind.Zone30Sign:
                 b.Post(0, 0, 0, 2.4f, 0.03f, Hex(0x8a8f92)).Drum(0.03f, 2.1f, 0, 0.3f, 0.025f, Hex(0xc4282d), flatOnSide, 16).Drum(0.034f, 2.1f, 0, 0.235f, 0.028f, white, flatOnSide, 16);
+                // seen from the front (+x), +z is on the left: the 3 stands at +z, the 0 at -z
                 foreach (var z in (ReadOnlySpan<float>)[-0.085f, 0.085f])
                     b.Box(0.05f, 2.225f, z, 0.012f, 0.025f, 0.12f, black).Box(0.05f, 1.975f, z, 0.012f, 0.025f, 0.12f, black).Box(0.05f, 2.1f, z - 0.06f, 0.012f, 0.25f, 0.025f, black);
-                b.Box(0.05f, 2.1f, 0.025f, 0.012f, 0.25f, 0.025f, black).Box(0.05f, 2.1f, -0.085f, 0.012f, 0.025f, 0.1f, black).Box(0.05f, 2.1f, 0.145f, 0.012f, 0.25f, 0.025f, black);
+                b.Box(0.05f, 2.1f, 0.085f, 0.012f, 0.025f, 0.1f, black).Box(0.05f, 2.1f, -0.025f, 0.012f, 0.25f, 0.025f, black);
                 break;
             case InstanceKind.PrioritySign:
                 var diamond = new Basis(Vector3.Right, Mathf.Pi / 4);

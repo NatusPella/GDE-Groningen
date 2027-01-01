@@ -144,7 +144,7 @@ const wash = spawnSync(
     '-f',
     'lavfi',
     '-i',
-    'color=c=0x0C2416@0.86:s=1920x1080,format=rgba',
+    'color=c=0x0C2416@0.55:s=1920x1080,format=rgba',
     '-frames:v',
     '1',
     '-update',

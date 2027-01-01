@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- In de rondvaartboot zitten nu passagiers op de banken, en hij heeft veertien plaatsen. Samen spelen: iedereen ziet dezelfde mensen aan boord, er gaat niets extra over de lijn.
+- De voorruit van de bussen is beter te zien, en een bus die geen lijn rijdt heeft “Geen dienst” in de bak in plaats van een leeg zwart vlak. Samen spelen: voor iedereen hetzelfde.
+- Op de 30-borden stond 03; nu staat er 30. Het schuim achter een boot is verder in kleine vlokken gebroken. Samen spelen: voor iedereen hetzelfde.
 - Bussen, auto's, fietsers, politie, ambulance en brandweer rijden nu op de weg zelf, ook waar die hoog ligt. Eerst reden ze onder een viaduct of dijkweg door het talud: bussen overal op vaste hoogte, het andere verkeer op de kale grond. Wie meerijdt met een bus zit nu ook op de goede hoogte. Op een viaduct bots je weer op het verkeer dat daar rijdt, en eronder niet meer op wat boven je rijdt. Samen spelen: het verkeer krijgt zijn hoogte van de wereld en staat voor iedereen op dezelfde plek; bussen rekent elk spel zelf uit dezelfde wereld.
 - Onder een viaduct kijk je niet meer in een hol talud: waar het brugdek begint staat nu een stenen landhoofd, en het gras langs een dijkweg heeft geen gat meer waar een afrit aansluit of de weg smaller wordt. Zichtbaar na een nieuwe bake. Samen spelen: de wereld is voor iedereen dezelfde.
 - Stopt het spel met een fout, dan zegt de launcher welke bestanden je bij een melding meestuurt en opent de knop Spelmap openen die map. Het logboek wordt nu regel voor regel geschreven, zodat het ook na een crash bijgewerkt is. Dit repareert de crash zelf nog niet. Samen spelen: per speler, in de eigen launcher en het eigen spel.

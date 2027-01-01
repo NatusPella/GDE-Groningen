@@ -34,6 +34,7 @@ public partial class Main
         _trailerMoved = 0;
         _trailerRolling = false;
         _session.Weather.Forced = shot.Weather is { } sky ? Enum.Parse<Gde.Environment.WeatherKind>(sky, true) : Gde.Environment.WeatherKind.Helder;
+        _session.Weather.Settle();
         if (shot.Traffic == _trailerTrafficOff)
         {
             _session.Simulation.Enqueue(new CheatCommand(Me, Cheats.NoTraffic));
@@ -135,9 +136,16 @@ public partial class Main
             var mover = shot.Movers![i];
             var at = MoverAt(i, _trailerMoved);
             var paint = mover.Paint is { } hex ? new Color(hex) : Models.DefaultPaint(_session.VehicleCatalog[mover.Model]);
+            // the friends are no players of this game: each wears the looks of its own name, not those of the one player
+            var seed = (mover.Look ?? mover.Name?.ToLowerInvariant()) switch
+            {
+                "tammo" => Gde.Cutscenes.FilmHeads.Seed("speaker.tammo", false),
+                "tessa" => Gde.Cutscenes.FilmHeads.Seed("speaker.tessa", true),
+                _ => 4200 + i * 37,
+            };
             _fleet.Set(TrailerIds + i, mover.Model, new WorldPos(at.X, at.Y, at.Height), at.Heading, paint, mover.Speed,
                 lights: mover.Siren ? VehicleLights.Siren : VehicleLights.None, rider: mover.Rider, size: (float)mover.Size,
-                who: mover.Rider ? new RiderWho(4200 + i * 37, mover.Player) : default);
+                who: mover.Rider ? new RiderWho(seed) : default);
         }
         for (var i = 0; i < (shot.People?.Length ?? 0); i++)
         {
@@ -181,15 +189,19 @@ public partial class Main
         {
             if (i == _trailerNames.Count)
             {
-                var label = new WorldSign
+                var fresh = new WorldSign
                 {
-                    Text = named[i].Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, OutlineSize = 16,
-                    PixelSize = 0.01f, NoDepthTest = true,
+                    Text = named[i].Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.006f, OutlineSize = 10,
                 };
-                AddChild(label);
-                _trailerNames.Add(label);
+                AddChild(fresh);
+                _trailerNames.Add(fresh);
             }
-            _trailerNames[i].Position = Scene(named[i].X, named[i].Y, named[i].Height);
+            var label = _trailerNames[i];
+            label.Position = Scene(named[i].X, named[i].Y, named[i].Height);
+            // as large as RemotePlayers draws them in the game
+            if (GetViewport().GetCamera3D() is { } eye)
+                label.PixelSize = (float)(0.006 * Gde.Ui.LabelScale.Factor(eye.GlobalPosition.DistanceTo(label.GlobalPosition), eye.Fov,
+                    GetViewport().GetVisibleRect().Size.Y, 32 * 0.006));
         }
     }
 

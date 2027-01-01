@@ -20,7 +20,7 @@ public sealed record TrailerCard(string Title, string Tagline);
 /// </summary>
 public sealed record TrailerMover(
     string Model, double[][]? Path = null, double[]? Route = null, double Speed = 10, double Start = 0, string? Paint = null,
-    bool Siren = false, bool Water = false, double Up = 0, bool Rider = false, int Player = 0, string? Name = null, double Size = 1);
+    bool Siren = false, bool Water = false, double Up = 0, bool Rider = false, int Player = 0, string? Name = null, double Size = 1, string? Look = null);
 
 /// <summary>A figure of the shot's own: "tammo", "tessa" or a number for a passer-by, walking along points x, y.</summary>
 public sealed record TrailerPerson(string Look, double[][] Path, double Speed = 1.3, double Start = 0, string? Action = null, string? Name = null);

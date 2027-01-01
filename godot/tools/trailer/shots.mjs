@@ -46,7 +46,7 @@ export const groups = {
     fly('forum', 5, 18.2, forum, orbit(5, forum, 125, 135, 100, 36, 22, 55, 105, 40)),
     fly('vismarkt', 5, 12.5, [40, 230], line(5, [-12, 268, 13], [55, 226, 2], [3, 258, 7], [65, 224, 3])),
     fly('museum', 5, 19.4, [83, 802], line(5, [-20, 885, 12], [83, 802, 9], [65, 915, 24], [83, 802, 8], 52)),
-    fly('avond', 10, 19.7, martini, orbit(10, martini, 330, 100, 75, 45, 40, 45, 290, 70)),
+    fly('avond', 10, 18.6, martini, orbit(10, martini, 330, 100, 75, 45, 40, 45, 290, 70)),
   ],
   province: [
     fly('bourtange', 6, 18.4, [42469, 22888], orbit(6, [42469, 22888], 270, 40, 85, 150, 0, 55, 210, 110)),
@@ -75,13 +75,13 @@ export const groups = {
       ringFrom,
       [
         { model: 'escapade', route: [...ringFrom, ...ringTo], speed: 24, start: 46 },
-        { model: 'politie', route: [...ringFrom, ...ringTo], speed: 24, start: 38, siren: true },
-        { model: 'politie', route: [...ringFrom, ...ringTo], speed: 24, start: 30, siren: true },
+        { model: 'politie', route: [...ringFrom, ...ringTo], speed: 27, start: 34, siren: true },
+        { model: 'politie', route: [...ringFrom, ...ringTo], speed: 26, start: 22, siren: true },
       ],
-      { mover: 0, eye: [11, -3, 2.8], eyeTo: [8, 3, 2.2], look: [-12, 0, 0.5], fov: 60 },
+      { mover: 0, eye: [13, -4, 1.3], eyeTo: [5, 3.5, 2.4], look: [-10, 0, 0.7], fov: 68 },
       { traffic: false },
     ),
-    ride('auto', 5, 8.5, [575, -358], [{ model: 'escapade', route: [575, -358, 229, -31], speed: 13, start: 75 }], {
+    ride('auto', 5, 12.5, [575, -358], [{ model: 'escapade', route: [575, -358, 229, -31], speed: 13, start: 75 }], {
       mover: 0,
       eye: [-9, -2, 3.2],
       eyeTo: [-6, 3, 2],
@@ -98,7 +98,7 @@ export const groups = {
     ride(
       'fietsers',
       6,
-      9,
+      12.5,
       [-111, 47],
       [0, 1, 2, 3, 4].map((i) => ({
         model: i % 2 ? 'omafiets' : 'stadsfiets',
@@ -112,15 +112,15 @@ export const groups = {
     ride(
       'motor',
       5,
-      15.5,
+      13,
       [469, 451],
-      [{ model: 'snorscooter', route: [469, 451, -57, 906], speed: 12, start: 30, rider: true }],
+      [{ model: 'klassieker', route: [469, 451, -57, 906], speed: 12, start: 30, rider: true, look: 'tessa' }],
       { mover: 0, eye: [-5, -1.6, 1.9], eyeTo: [-1, -4, 1.4], look: [4, 0, 1], fov: 60 },
     ),
     ride(
       'nachtrit',
       6,
-      23,
+      20.3,
       [30, 741],
       [{ model: 'taxi', route: [29, 741, -44, 897], speed: 9, start: 20 }],
       { mover: 0, eye: [-8, -2.5, 2.6], eyeTo: [-6, 2, 2], look: [8, 0, 0.8], fov: 62 },
@@ -132,7 +132,7 @@ export const groups = {
       17,
       [224, 404],
       [{ model: 'ambulance', route: [224, 404, 626, 758], speed: 15, start: 30, siren: true }],
-      { mover: 0, eye: [11, -1.5, 2.2], look: [-4, 0, 1.4], fov: 58 },
+      { mover: 0, eye: [9, 1.5, 3.2], look: [-4, 0, 1.2], fov: 55 },
       { weather: 'Onweer' },
     ),
   ],
@@ -141,13 +141,13 @@ export const groups = {
       'trekker',
       6,
       17.8,
-      [-4700, -1500],
+      [-8448, -6399],
       [
         {
           model: 'trekker',
           path: [
-            [-4780, -1660],
-            [-4640, -1610],
+            [-8560, -6400],
+            [-8340, -6400],
           ],
           speed: 4.5,
           start: 24,
@@ -155,8 +155,8 @@ export const groups = {
         {
           model: 'kipper',
           path: [
-            [-4780, -1660],
-            [-4640, -1610],
+            [-8560, -6400],
+            [-8340, -6400],
           ],
           speed: 4.5,
           start: 17.4,
@@ -168,13 +168,13 @@ export const groups = {
       'oogst',
       5,
       14,
-      [-4700, -1850],
+      [-8448, -6399],
       [
         {
           model: 'maaidorser',
           path: [
-            [-4760, -1720],
-            [-4640, -1680],
+            [-8540, -6430],
+            [-8340, -6430],
           ],
           speed: 3.5,
           start: 40,
@@ -185,7 +185,7 @@ export const groups = {
     ride(
       'rondvaart',
       6,
-      16.5,
+      13,
       [150, 880],
       [
         {
@@ -258,10 +258,10 @@ export const groups = {
     ),
     fly('plein', 6, 17.2, [200, 40], line(6, [197, 50.5, 2], [198, 40, 1.2], [199, 47.5, 1.7], [198, 40, 1.2], 48), {
       people: [
-        { look: 'tammo', path: [[195, 38], [195, 45]], speed: 0.8, name: 'Tammo' },
-        { look: 'tessa', path: [[197, 38], [197, 45]], speed: 0.8, name: 'Tessa' },
-        { look: '31', path: [[199, 38], [199, 45]], speed: 0.8, name: 'Sjoerd' },
-        { look: '87', path: [[201, 38], [201, 45]], speed: 0.8, name: 'Noor' },
+        { look: 'tammo', path: [[195, 45, 0, 1.57]], speed: 0, action: 'Wave', name: 'Tammo' },
+        { look: 'tessa', path: [[197, 45, 0, 1.57]], speed: 0, action: 'Dance', name: 'Tessa' },
+        { look: '31', path: [[199, 45, 0, 1.57]], speed: 0, action: 'Photo', name: 'Sjoerd' },
+        { look: '87', path: [[201, 45, 0, 1.57]], speed: 0, action: 'Clap', name: 'Noor' },
       ],
     }),
   ],

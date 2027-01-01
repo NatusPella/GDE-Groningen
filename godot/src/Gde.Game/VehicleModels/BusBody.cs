@@ -35,6 +35,7 @@ internal static class BusBody
             Remove(data, t => Is(data, t, Body) && Low(data, t) >= Eaves - 0.005f);
             Roof(data, ahead, behind, nose, tail);
         }
+        if (nose) Windscreen(data, front);
         // a fuel flap that read as a loose box on the wheel arch
         Remove(data, t => Is(data, t, Flap));
         if (tail)
@@ -48,6 +49,18 @@ internal static class BusBody
         SlidingDoor(data, model);
         // the width of this body, not of what hangs on it: the mirrors and leaves of the midibus reach further out
         if (!far && behind.Count > 0) Seats(data, behind.Values[^1], front, behind.Keys[^1]);
+    }
+
+    // the baked windscreen has the faint cover of a side window: with nothing dark behind it the nose read as open
+    private static void Windscreen(MeshData data, float front)
+    {
+        for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
+        {
+            if (data.Colors[i].A > 0.5f || (int)data.Uv[i].X % 32 != (int)Surface.Glass) continue;
+            Vector3 a = data.Vertices[i], b = data.Vertices[i + 1], c = data.Vertices[i + 2];
+            if (MathF.Min(a.Z, MathF.Min(b.Z, c.Z)) < front - 0.9f || MathF.Max(MathF.Abs(a.X), MathF.Max(MathF.Abs(b.X), MathF.Abs(c.X))) > 1.35f) continue;
+            for (var v = i; v < i + 3; v++) data.Colors[v] = new Color(Glass.R, Glass.G, Glass.B, 0.52f);
+        }
     }
 
     // per distance from the middle, where the wall ends at the top of the windows

@@ -104,6 +104,14 @@ public static class Occupants
                 return [new(-0.3, -0.33, 0.68)];
             case VehicleFamily.Boat when spec.Id == "speedboot":
                 return [new(-len * 0.18, -0.33, 0.62)];
+            // the tour boat: the skipper aft and the company on the eleven benches either side of the aisle
+            case VehicleFamily.Boat when spec.Id == "rondvaartboot":
+            {
+                var seats = new List<CabSeat> { new(-len * 0.22, 0, 0.5) };
+                foreach (var (row, side) in (ReadOnlySpan<(int, int)>)[(0, -1), (1, 1), (3, -1), (3, 1), (4, 1), (6, -1), (7, 1), (7, -1), (9, 1), (10, -1), (10, 1), (5, 1), (8, -1)])
+                    seats.Add(new(-4.6 + row * 0.95, side * (row % 2 == 0 ? 0.6 : 1.05), 0.5));
+                return [.. seats];
+            }
             // somebody at the helm; a ship's wheelhouse is too high up and too closed to show anybody
             case VehicleFamily.Boat:
                 // behind the wheelhouse of a boat that has one, not inside its wall
@@ -130,13 +138,15 @@ public static class Occupants
     public static int Passengers(long key, VehicleSpec spec)
     {
         var most = Places(spec).Length - 1;
-        if (most <= 0 || spec.Family is VehicleFamily.Boat) return 0;
+        if (most <= 0 || spec.Family is VehicleFamily.Boat && spec.Id != "rondvaartboot") return 0;
         var roll = Roll(key, 17);
         // a police car or an ambulance has a partner or not
         if (spec.Id == "ambulance" || spec.Id.StartsWith("politie", StringComparison.Ordinal) || spec.Id.StartsWith("surveillant", StringComparison.Ordinal)
             || spec.Id.StartsWith("achtervolger", StringComparison.Ordinal))
             return roll < 0.6 ? 1 : 0;
         if (spec.Family == VehicleFamily.Bus) return roll < FullChance ? most : (int)(Roll(key, 29) * most);
+        // nobody sails an empty tour: at least two in three benches are taken
+        if (spec.Family == VehicleFamily.Boat) return most - (int)(Roll(key, 29) * most / 3);
         if (roll < FullChance) return most;
         // mostly the driver alone, sometimes one or two, seldom three
         var (one, two, three) = IsTaxi(spec.Id) ? (0.4, 0.08, 0.02) : (0.2, 0.08, 0.03);
