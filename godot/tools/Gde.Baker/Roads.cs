@@ -33,7 +33,7 @@ internal sealed partial class TileBaker
     private readonly List<Road> _roads = [];
     private readonly Dictionary<(int, int), List<(int Road, int Segment)>> _roadGrid = [];
 
-    private void ReadRoads(Table t)
+    internal void ReadRoads(Table t)
     {
         Profile? HeightsOf(int row) =>
             heights.TryGetValue((long)t.Number("gid", row, -1), out var p) && !BridgeFixes.Flattens((long)t.Number("gid", row, -1), t.Points("pts", row)) ? p : null;
@@ -176,7 +176,7 @@ internal sealed partial class TileBaker
         return n.LengthSquared() < 1e-8f ? Vector3.UnitY : Vector3.Normalize(n);
     }
 
-    private void Roads()
+    internal void Roads()
     {
         static bool Square(Road road) => !road.Elsewhere && road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1];
         var squares = _roads.Where(Square).Select(r => (Road: r, Ring: Ring(r.Points))).ToList();
