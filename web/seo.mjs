@@ -14,8 +14,8 @@ export const GAME_PAGE = {
   description: 'GDE Groningen: Zomer vol misdaad. Een gratis open-wereld-komedie in een low-poly Groningen. Speel direct in je browser of download de volledige versie voor Windows, macOS, Linux en Android.',
 };
 export const START_PAGE = {
-  title: 'GDE Groningen – Zomer vol misdaad: speel in je browser of download',
-  description: 'GDE Groningen: Zomer vol misdaad, een gratis open-wereld-komedie in een low-poly Groningen. Speel direct in je browser, of download de volledige versie voor Windows, macOS, Linux of Android: sneller laden, offline spelen en Samen spelen.',
+  title: 'GDE Groningen – Zomer vol misdaad: download het spel',
+  description: 'Download GDE Groningen: Zomer vol misdaad, een gratis open-wereld-komedie in een low-poly Groningen, voor Windows, macOS, Linux en Android. Met Samen spelen, 18+ en zonder account.',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -98,7 +98,8 @@ export function downloadKnoppen(html, manifestTekst) {
   const bestand = {
     windows: setup,
     'windows-zip': downloads['windows-zip'],
-    macos: downloads.mac,
+    // downloads.mac is the launcher since ADR 0134; the game has its own field
+    macos: (m && m.dmg) || (/-Launcher-/.test(downloads.mac) ? null : downloads.mac),
     linux: downloads.linux,
     android: m && m.apk,
     'launcher-windows-zip': launcher['windows-zip'] || (oudeZip ? launcher.windows : null),

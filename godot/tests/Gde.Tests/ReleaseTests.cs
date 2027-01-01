@@ -38,6 +38,17 @@ public static class ReleaseTests
     }
 
     [Test]
+    public static void AndroidTakesTheApkAndOthersTheirDownload()
+    {
+        var apk = "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.74.0/x.apk";
+        var manifest = $$"""{"schema":1,"versie":"0.74.0","pagina":"{{Page}}","downloads":{"android":"{{Page}}"},"apk":"{{apk}}"}""";
+        Check.Equal(apk, ReleaseNotice.Read(manifest, "0.73.0", "android")!.Link);
+        Check.Equal(Page, ReleaseNotice.Read(manifest, "0.73.0", "windows")!.Link);
+        var foreign = manifest.Replace(apk, "https://elders.example/x.apk");
+        Check.Equal(Page, ReleaseNotice.Read(foreign, "0.73.0", "android")!.Link);
+    }
+
+    [Test]
     public static void EveryPlatformIsCountedWithAnAgentTheCounterAccepts()
     {
         foreach (var channel in new[] { "windows", "macos", "linux", "android" })

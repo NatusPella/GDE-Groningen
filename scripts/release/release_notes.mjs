@@ -148,12 +148,13 @@ export function godotRegels(version, names = []) {
   const apk = names.find((n) => /-android(-debug)?\.apk$/.test(n) && !/-Launcher-/.test(n));
   // the launcher has its own number (ADR 0129)
   const launcher = (end) => names.find((n) => /^GDE-Groningen-Launcher-\d+\.\d+\.\d+-/.test(n) && n.endsWith(`-${end}`));
-  const [setup, winZip, mac, linux, phone] = ['windows-setup.exe', 'windows.zip', 'mac.tar.gz', 'linux.tar.gz', 'android.apk'].map(launcher);
+  const [setup, winZip, dmg, macTar, linux, phone] = ['windows-setup.exe', 'windows.zip', 'mac.dmg', 'mac.tar.gz', 'linux.tar.gz', 'android.apk'].map(launcher);
+  const mac = dmg || macTar;
   const first = [
     setup && `- **Windows** (64-bit): \`${setup}\`. Dubbelklik: hij installeert de launcher alleen voor jou, zonder
   beheerdersrechten. Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.`,
-    mac && `- **macOS:** \`${mac}\`; uitpakken en \`GDE Groningen Launcher\` starten. macOS houdt hem de eerste keer tegen: sta
-  hem toe via Systeeminstellingen > Privacy en beveiliging > **Toch openen**.`,
+    mac && `- **macOS:** \`${mac}\`; open het en sleep \`GDE Groningen Launcher\` naar Programma's. macOS houdt hem de eerste keer
+  tegen: sta hem toe via Systeeminstellingen > Privacy en beveiliging > **Open toch**.`,
     linux && `- **Linux** (64-bit): \`${linux}\`; uitpakken en \`./gde-groningen-launcher\` starten.`,
     phone && `- **Android** (arm64): \`${phone}\`. Installeer hem; de launcher haalt het spel op, werkt het bij en kan het
   weer verwijderen. Android vraagt daarbij eerst of de launcher apps mag installeren.`,
@@ -179,7 +180,8 @@ Alleen nodig als je het spel zonder launcher wilt.
 - **Windows, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\`. Uitpakken en \`GDE Groningen.exe\` starten.
   Waarschuwt Windows: **Meer info** en dan **Toch uitvoeren**.${winZip ? `
 - **Launcher voor Windows zonder installatie:** \`${winZip}\`.` : ''}
-- **macOS:** \`GDE-Groningen-${version}-mac.tar.gz\`; open \`GDE Groningen.app\` de eerste keer met rechtsklik > **Open**.
+- **macOS:** \`GDE-Groningen-${version}-mac.${names.includes(`GDE-Groningen-${version}-mac.dmg`) ? 'dmg' : 'tar.gz'}\`; open het en sleep \`GDE Groningen.app\` naar Programma's.
+  Houdt macOS hem tegen: Systeeminstellingen > Privacy en beveiliging > **Open toch**.
 - **Linux** (64-bit): \`GDE-Groningen-${version}-x86_64.AppImage\` (uitvoerbaar maken met \`chmod +x\`) of
   \`GDE-Groningen-${version}-linux.tar.gz\` (uitpakken en \`./gde-groningen\` starten).${apk ? '' : `
 - Er is bij deze versie geen Android-bestand.`}

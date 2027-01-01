@@ -4,9 +4,10 @@
 # (24-11 tot 29-11 stond het spel zelf op de root en verwees /play/ ernaar door; de oude root-worker ruimt zichzelf op via web/retire-sw.js.)
 # De marketingpagina is weggehaald; website/build.mjs blijft in de repo maar wordt niet meer gepubliceerd.
 #
-# Alleen met de hand te starten (workflow_dispatch) en alleen door de repository-eigenaar (constitutie 8):
+# Start vanzelf als update/latest.json of de downloadpagina op main verandert (ADR 0134), of met de hand; in beide gevallen
+# alleen door de repository-eigenaar (constitutie 8): de actor van de push is wie de pull request merget.
 #   gh workflow run pages-deploy.yml                              (leeg = webversie en wereld uit de nieuwste v0.74.x)
-# De deploy-job wacht bovendien op het environment github-pages (verplichte beoordelaar: de eigenaar).
+# De deploy-job draait in het environment github-pages (alleen vanaf main).
 #
 # De wereld (game/world) staat niet in git en wordt niet op de runner gebouwd (zware provinciebouw,
 # data/cache is niet beschikbaar). Net als de dmg-, Linux- en APK-workflows haalt deze workflow hem uit
@@ -15,6 +16,15 @@
 name: Pages (spel en marketing)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - update/latest.json
+      - web/start/**
+      - web/download_page.mjs
+      - web/seo.mjs
+      - web/og-image.jpg
+      - .github/workflows/pages-deploy.yml
   workflow_dispatch:
     inputs:
       tag:
@@ -55,7 +65,8 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
-      GDE_WEB_OPUS_ONLY: ${{ inputs.opus_only && '1' || '0' }}
+      # a push has no inputs: the default of opus_only
+      GDE_WEB_OPUS_ONLY: ${{ (github.event_name == 'push' || inputs.opus_only) && '1' || '0' }}
       GDE_PLAY_PATH: play
       # Anonieme paginatelling (ADR 0055, docs/TELLING-29-11.md): leeg = geen telling, ook niet na deploy
       GDE_COUNTER_CODE: ${{ vars.GDE_COUNTER_CODE }}
