@@ -101,6 +101,7 @@ public sealed class GameWorld : IVehicleWorld
         var count = Obstacles(x, y, radius, found, z);
         return count + Gde.Forum.ForumGarage.StreetObstacles(x, y, foot, radius, found[count..]);
     }
+    public bool InBank(double x, double y, double z) => Terrain?.InBank(x, y, z) ?? false;
     public double WaterLevel(double x, double y) => Terrain?.WaterLevel(x, y) ?? -2.3;
     public double? FloatHeight(double x, double y) => Terrain?.FloatHeight(x, y);
     public double Grip(double x, double y) => GripModel?.Invoke(x, y, SurfaceAt(x, y)) ?? 1;

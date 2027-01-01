@@ -150,6 +150,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
     public double GroundHeight(double x, double y)
     {
         var ground = TerrainHeight(x, y);
+        if (BankAt(x, y, out var paved) is { } bank && !paved) ground = Math.Max(ground, bank);
         var raised = double.NegativeInfinity;
         var level = false;
         var (i, j) = TileOf(x, y);
@@ -204,6 +205,8 @@ public sealed partial class TerrainWorld : IVehicleWorld
             if (ground <= from + StepUp) best = Math.Max(best, ground);
             lowest = Math.Min(lowest, ground);
         }
+        if (BankAt(x, y, out var paved) is { } bank && !paved && bank <= from + StepUp) best = Math.Max(best, bank);
+        best = Math.Max(best, RailDeck(x, y, from + StepUp));
         return best > double.NegativeInfinity ? best : lowest;
     }
 
@@ -327,6 +330,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
             foreach (ref readonly var rail in tile.Rails.AsSpan())
                 if (count < found.Length && Distance2(rail.Ax, rail.Ay, rail.Bx, rail.By, x, y) <= (radius + rail.Radius) * (radius + rail.Radius))
                     found[count++] = rail;
+            count = Abutments(tile, x, y, radius, found, count);
         }
         foreach (var solid in _solids)
             foreach (var w in solid.Walls)
@@ -396,9 +400,13 @@ public sealed partial class TerrainWorld : IVehicleWorld
         return true;
     }
 
-    /// <summary>For a step: the low walls count too, unless who steps is over them. Sight passes over them.</summary>
+    /// <summary>
+    /// For a step: the low walls count too, unless who steps is over them, and so does a bank that is too steep to step on
+    /// (an abutment). Sight passes over them.
+    /// </summary>
     public bool Clear(double ax, double ay, double bx, double by, double over) =>
-        (LowWalls.Count == 0 || ClearOfLow(ax, ay, bx, by, over)) && ClearOfRails(ax, ay, bx, by, over) && Clear(ax, ay, bx, by);
+        (LowWalls.Count == 0 || ClearOfLow(ax, ay, bx, by, over)) && ClearOfRails(ax, ay, bx, by, over) && Clear(ax, ay, bx, by)
+        && (!InBank(bx, by, over) || InBank(ax, ay, over));
 
     private bool ClearOfRails(double ax, double ay, double bx, double by, double over)
     {
@@ -528,7 +536,7 @@ public sealed partial class TerrainWorld : IVehicleWorld
             foreach (var n in tile.RoadGrid.At(x, y))
                 if (On(tile.Segments[n], x, y, out var z) && Math.Abs(z - height) <= 2) return true;
         }
-        return false;
+        return RailDeck(x, y, height + 2) >= height - 2;
     }
 
     private Cover RoadAt(double x, double y)

@@ -50,7 +50,7 @@ internal sealed class CrewDraw
         // +X of a model is its left
         var at = pose * new Vector3(-(float)seat.Right, (float)seat.Hip - Characters.RideSeats.HipOf(figure) * Characters.RideSeats.ScaleOf(figure), (float)seat.Along);
         if (riders is not null && distance < VehicleFleet.RiderDistance * VehicleFleet.RiderDistance)
-            riders.Ride(_salt | (long)place << 52 | id, spec.Id, at, heading, 0, who, figure);
+            riders.Ride(_salt | (long)place << 52 | id, spec.Id, at, heading, 0, who, figure, MathF.Asin(Math.Clamp(pose.Basis.Z.Normalized().Y, -1, 1)));
         else insides.Figure(pose, seat, who.Seed);
     }
 }
