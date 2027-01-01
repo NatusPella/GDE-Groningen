@@ -53,11 +53,12 @@ public static class Handling
 
 /// <summary>
 /// "Zelf bijstellen": when the pictures come too slowly for two seconds the resolution goes a step down; after a
-/// while of doing well it goes a step up again, to no lower than 70%.
+/// while of doing well it goes a step up again, to no lower than 70%; far too slow (half the wanted rate or less) it
+/// takes bigger steps, down to 60% (#2068).
 /// </summary>
 public sealed class AutoResolution
 {
-    public const double Floor = 0.7, Window = 2, Step = 0.05;
+    public const double Floor = 0.7, Lowest = 0.6, Window = 2, Step = 0.05;
     private const int Recover = 3;
 
     private double _time;
@@ -83,7 +84,8 @@ public sealed class AutoResolution
         if (average > target * 1.15)
         {
             _good = 0;
-            Scale = Math.Max(Floor, Scale - Step);
+            var far = average > target * 2.05;
+            Scale = Math.Max(far ? Lowest : Math.Min(Floor, Scale), Scale - (far ? Step * 2 : Step));
         }
         else if (average <= target * 1.02 && ++_good >= Recover)
         {
