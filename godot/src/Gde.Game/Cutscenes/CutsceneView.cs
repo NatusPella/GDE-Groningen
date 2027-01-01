@@ -467,13 +467,14 @@ public partial class CutsceneView : Node3D
             var up = Vector3.Up * Lift(ride.At);
             (at, look) = (at + up, at + up + Turned(look - at));
         }
-        if (seat is null && _def.Set is null && clear is not null && camera.At.H < 6)
+        // the opening is framed by hand: pulling the lens towards a voice or a face put it inside a wall (#2015)
+        if (seat is null && _def.Set is null && clear is not null && camera.At.H < 6 && !_def.Id.StartsWith("opening-", StringComparison.Ordinal))
         {
             _targets.Clear();
             foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
             // and whoever talks: a wall must not stand between them and the lens either (#1659)
             foreach (var line in _def.Lines)
-                if (t >= line.At && t < line.At + line.Dur && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var who && who >= 0 && _choreography.Visible(who, t) && Beside(_choreography.Head(who, t).At, camera.Look))
+                if (t >= line.At && t < line.At + line.Dur && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var who && who >= 0 && _choreography.Visible(who, t))
                     _targets.Add(World(_choreography.Head(who, t).At));
             at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
@@ -502,10 +503,6 @@ public partial class CutsceneView : Node3D
         _last = t;
         Stage(t, originX, originY, delta);
     }
-
-    // a voice from elsewhere (the radio, the driver over a shot of the town) is not in this picture: pulling the
-    // lens in to see its face put it inside a wall
-    private static bool Beside(Point head, Point look) => Math.Abs(head.F - look.F) + Math.Abs(head.S - look.S) < 30;
 
     /// <summary>The baked meshes of the world, for what hides a face and what the feet stand on.</summary>
     public Action<Aabb, List<(Mesh, Transform3D)>>? Solids { get; set; }
