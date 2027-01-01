@@ -51,19 +51,14 @@ public sealed class Creator(WardrobeCatalog catalog)
     private bool Fits(string? style) => Style == "alles" || style is null || style == Style;
 
     /// <summary>The options of a field that the filter shows.</summary>
-    public AppearanceOption[] Shown(AppearanceOption[] options, string field) =>
-        [.. options.Where(o => Fits(catalog.StyleOf(field, o.Id))).OrderBy(o => First(catalog.StyleOf(field, o.Id)))];
+    public AppearanceOption[] Shown(AppearanceOption[] options, string field) => [.. options.Where(o => Fits(catalog.StyleOf(field, o.Id)))];
 
     /// <summary>The pieces of a slot that the filter shows.</summary>
-    public IReadOnlyList<string> Shown(string slot) =>
-        [.. Items(slot).Where(i => i == "" || Fits(catalog.StyleOf("items", i))).OrderBy(i => i == "" ? 0 : First(catalog.StyleOf("items", i)))];
-
-    // what is typically of the chosen filter comes before what is everybody's
-    private int First(string? style) => style == Style ? 1 : 2;
+    public IReadOnlyList<string> Shown(string slot) => [.. Items(slot).Where(i => i == "" || Fits(catalog.StyleOf("items", i)))];
 
     /// <summary>The whole outfits that the filter shows: one is a man's or a woman's when its pieces say only that.</summary>
     public IReadOnlyList<(string Id, IReadOnlyDictionary<string, string>? Worn)> ShownOutfits() =>
-        [.. Outfits().Where(o => o.Worn is null || Fits(StyleOfOutfit(o.Id, o.Worn))).OrderBy(o => o.Worn is null ? 0 : First(StyleOfOutfit(o.Id, o.Worn)))];
+        [.. Outfits().Where(o => o.Worn is null || Fits(StyleOfOutfit(o.Id, o.Worn)))];
 
     // work clothes are everybody's, whatever is in them
     private string? StyleOfOutfit(string id, IReadOnlyDictionary<string, string> worn) => GroupOf(id) == "werk" ? null : OutfitStyle(worn);
