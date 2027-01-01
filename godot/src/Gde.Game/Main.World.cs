@@ -101,6 +101,10 @@ public partial class Main
         if (_session is { Transit: { } data, Bridges: { } bridges }) _transit = new TransitScene(this, data, bridges, (x, y) => _session.World.Terrain!.TerrainHeight(x, y)) { Surface = (x, y) => _session.World.GroundHeight(x, y), Hidden = at => InFilm(at, 7), TrainHidden = (tx, ty) => _director?.Near(tx, ty, 140) ?? false, Locks = _session.Locks, Dries = T("vervoer.dries"), Cab = (_people, _session.VehicleCatalog["streekbus"]) };
     }
 
+    // police cars know the height of whom they chase, which tells the viaduct from the street below it
+    private WorldPos OnRoad(WorldPos at, double heading) =>
+        _session.World.Terrain!.RoadHeight(at.X, at.Y, heading, at.Height != 0 ? at.Height : null) is { } height ? at with { Height = height } : Grounded(at);
+
     // what moves by itself knows no height: it stands on the terrain
     private WorldPos Grounded(WorldPos at) =>
         at.Height != 0 ? at : new WorldPos(at.X, at.Y, _interiors?.FloorAt(at.X, at.Y) is { } floor && _session.InHall(at.X, at.Y)
@@ -170,7 +174,7 @@ public partial class Main
                 _people.Police(PoliceFoot + unit.Id);
                 continue;
             }
-            var ground = Grounded(new WorldPos(unit.Position.X, unit.Position.Y));
+            var ground = unit.Kind is PoliceUnitKind.Helicopter or PoliceUnitKind.Boat ? Grounded(new WorldPos(unit.Position.X, unit.Position.Y)) : OnRoad(unit.Position, unit.Heading);
             if (!_policeView.Set(unit, PoliceFleet + unit.Id, _fleet, ground, _session.Simulation.Find(unit.Target)?.Position))
                 _fleet.Set(PoliceFleet + unit.Id, Models.PoliceModel(unit.Id), ground, unit.Heading, PolicePaint, unit.Down ? 0 : 12, lights: unit.Down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren,
                     who: new RiderWho(unit.Id, Police: true), crewed: !unit.Down);
