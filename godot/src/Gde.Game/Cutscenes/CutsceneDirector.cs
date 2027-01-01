@@ -239,6 +239,20 @@ public partial class CutsceneDirector : Node3D
     /// <summary>The wait screen before a film is up: nothing is heard until its first picture.</summary>
     public bool Veiled => _film is not null && _waited && _time <= 0;
 
+    private (double X, double Y)? _seen;
+    private bool _bare;
+
+    // black only after a jump to ground that is not in yet: a tile still on its way in the middle of a shot
+    // is no reason to blink
+    private bool Bare()
+    {
+        if (Elsewhere is not var (x, y)) { _seen = null; return _bare = false; }
+        var jumped = _seen is var (px, py) && Math.Abs(x - px) + Math.Abs(y - py) > CutsceneView.Jump;
+        _seen = (x, y);
+        if (jumped) return _bare = true;
+        return _bare = _bare && Unloaded;
+    }
+
     private bool Lingers(double delta)
     {
         if (Elsewhere is null || _view!.Coming(_time) is not var (at, x, y) || _time + delta < at || !(Loading?.Invoke(x, y) ?? false))
@@ -447,10 +461,11 @@ public partial class CutsceneDirector : Node3D
         }
         _plates.Hold(_hold.Progress);
         _plates.Offer(!paused);
+        var bare = Bare();
         if (paused)
         {
             // the next place of a film over the province is still loading: black, not the old place falling apart
-            if (_film is not null && _time > 0 && Unloaded) _black.Color = Colors.Black;
+            if (_film is not null && _time > 0 && bare) _black.Color = Colors.Black;
             // the world around the film is still loading: a picture, never a black screen
             // in a chain the black stays: a picture between two films would break it
             if (_film is not null && _time == 0 && !_chained)

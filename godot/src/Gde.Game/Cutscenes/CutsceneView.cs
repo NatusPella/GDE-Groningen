@@ -46,6 +46,25 @@ public partial class CutsceneView : Node3D
         return null;
     }
 
+    private readonly Dictionary<Gde.Game.VehicleModels.RollingVehicle, Mesh> _whole = [];
+
+    // from a seat in a taxi the roof and pillars would stand across the lens: they are left off for that shot
+    private void CutCabs(bool inside)
+    {
+        for (var i = 0; i < _def.Props.Length; i++)
+        {
+            if (_def.Props[i].Kind != "taxi" || Rolling(_props[i]) is not { Spec: { } spec } car) continue;
+            if (inside && !_whole.ContainsKey(car))
+            {
+                _whole[car] = car.Mesh;
+                car.Mesh = Gde.Game.VehicleModels.Models.CutAway(spec, CabCut);
+            }
+            else if (!inside && _whole.Remove(car, out var mesh)) car.Mesh = mesh;
+        }
+    }
+
+    private const float CabCut = 1.18f;
+
     // who got in by the door drives it; a seated actor on screen leaves no room for another
     private void Seat(Gde.Game.VehicleModels.RollingVehicle car, int prop, Point at, double t)
     {
@@ -328,7 +347,7 @@ public partial class CutsceneView : Node3D
         return null;
     }
 
-    private const double Jump = 250;
+    internal const double Jump = 250;
 
     /// <summary>Where another film that travels opens, to have its ground in before it starts.</summary>
     public (double X, double Y) Opens(CutsceneDef next, PlaceDef place)
@@ -442,6 +461,7 @@ public partial class CutsceneView : Node3D
         var at = Place(camera.At, originX, originY);
         var look = Place(camera.Look, originX, originY);
         var seat = _choreography.Seat(t);
+        CutCabs(seat is not null);
         if (seat is { } ride)
         {
             var up = Vector3.Up * Lift(ride.At);
@@ -453,7 +473,7 @@ public partial class CutsceneView : Node3D
             foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
             // and whoever talks: a wall must not stand between them and the lens either (#1659)
             foreach (var line in _def.Lines)
-                if (t >= line.At && t < line.At + line.Dur && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var who && who >= 0 && _choreography.Visible(who, t))
+                if (t >= line.At && t < line.At + line.Dur && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var who && who >= 0 && _choreography.Visible(who, t) && Beside(_choreography.Head(who, t).At, camera.Look))
                     _targets.Add(World(_choreography.Head(who, t).At));
             at = look.Lerp(at, (float)FilmSight.PullIn(World(camera.Look), World(camera.At), _targets, clear));
         }
@@ -482,6 +502,10 @@ public partial class CutsceneView : Node3D
         _last = t;
         Stage(t, originX, originY, delta);
     }
+
+    // a voice from elsewhere (the radio, the driver over a shot of the town) is not in this picture: pulling the
+    // lens in to see its face put it inside a wall
+    private static bool Beside(Point head, Point look) => Math.Abs(head.F - look.F) + Math.Abs(head.S - look.S) < 30;
 
     /// <summary>The baked meshes of the world, for what hides a face and what the feet stand on.</summary>
     public Action<Aabb, List<(Mesh, Transform3D)>>? Solids { get; set; }

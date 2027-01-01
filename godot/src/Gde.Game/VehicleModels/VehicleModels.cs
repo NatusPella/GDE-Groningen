@@ -309,6 +309,25 @@ public static class Models
     public static ArrayMesh Leaf(VehicleSpec spec, int door) =>
         Cached($"{spec.Id}|leaf{door}", () => DoorShapes.Leaf(Raw(spec, VehicleLod.Near, false), Doors(spec), door), Lined(spec) ? LinedMaterial : Material);
 
+    /// <summary>A car as a film shoots its inside: without roof and pillars, which would cross the lens.</summary>
+    public static ArrayMesh CutAway(VehicleSpec spec, float above) =>
+        Cached($"{spec.Id}|cut{above}", () => Below(Geometry(spec, VehicleLod.Near), above), Lined(spec) ? LinedMaterial : Material);
+
+    private static MeshData Below(MeshData all, float above)
+    {
+        var data = new MeshData { WheelRadius = all.WheelRadius };
+        for (var i = 0; i + 2 < all.Vertices.Count; i += 3)
+        {
+            if (Math.Max(all.Vertices[i].Y, Math.Max(all.Vertices[i + 1].Y, all.Vertices[i + 2].Y)) > above) continue;
+            data.Vertices.AddRange(all.Vertices.GetRange(i, 3));
+            data.Normals.AddRange(all.Normals.GetRange(i, 3));
+            data.Colors.AddRange(all.Colors.GetRange(i, 3));
+            data.Uv.AddRange(all.Uv.GetRange(i, 3));
+            data.Uv2.AddRange(all.Uv2.GetRange(i, 3));
+        }
+        return data;
+    }
+
     /// <summary>The triangles of a model as it is drawn: close by, one with doors is put together from its shell and doors.</summary>
     public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
     {

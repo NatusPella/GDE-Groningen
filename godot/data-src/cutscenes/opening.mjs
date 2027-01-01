@@ -490,10 +490,15 @@ function taxi() {
     // of them small in the frame, and past one shoulder by the side window
     const [eye, fov] = [
       [[1.3, 0.02, 1.52], 64],
+      [[0.62, 0, 1.38], 66],
       [[1.3, 0.02, 1.52], 64],
-      [[1.3, 0.02, 1.52], 64],
-      [[-0.5, 0.4, 1.28], 60],
+      [[0.25, 0.62, 1.46], 66],
     ][i % 4];
+    // from the mirror one looks back at the two, from the side window out at what passes
+    if (i % 4 === 1 || i % 4 === 3) {
+      shots.push(seat(starts[i], 'taxi', eye, i % 4 === 1 ? [-0.2, 0, 1.06] : [2.4, 6, 1.2], fov));
+      return;
+    }
     shots.push(
       seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), eye[0] > 1 ? 1.3 : 0.7], fov),
     );
@@ -612,32 +617,36 @@ function cityShots(all) {
   // the market of the city, alive
   crowd('markt', 78, 70, 24, 20);
   [[66, 60], [74, 58], [82, 57], [90, 60]].forEach(([x, y], i) => put(`kraam${i}`, 'marktkraam', x, y, 8 * i));
-  show(at(35) - 3.8, at(35) - 0.4, ['travel', [128, 112, 11], [112, 96, 6], [72, 62, 2]]);
-  show(at(35) - 0.4, end(35) + 0.1, ['outside', [-103, 12, 7], [-150, -34, 10], 52]);
+  show(at(35) - 3.8, at(35) - 0.4, ['travel', [128, 128, 62], [116, 112, 48], [80, 68, 0]]);
+  show(at(35) - 0.4, end(35) + 0.1, ['outside', [-92, 34, 32], [-148, -36, 8], 48]);
   face('evert', 36, 0.15);
   // the news: a stand on the Vismarkt is free
-  crowd('vis', 24, 262, 14, 16);
-  put('standbord', 'standplaatsbord', 14, 250, 30);
-  [[30, 270], [36, 262], [2, 268]].forEach(([x, y], i) => put(`viskraam${i}`, 'marktkraam', x, y, 20 + 30 * i));
-  show(at(37) - 0.4, end(37) + 0.1, ['travel', [48, 288, 9], [34, 272, 4], [12, 248, 1.4]]);
+  crowd('vis', 24, 218, 16, 14);
+  put('standbord', 'standplaatsbord', 20, 215, 60);
+  [[10, 206], [32, 208], [6, 224]].forEach(([x, y], i) => put(`viskraam${i}`, 'marktkraam', x, y, 20 + 30 * i));
+  show(at(37) - 0.4, end(37) + 0.1, ['travel', [68, 262, 6], [56, 248, 3], [18, 212, 1.4]]);
   face('tammo', 38, 0.1);
   // the boat that is still there
-  put('woonboot', 'zeilboot', -268, -268, 70);
-  show(at(39) - 3.4, end(40) + 0.2, ['travel', [-205, -232, 9], [-222, -246, 6], [-268, -268, 1]]);
+  put('woonboot', 'zeilboot', 48, -302, 100);
+  show(at(39) - 3.4, end(40) + 0.2, ['travel', [52, -232, 70], [50, -252, 55], [48, -302, 0]]);
   // what there is to do today: football, a farm, a little plane, a snack cart
   const report = at(41) - 2.4;
   const quarter = (end(41) + 1.2 - report) / 4;
   crowd('bal', 1785, 1420, 10, 14, ['idle', 'look', 'wave']);
   put('voetbal', 'bal', 1778, 1412);
   actors.filter((a) => a.id.startsWith('bal')).forEach((a, i) =>
-    moves.push({ t: round(report), actor: a.id, walk: [[1778 + Math.sin(i) * 6, 1412 + Math.cos(i) * 6]], speed: 3 }),
+    moves.push({ t: round(report), actor: a.id, walk: [[round(1780 + Math.sin(i * 2.4) * 14 * (0.3 + (i % 5) / 5)), round(1414 + Math.cos(i * 1.7) * 14 * (0.3 + (i % 3) / 3))]], speed: 3 }),
   );
-  put('trekker1', 'trekker', 213, 9745, 40);
-  [[204, 9758], [196, 9752], [209, 9764], [190, 9768]].forEach(([x, y], i) => put(`boerkoe${i}`, 'koe', x, y, 70 * i));
+  // a farmer at work: the tractor crosses the potatoes while the cows look on
+  props.push(prop('akker', 'aardappels', [-5139, -8360, 0.5]));
+  props.push(prop('trekker1', 'trekker', [-5150, -8358, 0.5], 90));
+  actors.push(actor('boer', [-0.2, 0, 0.9], 0, { on: 'trekker1', sit: 0.9, shirt: '#3f6b4a', gaze: null }));
+  [[-5146, -8372], [-5139, -8374], [-5132, -8370]].forEach(([x, y], i) => put(`boerkoe${i}`, 'koe', x, y, 70 * i));
   props.push(prop('lesvliegtuig', 'lijnvliegtuig_vlucht', [1500, -1400, 90], 0, { hidden: true }));
   put('kar', 'snackwagen', -600, -548, 120);
   crowd('klant', -594, -544, 5, 3);
   moves.push(
+    { t: round(report + quarter), prop: 'trekker1', path: [[-5148, -8358, 0.5], [-5134, -8362, 0.5]], dur: round(quarter) },
     { t: round(report + 2 * quarter), prop: 'lesvliegtuig', show: true },
     { t: round(report + 2 * quarter), prop: 'lesvliegtuig', path: [[1480, -1420, 85], [1580, -1370, 95]], dur: round(quarter) },
     { t: round(report + 3 * quarter), prop: 'lesvliegtuig', hide: true },
@@ -646,7 +655,7 @@ function cityShots(all) {
     report,
     report + 4 * quarter,
     ['outside', [1760, 1390, 5], [1782, 1418, 1], 44, report],
-    ['outside', [232, 9730, 4], [200, 9755, 1], 46, report + quarter],
+    ['outside', [-5122, -8340, 7], [-5142, -8364, 1], 46, report + quarter],
     ['outside', [1455, -1340, 60], [1530, -1395, 90], 30, report + 2 * quarter],
     ['outside', [-586, -532, 3], [-600, -548, 1.5], 50, report + 3 * quarter],
   );
@@ -662,10 +671,10 @@ function cityShots(all) {
   face('tammo', 43, 0.3);
   show(at(43) + all[43].dur * 0.6, end(44) + 0.4, ['tammo']);
   // small crime
-  put('friettent', 'frituuraanhanger', 44, 246, 200);
-  put('wout', 'politie', 51, 252, 120);
-  crowd('agent', 46, 250, 3, 2.5);
-  show(at(45) - 0.4, end(45) + 0.2, ['travel', [62, 264, 3.5], [56, 259, 2.4], [45, 248, 1.3]]);
+  put('friettent', 'frituuraanhanger', 34, 226, 240);
+  put('wout', 'politie', 40, 233, 150);
+  crowd('agent', 35, 231, 3, 2.5);
+  show(at(45) - 0.4, end(45) + 0.2, ['travel', [56, 252, 5], [51, 246, 3], [34, 227, 1.3]]);
   face('evert', 49, 0.3);
   face('tammo', 53, 0.4, 0.05);
   face('evert', 54, 0.1, 0.4);
@@ -769,8 +778,6 @@ function tellingShots(lines, cues, seats, light, duration, city) {
   look(lines[28].at - 0.3, end(28) + 0.8);
   // "Paddepoel, eleven floors up": the flat itself
   show(lines[29].at + 1.2, end(29) + 0.4, travel([-1252, -1062, 2.4], [-1248, -1052, 16], [-1308, -1116, 18], 52));
-  // the shell in his hand
-  show(lines[30].at - 0.1, lines[30].at + lines[30].dur * 0.7, inside([0.42, 0.68, 1.22], [0.02, 0.4, 0.82], 34));
   look(lines[30].at + lines[30].dur * 0.7, end(31) + 0.3);
   show(lines[30].at + lines[30].dur * 0.7, end(31) + 0.3, mirror());
   // and the title, over the city they drive into
