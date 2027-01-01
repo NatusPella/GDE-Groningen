@@ -168,10 +168,6 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0127](0127-een-windows-installer-die-van-de-launcher.md) | De enige Windows-installer is die van de launcher | besloten |
 | [0128](0128-canonvolgorde-van-de-missies.md) | De missies staan weer in de canonvolgorde | besloten |
 | [0129](0129-de-launcher-heeft-een-eigen-versie.md) | De launcher heeft een eigen versienummer, los van het spel | besloten |
-<<<<<<< HEAD
-| [0132](0132-foutmeldingen-en-speelgegevens-met-toestemming.md) | Foutmeldingen en speelgegevens naar Sentry en PostHog, alleen met toestemming | besloten |
-||||||| 9862c6b93
-=======
 | [0130](0130-de-launcher-werkt-zichzelf-bij.md) | De launcher werkt zichzelf na een klik bij (verruimt 4e) | besloten |
 | [0131](0131-een-launcher-voor-android.md) | Een eigen launcher-app voor Android | besloten |
->>>>>>> origin/main
+| [0132](0132-foutmeldingen-en-speelgegevens-met-toestemming.md) | Foutmeldingen en speelgegevens naar Sentry en PostHog, alleen met toestemming | besloten |

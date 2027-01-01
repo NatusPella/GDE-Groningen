@@ -69,16 +69,10 @@ public partial class ReleaseNode : Node
         var page = UiTheme.Column(10);
         page.AddChild(UiTheme.Label(_texts[new TextKey("release.privacy")], UiTheme.ButtonSize, true, UiTheme.Green));
         Switch(page, "release.check", Choices.CheckForUpdate, on => Store(Choices with { CheckForUpdate = on }));
-<<<<<<< HEAD
-        if (!OS.HasFeature("android")) Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
+        Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
         var consent = GameTelemetry.Client.Consent ?? new();
         Switch(page, "telemetry.crashes", consent.Crashes, on => GameTelemetry.Client.Answer((GameTelemetry.Client.Consent ?? new()) with { Crashes = on }));
         Switch(page, "telemetry.statistics", consent.Statistics, on => GameTelemetry.Client.Answer((GameTelemetry.Client.Consent ?? new()) with { Statistics = on }));
-||||||| 9862c6b93
-        if (!OS.HasFeature("android")) Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
-=======
-        Switch(page, "release.count", Choices.CountStart, on => Store(Choices with { CountStart = on }));
->>>>>>> origin/main
         if (Session.Update(Choices) is not { } update) return page;
         page.AddChild(UiTheme.Label(string.Format(_texts[new TextKey("release.newer")], update.Version)));
         if (OS.HasFeature("android") && update.Link.EndsWith(".apk", StringComparison.Ordinal)) InstallButton(page, new Uri(update.Link));

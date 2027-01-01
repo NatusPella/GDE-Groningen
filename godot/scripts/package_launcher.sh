@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-<<<<<<< HEAD
-# Exports the launcher (ADR 0115) into a folder. Usage: package_launcher.sh [--dry-run] --preset=macOS|Windows|Linux [output directory]
-# Needs the export templates of Godot; it downloads only the pinned Sentry SDK (fetch_sentry.mjs, ADR 0130). The release attaches the folder as
-||||||| 9862c6b93
-# Exports the launcher (ADR 0115) into a folder. Usage: package_launcher.sh [--dry-run] --preset=macOS|Windows|Linux [output directory]
-# Needs the export templates of Godot; this script downloads nothing. The release attaches the folder as
-=======
 # Exports the launcher (ADR 0115) into a folder. Usage: package_launcher.sh [--dry-run] --preset=macOS|Windows|Linux|Android [output directory]
-# Needs the export templates of Godot; this script downloads nothing. The release attaches the folder as
->>>>>>> origin/main
+# Needs the export templates of Godot; it downloads only the pinned Sentry SDK (fetch_sentry.mjs, ADR 0132), desktop only. The release attaches the folder as
 # GDE-Groningen-Launcher-X.Y.Z-<system>.zip (tar.gz for Linux and macOS, which keeps the run permission). X.Y.Z is the
 # number of the launcher itself (godot/LAUNCHER_VERSION, ADR 0129), not that of the game.
 # Android (ADR 0131): one APK, signed like that of the game with GODOT_ANDROID_KEYSTORE_RELEASE_{PATH,USER,PASSWORD};
@@ -67,13 +59,11 @@ else
         "$stamped/export_presets.cfg" > "$app/export_presets.cfg"
 fi
 
-<<<<<<< HEAD
-run node "$GODOT_DIR/scripts/fetch_sentry.mjs" "$app"
-||||||| 9862c6b93
-=======
+# native crash capture on desktop; Android keeps our own sender (as package.sh does)
+if [ "$preset" = Android ]; then run node "$GODOT_DIR/scripts/fetch_sentry.mjs" --remove "$app"
+else run node "$GODOT_DIR/scripts/fetch_sentry.mjs" "$app"; fi
 # an APK has no folder next to it: the licences travel inside
 if [ "$preset" = Android ]; then run bash "$GODOT_DIR/scripts/licenses.sh" "$app"; fi
->>>>>>> origin/main
 ensure_nuget_config
 run "$DOTNET" build -m:1 "$app/Gde.Launcher.App.csproj"
 run "$GODOT" --headless --path "$app" --import
