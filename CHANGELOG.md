@@ -17,6 +17,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
 
+### Opgelost
+
+- Op een computer met een oude videodriver crasht het spel niet meer bij het starten: het schakelt zelf over op OpenGL en onthoudt dat tot de videodriver nieuwer is. Bij Instellingen kies je de renderer (Automatisch, Vulkan of OpenGL). Samen spelen: per speler op de eigen computer.
+- Onder OpenGL (ook op de telefoon) bewegen personages, deeltjes en bandensporen weer goed; iedereen stond in dezelfde houding. Samen spelen: per speler.
+- Stopt het spel met een fout, dan toont de launcher wat er mis is en wat je kunt doen, met een knop (bijvoorbeeld Start met OpenGL of Opnieuw installeren). Alleen wat je niet zelf kunt oplossen kun je melden, nadat je hebt gezien wat er gaat. Samen spelen: per speler.
+
 ### Overig
 
 - Nieuw: de launcher kan zichzelf bijwerken met een klik, als er een nieuwere is. Lukt dat niet, dan blijft de oude werken. Samen spelen: geen verschil.

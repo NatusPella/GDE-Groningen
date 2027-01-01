@@ -90,7 +90,7 @@ public partial class Main
             ["log"] = string.Join('\n', CrashAdvice.Excerpt(facts.Log)),
         };
         var app = new TelemetryApp("game", version.ToString(3), OS.GetName(), "production", OS.GetVersion(), gpu);
-        var report = new CrashReport("GameExit", "Het spel stopte: " + extra["exit_code"], [], Fatal: true) { Extra = extra };
+        var report = new CrashReport("GameExit", "Game stopped: " + extra["exit_code"], [], Fatal: true) { Extra = extra };
 
         var (body, buttons) = OpenDialog(T("report.title"), "info");
         Wide(body);
@@ -101,7 +101,7 @@ public partial class Main
             CustomMinimumSize = new Vector2(0, 220),
             WrapMode = TextEdit.LineWrappingMode.Boundary,
             AccessibilityName = T("report.title"),
-            Text = $"versie {version.ToString(3)}\n{app.Platform} {app.OsVersion}\n{gpu}\n"
+            Text = $"{version.ToString(3)}\n{app.Platform} {app.OsVersion}\n{gpu}\n"
                 + string.Join('\n', extra.Select(e => $"{e.Key}: {e.Value}")),
         };
         shown.AddThemeFontSizeOverride("font_size", 14);

@@ -45,7 +45,7 @@ public static partial class CrashAdvice
             return CrashCause.DiskFull;
         // a DLL that is not there or broken
         if (facts.FilesMissing || facts.ExitCode is unchecked((int)0xC0000135) or unchecked((int)0xC000007B) or unchecked((int)0xC0000142)
-            || Says("beschadigd of van een andere versie", "De wereld ontbreekt", "De wereld is niet compleet"))
+            || Says("world data ui.load.", "incomplete world:"))
             return CrashCause.Damaged;
         if (!facts.CanWrite || Says("Access to the path")) return CrashCause.NoWriteAccess;
         // an instruction this processor does not have

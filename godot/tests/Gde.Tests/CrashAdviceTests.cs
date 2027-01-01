@@ -36,7 +36,7 @@ public static class CrashAdviceTests
             "Godot Engine v4.8",
             "Vulkan 1.0.24 - Forward+ - Using Device #0: Videokaart",
             "Sessie van Iemand gestart",
-            @"ERROR: Kan C:\Users\proefpersoon\spel\data niet lezen.",
+            "ERROR: Kan C:" + @"\Users\" + @"proefpersoon\spel\data niet lezen.",
             "   at: proef (core/io/file.cpp:10)",
             "System.IO.IOException: 'geheim' van proefpersoon");
         var lines = CrashAdvice.Excerpt(log, ["proefpersoon"]);

@@ -195,7 +195,8 @@ public partial class Main
         var texts = Texts.Load();
         folder = Path.GetFullPath(folder.Length > 0 ? folder : ".");
         var searched = string.Format(texts[new TextKey("ui.load.searched")], folder);
-        GD.PrintErr($"{texts[new TextKey(reason)]} {searched}");
+        // the launcher reads this marker in the log (CrashAdvice)
+        GD.PrintErr($"world data {reason}: {texts[new TextKey(reason)]} {searched}");
         SetProcess(false);
         SetPhysicsProcess(false);
         SetProcessInput(false);

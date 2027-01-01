@@ -152,7 +152,8 @@ public partial class AtmosphereDirector : Node3D
             Sky = new Sky { SkyMaterial = _skyMaterial, ProcessMode = Sky.ProcessModeEnum.Realtime, RadianceSize = Sky.RadianceSizeEnum.Size256 },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            // ACES crushes the shade on the desktop OpenGL path
+            TonemapMode = _openGl && !GameSettings.Phone ? Godot.Environment.ToneMapper.Filmic : Godot.Environment.ToneMapper.Aces,
             TonemapWhite = 6,
             FogEnabled = true,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
@@ -387,6 +388,9 @@ public partial class AtmosphereDirector : Node3D
         // the sky there, morning and evening. Nothing with the sun high, and nothing once the night has its own
         var lowShade = (1 - dark) * (float)Sun.SmoothStep(38, 18, elevation);
         _environment.AmbientLightEnergy *= 1 + (_openGl ? 1 : 0.7f) * lowShade;
+        // a desktop that falls back to OpenGL (#2047) draws the shade almost black with the values of the phone;
+        // measured against the Vulkan picture at noon. At night the lift above is enough
+        if (_openGl && !GameSettings.Phone) _environment.AmbientLightEnergy *= Mathf.Lerp(4, 1, dark);
 
         if (Film is { } film) Grade(film, camera, elevation);
 
