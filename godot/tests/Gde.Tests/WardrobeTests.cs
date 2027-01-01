@@ -216,6 +216,8 @@ public static class WardrobeTests
         var hers = w.Wardrobe.WornBy(One, Hero.Anita);
         foreach (var (slot, piece) in Catalog.Data.DefaultWorn["anita"]) Check.Equal(piece, hers[slot], slot);
         w.Do(new ChooseHeroCommand(One, Hero.Anita));
+        // summer: the jacket hangs at home until the player puts it on
+        w.Do(new WearPieceCommand(One, "korte_jas.rood"));
         w.Do(new TakeOffCommand(One, "bottom"));
         w.Do(new ChooseHeroCommand(One, Hero.Tammo));
         Check.Equal(w.Wardrobe.WornBy(One, Hero.Anita)["outer"], "korte_jas.rood");
@@ -232,6 +234,8 @@ public static class WardrobeTests
         Check.That(w.Refused(Gde.Wardrobe.Texts.Shoes), "shoes");
         w.Do(new TakeOffCommand(One, "bottom"));
         Check.That(w.Refused(Gde.Wardrobe.Texts.Bottom), "bottom");
+        w.Do(new WearPieceCommand(One, "jack.blauw"));
+        w.Do(new TakeOffCommand(One, "top"));
         w.Do(new TakeOffCommand(One, "outer"));
         Check.That(w.Refused(Gde.Wardrobe.Texts.Torso), "only jacket");
         w.Do(new TakeOffCommand(One, "hat"));
