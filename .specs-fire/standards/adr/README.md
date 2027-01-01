@@ -173,4 +173,3 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0132](0132-foutmeldingen-en-speelgegevens-met-toestemming.md) | Foutmeldingen en speelgegevens naar Sentry en PostHog, alleen met toestemming | besloten |
 | [0133](0133-terugval-op-opengl.md) | Terugval op OpenGL bij een oude videodriver | besloten |
 | [0134](0134-downloadpagina-vanzelf-en-schijfkopie.md) | De downloadpagina ververst vanzelf; op de Mac een schijfkopie | besloten |
-||||||| 3f4f95d2d
