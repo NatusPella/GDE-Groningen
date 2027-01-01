@@ -26,6 +26,14 @@ public static class DataDownloadTests
         /// <summary>Cut the content of this file off halfway, so many times.</summary>
         public (string Path, int Times) Break;
         public long Free = long.MaxValue;
+        /// <summary>Send half of this file and then nothing more.</summary>
+        public string? Stall;
+        /// <summary>Asked for right before a zip is unpacked.</summary>
+        public Func<long>? Room;
+        public bool Asked(string path)
+        {
+            lock (Requests) return Requests.Any(r => r.Path == path);
+        }
 
         public Rig()
         {
@@ -59,7 +67,7 @@ public static class DataDownloadTests
         public async Task Run(Action<DataProgress>? progress = null, CancellationToken cancel = default)
         {
             var download = Download;
-            await download.Run(await download.Plan(cancel), () => Free, progress, cancel);
+            await download.Run(await download.Plan(cancel), () => Room?.Invoke() ?? Free, progress, cancel);
         }
 
         /// <summary>Random bytes, so half a zip is really half of the work.</summary>
@@ -96,6 +104,13 @@ public static class DataDownloadTests
                             answer.AddHeader("Content-Range", $"bytes {from}-{bytes.Length - 1}/{bytes.Length}");
                         }
                         answer.ContentLength64 = bytes.Length - from;
+                        if (Stall == path)
+                        {
+                            await answer.OutputStream.WriteAsync(bytes.AsMemory(from, (bytes.Length - from) / 2));
+                            await answer.OutputStream.FlushAsync();
+                            // the answer stays open; the next request is served meanwhile
+                            continue;
+                        }
                         if (Break.Path == path && Break.Times > 0)
                         {
                             Break.Times--;
@@ -153,6 +168,25 @@ public static class DataDownloadTests
     }
 
     [Test]
+    public static void TheNextZipIsAskedForWhileTheFirstIsUnpacked()
+    {
+        using var rig = new Rig();
+        var calls = 0;
+        var overlapped = false;
+        rig.Room = () =>
+        {
+            // the second question is the one before unpacking the first zip: hold it until the next one is asked for
+            if (++calls == 2) overlapped = SpinWait.SpinUntil(() => rig.Asked(Tiles), TimeSpan.FromSeconds(10));
+            return long.MaxValue;
+        };
+        var steps = new List<DataProgress>();
+        rig.Run(steps.Add).GetAwaiter().GetResult();
+        Check.That(overlapped, "the second zip was asked for before the first one was unpacked");
+        Check.Equal(steps[^1].Total, steps[^1].Unpacked);
+        Check.That(steps.Zip(steps.Skip(1)).All(s => s.Second.Done >= s.First.Done && s.Second.Unpacked >= s.First.Unpacked), "no bar goes back");
+    }
+
+    [Test]
     public static void OnlyWhatIsMissingIsFetched()
     {
         using var rig = new Rig();
@@ -176,21 +210,23 @@ public static class DataDownloadTests
     {
         using var rig = new Rig();
         using var stop = new CancellationTokenSource();
+        rig.Stall = Tiles;
+        var world = (long)rig.Files[World].Length;
+        var half = rig.Files[Tiles].Length / 2;
         try
         {
-            // stop as soon as the second part starts, with something of it on disk already
-            Directory.CreateDirectory(rig.Folder);
-            File.WriteAllBytes(Path.Combine(rig.Folder, Tiles + ".part"), rig.Files[Tiles][..1000]);
-            rig.Run(p => { if (p is { Part: 2, Step: DataStep.Download }) stop.Cancel(); }, stop.Token).GetAwaiter().GetResult();
+            // stop while the second part is half in and the first one is unpacked
+            rig.Run(p => { if (p.Unpacked >= world && p.Done >= world + half) stop.Cancel(); }, stop.Token).GetAwaiter().GetResult();
             Check.That(false, "expected a stop");
         }
         catch (OperationCanceledException)
         {
         }
+        rig.Stall = null;
         rig.Requests.Clear();
         rig.Run().GetAwaiter().GetResult();
         Check.That(rig.Requests.All(r => r.Path != World), "the first part is not fetched again");
-        Check.That(rig.Requests.Any(r => r.Path == Tiles && r.Range == "bytes=1000-"), "the second goes on");
+        Check.That(rig.Requests.Any(r => r.Path == Tiles && r.Range == $"bytes={half}-"), "the second goes on");
         Check.Equal(0, DataInstall.Missing(rig.Root).Count);
     }
 

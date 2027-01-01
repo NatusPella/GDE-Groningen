@@ -39,7 +39,7 @@ public partial class Main : Control
     private Label _status = null!, _note = null!, _newsTitle = null!;
     private TextureRect _statusIcon = null!;
     private VBoxContainer _news = null!;
-    private ProgressBar _progressBar = null!;
+    private ProgressBar _progressBar = null!, _unpackBar = null!;
     // index 0 of the list is "Nieuwste"
     private readonly List<Version?> _items = [];
 
@@ -197,6 +197,7 @@ public partial class Main : Control
         _versions.Disabled = busy;
         _cancel.Visible = _work is not null;
         _progressBar.Visible = _work is not null;
+        _unpackBar.Visible = _work is not null && _progress.Total > 0;
 
         // one line about the chosen version, unless something else is going on
         var record = installed.FirstOrDefault(i => i.Version == plan.Target).Record;
@@ -449,8 +450,13 @@ public partial class Main : Control
     private void ShowProgress()
     {
         var p = _progress;
+        // the upper bar is what has arrived, the lower one what is unpacked; both run at the same time
         _progressBar.Value = 100.0 * p.Done / p.Total;
-        Say(p.Step switch { "download" => T("download", Readable(p.Done), Readable(p.Total)), "check" => T("check.step"), _ => T("unpack") }, "clock");
+        _unpackBar.Visible = true;
+        _unpackBar.Value = 100.0 * p.Unpacked / p.Total;
+        var text = p.Step switch { "download" => T("download", Readable(p.Done), Readable(p.Total)), "check" => T("check.step"), _ => T("unpack") };
+        if (p.Meanwhile is { } beside) text += " · " + T(beside == "check" ? "check.step" : "unpack");
+        Say(text, "clock");
     }
 
     private static string Readable(long bytes) => bytes >= 1_000_000_000
@@ -677,6 +683,8 @@ public partial class Main : Control
         _status.AccessibilityLive = AccessibilityServer.AccessibilityLiveMode.Polite;
         _progressBar = new ProgressBar { Visible = false, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 20), AccessibilityName = T("version") };
         middle.AddChild(_progressBar);
+        _unpackBar = new ProgressBar { Visible = false, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 8), AccessibilityName = T("unpack") };
+        middle.AddChild(_unpackBar);
         _cancel = Look.Button(middle, T("cancel"), () => _work?.Cancel(), "x", 38);
         _cancel.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 

@@ -18,7 +18,7 @@ public partial class DataScreen : CanvasLayer
     private readonly Origin _origin = null!;
     private Label _status = null!;
     private Button _fetch = null!, _pick = null!, _stop = null!;
-    private ProgressBar _bar = null!;
+    private ProgressBar _bar = null!, _unpacked = null!;
     private Downloads? _downloads;
     private DataDownload? _download;
     private CancellationTokenSource? _cancel;
@@ -58,6 +58,7 @@ public partial class DataScreen : CanvasLayer
         column.AddChild(_status = UiTheme.Label("", UiTheme.ButtonSize, true, UiTheme.Green));
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(_bar = new ProgressBar { MaxValue = 1, Step = 0, Visible = false, CustomMinimumSize = new Vector2(0, 32) });
+        column.AddChild(_unpacked = new ProgressBar { MaxValue = 1, Step = 0, Visible = false, CustomMinimumSize = new Vector2(0, 16) });
         var buttons = new HBoxContainer();
         buttons.AddThemeConstantOverride("separation", 24);
         column.AddChild(buttons);
@@ -116,7 +117,7 @@ public partial class DataScreen : CanvasLayer
     private void Idle(Exception? error)
     {
         _plan = null;
-        _bar.Visible = false;
+        _bar.Visible = _unpacked.Visible = false;
         var missing = Missing();
         var parts = new List<string>();
         if (missing.Any(m => m.StartsWith("data/", StringComparison.Ordinal))) parts.Add(T("mobile.data.world"));
@@ -148,8 +149,8 @@ public partial class DataScreen : CanvasLayer
         if (_plan is { } plan)
         {
             _plan = null;
-            _bar.Value = 0;
-            _bar.Visible = true;
+            _bar.Value = _unpacked.Value = 0;
+            _bar.Visible = _unpacked.Visible = true;
             Buttons(null, false, T("mobile.data.stop"));
             _status.Text = T("mobile.data.busy");
             _then = () => GetTree().ReloadCurrentScene();
@@ -185,11 +186,20 @@ public partial class DataScreen : CanvasLayer
         _fetch.GrabFocus();
     }
 
+    // the upper bar is what has arrived, the lower one what is unpacked; both run at the same time
     private void Report(DataProgress now)
     {
-        var key = now.Step switch { DataStep.Download => "mobile.data.downloading", DataStep.Check => "mobile.data.checking", _ => "mobile.data.unpacking" };
-        _status.Text = F(key, now.Part, now.Parts, now.Done / 1_000_000, now.Total / 1_000_000) + "\n" + T("mobile.data.busy");
-        _bar.Value = now.Step == DataStep.Unpack ? now.Share : (double)now.Done / Math.Max(1, now.Total);
+        var text = Line(now.Step, now.Part, now);
+        if (now.Meanwhile is { } beside) text += "\n" + Line(beside, now.MeanwhilePart, now);
+        _status.Text = text + "\n" + T("mobile.data.busy");
+        _bar.Value = (double)now.Done / Math.Max(1, now.Total);
+        _unpacked.Value = (double)now.Unpacked / Math.Max(1, now.Total);
+    }
+
+    private string Line(DataStep step, int part, DataProgress now)
+    {
+        var key = step switch { DataStep.Download => "mobile.data.downloading", DataStep.Check => "mobile.data.checking", _ => "mobile.data.unpacking" };
+        return F(key, part, now.Parts, now.Done / 1_000_000, now.Total / 1_000_000);
     }
 
     private void Stop()

@@ -29,6 +29,9 @@ die zips :P".
 - **Bijwerken:** `package.sh` zet een label (`data.id`, op Android ook `audio.id`) bij het programma en in de gegevens.
   Zelfde label: hergebruiken, zonder netwerk. Ander label: de oude wereld (of het geluid) weggooien en opnieuw ophalen.
   Een verouderde wereld naast het programma wordt opgeruimd als de nieuwe er is.
+- Aanvulling (1-1, melding van een speler): het volgende deel komt al binnen terwijl het vorige wordt gecontroleerd en
+  uitgepakt (`Gde.Launcher/Pipeline.cs`, ook in de launcher): een download en een deel in bewerking tegelijk, dus hooguit
+  twee zips op de schijf. Uitpakken gebeurt nog steeds pas na de SHA-256-controle.
 - Zelf zips kiezen blijft als terugval. Op de Quest verandert niets (geen 2D-scherm). Zonder venster, in de repository en
   met `--data` komt er geen scherm.
 - De Windows-installer haalt zijn gegevens nog zelf op; verwijderen ruimt ook de opgehaalde map op.

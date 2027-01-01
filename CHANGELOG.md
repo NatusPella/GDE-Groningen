@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Sneller installeren en bijwerken: terwijl een deel wordt gecontroleerd en uitgepakt, komt het volgende al binnen, in de launcher en bij de eerste start van het spel. Twee balken laten zien wat er gedownload en wat er uitgepakt is. Er staan hooguit twee zips tegelijk op de schijf. Samen spelen: geen gevolgen; ieder installeert zijn eigen spel.
 - Nieuw: de launcher kan zichzelf bijwerken met een klik, als er een nieuwere is. Lukt dat niet, dan blijft de oude werken. Samen spelen: geen verschil.
 - Nieuw: de launcher kan elke oude versie spelen, terug tot 0.0.0. Ze staan achter "Oude versies tonen" bij Instellingen. Versies van vóór 0.60.2 beginnen met een lege eigen savegame en lezen je gewone savegames niet. Samen spelen: niet tussen oude en nieuwe versies.
 - De launcher heeft een eigen versienummer (nu 1.0.0), los van dat van het spel: het verandert alleen als de launcher zelf anders is. Samen spelen: geen gevolgen; dat hangt aan de versie van het spel.
