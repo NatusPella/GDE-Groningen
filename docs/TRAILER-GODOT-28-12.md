@@ -82,7 +82,7 @@ Shots 9 tot en met 11 vragen nieuwe enscenering in `shots.mjs` en zijn nog niet 
 | 5 | Oranje tekst boven de bus | Opgelost op `main`: de lijn staat in de bak voorop (proefopname gezien) |
 | 7 | Taxibord, Tammo zonder uitstappen | Zit in de films; `godot/opening-film` pakt aankomst en taxi aan. Opnieuw opnemen na die merge |
 | 7-9 | Tekstkaarten over gezichten, einde op achterhoofd | Niet aangepast: de films veranderen nog. Bij de volgende montage kaarten onderin en op andere momenten |
-| 11 | Voorruit, leeg lijnbord, afvalbakken | Opgelost: donkerder voorruit en "Geen dienst"; in de proef staat geen bak meer in beeld, wel een fietsenrek |
+| 11 | Voorruit, leeg lijnbord, afvalbakken | Opgelost: donkerder voorruit en "Stadsdienst" in de bak; in de proef staat geen bak meer in beeld, wel een fietsenrek |
 | 10, 12, 13, 16, 19 | Te donker | Uren aangepast. Auto, rondvaart en nachtrit duidelijk lichter; fietsers en motor rijden in de schaduw van gevels en blijven matig |
 | 12 | Identieke fietsers, tas door been | Fietsers verschillen nu; de tas is niet meer gezien |
 | 13 | Motor is een scooter | Opgelost: motorfiets. Een rok op een motor ziet er nog verkeerd uit (poppen, niet opgelost) |
