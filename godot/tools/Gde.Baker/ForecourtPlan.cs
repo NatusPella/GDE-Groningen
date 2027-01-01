@@ -86,7 +86,7 @@ internal static class ForecourtPlan
         var near = Near(ground, x, y, 60);
         if (!near.Ways.Any(w => w.Drive))
         {
-            why = "geen rijweg binnen 60 m";
+            why = "no road within 60 m";
             return null;
         }
         var blocked = new Dictionary<string, int>();
@@ -108,7 +108,7 @@ internal static class ForecourtPlan
                         var site = new ForecourtSite(cx, cy, turned ? -uy : ux, turned ? ux : uy, along, across, marginAlong, marginAcross);
                         var hit = Blocked(site, near);
                         var drives = hit is null ? Drives(site, near) : [];
-                        if (hit is null && drives.Count == 0 && !Connected(site, near)) hit = "geen vrije oprit";
+                        if (hit is null && drives.Count == 0 && !Connected(site, near)) hit = "no free driveway";
                         if (hit is not null)
                         {
                             blocked[hit] = blocked.GetValueOrDefault(hit) + 1;
@@ -121,7 +121,7 @@ internal static class ForecourtPlan
                 }
             if (best is not null) return best;
         }
-        why = blocked.Count == 0 ? "geen rijweg dichtbij genoeg" : "geen ruimte: " + string.Join(", ", blocked.OrderByDescending(b => b.Value).Take(2).Select(b => b.Key));
+        why = blocked.Count == 0 ? "no road close enough" : "no room: " + string.Join(", ", blocked.OrderByDescending(b => b.Value).Take(2).Select(b => b.Key));
         return null;
     }
 
