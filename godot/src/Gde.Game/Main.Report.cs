@@ -183,6 +183,7 @@ public partial class Main
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(), ["window"] = $"{window.X}x{window.Y}",
                 ["windowMode"] = DisplayServer.WindowGetMode().ToString(), ["vsync"] = DisplayServer.WindowGetVsyncMode().ToString(),
                 ["resolution"] = o.Resolution, ["autoResolution"] = o.AutoResolution, ["autoScale"] = Math.Round(_autoResolution.Scale, 2), ["upscaling"] = o.Upscaling.ToString(),
+                ["upscalingActive"] = _atmosphere.Upscaled.Method.ToString(), ["renderScale"] = Math.Round(_atmosphere.Upscaled.Scale, 2),
                 ["temporalSmoothing"] = o.TemporalSmoothing, ["particles"] = o.Particles, ["reflections"] = o.Reflections,
                 ["morningMist"] = o.MorningMist, ["farSkyline"] = o.FarSkyline, ["saver"] = o.Saver,
                 ["streetDensity"] = o.StreetDensity.ToString(), ["textSize"] = o.TextSize.ToString(),

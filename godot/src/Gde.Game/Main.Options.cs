@@ -95,7 +95,7 @@ public partial class Main
             ? picture with
             {
                 Particles = only.Contains("particles"), Mist = only.Contains("mist"), Reflections = only.Contains("reflections"),
-                Upscaling = only.Contains("fsr2") ? Upscaler.Fsr2 : only.Contains("fsr1") ? Upscaler.Fsr1 : Upscaler.Off, Taa = only.Contains("taa"),
+                Upscaling = only.Contains("fsr2") ? Upscaler.Fsr2 : only.Contains("fsr1") ? Upscaler.Fsr1 : only.Contains("auto") ? Upscaler.Auto : Upscaler.Off, Taa = only.Contains("taa"),
             }
             : picture;
         _atmosphere.WorldColour = settings.WorldColour switch { WorldColourMode.Off => 0, WorldColourMode.Print => 1.8, _ => 1 };
