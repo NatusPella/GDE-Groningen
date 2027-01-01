@@ -340,8 +340,8 @@ internal static class HeritageLib
     }
 
     /// <summary>The colour of a wall seen from far: the bare silhouette has no joints, windows or shade under the eaves, which take a
-    /// fifth of the light, or the church stands out as a pink block among the houses.</summary>
-    public static int FarWall(int wall) => ((wall >> 16 & 255) * 4 / 5 << 16) | ((wall >> 8 & 255) * 4 / 5 << 8) | (wall & 255) * 4 / 5;
+    /// third of the light, or the church stands out as a pink block among the houses.</summary>
+    public static int FarWall(int wall) => ((wall >> 16 & 255) * 7 / 10 << 16) | ((wall >> 8 & 255) * 7 / 10 << 8) | (wall & 255) * 7 / 10;
 
     /// <summary>A far silhouette from the rectangles: blocks, roofs and the tallest thing as a spike.</summary>
     public static void FarRects(HeroBuilder b, IEnumerable<double[]> rects, double eave, double rise, (double X, double Z, double W)? towerAt, double top, int wall = HeroKit.BrickColour)

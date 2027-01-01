@@ -125,7 +125,7 @@ internal sealed partial class RegionKits
         var style = p.Str("tower");
         var windows = p.Str("windows");
         var seed = p.Or("seed", 0.3);
-        int wall = Brick(p.Str("brick")), roof = Roof(p.Str("roof"));
+        int wall = b.Full ? Brick(p.Str("brick")) : HeritageLib.FarWall(Brick(p.Str("brick"))), roof = Roof(p.Str("roof"));
         const int frame = 0xd8d0c0;
         var nave = rects.First(r => r.Role == "nave");
         PlanRect? tower = rects.Where(r => r.Role == "tower").Select(r => (PlanRect?)r).FirstOrDefault();
@@ -234,7 +234,7 @@ internal sealed partial class RegionKits
         var style = p.Str("tower");
         var windows = p.Str("windows");
         var choir = p.Str("choir");
-        int wall = Brick(p.Str("brick")), roof = Roof(p.Str("roof"));
+        int wall = b.Full ? Brick(p.Str("brick")) : HeritageLib.FarWall(Brick(p.Str("brick"))), roof = Roof(p.Str("roof"));
         const int frame = 0xd8d0c0;
         double x0 = -length / 2, x1 = length / 2;
         var (tw, cw, radius) = ChurchNumbers(p);
