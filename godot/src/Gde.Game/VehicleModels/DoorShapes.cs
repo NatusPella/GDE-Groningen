@@ -57,6 +57,8 @@ internal static class DoorShapes
     public static void Tidy(VehicleSpec spec, MeshData data)
     {
         if (!Hinged(spec)) return;
+        Unseam(data);
+        Weld(data);
         for (var i = data.Vertices.Count - 3; i >= 0; i -= 3)
         {
             var v = data.Vertices[i];
@@ -67,6 +69,65 @@ internal static class DoorShapes
             data.Colors.RemoveRange(i, 3);
             data.Uv.RemoveRange(i, 3);
             data.Uv2.RemoveRange(i, 3);
+        }
+    }
+
+    // the bake drew door seams on the shut side as dark strips 12 mm wide, a third to half as bright as the paint; the cut of a
+    // door is its shut line now, so beside it those would be a second one
+    private static void Unseam(MeshData data)
+    {
+        var paints = new Dictionary<Color, int>();
+        for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
+            if ((int)data.Uv[i].X % 32 == (int)Surface.Paint && data.Colors[i].A > 0.99f)
+                paints[data.Colors[i]] = paints.GetValueOrDefault(data.Colors[i]) + 1;
+        if (paints.Count == 0) return;
+        var paint = paints.MaxBy(p => p.Value).Key;
+        for (var i = data.Vertices.Count - 3; i >= 0; i -= 3)
+        {
+            Vector3 a = data.Vertices[i], b = data.Vertices[i + 1], c = data.Vertices[i + 2];
+            var color = data.Colors[i];
+            var share = color.Luminance / Math.Max(0.01f, paint.Luminance);
+            if (Moving(data, i) || (int)data.Uv[i].X % 32 != (int)Surface.Paint || color.A < 0.99f || share is < 0.29f or > 0.52f
+                || Math.Min(MathF.Abs(a.X), Math.Min(MathF.Abs(b.X), MathF.Abs(c.X))) < 0.5f) continue;
+            var high = Math.Max(a.Y, Math.Max(b.Y, c.Y)) - Math.Min(a.Y, Math.Min(b.Y, c.Y));
+            var along = Math.Max(a.Z, Math.Max(b.Z, c.Z)) - Math.Min(a.Z, Math.Min(b.Z, c.Z));
+            if (Math.Min(high, along) > 0.016f) continue;
+            data.Vertices.RemoveRange(i, 3);
+            data.Normals.RemoveRange(i, 3);
+            data.Colors.RemoveRange(i, 3);
+            data.Uv.RemoveRange(i, 3);
+            data.Uv2.RemoveRange(i, 3);
+        }
+    }
+
+    // the bake hung its own front door in the body, a few millimetres apart all round: right through both sides of the
+    // car that slit shows the sky, as a second line next to the shut line of the cut
+    private static void Weld(MeshData data)
+    {
+        const float near = 0.01f;
+        var cells = new Dictionary<(int, int, int), List<Vector3>>();
+        for (var i = 0; i < data.Vertices.Count; i++)
+        {
+            var v = data.Vertices[i];
+            if (MathF.Abs(v.X) < 0.5f || (int)data.Uv[i].X % 32 != (int)Surface.Paint || data.Colors[i].A < 0.99f || Moving(data, i - i % 3)) continue;
+            var (x, y, z) = ((int)MathF.Floor(v.X / near), (int)MathF.Floor(v.Y / near), (int)MathF.Floor(v.Z / near));
+            Vector3? same = null;
+            for (var n = 0; n < 27 && same is null; n++)
+                if (cells.TryGetValue((x + n % 3 - 1, y + n / 3 % 3 - 1, z + n / 9 - 1), out var there))
+                    foreach (var other in there)
+                        if (other.DistanceSquaredTo(v) <= near * near) { same = other; break; }
+            if (same is { } at) data.Vertices[i] = at;
+            else if (cells.TryGetValue((x, y, z), out var list)) list.Add(v);
+            else cells[(x, y, z)] = [v];
+        }
+        // along the sill the slit is wider: the bottom of that door comes down onto the body under it
+        var below = data.Vertices.Where((v, i) => v.Y is > 0.2f and < 0.3f && MathF.Abs(v.X) > 0.7f && (int)data.Uv[i].X % 32 == (int)Surface.Paint).ToList();
+        for (var i = 0; i < data.Vertices.Count; i++)
+        {
+            var v = data.Vertices[i];
+            if (v.Y is < 0.3f or > 0.33f || MathF.Abs(v.X) < 0.7f || (int)data.Uv[i].X % 32 != (int)Surface.Paint || Moving(data, i - i % 3)) continue;
+            foreach (var under in below)
+                if (MathF.Abs(under.Z - v.Z) < 0.01f && MathF.Abs(under.X - v.X) < 0.01f) { data.Vertices[i] = new Vector3(v.X, under.Y, v.Z); break; }
         }
     }
 
@@ -85,7 +146,7 @@ internal static class DoorShapes
         if (!Bodies.TryGetValue(spec.Id, out var body))
         {
             var measure = BodyMeasure.Of(data);
-            body = measure.Doors(spec.Seats, BodyMeasure.Coupe(spec.Id));
+            body = measure.Doors(data, spec.Seats, BodyMeasure.Coupe(spec.Id));
             trim = measure.Trim(body.Front[0].X);
         }
         var shape = new BodyShape(data);
