@@ -335,6 +335,7 @@ public static class Models
             }
             if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id, far);
             if (spec.Id == "maaidorser") WidenHeader(mesh);
+            if (spec.Id is "taxi" or "nachtbraker") MirrorRoofSign(mesh);
             if (spec.Family == VehicleFamily.Boat && !far) mesh.Add(CraftShapes.Gear(spec));
             Lamped(mesh, spec, far);
             return mesh;
@@ -377,6 +378,38 @@ public static class Models
             if (Enumerable.Range(i, 3).Any(k => mesh.Vertices[k].Z < HeaderFrom || mesh.Vertices[k].Y > HeaderTop)) continue;
             for (var k = i; k < i + 3; k++) mesh.Vertices[k] *= new Vector3(HeaderWider, 1, 1);
         }
+    }
+
+    // the letters on the front of the pack's roof sign miss half their strokes: the front gets those of the back,
+    // turned half round the middle of the sign
+    private static void MirrorRoofSign(MeshData mesh)
+    {
+        const float Above = 1.45f;
+        var letters = new List<int>();
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+            if ((int)(mesh.Uv[i].X + 0.5f) % 32 == (int)VehicleModels.Surface.Paint &&
+                mesh.Vertices[i].Y > Above && mesh.Vertices[i + 1].Y > Above && mesh.Vertices[i + 2].Y > Above) letters.Add(i);
+        if (letters.Count == 0) return;
+        var depths = letters.SelectMany(i => new[] { mesh.Vertices[i].Z, mesh.Vertices[i + 1].Z, mesh.Vertices[i + 2].Z }).ToArray();
+        var middle = (depths.Min() + depths.Max()) / 2;
+        var kept = new MeshData { WheelRadius = mesh.WheelRadius };
+        void Copy(int k, bool turned)
+        {
+            var (v, n) = (mesh.Vertices[k], mesh.Normals[k]);
+            kept.Vertices.Add(turned ? new Vector3(-v.X, v.Y, 2 * middle - v.Z) : v);
+            kept.Normals.Add(turned ? new Vector3(-n.X, n.Y, -n.Z) : n);
+            kept.Colors.Add(mesh.Colors[k]);
+            kept.Uv.Add(mesh.Uv[k]);
+            kept.Uv2.Add(mesh.Uv2[k]);
+        }
+        var front = letters.Where(i => mesh.Vertices[i].Z > middle).ToHashSet();
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+            if (!front.Contains(i))
+                for (var k = i; k < i + 3; k++) Copy(k, false);
+        foreach (var i in letters.Where(i => !front.Contains(i)))
+            for (var k = i; k < i + 3; k++) Copy(k, true);
+        mesh.Vertices.Clear(); mesh.Normals.Clear(); mesh.Colors.Clear(); mesh.Uv.Clear(); mesh.Uv2.Clear();
+        mesh.Add(kept);
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, LampLayout> Layouts = new();
