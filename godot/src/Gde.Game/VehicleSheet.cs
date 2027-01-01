@@ -40,7 +40,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "wrak" or "panelen" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "auto" or "wrak" or "panelen" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -157,6 +157,18 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} instappen {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
                 Page("straat-" + id, cells);
             }
+            return;
+        }
+        // one row a car: seated behind a lost door, shut, doors half and wide, boot open, bent, torn off and lying
+        if (wanted is ["auto", ..])
+        {
+            Columns = 8;
+            var chosen = catalog.All.Where(s => DoorShapes.Hinged(s) && (wanted.Length == 1 ? !s.Id.EndsWith("-oud", StringComparison.Ordinal) : wanted.Contains(s.Id))).ToList();
+            for (var from = 0; from < chosen.Count; from += 5)
+                Page($"auto-{chosen[from].Id}", chosen.Skip(from).Take(5).SelectMany(spec => new (string Label, string Look, float Yaw)[]
+                {
+                    ("zit 9", "gat48", 75), ("dicht", "paneel0", 90), ("half", "zwaai50", 55), ("open", "zwaai100", 70), ("klep", "paneel6", -135), ("ontzet", "paneel2730", 45), ("eraf", "paneel4095", 55), ("op de weg", "los4095", -125),
+                }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw))));
             return;
         }
         if (wanted is ["wrak", ..])
@@ -354,7 +366,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
             var gaps = 0;
             for (var d = 0; d < VehiclePanels.Doors; d++)
-                if (VehiclePanels.DoorState(code, d) != PanelState.Shut) gaps |= 1 << d;
+                if (d < Models.Doors(cell.Spec).Length && VehiclePanels.DoorState(code, d) != PanelState.Shut) gaps |= 1 << d;
             Add(Models.Opened(cell.Spec, gaps | (code & 15) << 4));
             for (var d = 0; d < Models.Doors(cell.Spec).Length; d++)
             {
@@ -384,6 +396,20 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 foreach (var (kind, state, z) in new[] { (PanelKind.Bonnet, bonnet, 1.9f), (PanelKind.Boot, boot, -1.9f) })
                     if (state == PanelState.Off)
                         _stage.AddChild(new MeshInstance3D { Mesh = Models.Loose(cell.Spec, kind, paint), MaterialOverride = lying, Position = new Vector3(1.9f, 0.12f, z), Rotation = new Vector3(0, z, 0) });
+        }
+        // every door swung this far
+        if (cell.Look.StartsWith("zwaai", StringComparison.Ordinal))
+        {
+            var wide = int.Parse(cell.Look[5..], System.Globalization.CultureInfo.InvariantCulture) / 100f;
+            foreach (var child in _stage.GetChildren())
+                if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
+            var doors = Models.Doors(cell.Spec);
+            Add(Models.Opened(cell.Spec, (1 << doors.Length) - 1));
+            for (var d = 0; d < doors.Length; d++)
+            {
+                Add(Models.Leaf(cell.Spec, d));
+                ((MeshInstance3D)_stage.GetChild(_stage.GetChildCount() - 1)).Transform = DoorShapes.Swung(doors[d], wide);
+            }
         }
         // as the fleet draws a vehicle with a door open: the body with the opening, and the leaf on its hinge
         Span<float> swings = stackalloc float[4];

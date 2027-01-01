@@ -85,13 +85,15 @@ public partial class Main
     {
         if (!Guest)
             return _session.Vehicles.VehicleOf(player) is { } v
-                ? (new BoardVehicle(v.Id.Value, v.Spec, Grounded(v.Position), v.Heading, v.Speed) { Sunk = v.Sink != SinkPhase.None, Panels = VehiclePanels.Code(v, _session.Simulation.Players) }, v.SeatOf(player)) : null;
+                ? (new BoardVehicle(v.Id.Value, v.Spec, Grounded(v.Position), v.Heading, v.Speed) { Sunk = v.Sink != SinkPhase.None, Panels = Boarded(v.Spec, VehiclePanels.Code(v, _session.Simulation.Players)) }, v.SeatOf(player)) : null;
         var seated = _lan!.Guest!.TryGetVehicleOf(player, out var seen);
         // the own door swings as soon as it was asked for
         if (player == Me && _lan.Mirror!.Boarding(seated) is { } asked) seated = _lan.Guest.TryGetVehicle(asked, out seen);
         return seated
-            ? (new BoardVehicle(seen.Id.Value, _session.VehicleCatalog[seen.Spec], Grounded(seen.Position), seen.Heading, seen.Speed) { Panels = _lan.Guest.PanelsOf(seen.Id.Value) }, seen.Seat) : null;
+            ? (new BoardVehicle(seen.Id.Value, _session.VehicleCatalog[seen.Spec], Grounded(seen.Position), seen.Heading, seen.Speed) { Panels = Boarded(_session.VehicleCatalog[seen.Spec], _lan.Guest.PanelsOf(seen.Id.Value)) }, seen.Seat) : null;
     }
+
+    private static int Boarded(VehicleSpec spec, int panels) => VehicleModels.DoorShapes.Boarded(VehicleModels.Models.Doors(spec), panels);
 
     private WorldPos? VehicleAt(long id)
     {

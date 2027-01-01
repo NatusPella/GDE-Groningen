@@ -217,7 +217,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // a sprung or torn off door leaves the same hole in the body as an open one
             var wrung = DoorShapes.Hinged(spec) ? now.Panels : 0;
             for (var d = 0; d < VehiclePanels.Doors; d++)
-                if (VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
+                if (d < Models.Doors(spec).Length && VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
             open |= (wrung & 15) << 4;
             if (open != 0 && !coarse) batch = OpenedFor(spec, open);
             var multimesh = batch.Mesh;

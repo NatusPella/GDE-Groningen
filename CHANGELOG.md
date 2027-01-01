@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Niet alleen de Escapade: alle personenauto's, taxi's en politiewagens hebben nu echte portieren, een motorkap en een achterklep of kofferdeksel die opengaan, krom slaan en eraf kunnen. Bussen, busjes, vrachtwagens en machines volgen nog. Samen spelen: iedereen ziet dezelfde schade.
 - De portieren van de Escapade kunnen bij een harde klap van opzij krom openhangen en bij een volgende eraf vliegen; ze liggen even op de weg en repareren zet ze terug. Door een portier dat weg is stap je zo in. Samen spelen: iedereen ziet dezelfde portieren open, krom of eraf.
 - De motorkap en de achterklep van de Escapade gaan open, met een motorruimte en een bagageruimte eronder. De klep opent als je achter de geparkeerde auto staat. Een harde klap buigt kap of klep open en een tweede slaat hem eraf; hij vliegt weg en ligt even op de weg. Repareren zet alles terug. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde kap en klep open, krom of eraf.
 - De Escapade heeft echte portieren: vier losse deuren met lak, binnenkant, raam en randen in een carrosserie met een echte opening. Dicht sluiten ze vlak aan, met alleen de smalle naad ertussen. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.

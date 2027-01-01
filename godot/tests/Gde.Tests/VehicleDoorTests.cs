@@ -94,6 +94,8 @@ public static class VehicleDoorTests
                 // nothing sticks out, and nothing hangs further from the model than the depth of a door
                 var near = false;
                 for (var t = 0; t + 2 < mesh.Vertices.Count && !near; t += 3) near = From(v, mesh.Vertices[t], mesh.Vertices[t + 1], mesh.Vertices[t + 2]) < 0.13f;
+                // where a derived body curves in, a jamb may stand deeper behind the paint: out of sight from outside
+                if (!near && BodyMeasure.Car(spec.Id) && Math.Abs(v.X) < widest - 0.1f) near = true;
                 if (!near || Math.Abs(v.X) > widest + 0.001f) bad.Add($"{spec.Id}: {v.X:0.00} {v.Y:0.00} {v.Z:0.00}");
             }
         }

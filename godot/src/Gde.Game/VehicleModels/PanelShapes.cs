@@ -7,6 +7,31 @@ namespace Gde.Game.VehicleModels;
 public enum PanelKind { Bonnet, Boot }
 
 /// <summary>
+/// Where the bonnet and boot of one model are, in the frame of the mesh: the box the bonnet lies in, the rear window
+/// from its foot to its head, and whether the boot is a hatch with that window or a lid on a long deck.
+/// </summary>
+internal sealed record PanelPlan(float Half, float Belt, float Nose, float Tail, float Cowl, float FootZ, float FootY, float HeadZ, float HeadY, bool Hatch, bool Authored)
+{
+    /// <summary>How far in from the skin a lid ends; a model with a wide bonnet or tail needs less.</summary>
+    public float BonnetIn { get; init; } = 0.15f;
+    public float BootIn { get; init; } = 0.19f;
+
+    // the numbers the Escapade was drawn with, which the other models are measured against
+    private static readonly PanelPlan Escapade = new(0.82f, 0.94f, 2.02f, -2.23f, 0.93f, -1.49f, 0.98f, -1.11f, 1.33f, true, true);
+
+    public static PanelPlan Of(VehicleSpec spec, MeshData data)
+    {
+        if (!BodyMeasure.Car(spec.Id)) return Escapade;
+        var m = BodyMeasure.Of(data);
+        var plan = new PanelPlan(m.Half, m.Glass.Belt, m.Nose, m.Tail, m.Screen.FootZ, m.Window.FootZ, m.Window.FootY, m.Window.HeadZ, m.Window.HeadY,
+            m.Window.FootZ - m.Tail < 0.8f, false);
+        while (plan.BonnetIn > 0.04f && PanelShapes.Panel(plan, data, PanelKind.Bonnet).Triangles < 8) plan = plan with { BonnetIn = plan.BonnetIn - 0.05f };
+        while (plan.BootIn > 0.04f && PanelShapes.Panel(plan, data, PanelKind.Boot).Triangles < 8) plan = plan with { BootIn = plan.BootIn - 0.05f };
+        return plan;
+    }
+}
+
+/// <summary>
 /// The bonnet and the hatch of a model as parts of their own, for the models with doors built in. Shut, the model is
 /// untouched; otherwise the panel turns about its hinge or is gone, with the engine bay or the boot under it.
 /// Engine-free.
@@ -15,25 +40,32 @@ internal static class PanelShapes
 {
     private static readonly Color Bay = Hex(0x1d1f22), Block = Hex(0x5b5f66), Cover = Hex(0x2a2d31), Can = Hex(0xcfd3d6), Mat = Hex(0x33373d), Cap = Hex(0xc9a227), Seat = Hex(0x424f5d);
 
-    // hinges in (y, z): the bonnet at the foot of the windscreen, the hatch at the roof
-    private static readonly Vector3 BonnetHinge = new(0, 0.93f, 0.93f), BootHinge = new(0, 1.34f, -1.11f);
+    private static Vector3 Hinge(PanelPlan p, PanelKind kind) => kind == PanelKind.Bonnet ? new Vector3(0, p.Belt - 0.01f, p.Cowl)
+        : p.Hatch ? new Vector3(0, p.HeadY + 0.01f, p.HeadZ) : new Vector3(0, p.FootY, p.FootZ);
 
-    private static bool Inside(Vector3 v, PanelKind kind) => kind == PanelKind.Bonnet
-        ? v.Z > 0.855f && v.Z < 1.83f && v.Y > 0.735f && v.Y < 0.96f && MathF.Abs(v.X) < 0.67f
-        : MathF.Abs(v.X) < 0.63f && v.Y < 1.37f && v.Z < -1.04f && v.Y > 0.92f
-            || MathF.Abs(v.X) < 0.485f && v.Z < -1.62f && v.Y > 0.685f && v.Y < 0.96f;
+    private static bool Inside(PanelPlan p, Vector3 v, PanelKind kind)
+    {
+        var x = MathF.Abs(v.X);
+        // a measured nose may slope further down than that of the Escapade
+        if (kind == PanelKind.Bonnet) return v.Z > p.Cowl - 0.075f && v.Z < p.Nose - 0.19f && v.Y > p.Belt - (p.Authored ? 0.205f : 0.31f) && v.Y < p.Belt + 0.02f && x < p.Half - p.BonnetIn;
+        if (!p.Hatch) return x < p.Half - p.BootIn + 0.02f && v.Z < p.FootZ + 0.02f && v.Y > p.Belt - 0.22f && v.Y < p.FootY + 0.04f;
+        return x < p.Half - p.BootIn && v.Y < p.HeadY + 0.04f && v.Z < p.HeadZ + 0.07f && v.Y > p.Belt - 0.02f
+            || x < p.Half - p.BootIn - 0.145f && v.Z < p.FootZ - 0.13f && v.Y > p.Belt - 0.255f && v.Y < p.Belt + 0.02f;
+    }
 
-    private static bool Part(MeshData data, int i, PanelKind kind) =>
-        (int)data.Uv[i].X / 32 % 16 == (int)Motion.Static && Inside(data.Vertices[i], kind) && Inside(data.Vertices[i + 1], kind) && Inside(data.Vertices[i + 2], kind)
+    private static bool Part(PanelPlan p, MeshData data, int i, PanelKind kind) =>
+        (int)data.Uv[i].X / 32 % 16 == (int)Motion.Static && Inside(p, data.Vertices[i], kind) && Inside(p, data.Vertices[i + 1], kind) && Inside(p, data.Vertices[i + 2], kind)
         // the pillars beside the rear window face sideways and stay on the body
-        && (kind == PanelKind.Bonnet || MathF.Abs(data.Normals[i].X) < 0.65f && OfHatch(data, i));
+        // on a measured model only what faces up is bonnet or lid, not the grille under its edge
+        && (p.Authored || kind == PanelKind.Boot && p.Hatch || data.Normals[i].Y > (kind == PanelKind.Bonnet ? 0.35f : 0.5f))
+        && (kind == PanelKind.Bonnet || MathF.Abs(data.Normals[i].X) < 0.65f && OfHatch(p, data, i));
 
     // bodywork, the rear window and the strip over it; the headrests and lamps behind it stay in the car
-    private static bool OfHatch(MeshData data, int i)
+    private static bool OfHatch(PanelPlan p, MeshData data, int i)
     {
         var surface = (int)data.Uv[i].X % 32;
         var colour = data.Colors[i];
-        return surface == 0 || colour.A < 0.99f || data.Vertices[i].Y > 1.28f && colour.R < 0.15f && colour.G < 0.15f;
+        return surface == 0 || colour.A < 0.99f || data.Vertices[i].Y > p.HeadY - 0.05f && colour.R < 0.15f && colour.G < 0.15f;
     }
 
     private static void Take(MeshData into, MeshData from, int i, Transform3D? turn = null)
@@ -49,11 +81,11 @@ internal static class PanelShapes
     }
 
     /// <summary>The panel by itself, as it sits on the shut car.</summary>
-    public static MeshData Panel(MeshData data, PanelKind kind)
+    public static MeshData Panel(PanelPlan plan, MeshData data, PanelKind kind)
     {
         var result = new MeshData { WheelRadius = data.WheelRadius };
         for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
-            if (Part(data, i, kind)) Take(result, data, i);
+            if (Part(plan, data, i, kind)) Take(result, data, i);
         return result;
     }
 
@@ -61,10 +93,11 @@ internal static class PanelShapes
         ? state == PanelState.Open ? -0.9f : -0.38f
         : state == PanelState.Open ? 1.15f : 0.3f;
 
+
     /// <summary>The panel with a body to it, for when it does not sit shut: a painted edge all round and a lining under it.</summary>
-    public static MeshData Solid(MeshData data, PanelKind kind)
+    public static MeshData Solid(PanelPlan plan, MeshData data, PanelKind kind)
     {
-        var panel = Panel(data, kind);
+        var panel = Panel(plan, data, kind);
         var up = kind == PanelKind.Bonnet ? Vector3.Up : new Vector3(0, 1, -1).Normalized();
         static Vector3I Key(Vector3 v) => new((int)MathF.Round(v.X * 250), (int)MathF.Round(v.Y * 250), (int)MathF.Round(v.Z * 250));
         var normals = new Dictionary<Vector3I, Vector3>();
@@ -87,7 +120,7 @@ internal static class PanelShapes
             }
         }
         // the lower part of a tailgate is a box of its own, the top and a bonnet are thinner
-        Vector3 Under(Vector3 v) => v - normals.GetValueOrDefault(Key(v)).Normalized() * (kind == PanelKind.Bonnet ? 0.045f : v.Y < 1.02f ? 0.12f : 0.06f);
+        Vector3 Under(Vector3 v) => v - normals.GetValueOrDefault(Key(v)).Normalized() * (kind == PanelKind.Bonnet ? 0.045f : v.Y < plan.Belt + 0.08f && plan.Hatch ? 0.12f : 0.06f);
         var solid = new MeshBuilder(false);
         var paint = panel.Colors.Count > 0 && painted.Count > 0 ? panel.Colors[painted[0]] : Colors.White;
         foreach (var i in painted)
@@ -103,23 +136,23 @@ internal static class PanelShapes
     }
 
     /// <summary>How the panel stands in this state: turned about its hinge, and askew when a crash sprung it.</summary>
-    public static Transform3D Turned(PanelKind kind, PanelState state)
+    public static Transform3D Turned(PanelPlan plan, PanelKind kind, PanelState state)
     {
-        var hinge = kind == PanelKind.Bonnet ? BonnetHinge : BootHinge;
+        var hinge = Hinge(plan, kind);
         var basis = new Basis(Vector3.Right, Angle(kind, state));
         if (state == PanelState.Sprung) basis = new Basis(Vector3.Back, 0.06f) * basis;
         return new Transform3D(basis, hinge - basis * hinge);
     }
 
     /// <summary>The model with its panels as the code of <see cref="VehiclePanels"/> says.</summary>
-    public static MeshData Apply(MeshData data, int code)
+    public static MeshData Apply(PanelPlan plan, MeshData data, int code)
     {
         if (code == 0) return data;
         var (bonnet, boot) = VehiclePanels.Of(code);
         var result = new MeshData { WheelRadius = data.WheelRadius };
         for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
         {
-            var kind = Part(data, i, PanelKind.Bonnet) ? PanelKind.Bonnet : Part(data, i, PanelKind.Boot) ? PanelKind.Boot : (PanelKind?)null;
+            var kind = Part(plan, data, i, PanelKind.Bonnet) ? PanelKind.Bonnet : Part(plan, data, i, PanelKind.Boot) ? PanelKind.Boot : (PanelKind?)null;
             var state = kind == PanelKind.Bonnet ? bonnet : kind == PanelKind.Boot ? boot : PanelState.Shut;
             if (state == PanelState.Shut) Take(result, data, i);
         }
@@ -128,33 +161,43 @@ internal static class PanelShapes
             for (var k = 0; k < result.Vertices.Count; k++)
             {
                 var v = result.Vertices[k];
-                if (v.Z < -1.5f && v.Y > 0.915f && MathF.Abs(v.X) > 0.45f && (int)result.Uv[k].X == (int)VehicleModels.Surface.Paint)
-                    result.Vertices[k] = new Vector3(v.X, 0.915f, v.Z);
+                if (v.Z < plan.FootZ - 0.01f && v.Y > plan.Belt - 0.025f && MathF.Abs(v.X) > plan.Half - 0.37f && (int)result.Uv[k].X == (int)VehicleModels.Surface.Paint)
+                    result.Vertices[k] = new Vector3(v.X, plan.Belt - 0.025f, v.Z);
             }
         foreach (var (kind, state) in ((PanelKind, PanelState)[])[(PanelKind.Bonnet, bonnet), (PanelKind.Boot, boot)])
         {
             if (state is PanelState.Shut or PanelState.Off) continue;
-            var solid = Solid(data, kind);
-            if (kind == PanelKind.Boot && state == PanelState.Open) Straighten(solid);
-            var turn = Turned(kind, state);
+            var solid = Solid(plan, data, kind);
+            if (kind == PanelKind.Boot && state == PanelState.Open && plan.Hatch) Straighten(plan, solid);
+            var turn = Turned(plan, kind, state);
             for (var i = 0; i + 2 < solid.Vertices.Count; i += 3) Take(result, solid, i, turn);
         }
         var under = new MeshBuilder(false);
-        if (bonnet != PanelState.Shut) EngineBay(under);
-        if (boot != PanelState.Shut) BootSpace(under);
+        // what lies under them is drawn on the Escapade and stretched to the model
+        if (bonnet != PanelState.Shut)
+        {
+            var z = (plan.Nose - 0.29f - plan.Cowl) / (1.73f - 0.93f);
+            Stretch(under.Data, Built(EngineBay), new Vector3((plan.Half - 0.25f) / 0.57f, 1, z), new Vector3(0, plan.Belt - 0.94f, plan.Cowl - 0.93f * z));
+        }
+        if (boot != PanelState.Shut)
+        {
+            float back = plan.Tail + 0.4f, fore = (plan.Hatch ? plan.HeadZ : plan.FootZ) + 0.05f, z = (fore - back) / (1.83f - 1.06f);
+            Stretch(under.Data, Built(BootSpace), new Vector3((plan.Half - 0.25f) / 0.57f, 1, z), new Vector3(0, plan.Belt - 0.94f, back + 1.83f * z));
+        }
         // the two struts that hold the hatch up
-        if (boot == PanelState.Open)
-            foreach (var s in (ReadOnlySpan<float>)[-1, 1])
-                under.Beam(new Vector3(s * 0.52f, 0.88f, -1.2f), Turned(PanelKind.Boot, boot) * new Vector3(s * 0.46f, 0.93f, -1.4f), 0.028f, Can);
+        if (boot == PanelState.Open && plan.Hatch)
+            foreach (var side in (ReadOnlySpan<float>)[-1, 1])
+                under.Beam(new Vector3(side * (plan.Half - 0.3f), plan.Belt - 0.06f, plan.HeadZ - 0.09f),
+                    Turned(plan, PanelKind.Boot, boot) * new Vector3(side * (plan.Half - 0.36f), plan.Belt - 0.01f, plan.HeadZ - 0.29f), 0.028f, Can);
         result.Add(under.Data);
         return result;
     }
 
     // Shut, the tail of the hatch lies as a shelf behind the window; raised that reads as a bent strip. Raised, the
     // shelf runs on in the line of the window and the back of it hangs down as the lip of a tailgate.
-    private static void Straighten(MeshData lid)
+    private static void Straighten(PanelPlan plan, MeshData lid)
     {
-        var at = new Vector3(0, 0.98f, -1.49f);
+        var at = new Vector3(0, plan.Belt + 0.04f, plan.FootZ);
         var bend = new Basis(Vector3.Right, -0.6f);
         for (var i = 0; i < lid.Vertices.Count; i++)
         {
@@ -162,6 +205,25 @@ internal static class PanelShapes
             lid.Vertices[i] = at + bend * (lid.Vertices[i] - at);
             lid.Normals[i] = bend * lid.Normals[i];
         }
+    }
+
+    private static void Stretch(MeshData into, MeshData from, Vector3 scale, Vector3 move)
+    {
+        for (var i = 0; i < from.Vertices.Count; i++)
+        {
+            into.Vertices.Add(from.Vertices[i] * scale + move);
+            into.Normals.Add((from.Normals[i] / scale).Normalized());
+            into.Colors.Add(from.Colors[i]);
+            into.Uv.Add(from.Uv[i]);
+            into.Uv2.Add(from.Uv2[i]);
+        }
+    }
+
+    private static MeshData Built(Action<MeshBuilder> draw)
+    {
+        var b = new MeshBuilder(false);
+        draw(b);
+        return b.Data;
     }
 
     private static void EngineBay(MeshBuilder b)

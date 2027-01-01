@@ -67,17 +67,46 @@ public static class VehiclePanelTests
         using var file = File.OpenRead(Path.Combine(InteriorSupport.Root(), "data-src", "vehicles", "models.bin.gz"));
         var pack = Gde.Vehicles.ModelPack.Read(file);
         var mesh = PackMesh.Unpack(pack, pack.Models["escapade"].Near, pack.Models["escapade"].Wheel);
-        Check.That(ReferenceEquals(mesh, PanelShapes.Apply(mesh, 0)), "shut is the model itself");
+        var lids = PanelPlan.Of(Catalog["escapade"], mesh);
+        Check.That(ReferenceEquals(mesh, PanelShapes.Apply(lids, mesh, 0)), "shut is the model itself");
         foreach (var kind in (PanelKind[])[PanelKind.Bonnet, PanelKind.Boot])
-            Check.That(PanelShapes.Panel(mesh, kind).Triangles > 10, $"{kind}: a panel");
-        var off = PanelShapes.Apply(mesh, VehiclePanels.Code(PanelState.Off, PanelState.Off));
+            Check.That(PanelShapes.Panel(lids, mesh, kind).Triangles > 10, $"{kind}: a panel");
+        var off = PanelShapes.Apply(lids, mesh, VehiclePanels.Code(PanelState.Off, PanelState.Off));
         // off is the shut car less both panels, plus what lies under them
-        Check.That(off.Triangles > mesh.Triangles - PanelShapes.Panel(mesh, PanelKind.Bonnet).Triangles - PanelShapes.Panel(mesh, PanelKind.Boot).Triangles,
+        Check.That(off.Triangles > mesh.Triangles - PanelShapes.Panel(lids, mesh, PanelKind.Bonnet).Triangles - PanelShapes.Panel(lids, mesh, PanelKind.Boot).Triangles,
             "something under the panels");
         foreach (var kind in (PanelKind[])[PanelKind.Bonnet, PanelKind.Boot])
-            Check.That(PanelShapes.Solid(mesh, kind).Triangles > PanelShapes.Panel(mesh, kind).Triangles * 2, $"{kind}: a panel with thickness");
+            Check.That(PanelShapes.Solid(lids, mesh, kind).Triangles > PanelShapes.Panel(lids, mesh, kind).Triangles * 2, $"{kind}: a panel with thickness");
         // the panel left its place
-        var left = PanelShapes.Panel(off, PanelKind.Bonnet);
+        var left = PanelShapes.Panel(lids, off, PanelKind.Bonnet);
         Check.That(!left.Colors.Any(c => c.IsEqualApprox(Color.Color8(255, 255, 251))), "no painted bonnet left on the car");
+    }
+
+    [Test]
+    public static void EveryDerivedCarHasDoorsClearOfItsWheelsAndTwoLids()
+    {
+        using var file = File.OpenRead(Path.Combine(InteriorSupport.Root(), "data-src", "vehicles", "models.bin.gz"));
+        var pack = Gde.Vehicles.ModelPack.Read(file);
+        var cars = Catalog.All.Where(s => BodyMeasure.Car(s.Id)).ToList();
+        Check.That(cars.Count > 60, "the saloons, hatches and estates of both years");
+        foreach (var spec in cars)
+        {
+            var model = pack.Models[spec.Id];
+            var mesh = PackMesh.Unpack(pack, model.Near, model.Wheel);
+            var plans = DoorShapes.Plan(spec, mesh);
+            Check.That(plans.Length is 2 or 4, $"{spec.Id}: a door a side or two");
+            var measure = BodyMeasure.Of(mesh);
+            foreach (var plan in plans)
+            {
+                Check.That(plan.Front - plan.Back > 0.4f, $"{spec.Id}: a door one fits through");
+                foreach (var point in plan.Edge)
+                    foreach (var wheel in (float[])[measure.FrontWheel, measure.RearWheel])
+                        Check.That((point - new Vector2(wheel, measure.Wheel)).Length() >= measure.Wheel, $"{spec.Id}: no shut line through a wheel");
+                Check.That(DoorShapes.Leaf(mesh, plans, Array.IndexOf(plans, plan)).Triangles > 20, $"{spec.Id}: a door with something to it");
+            }
+            var lids = PanelPlan.Of(spec, mesh);
+            foreach (var kind in (PanelKind[])[PanelKind.Bonnet, PanelKind.Boot])
+                Check.That(PanelShapes.Panel(lids, mesh, kind).Triangles >= 4, $"{spec.Id}: {kind}");
+        }
     }
 }
