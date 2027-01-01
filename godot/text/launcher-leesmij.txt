@@ -6,7 +6,7 @@ start haar. Hij stuurt niets over jou. Beheerdersrechten zijn niet nodig.
 Starten
 - Windows: heb je de installer gebruikt, start dan "GDE Groningen Launcher" vanuit Start. Met de zip: pak hem
   helemaal uit (rechtsklik > Alles uitpakken) en start "GDE Groningen Launcher.exe".
-- macOS: open het bestand, sleep "GDE Groningen Launcher" naar Programma's en start hem daar.
+- macOS: pak het bestand uit en start "GDE Groningen Launcher".
 - Linux: pak het bestand uit en start ./gde-groningen-launcher
 
 De eerste keer: niet ondertekend
