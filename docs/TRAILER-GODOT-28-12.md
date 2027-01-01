@@ -152,3 +152,20 @@ Nog open:
 - Zwakker: in `nulbanen` kijkt de film een paar seconden naar Tessa's rug; in `heli` is de eerste seconde een
   leeg stuk grond te zien. De video v4 bevat nog de oude opnamen; de fixes hierboven zitten pas in een nieuwe opname.
 - `TrailerPlanTests` en de beluistering van de geluidsmix door een mens zijn niet gedaan.
+
+## Filmstand voor opnames (01-01)
+
+`record.mjs --film [--shutter=2]`, alleen voor opnames; spelersinstellingen veranderen niet. Zonder `--film` is elke factor 1.
+
+- 3D op 3840x2160 (supersampling 2x) met MSAA 4x, teruggeschaald naar 1920x1080; anisotropie 16x.
+- Schaduwafstand 800 m, schaduwatlas 16384, SSAO en SSIL op ultra, SSR 128 stappen, geen mesh-LOD.
+- Volle gevels, kleine delen en bomen tot 600-1100 m; figuren, voertuigen en gewassen 2,5x zo ver; verkeer en voetgangers 1,5x zo druk.
+- 4 s aanloop per shot; ondiepe scherpte alleen waar een shot `sharp` (meter) heeft.
+- `--shutter=N` neemt N keer zoveel beelden op en mengt ze (bewegingsonscherpte). Met 2 zie je dubbele randen, dus niet gebruiken; N=4 of hoger is niet geprobeerd.
+- x264 preset slow, crf 12. Niet gedaan: SDFGI (kans op artefacten bij streaming).
+
+Rendertijd op deze pc (RTX 3060, gedeeld met andere agents), per seconde film: ultra ongeveer 18 s, filmstand ongeveer 29 s, met `--shutter=2` ongeveer 49 s; wachten op een spelslot niet meegeteld.
+
+Neem per shot op: de ruwe AVI van een lange groep wordt groter dan `trim.mjs` en AVI zelf aankunnen.
+
+Proeffragment (12 s, zonder geluid): `film-proef-ultra.mp4` en `film-proef-film.mp4` in `.scr/trailer` van bouw-1226. De hele trailer wordt pas gerenderd na akkoord van de eigenaar.

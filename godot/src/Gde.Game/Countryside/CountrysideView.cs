@@ -16,12 +16,15 @@ namespace Gde.Game.Countryside;
 /// </summary>
 public partial class CountrysideView : Node3D
 {
-    private const int MaxSkinned = 32, MaxStill = 256, MaxCrops = 8000;
+    private const int MaxSkinned = 32, MaxStill = 256;
+    private static int MaxCrops => FilmRender.On ? 40_000 : 8000;
     // beyond CropNear only every other row and plant, a bit wider
-    private const double SkinnedReach = 45, CropReach = 110, CropNear = 55;
+    private const double SkinnedReach = 45;
+    private static double CropReach => 110 * FilmRender.Far;
+    private static double CropNear => 55 * FilmRender.Far;
     // past CropReach the fields are drawn as clumps of several plants (CropMeshes.Mass)
-    private const double MassReach = 280;
-    private const int MaxMass = 9000;
+    private static double MassReach => 280 * (FilmRender.On ? 1.6 : 1);
+    private static int MaxMass => FilmRender.On ? 40_000 : 9000;
 
     private sealed class Figure
     {

@@ -17,6 +17,9 @@ const out = resolve(opt('out', 'reports/trailer'));
 const godot = opt('godot', process.env.GODOT);
 const data = opt('data', process.env.GDE_DATA);
 const fps = 60;
+// --film: offline film quality (never a player setting); --shutter=N records N frames per picture and blends them
+const film = process.argv.includes('--film');
+const shutter = Number(opt('shutter', '1'));
 // the frames are drawn at the size of the film: a smaller window is only stretched by Movie Maker
 const [width, height] = [1920, 1080];
 if (!godot || !data) throw new Error('--godot and --data are needed');
@@ -27,7 +30,7 @@ if (!shots.length) throw new Error(`no shots: ${wanted.join(' ')}`);
 mkdirSync(join(out, 'clips'), { recursive: true });
 const name = wanted.join('-');
 const plan = join(out, `plan-${name}.json`);
-writeFileSync(plan, JSON.stringify({ fps, warmup: 3, shots }, null, 1));
+writeFileSync(plan, JSON.stringify({ fps: fps * shutter, warmup: film ? 4 : 3, shots }, null, 1));
 
 const raw = join(out, `raw-${name}.avi`),
   report = join(out, `report-${name}.json`),
@@ -40,7 +43,7 @@ try {
   // without a border Windows does not shrink a window as large as the screen
   writeFileSync(
     override,
-    '[editor]\n\nmovie_writer/mjpeg_quality=0.93\n\n[display]\n\nwindow/size/borderless=true\n',
+    `[editor]\n\nmovie_writer/mjpeg_quality=${film ? 0.98 : 0.93}\n\n[display]\n\nwindow/size/borderless=true\n`,
   );
   console.log(`recording ${shots.map((s) => s.id).join(' ')}`);
   const game = run(
@@ -51,7 +54,7 @@ try {
       '--write-movie',
       raw,
       '--fixed-fps',
-      `${fps}`,
+      `${fps * shutter}`,
       '--resolution',
       `${width}x${height}`,
       '--position',
@@ -67,8 +70,9 @@ try {
       '--cheats',
       `--trailer=${plan}`,
       `--trailer-report=${report}`,
+      ...(film ? ['--film'] : []),
     ],
-    { timeout: 40 * 60000 },
+    { timeout: (film ? 180 : 40) * 60000 },
   );
   const log = `${game.stdout}\n${game.stderr}`;
   writeFileSync(join(out, `log-${name}.txt`), log);
@@ -108,13 +112,14 @@ for (const shot of shots) {
     '-t',
     (frames / fps).toFixed(5),
     '-vf',
-    `scale=${width}:${height}:in_range=full:out_range=tv,format=yuv420p`,
+    (shutter > 1 ? `tmix=frames=${shutter},framestep=${shutter},` : '') +
+      `scale=${width}:${height}:in_range=full:out_range=tv,format=yuv420p`,
     '-c:v',
     'libx264',
     '-preset',
-    'medium',
+    film ? 'slow' : 'medium',
     '-crf',
-    '15',
+    film ? '12' : '15',
     '-c:a',
     'aac',
     '-b:a',

@@ -41,7 +41,8 @@ public sealed record TrailerShot(
     string Id, double Seconds, double Hour = 12, CameraKey[]? Camera = null, double[]? Focus = null,
     TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null,
     string? Weather = null, TrailerMover[]? Movers = null, TrailerPerson[]? People = null, TrailerFollow? Follow = null,
-    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null, int? Day = null);
+    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null, int? Day = null,
+    double? Sharp = null);
 
 public readonly record struct CameraPose(double X, double Y, double Up, double LookX, double LookY, double LookUp, double Fov);
 
@@ -64,7 +65,8 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
     public IReadOnlyList<string> Validate()
     {
         var wrong = new List<string>();
-        if (Fps is < 10 or > 60) wrong.Add("fps outside 10..60");
+        // above 60 for a film with motion blur: several frames are blended into one
+        if (Fps is < 10 or > 240) wrong.Add("fps outside 10..240");
         if (Shots is not { Length: > 0 }) return [.. wrong, "no shots"];
         if (Shots[0].Camera is null && Shots[0].Focus is null) wrong.Add("the first shot needs a camera or a focus: it says where the world is loaded");
         var ids = new HashSet<string>();

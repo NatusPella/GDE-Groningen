@@ -22,7 +22,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // The full facades and the small parts are drawn to some 500 m, and are most of the video memory of a near tile:
     // only tiles this close hold them. In from further than they are seen, so that they are there in time.
     private readonly bool _phone = Device.Phone;
-    private TileRings Rings => TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
+    private TileRings Rings => FilmRender.On ? FilmRings : TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
+    // for recording: full facades, small parts and trees far beyond where they are seen to change; the near tiles
+    // themselves no wider, memory is what a recording runs out of
+    private static readonly TileRings FilmRings = new(1600, 1900, 1100, 1400, 900, 950, 600, 600, 2);
     // where the single trees of a near tile stop (their reach plus 150, see Upload) and the clumps take over
     private double TreeSwitch => Props.Range(InstanceKind.Tree) * Rings.Props + 150;
     private double LoadRadius => Rings.Load;

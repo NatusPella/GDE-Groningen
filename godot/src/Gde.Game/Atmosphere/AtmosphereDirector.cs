@@ -252,8 +252,8 @@ public partial class AtmosphereDirector : Node3D
         _skyWait = 0;
         _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
-        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
-        RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
+        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1) * (FilmRender.On ? 2 : 1);
+        RenderingServer.DirectionalShadowAtlasSetSize(FilmRender.On ? 16384 : q.ShadowAtlas, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
         // OpenGL blooms from a clipped picture: sunlit crowns became white blobs with coloured fringes
         _environment.GlowEnabled = q.Bloom && _picture.Bloom && !_openGl;
@@ -273,9 +273,9 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
         EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
-        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
+        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
-        _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
+        _environment.SsrMaxSteps = FilmRender.On ? 128 : q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
@@ -315,7 +315,7 @@ public partial class AtmosphereDirector : Node3D
         {
             if (value == _autoScale) return;
             _autoScale = value;
-            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
         }
     }
 

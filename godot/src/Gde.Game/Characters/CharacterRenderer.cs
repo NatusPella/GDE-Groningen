@@ -35,7 +35,9 @@ public enum CharacterAction : byte
 /// </summary>
 public partial class CharacterRenderer : Node3D, IRiderSink
 {
-    private const float Near = 15, Middle = 45, Far = 170;
+    private static float Near => 15 * FilmRender.Far;
+    private static float Middle => 45 * FilmRender.Far;
+    private static float Far => 170 * FilmRender.Far;
     private const int Stride = 20;
     private static readonly Aabb Everywhere = new(new Vector3(-5000, -20, -5000), new Vector3(10000, 200, 10000));
 

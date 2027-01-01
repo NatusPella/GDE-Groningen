@@ -265,6 +265,7 @@ export const groups = {
       { traffic: false },
     ),
     fly('plein', 6, 17.2, [200, 40], line(6, [197, 50.5, 2], [198, 40, 1.2], [199, 47.5, 1.7], [198, 40, 1.2], 48), {
+      sharp: 6,
       people: [
         { look: 'tammo', path: [[195, 45, 0, 1.57]], speed: 0, action: 'Wave', name: 'Tammo' },
         { look: 'tessa', path: [[197, 45, 0, 1.57]], speed: 0, action: 'Dance', name: 'Tessa' },

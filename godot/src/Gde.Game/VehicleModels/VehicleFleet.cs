@@ -32,7 +32,7 @@ public interface IRiderSink
 public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 {
     /// <summary>Beyond this distance from the camera the far mesh is used.</summary>
-    public float FarDistance { get; set; } = 90;
+    public float FarDistance { get; set; } = 90 * FilmRender.Far;
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
     /// <summary>Draws the riders nearby as people; without it, and farther away, the baked rider of the model is used.</summary>

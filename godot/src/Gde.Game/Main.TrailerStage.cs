@@ -109,6 +109,7 @@ public partial class Main
         if (_activities is not null) _activities.Visible = false;
         if (_sideJobs is not null) _sideJobs.Visible = false;
         if (_beacon is not null) _beacon.Visible = false;
+        if (_enterMarker is not null) _enterMarker.Visible = false;
     }
 
     // the radio and the game's own score stay out: the film gets its music in the edit

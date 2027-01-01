@@ -30,8 +30,14 @@ public partial class Main
     private void SetupTrailer(Dictionary<string, string> args)
     {
         if (!args.TryGetValue("--trailer", out var file)) return;
+        if (args.ContainsKey("--film")) FilmRender.Start();
         _trailer = TrailerPlan.Parse(File.ReadAllText(file));
-        if (_trailer.Validate() is { Count: > 0 } wrong) throw new InvalidDataException("trailer: " + string.Join("; ", wrong));
+        if (_trailer.Validate() is { Count: > 0 } wrong)
+        {
+            // a recording with a wrong plan would run on for ever
+            GetTree().Quit(1);
+            throw new InvalidDataException("trailer: " + string.Join("; ", wrong));
+        }
         _trailerReport = args.GetValueOrDefault("--trailer-report");
         _trailerTexts = Ui.Texts.Load();
 
@@ -100,6 +106,7 @@ public partial class Main
         _trailerProps.Clear();
         if (shot.Day is { } day) _session.Clock.StageDay(day);
         _session.Clock.StageHour(shot.Hour);
+        FilmRenderShot(shot);
         PlaceTrailerPlayer();
         ShowTrailerWords(shot, 0);
         StageTrailerShot(shot);
