@@ -50,7 +50,7 @@ public sealed record QualityLevel(
     /// <summary>The level to start with on this machine; the choice in the settings wins.</summary>
     public static QualityName Recommended() => Device.Phone || OS.HasFeature("mobile") ? QualityName.Laag : RenderingServer.GetVideoAdapterType() switch
     {
-        RenderingDevice.DeviceType.DiscreteGpu => QualityName.Hoog,
+        RenderingDevice.DeviceType.DiscreteGpu => Gde.Settings.WeakGpu.Is(RenderingServer.GetVideoAdapterName()) ? QualityName.Laag : QualityName.Hoog,
         RenderingDevice.DeviceType.Cpu or RenderingDevice.DeviceType.VirtualGpu => QualityName.Laag,
         _ => QualityName.Middel,
     };

@@ -10,8 +10,11 @@ public enum ShakeMode { On, Less, Off }
 public enum RageLevel { Off, Little, Normal, Often }
 public enum DrunkEffects { On, Mild, Off }
 public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
-/// <summary>How a picture drawn smaller is brought to the size of the screen.</summary>
-public enum Upscaler { Off, Fsr1, Fsr2 }
+/// <summary>
+/// How a picture drawn smaller is brought to the size of the screen. In the menu: Fsr1 is "Snel", Fsr2 "Scherp"; which
+/// technique that is depends on the machine (<see cref="Upscaling"/>). The names are kept, settings files hold them.
+/// </summary>
+public enum Upscaler { Off, Fsr1, Fsr2, Auto }
 /// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
 public enum EdgeMode { Off, Soft, Sharp, Extra }
 public enum StreetDensity { Quiet, Normal, Busy }
@@ -42,6 +45,8 @@ public sealed record GameSettings
     /// </summary>
     public bool Windowed { get; init; }
     public bool VSync { get; init; } = true;
+    /// <summary>A computer only: Vulkan or OpenGL, from the next start (#2047).</summary>
+    public Gde.Launcher.RendererChoice Renderer { get; init; }
     /// <summary>The master volume; the others are on top of it.</summary>
     public double Volume { get; init; } = 1;
     public double Music { get; init; } = 1;
@@ -81,6 +86,8 @@ public sealed record GameSettings
     /// <summary>What a fresh install starts with; the game sets it from the graphics card before the settings are read.</summary>
     public static GraphicsLevel DefaultGraphics { get; set; } = GraphicsLevel.Hoog;
     public GraphicsLevel Graphics { get; init; } = DefaultGraphics;
+    /// <summary>The player picked the level in the settings: then the game never changes it (#2068).</summary>
+    public bool GraphicsChosen { get; init; }
     /// <summary>Set from the graphics card, like <see cref="DefaultGraphics"/>.</summary>
     public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
     public EdgeMode Edges { get; init; } = DefaultEdges;
@@ -159,7 +166,8 @@ public sealed record GameSettings
     public bool MorningMist { get; init; } = true;
     /// <summary>The street mirrored in windows and car paint.</summary>
     public bool Reflections { get; init; } = true;
-    public Upscaler Upscaling { get; init; }
+    /// <summary>The game chooses, unless this player chose; a file from before this holds its own value.</summary>
+    public Upscaler Upscaling { get; init; } = Upscaler.Auto;
     public bool TemporalSmoothing { get; init; }
     /// <summary>Thirty pictures a second, for the battery and the heat.</summary>
     public bool Saver { get; init; } = Phone;
@@ -256,7 +264,7 @@ public sealed record GameSettings
         Fov = Clamp(Fov, MinFov, MaxFov, DefaultFov),
         Graphics = Enum.IsDefined(Graphics) ? Graphics : DefaultGraphics,
         Edges = Known(Edges, DefaultEdges),
-        Upscaling = Known(Upscaling, Upscaler.Off),
+        Upscaling = Known(Upscaling, Upscaler.Auto),
         ViewDistance = Enum.IsDefined(ViewDistance) ? ViewDistance : ViewDistance.Normal,
         SubtitleSize = Enum.IsDefined(SubtitleSize) ? SubtitleSize : SubtitleSize.Normal,
         SubtitleBack = Enum.IsDefined(SubtitleBack) ? SubtitleBack : SubtitleBack.None,

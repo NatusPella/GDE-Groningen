@@ -1,4 +1,4 @@
-// Fetches the official Sentry SDK for Godot (native crash capture, ADR 0130) into a Godot project, outside git.
+// Fetches the official Sentry SDK for Godot (native crash capture, ADR 0132) into a Godot project, outside git.
 // Usage: node fetch_sentry.mjs <project folder>...        put addons/sentry there
 //        node fetch_sentry.mjs --remove <project folder>...   take it out again (Android keeps our own sender)
 // Pinned release with its SHA-256. Only what the desktop exports need is kept: no .NET layer (the game talks to the
