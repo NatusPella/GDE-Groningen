@@ -22,6 +22,8 @@ public sealed class Creator(WardrobeCatalog catalog)
         public readonly Dictionary<string, string> Values = new(StringComparer.Ordinal);
         /// <summary>Null while the start clothes are the character's own.</summary>
         public Dictionary<string, string>? Clothes;
+        /// <summary>The filter that was picked; null for the character's own.</summary>
+        public string? Style;
 
         public bool Touched => Values.Count > 0 || Clothes is not null;
     }
@@ -35,6 +37,42 @@ public sealed class Creator(WardrobeCatalog catalog)
     public WardrobeCatalog Catalog => catalog;
     public Hero Hero { get; set; }
     private Draft Now => _drafts[(int)Hero];
+
+    /// <summary>What the filter can show: men's, women's or everything; what is nobody's in particular is in all three.</summary>
+    public static readonly string[] Styles = ["m", "v", "alles"];
+
+    /// <summary>The filter of the character being made: his or her own until another is picked.</summary>
+    public string Style
+    {
+        get => Now.Style ?? (Hero == Hero.Tammo ? "m" : "v");
+        set => Now.Style = value;
+    }
+
+    private bool Fits(string? style) => Style == "alles" || style is null || style == Style;
+
+    /// <summary>The options of a field that the filter shows.</summary>
+    public AppearanceOption[] Shown(AppearanceOption[] options, string field) => [.. options.Where(o => Fits(catalog.StyleOf(field, o.Id)))];
+
+    /// <summary>The pieces of a slot that the filter shows.</summary>
+    public IReadOnlyList<string> Shown(string slot) => [.. Items(slot).Where(i => i == "" || Fits(catalog.StyleOf("items", i)))];
+
+    /// <summary>The whole outfits that the filter shows: one is a man's or a woman's when its pieces say only that.</summary>
+    public IReadOnlyList<(string Id, IReadOnlyDictionary<string, string>? Worn)> ShownOutfits() =>
+        [.. Outfits().Where(o => o.Worn is null || Fits(OutfitStyle(o.Worn)))];
+
+    private string? OutfitStyle(IReadOnlyDictionary<string, string> worn)
+    {
+        var styles = worn.Values.Select(p => catalog.Parse(p)?.Item.Id).OfType<string>().Select(i => catalog.StyleOf("items", i)).OfType<string>().Distinct().ToList();
+        return styles.Count == 1 ? styles[0] : null;
+    }
+
+    /// <summary>Whether the filter makes a difference for these: a slot, "haarstijl", "gezicht" or the outfits ("outfit").</summary>
+    public bool Filtered(string what) => what switch
+    {
+        "outfit" => Outfits().Any(o => o.Worn is not null && OutfitStyle(o.Worn) is not null),
+        "haarstijl" or "gezicht" => Options(what).Any(o => catalog.StyleOf(what, o.Id) is not null),
+        _ => Items(what).Any(i => catalog.StyleOf("items", i) is not null),
+    };
 
     public string Value(string field) => Now.Values.GetValueOrDefault(field) ?? catalog.Appearance.Defaults[Hero.Id()][field];
 
@@ -99,10 +137,19 @@ public sealed class Creator(WardrobeCatalog catalog)
         return worn;
     }
 
+    // the looks a character would most likely wear come first; one that is not named here comes after them
+    private static readonly string[] LookOrder =
+    [
+        "tammo_start_7", "tammo_start_8", "tammo_start_3", "tammo_start_4", "tammo_start_6", "tammo_start_2", "tammo_start_5", "tammo_start_1",
+        "anita_start_4", "anita_start_6", "anita_start_2", "anita_start_1", "anita_start_3", "anita_start_5", "anita_start_7", "anita_start_8",
+    ];
+
+    private static int Rank(string look) => Array.IndexOf(LookOrder, look) is var at && at < 0 ? LookOrder.Length : at;
+
     private IEnumerable<(string Id, IReadOnlyDictionary<string, string>? Worn)> StartLooks()
     {
         var seen = new HashSet<(string?, string?)>();
-        foreach (var look in catalog.Appearance.StartOutfits.GetValueOrDefault(Hero.Id()) ?? [])
+        foreach (var look in (catalog.Appearance.StartOutfits.GetValueOrDefault(Hero.Id()) ?? []).OrderBy(l => Rank(l.Id)))
         {
             var top = catalog.Parse(look.Worn.GetValueOrDefault("top"))?.Item.Id;
             if (top is null || !seen.Add((top, catalog.Parse(look.Worn.GetValueOrDefault("bottom"))?.Item.Id))) continue;
@@ -142,6 +189,19 @@ public sealed class Creator(WardrobeCatalog catalog)
         Now.Clothes = outfit.Worn is null ? null : Dressed(outfit.Worn);
     }
 
+    // colours that look the same on a swatch: only one of each is offered
+    private static readonly string[][] Alike =
+    [
+        ["wit", "ecru", "creme"], ["zwart", "diepzwart", "inktzwart", "schoenzwart"], ["donkerbruin", "espresso", "bruin"], ["cognac", "natuur"],
+    ];
+
+    /// <summary>The colours to offer for a piece: of those that look alike only the one that is on, else the first.</summary>
+    public static IReadOnlyList<string> Swatches(ItemDef item, string now)
+    {
+        string Kind(string colour) => Alike.FirstOrDefault(a => a.Contains(colour))?[0] ?? colour;
+        return [.. item.Colors.GroupBy(Kind).Select(g => g.Contains(now) ? now : g.First())];
+    }
+
     /// <summary>Every garment for a slot; "" is nothing.</summary>
     public IReadOnlyList<string> Items(string slot)
     {
@@ -152,7 +212,7 @@ public sealed class Creator(WardrobeCatalog catalog)
     /// <summary>The kinds the pieces of a slot can be narrowed to, only those that hold something.</summary>
     public IReadOnlyList<string> Categories(string slot)
     {
-        var items = Items(slot).Where(i => i != "").Select(i => catalog.Item(i)!).ToList();
+        var items = Shown(slot).Where(i => i != "").Select(i => catalog.Item(i)!).ToList();
         return ["alles", .. CategoryOrder.Where(c => items.Any(i => In(i, c)) && !items.All(i => In(i, c)))];
     }
 
@@ -215,7 +275,8 @@ public sealed class Creator(WardrobeCatalog catalog)
         if (item != "")
         {
             var def = catalog.Item(item)!;
-            var colour = catalog.Parse(Clothes().GetValueOrDefault(slot)) is { } now && now.Item.Id == item ? now.Color : def.Colors[0];
+            // in the colour that is on where the piece has it, so the tiles agree with the chosen swatch
+            var colour = catalog.Parse(Clothes().GetValueOrDefault(slot)) is { } now && def.Colors.Contains(now.Color) ? now.Color : def.Colors[0];
             worn[slot] = $"{item}.{colour}";
             if (def.Kind == "dress") worn.Remove("bottom");
             if (item == "badpak") worn.Remove("top");
@@ -248,8 +309,15 @@ public sealed class Creator(WardrobeCatalog catalog)
         var seed = ++_seed;
         var drawn = Appearance.Random(catalog, Hero, seed);
         foreach (var (field, value) in drawn.Values) Set(field, value);
+        // the hair and the beard out of what the filter shows
+        foreach (var field in (string[])["haarstijl", "gezicht"])
+        {
+            var shown = Shown(Options(field), field);
+            if (shown.Length > 0 && !shown.Any(o => o.Id == Value(field))) Set(field, shown[seed % shown.Length].Id);
+        }
         // a surprise is somebody of the street, not in a uniform
-        List<string> outfits = ["eigen", .. StartLooks().Select(l => l.Id)];
+        var fitting = ShownOutfits().Select(o => o.Id).ToHashSet();
+        List<string> outfits = ["eigen", .. StartLooks().Select(l => l.Id).Where(fitting.Contains)];
         PickOutfit(outfits[seed % outfits.Count]);
     }
 

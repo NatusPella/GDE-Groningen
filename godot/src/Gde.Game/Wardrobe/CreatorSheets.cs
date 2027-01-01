@@ -36,7 +36,9 @@ public sealed partial class CreatorSheets(string output) : Node
         var creator = new Creator(catalog);
         // --creator=dir,vrouw,... looks at her
         if (output.Split(',').Contains("vrouw")) creator.Hero = Hero.Anita;
-        _screen = new CreatorScreen(creator, texts) { ChoosesWho = true };
+        // --creator=dir,film,... is the opening's creator: Tammo, or with vrouw Tessa who also says who is played
+        var film = output.Split(',').Contains("film");
+        _screen = new CreatorScreen(creator, texts) { Single = film, OverFilm = film, CanGoBack = !film, ChoosesWho = !film || creator.Hero == Hero.Anita };
         AddChild(_screen);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GD.Print($"creator open: {clock.Elapsed.TotalMilliseconds:0} ms");
@@ -45,7 +47,7 @@ public sealed partial class CreatorSheets(string output) : Node
         Directory.CreateDirectory(folder);
         await Wait(30);
         Save(folder, "open");
-        foreach (var part in asked[1..].Where(p => p is not ("vrouw" or "gsm")))
+        foreach (var part in asked[1..].Where(p => p is not ("vrouw" or "gsm" or "film")))
         {
             clock.Restart();
             _screen.Open(part);

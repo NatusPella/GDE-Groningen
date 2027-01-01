@@ -114,7 +114,7 @@ public sealed partial class Portraits : Node
             {
                 Crop.Head => (1.62f, 0.55f, 0.35),
                 Crop.Neck => (1.4f, 0.6f, 0.25),
-                Crop.Torso => (1.22f, 0.95f, 0.25),
+                Crop.Torso => (1.31f, 1.16f, 0.25),
                 Crop.Back => (1.15f, 1.05f, Math.PI - 0.5),
                 Crop.Hands => (0.9f, 0.7f, 0.25),
                 Crop.Shins => (0.32f, 0.75f, 0.35),

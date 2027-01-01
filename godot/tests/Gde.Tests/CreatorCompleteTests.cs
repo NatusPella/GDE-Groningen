@@ -69,6 +69,52 @@ public static class CreatorCompleteTests
     }
 
     [Test]
+    public static void TheFilterHidesNothingForGood()
+    {
+        foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])
+        {
+            var creator = new Creator(Catalog) { Hero = hero };
+            Check.Equal(hero == Hero.Tammo ? "m" : "v", creator.Style);
+            var seen = Creator.Slots.SelectMany(creator.Shown).ToHashSet();
+            creator.Style = "alles";
+            foreach (var slot in Creator.Slots) Check.Equal(creator.Items(slot).Count, creator.Shown(slot).Count);
+            Check.Equal(creator.Outfits().Count, creator.ShownOutfits().Count);
+            foreach (var field in (string[])["haarstijl", "gezicht"]) Check.Equal(creator.Options(field).Length, creator.Shown(creator.Options(field), field).Length);
+            // and "Mannelijk" and "Vrouwelijk" together are everything too
+            creator.Style = hero == Hero.Tammo ? "v" : "m";
+            seen.UnionWith(Creator.Slots.SelectMany(creator.Shown));
+            Check.That(Creator.Slots.SelectMany(creator.Items).All(seen.Contains), "a piece that neither shows");
+        }
+    }
+
+    [Test]
+    public static void TheStyleHintsNameRealThings()
+    {
+        var creator = new Creator(Catalog);
+        var styles = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(RulesSource.Godot, "data-src", "wardrobe", "styles.json")));
+        foreach (var style in styles.RootElement.EnumerateObject())
+            foreach (var field in style.Value.EnumerateObject())
+                foreach (var id in field.Value.EnumerateArray().Select(e => e.GetString()!))
+                    Check.That(field.Name == "items" ? Catalog.Item(id) is not null : creator.Options(field.Name).Any(o => o.Id == id), $"{field.Name}: {id}");
+    }
+
+    [Test]
+    public static void TheDiceStayWithTheFilter()
+    {
+        foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])
+        {
+            var creator = new Creator(Catalog) { Hero = hero };
+            for (var i = 0; i < 40; i++)
+            {
+                creator.Random();
+                foreach (var field in (string[])["haarstijl", "gezicht"])
+                    Check.That(creator.Shown(creator.Options(field), field).Any(o => o.Id == creator.Value(field)), $"{hero}: {field} {creator.Value(field)}");
+                Check.That(creator.Outfit() == "" || creator.ShownOutfits().Any(o => o.Id == creator.Outfit()), $"{hero}: {creator.Outfit()}");
+            }
+        }
+    }
+
+    [Test]
     public static void ASwimsuitNeedsNoShirtAndGivesOneBack()
     {
         var creator = new Creator(Catalog) { Hero = Hero.Anita };
@@ -96,6 +142,8 @@ public static class CreatorCompleteTests
         var creator = new Creator(Catalog);
         foreach (var group in Creator.Groups) Check.That(keys.Contains($"wardrobeui.creator.group.{group}"), group);
         foreach (var trade in Catalog.Data.Workwear.Keys) Check.That(keys.Contains($"wardrobeui.creator.work.{trade}"), trade);
+        creator.Style = "alles";
+        foreach (var style in Creator.Styles) Check.That(keys.Contains($"wardrobeui.creator.style.{style}"), style);
         foreach (var category in Creator.Slots.SelectMany(creator.Categories).Distinct())
             Check.That(keys.Contains($"wardrobeui.creator.cat.{category}") || keys.Contains($"wardrobe.profile.{category}"), category);
     }
