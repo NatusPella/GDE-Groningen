@@ -259,6 +259,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (spec.Family == VehicleFamily.Helicopter && now.Speed != 0) (_blur ??= new(parent)).Add(spec, pose);
             // a trailer that rolls is behind something: nobody drives off with the legs down
             var lights = spec.Family == VehicleFamily.Trailer && Math.Abs(now.Speed) > 0.2 ? now.Lights | VehicleLights.Coupled : now.Lights;
+            // somebody in it switches the wipers on; how they go follows from the rain (Wipers)
+            if (Gde.Traffic.Occupants.Manned(spec, now.Speed, now.Crewed, (now.Lights & VehicleLights.Wrecked) != 0) || now.Aboard?.Any(p => p is not null) == true)
+                lights |= VehicleLights.Wipers;
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));

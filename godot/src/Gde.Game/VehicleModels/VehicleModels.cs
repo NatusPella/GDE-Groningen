@@ -27,6 +27,8 @@ public enum VehicleLights
     Coupled = 512,
     /// <summary>The reversing lamps burn. Above this the <see cref="LampParts"/> that are broken, see <see cref="Models.Broken"/>.</summary>
     Reversing = 1024,
+    /// <summary>Somebody is in it: the wipers go when it rains.</summary>
+    Wipers = 2048,
 }
 
 /// <summary>
@@ -102,6 +104,7 @@ public static class Models
             Radii[spec.Id] = data.WheelRadius;
             if (lod == VehicleLod.Near && !rider && PlateDraw.Carries(spec)) PlateDraw.Remember(spec, data);
             if (lod == VehicleLod.Near && !rider && spec.Family == VehicleFamily.Car) Bodies[spec.Id] = new BodyShape(data);
+            if (lod == VehicleLod.Near && !rider && WiperShapes.Carries(spec)) WiperShapes.Add(data);
             Meshes[(spec.Id, lod, rider)] = mesh = Upload(data, lod == VehicleLod.Near && Lined(spec) ? LinedMaterial : Material);
         }
         return mesh;

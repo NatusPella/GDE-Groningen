@@ -40,6 +40,12 @@ void fragment() {
 		float roll = fract(sin(dot(floor(q) + t, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 		float bead = step(1.0 - 0.14 * gde_soak, roll) * (1.0 - smoothstep(0.2, 0.45, length(fract(q) - 0.5)))
 				* clamp(1.0 - fwidth(model_at.x + model_at.z) * 18.0, 0.0, 1.0);
+		if ((lights & 2048) != 0 && wiped.w > 0.0 && gde_rain > 0.05) {
+			// what the two blades pass over stays clear
+			vec2 one = model_at.xy - wiped.xy;
+			vec2 other = one - vec2(wiped.w * 1.15, 0.0);
+			bead *= step(wiped.w, min(length(one), length(other)));
+		}
 		ALBEDO = mix(ALBEDO, vec3(0.5, 0.57, 0.65), bead);
 		ALPHA = mix(ALPHA, 0.85, bead);
 		ROUGHNESS = mix(ROUGHNESS, 0.02, max(bead, gde_soak * 0.5));
