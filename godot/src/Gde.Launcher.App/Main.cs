@@ -29,7 +29,7 @@ public partial class Main : Control
     private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!, _restore = null!, _logs = null!;
     // the game of this version stopped with an error: offer where it wrote what happened
     private bool _crashed, _logged;
-    private CheckBox _check = null!;
+    private CheckBox _check = null!, _old = null!;
     private Label _status = null!, _note = null!, _newsTitle = null!;
     private TextureRect _statusIcon = null!;
     private VBoxContainer _news = null!;
@@ -65,6 +65,7 @@ public partial class Main : Control
             return;
         }
         _check.SetPressedNoSignal(_core.State.CheckOnOpen);
+        _old.SetPressedNoSignal(_core.State.ShowOld);
         Redraw();
         if (_core.State.CheckOnOpen) Search();
 #if TOOLS
@@ -155,7 +156,8 @@ public partial class Main : Control
         _items.Add(null);
         var latest = all.FirstOrDefault(v => !ReleaseList.IsOld(v));
         _versions.AddItem(latest is not null ? T("latest.of", latest.ToString(3)) : T("latest"));
-        foreach (var version in all)
+        // the old game stays out of the list unless asked for; what is installed or chosen is always there
+        foreach (var version in all.Where(v => !ReleaseList.IsOld(v) || _core.State.ShowOld || v == chosen || installed.Any(i => i.Version == v)))
         {
             _items.Add(version);
             var here = installed.Any(i => i.Version == version);
@@ -188,7 +190,7 @@ public partial class Main : Control
         // one line about the chosen version, unless something else is going on
         var record = installed.FirstOrDefault(i => i.Version == plan.Target).Record;
         var old = plan.Target is not null && ReleaseList.IsOld(plan.Target);
-        var note = old ? T("old.note") : record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
+        var note = old ? T(plan.Target < ReleaseList.FirstWithOwnProfile ? "old.note.empty" : "old.note") : record?.Protocol is { } p ? T("protocol", p) : T("protocol.unknown");
         if (!old && plan.Target is not null && latest is not null && plan.Target < latest) note += " " + T("older");
         _note.Text = plan.Target is null ? "" : note;
         _noteCard.Visible = plan.Target is not null;
@@ -272,7 +274,7 @@ public partial class Main : Control
             return;
         }
         var (body, buttons) = OpenDialog(T("old.title"), "info");
-        Look.Text(body, T("old.warning", version.ToString(3)));
+        Look.Text(body, T(version < ReleaseList.FirstWithOwnProfile ? "old.warning.empty" : "old.warning", version.ToString(3)));
         Look.Button(buttons, T("no"), Redraw);
         var accept = Look.Button(buttons, T("old.accept"), () =>
         {
@@ -571,6 +573,13 @@ public partial class Main : Control
         _check = new CheckBox { Text = T("check"), ButtonPressed = true, CustomMinimumSize = new Vector2(0, 44) };
         _check.Toggled += on => Try(() => _core?.CheckOnOpen(on));
         column.AddChild(_check);
+        _old = new CheckBox { Text = T("old.show"), CustomMinimumSize = new Vector2(0, 44) };
+        _old.Toggled += on =>
+        {
+            Try(() => _core?.ShowOld(on));
+            Redraw();
+        };
+        column.AddChild(_old);
         _refresh = Look.Button(column, T("refresh"), () => { ShowTab(0); Search(); }, "magnifying-glass");
         _restore = Look.Button(column, T("old.restore"), ShowBackups, "floppy-disk");
         _remove = Look.Button(column, "", AskRemove, "x-circle");

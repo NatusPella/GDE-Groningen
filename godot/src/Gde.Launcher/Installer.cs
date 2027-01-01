@@ -100,13 +100,13 @@ public sealed class Installer(string home, Platform platform, Downloads download
 
     public async Task Install(Release release, Action<InstallProgress>? progress = null, CancellationToken cancel = default)
     {
-        var sums = ReleaseList.Checksums(await downloads.Text(release.Sums.Url, cancel).ConfigureAwait(false));
+        var sums = release.Sums is { } list ? ReleaseList.Checksums(await downloads.Text(list.Url, cancel).ConfigureAwait(false)) : [];
         // a release that is still being uploaded lists parts in the checksums that are not there yet
         var stem = $"GDE-Groningen-{release.Version.ToString(3)}-data-";
         if (!release.Old && sums.Keys.Count(n => n.StartsWith(stem, StringComparison.Ordinal) && n.EndsWith(".zip", StringComparison.Ordinal)) > release.Data.Count)
             throw new LauncherException("incomplete");
         var files = release.Data.Prepend(release.Program).ToArray();
-        var wanted = files.Select(f => Expected(f, sums)).ToArray();
+        var wanted = files.Select(f => Expected(f, sums, release.Old)).ToArray();
         var installed = Installed().Where(i => i.Version != release.Version).ToArray();
         // index 0 is the program, which is always fetched
         var reuse = wanted.Select((sha, i) => i == 0 ? null : Find(installed, sha)).ToArray();
@@ -177,10 +177,18 @@ public sealed class Installer(string home, Platform platform, Downloads download
         Swap(staging, release.Version);
     }
 
-    /// <summary>The checksum of SHA256SUMS.txt; the one GitHub computed itself has to agree when the list gives it.</summary>
-    private static string Expected(ReleaseFile file, Dictionary<string, string> sums)
+    /// <summary>
+    /// The checksum of SHA256SUMS.txt; the one GitHub computed itself has to agree when the list gives it. An old
+    /// release without the list has only the latter.
+    /// </summary>
+    private static string Expected(ReleaseFile file, Dictionary<string, string> sums, bool old)
     {
-        if (!sums.TryGetValue(file.Name, out var sha)) throw new LauncherException("checksum");
+        if (!sums.TryGetValue(file.Name, out var sha))
+        {
+            if (old && file.Digest is ['s', 'h', 'a', '2', '5', '6', ':', .. var hex] && hex.Length == 64 && hex.All(char.IsAsciiHexDigit))
+                return hex.ToLowerInvariant();
+            throw new LauncherException("checksum");
+        }
         if (file.Digest is { } digest && !digest.Equals("sha256:" + sha, StringComparison.OrdinalIgnoreCase)) throw new LauncherException("checksum");
         return sha;
     }
@@ -198,6 +206,12 @@ public sealed class Installer(string home, Platform platform, Downloads download
     {
         try
         {
+            // the one program of an old version for Windows, under the name the launcher starts
+            if (name.EndsWith(".exe", StringComparison.Ordinal))
+            {
+                File.Copy(archive, Path.Combine(folder, "GDE Groningen.exe"), overwrite: true);
+                return [];
+            }
             if (name.EndsWith(".zip", StringComparison.Ordinal))
             {
                 using var zip = ZipFile.OpenRead(archive);

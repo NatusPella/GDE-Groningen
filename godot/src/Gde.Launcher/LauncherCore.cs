@@ -1,11 +1,13 @@
 using System.Diagnostics;
+using System.Runtime.Versioning;
 using System.Text.Json;
+using Microsoft.Win32;
 
 namespace Gde.Launcher;
 
 /// <summary>Choice "" means the newest version, and keeps following it.</summary>
 public sealed record LauncherState(string Choice = "", string? SavesVersion = null, bool CheckOnOpen = true, IReadOnlyList<string>? Warned = null,
-    bool UnsignedRead = false);
+    bool UnsignedRead = false, bool ShowOld = false);
 
 /// <summary>What the screen shows: the version the choice points at and what there is to do for it.</summary>
 public sealed record Plan(Version? Target, bool Installed, Release? Release, Version? Fallback);
@@ -60,10 +62,19 @@ public sealed class LauncherCore : IDisposable
 
     public async Task Refresh(CancellationToken cancel = default)
     {
-        var json = await _downloads.Text(_origin.ReleaseList, cancel, Downloads.ListMax).ConfigureAwait(false);
         try
         {
-            Releases = ReleaseList.Read(json, Platform, _origin);
+            var pages = new List<string>();
+            // ten pages is a thousand releases
+            for (var page = 1; page <= 10; page++)
+            {
+                var url = page == 1 ? _origin.ReleaseList
+                    : new Uri(_origin.ReleaseList.AbsoluteUri + (_origin.ReleaseList.Query.Length > 0 ? "&" : "?") + "page=" + page);
+                var json = await _downloads.Text(url, cancel, Downloads.ListMax).ConfigureAwait(false);
+                pages.Add(json);
+                if (ReleaseList.Count(json) < ReleaseList.PageSize) break;
+            }
+            Releases = ReleaseList.Read(pages, Platform, _origin);
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException)
         {
@@ -74,6 +85,8 @@ public sealed class LauncherCore : IDisposable
     public void Choose(Version? version) => Store(State with { Choice = version?.ToString(3) ?? "" });
 
     public void CheckOnOpen(bool on) => Store(State with { CheckOnOpen = on });
+
+    public void ShowOld(bool on) => Store(State with { ShowOld = on });
 
     /// <summary>Whether the player still has to read the warning before this version starts.</summary>
     public bool NeedsWarning(Version version) => ReleaseList.IsOld(version) && State.Warned?.Contains(version.ToString(3)) != true;
@@ -161,17 +174,36 @@ public sealed class LauncherCore : IDisposable
     }
 
     /// <summary>
-    /// A version of the JavaScript game: backup first, then on a copy of its own. GDE_DEV with GDE_TEST_PROFILE is how
-    /// that game takes another profile folder (desktop/main.js, from 0.60.2); it also keeps it from registering links.
+    /// A version of the JavaScript game. From 0.60.2: backup first, then on a copy of its own; GDE_DEV with
+    /// GDE_TEST_PROFILE is how that game takes another profile folder (desktop/main.js); it also keeps it from
+    /// registering links. Before that (Windows): on an empty profile of its own, nothing of the real one is read.
     /// </summary>
     private Process StartOld(Version version, string program)
     {
         if (NeedsWarning(version)) throw new LauncherException("warning");
         var start = StartInfo(program);
+        if (version < ReleaseList.FirstWithOwnProfile)
+        {
+            if (Platform != Platform.Windows || !Redirectable()) throw new LauncherException("isolation");
+            OldProfile.Isolate(version, start);
+            return Run(start);
+        }
         start.Environment["GDE_DEV"] = "1";
         start.Environment["GDE_TEST_PROFILE"] = Path.GetFullPath(OldProfile.Prepare(version));
         return Run(start);
     }
+
+    /// <summary>
+    /// Whether Windows finds AppData through %USERPROFILE%, as it does unless the folder was moved. Only then does
+    /// another USERPROFILE give a program another AppData.
+    /// </summary>
+    public Func<bool> Redirectable { get; set; } = () => OperatingSystem.IsWindows()
+        && Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") is { } folders
+        && Default(folders, "AppData", @"%USERPROFILE%\AppData\Roaming") && Default(folders, "Local AppData", @"%USERPROFILE%\AppData\Local");
+
+    [SupportedOSPlatform("windows")]
+    private static bool Default(RegistryKey folders, string name, string value) =>
+        string.Equals(folders.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string, value, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The game must read its own data and saves, whatever this shell happens to carry.</summary>
     private static ProcessStartInfo StartInfo(string program)

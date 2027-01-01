@@ -21,6 +21,8 @@ public static class LauncherTests
         public (string Path, int After)? Break;
         /// <summary>Answer everything with this status instead.</summary>
         public int? Status;
+        /// <summary>Another answer for a query, such as a next page.</summary>
+        public Func<string, byte[]?>? Answer;
         public readonly string Base;
 
         public Server()
@@ -54,7 +56,7 @@ public static class LauncherTests
                         answer.RedirectLocation = "http://example.invalid/x";
                     }
                     else if (Status is { } status) answer.StatusCode = status;
-                    else if (!Files.TryGetValue(path, out var bytes)) answer.StatusCode = 404;
+                    else if ((Answer?.Invoke(context.Request.Url.Query) ?? Files.GetValueOrDefault(path)) is not { } bytes) answer.StatusCode = 404;
                     else
                     {
                         var from = range is null ? 0 : int.Parse(range["bytes=".Length..].TrimEnd('-'));
@@ -109,7 +111,7 @@ public static class LauncherTests
         private readonly List<object> _releases = [];
 
         /// <summary>Publishes a release of the JavaScript game: an archive with one folder in it and the checksums.</summary>
-        public void PublishOld(string version)
+        public void PublishOld(string version, bool sums = true)
         {
             var bytes = new MemoryStream();
             using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, true))
@@ -117,7 +119,7 @@ public static class LauncherTests
                 tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, $"gde-groningen-{version}/gde-groningen") { DataStream = new MemoryStream([1]) });
             var name = $"GDE-Groningen-{version}-linux.tar.gz";
             var files = new Dictionary<string, byte[]> { [name] = bytes.ToArray() };
-            files["SHA256SUMS.txt"] = Encoding.UTF8.GetBytes($"{Sha(files[name])}  {name}\n");
+            if (sums) files["SHA256SUMS.txt"] = Encoding.UTF8.GetBytes($"{Sha(files[name])}  {name}\n");
             foreach (var (file, content) in files) Files[$"{version}/{file}"] = content;
             _releases.Add(new
             {
@@ -125,6 +127,23 @@ public static class LauncherTests
                 published_at = "2026-12-20T10:00:00Z",
                 draft = false,
                 assets = files.Select(f => new { name = f.Key, size = f.Value.Length, browser_download_url = $"{Base}{version}/{f.Key}" }).ToArray(),
+            });
+            Files["releases"] = JsonSerializer.SerializeToUtf8Bytes(_releases);
+        }
+
+        /// <summary>The oldest releases: one Windows program, no checksum list, only the digest of GitHub.</summary>
+        public void PublishPortable(string version, string? tag = null, bool wrongDigest = false)
+        {
+            var name = $"GDE-Groningen-{version}-windows-portable.exe";
+            var bytes = Encoding.UTF8.GetBytes("portable " + version);
+            Files[$"{version}/{name}"] = bytes;
+            var digest = "sha256:" + (wrongDigest ? new string('0', 64) : Sha(bytes));
+            _releases.Add(new
+            {
+                tag_name = tag ?? "v" + version,
+                published_at = "2026-07-01T10:00:00Z",
+                draft = false,
+                assets = new[] { new { name, size = bytes.Length, digest, browser_download_url = $"{Base}{version}/{name}" } },
             });
             Files["releases"] = JsonSerializer.SerializeToUtf8Bytes(_releases);
         }
@@ -382,6 +401,7 @@ public static class LauncherTests
         rig.Server.PublishOld("0.60.2");
         rig.Server.PublishOld("0.74.1");
         rig.Core.Refresh().GetAwaiter().GetResult();
+        // on Linux a version before 0.60.2 cannot be kept away from the real profile
         Check.Equal("0.74.1 0.60.2", string.Join(' ', rig.Core.Releases.Select(r => r.Version.ToString(3))));
         Check.That(rig.Core.Plan().Target is null, "an old version is only played when picked");
         rig.Server.Publish("0.75.0");
@@ -389,6 +409,74 @@ public static class LauncherTests
         Check.Equal(new Version(0, 75, 0), rig.Core.Plan().Target);
         var json = Encoding.UTF8.GetString(rig.Server.Files["releases"]);
         Check.That(ReleaseList.Read(json, Platform.MacOS, rig.Server.Origin).All(r => !r.Old), "no disk images on macOS");
+    }
+
+    [Test]
+    public static void ListsEveryOldWindowsVersionBackToTheFirst()
+    {
+        using var server = new Server();
+        server.PublishPortable("0.0.0");
+        server.PublishPortable("0.55.0", tag: "0.55.0");
+        server.PublishPortable("0.75.0", tag: "0.75.0");
+        var json = Encoding.UTF8.GetString(server.Files["releases"]);
+        var windows = ReleaseList.Read(json, Platform.Windows, server.Origin);
+        Check.Equal("0.55.0 0.0.0", string.Join(' ', windows.Select(r => r.Version.ToString(3))));
+        Check.Equal(0, ReleaseList.Read(json, Platform.Linux, server.Origin).Count);
+    }
+
+    [Test]
+    public static void ReadsEveryPageOfTheReleaseList()
+    {
+        using var rig = new Rig();
+        for (var i = 0; i < ReleaseList.PageSize; i++) rig.Server.PublishOld($"0.61.{i}");
+        // the server looks at the path only: page 2 is empty
+        rig.Server.Answer = query => query == "?page=2" ? "[]"u8.ToArray() : null;
+        rig.Server.Requests.Clear();
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.Equal(2, rig.Server.Requests.Count(r => r.Path == "releases"));
+        Check.Equal(ReleaseList.PageSize, rig.Core.Releases.Count);
+    }
+
+    [Test]
+    public static void AVeryOldVersionPlaysOnAnEmptyProfileOfItsOwn()
+    {
+        var root = Directory.CreateTempSubdirectory("gde-oldest-").FullName;
+        using var server = new Server();
+        try
+        {
+            var real = Path.Combine(root, "profile", "GDE Groningen");
+            Write(real, "save", "real");
+            server.PublishPortable("0.0.0");
+            server.PublishPortable("0.1.0", wrongDigest: true);
+            using var core = new LauncherCore(Path.Combine(root, "home"), Path.Combine(root, "user"), Platform.Windows, server.Origin, real);
+            core.Refresh().GetAwaiter().GetResult();
+            Check.Equal("checksum", Fails(() => core.Installer.Install(core.Releases[0]).GetAwaiter().GetResult()));
+            core.Installer.Install(core.Releases[1]).GetAwaiter().GetResult();
+            var version = new Version(0, 0, 0);
+            System.Diagnostics.ProcessStartInfo? started = null;
+            core.Launch = start =>
+            {
+                started = start;
+                return Ended();
+            };
+            core.Acknowledge(version);
+            core.Redirectable = () => false;
+            Check.Equal("isolation", Fails(() => core.Start(version)));
+            Check.That(started is null, "not without isolation");
+            core.Redirectable = () => true;
+            core.Start(version);
+            var own = core.OldProfile.Own(version);
+            foreach (var name in new[] { "USERPROFILE", "APPDATA", "LOCALAPPDATA" })
+                Check.That(started!.Environment[name]!.StartsWith(own + Path.DirectorySeparatorChar), name);
+            Check.Equal("--user-data-dir=" + Path.Combine(own, "profile"), started!.ArgumentList.Single());
+            Check.That(core.OldProfile.List().Count == 0 && Directory.GetFiles(own, "*", SearchOption.AllDirectories).Length == 0,
+                "nothing of the real profile is read or copied");
+            Check.That(!core.State.ShowOld, "old versions are hidden until asked for");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
     }
 
     [Test]
@@ -618,7 +706,7 @@ public static class LauncherTests
     [Test]
     public static void EveryReasonHasAText()
     {
-        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning", "game", "limit" })
+        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning", "game", "limit", "isolation" })
             Check.That(LauncherTexts.Get("launcher.error." + reason) != "launcher.error." + reason, reason);
     }
 }

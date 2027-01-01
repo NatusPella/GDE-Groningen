@@ -243,8 +243,9 @@ Opgeslagen spellen. Als debug-APK gebouwd (28-12, op Windows), nog niet op een t
 
 De launcher (ADR [0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)) haalt een versie van de releases op,
 controleert, installeert en start haar. Logica in `src/Gde.Launcher` (tests: `scripts/test.sh Launcher`), venster in
-`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies (Windows en Linux, vanaf 0.60.2)
-spelen op een eigen profielkopie (`old-profiles/`), met een back-up in `old-backups/` voor elke start.
+`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies staan achter
+"Oude versies tonen". Vanaf 0.60.2 (Windows en Linux) spelen ze op een eigen profielkopie (`old-profiles/`), met een
+back-up in `old-backups/` voor elke start; ouder (alleen Windows, terug tot 0.0.0) op een leeg eigen profiel.
 
 ```bash
 godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]
