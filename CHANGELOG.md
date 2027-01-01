@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opgelost: op Hoog en Ultra flikkeren de geschilderde kozijnen en roeden in de gevels minder als je beweegt, op Ultra zijn de schaduwen dichtbij iets scherper, en regen staat 's nachts niet meer als witte strepen in de donkere straat. Samen spelen: geen gevolgen.
 - Opgelost: op je telefoon kon het spel een nieuwe versie wel downloaden, maar het installatiescherm niet openen. Vanaf deze versie lukt dat; heb je een oudere, installeer de nieuwe dan nog een keer zelf of met de launcher. Samen spelen: geen gevolgen.
 - Nieuw: een losse launcher-app voor je telefoon. Hij toont het nieuws en de versies, downloadt en controleert het spel, laat je telefoon het installeren, en kan het op verzoek weer verwijderen. Een oudere versie kan alleen na verwijderen; daarbij verdwijnen je savegames, dus de launcher waarschuwt eerst. Staand en liggend. Samen spelen: alleen met wie dezelfde versie speelt.
 - De launcher is te vergroten en verkleinen, schikt zich naar elke maat en onthoudt waar zijn venster stond. Samen spelen: geen gevolgen.

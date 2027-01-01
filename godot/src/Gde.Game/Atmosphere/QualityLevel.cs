@@ -16,6 +16,9 @@ public sealed record QualityLevel(
     public float GrassMost { get; init; }
     public float GrassRadius { get; init; }
     public float ShrubRadius { get; init; }
+    /// <summary>Where the parts of the sun's shadow end, as shares of <see cref="ShadowDistance"/>: a nearer end is a sharper shadow there.
+    /// The first one close by, so contact shadows of people and kerbs stay crisp.</summary>
+    public (float First, float Second, float Third) ShadowSplits { get; init; } = (0.06f, 0.16f, 0.42f);
     /// <summary>Soft GPUParticles3D for dust, smoke and spray instead of the plain quads.</summary>
     public bool GpuParticles { get; init; }
     /// <summary>Ray steps through the volumetric clouds; 0 keeps the flat ones.</summary>
@@ -44,7 +47,7 @@ public sealed record QualityLevel(
             1, 4000, 16, 1, 6) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 64, Probe = true, RichSky = true, Motes = 130, CloudSteps = 18, HeatHaze = true },
         _ => new(true, 400, 8192, DirectionalLight3D.ShadowMode.Parallel4Splits, RenderingServer.ShadowQuality.SoftHigh,
             true, true, true, true, true, true, true,
-            1, 6000, 32, 1, 10) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 96, Probe = true, RichSky = true, Motes = 200, CloudSteps = 34, HeatHaze = true },
+            1, 6000, 32, 1, 10) { GrassDensity = 1, GrassMost = 6, GrassRadius = 52, ShrubRadius = 70, GpuParticles = true, MistGrid = 96, Probe = true, RichSky = true, Motes = 200, CloudSteps = 34, HeatHaze = true, ShadowSplits = (0.04f, 0.12f, 0.35f) },
     };
 
     /// <summary>The level to start with on this machine; the choice in the settings wins.</summary>

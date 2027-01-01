@@ -9,6 +9,8 @@ shader_type spatial;
 
 // 0 on the lowest level: flat colours, no relief
 global uniform float gde_detail;
+// 1: the painted frames and bars cover a pixel in part; 0: hard edges, as the lower levels keep them
+global uniform float gde_smooth_edges;
 
 varying vec3 local_position;
 varying vec3 render_position;
@@ -35,10 +37,16 @@ float grain(vec2 p, float footprint) {
     return mix(0.5, noise(p), clamp(1.6 - footprint * 1.4, 0.0, 1.0));
 }
 
-float box(vec2 p, vec2 from, vec2 to) {
-    vec2 s = step(from, p) * step(p, to);
+// share of a pixel of width w round p that falls in the box; a side on the edge of the bay (0 or 1) has no edge
+float box_cover(vec2 p, vec2 from, vec2 to, vec2 w) {
+    w = max(w, vec2(1e-5));
+    vec2 low = mix(from, vec2(-1.0), vec2(lessThanEqual(from, vec2(0.0))));
+    vec2 high = mix(to, vec2(2.0), vec2(greaterThanEqual(to, vec2(1.0))));
+    vec2 s = clamp((min(p + 0.5 * w, high) - max(p - 0.5 * w, low)) / w, 0.0, 1.0);
     return s.x * s.y;
 }
+// only in fragment(): uv_px is the size of a pixel in UV, zero where the edges stay hard
+#define box(p, from, to) box_cover(p, from, to, uv_px)
 
 // the frame colours of Gde.World.FacadeTrim, keep in step
 const vec3 FRAMES[12] = {
@@ -159,6 +167,10 @@ void fragment() {
     // the frame behind a window (interior.gdshaderinc): x the way UV.x runs, y up, z into the house
     vec2 uv_x = vec2(dFdx(UV.x), dFdy(UV.x));
     vec2 uv_y = vec2(dFdx(UV.y), dFdy(UV.y));
+    // UV and the metres of the wall, one pixel across and one down
+    vec2 uv_across = vec2(uv_x.x, uv_y.x);
+    vec2 uv_down = vec2(uv_x.y, uv_y.y);
+    vec2 uv_px = gde_smooth_edges < 0.5 ? vec2(0.0) : abs(uv_across) + abs(uv_down);
     vec2 along_px = vec2(dFdx(u), dFdy(u));
     float flip = dot(along_px, uv_x) < 0.0 ? -1.0 : 1.0;
     float cos_view = dot(ray, n);
@@ -242,8 +254,9 @@ void fragment() {
         vec2 q = vec2(abs(cell.x - 0.5), cell.y);
         float pane = box(q, vec2(0.0, sill_at), vec2(wide * 0.5, top_at));
         float outer = box(q, vec2(0.0, sill_at - 0.023), vec2(wide * 0.5 + 0.028, top_at + 0.023));
-        float transom = step(abs(cell.y - mix(sill_at, top_at, 0.72)), 0.011);
-        float mullion = step(q.x, 0.012) * step(cell.y, mix(sill_at, top_at, 0.72)) * step(0.3, wide);
+        float bar_at = mix(sill_at, top_at, 0.72);
+        float transom = box(vec2(0.5, cell.y), vec2(0.0, bar_at - 0.011), vec2(1.0, bar_at + 0.011));
+        float mullion = box(q, vec2(0.0), vec2(0.012, bar_at)) * step(0.3, wide);
         float frame = clamp(outer - pane + pane * (transom + mullion) * detail, 0.0, 1.0);
         pane *= 1.0 - frame;
         float sill = box(q, vec2(0.0, sill_at - 0.047), vec2(wide * 0.5 + 0.05, sill_at - 0.023));
@@ -309,7 +322,8 @@ void fragment() {
             pane = box(q, vec2(0.0), half_size);
             frame = box(q, vec2(0.0), half_size + vec2(0.045, 0.035)) - pane;
             // glazing bars
-            float bar = step(q.x, 0.012) + step(abs(cell.y - 0.52 - half_size.y * 0.45), 0.012);
+            float bar_at = 0.52 + half_size.y * 0.45;
+            float bar = box(q, vec2(0.0), vec2(0.012, 1.0)) + box(vec2(0.5, cell.y), vec2(0.0, bar_at - 0.012), vec2(1.0, bar_at + 0.012));
             frame = clamp(frame + pane * bar * detail, 0.0, 1.0);
             pane = pane * (1.0 - frame);
             // stone sill below, a row of upright bricks above
