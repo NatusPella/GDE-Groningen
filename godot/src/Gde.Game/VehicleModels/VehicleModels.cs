@@ -280,7 +280,7 @@ public static class Models
     /// <summary>A bonnet or hatch by itself, in the colour of its car, around its own middle and lying flat: what a crash throws off.</summary>
     public static ArrayMesh Loose(VehicleSpec spec, PanelKind kind, Color paint) => LoosePanels.GetOrAdd((spec.Id, kind, paint), key =>
     {
-        var data = PanelShapes.Panel(Raw(spec, VehicleLod.Near, false), kind);
+        var data = PanelShapes.Solid(Raw(spec, VehicleLod.Near, false), kind);
         var middle = data.Vertices.Aggregate(Vector3.Zero, (sum, v) => sum + v) / Math.Max(1, data.Vertices.Count);
         var normal = data.Normals.Aggregate(Vector3.Zero, (sum, n) => sum + (n.Y > 0 ? n : Vector3.Zero)).Normalized();
         var flat = new Basis(new Quaternion(normal, Vector3.Up));

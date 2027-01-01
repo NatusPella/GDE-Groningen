@@ -52,10 +52,12 @@ public static class VehiclePanelTests
         Check.That(ReferenceEquals(mesh, PanelShapes.Apply(mesh, 0)), "shut is the model itself");
         foreach (var kind in (PanelKind[])[PanelKind.Bonnet, PanelKind.Boot])
             Check.That(PanelShapes.Panel(mesh, kind).Triangles > 10, $"{kind}: a panel");
-        var open = PanelShapes.Apply(mesh, VehiclePanels.Code(PanelState.Sprung, PanelState.Open));
         var off = PanelShapes.Apply(mesh, VehiclePanels.Code(PanelState.Off, PanelState.Off));
-        var panels = PanelShapes.Panel(mesh, PanelKind.Bonnet).Triangles + PanelShapes.Panel(mesh, PanelKind.Boot).Triangles;
-        Check.Equal(open.Triangles - panels, off.Triangles);
+        // off is the shut car less both panels, plus what lies under them
+        Check.That(off.Triangles > mesh.Triangles - PanelShapes.Panel(mesh, PanelKind.Bonnet).Triangles - PanelShapes.Panel(mesh, PanelKind.Boot).Triangles,
+            "something under the panels");
+        foreach (var kind in (PanelKind[])[PanelKind.Bonnet, PanelKind.Boot])
+            Check.That(PanelShapes.Solid(mesh, kind).Triangles > PanelShapes.Panel(mesh, kind).Triangles * 2, $"{kind}: a panel with thickness");
         // the panel left its place
         var left = PanelShapes.Panel(off, PanelKind.Bonnet);
         Check.That(!left.Colors.Any(c => c.IsEqualApprox(Color.Color8(255, 255, 251))), "no painted bonnet left on the car");

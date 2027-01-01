@@ -166,8 +166,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
             foreach (var spec in chosen)
                 Page("panelen-" + spec.Id, new (string Label, string Look, float Yaw)[]
                 {
-                    ("dicht", "paneel0", 45), ("motorkap ontzet", "paneel2", 45), ("motorkap ontzet", "paneel2", 90), ("klep open", "paneel4", -140), ("klep open", "paneel4", -90), ("klep ontzet", "paneel8", -140),
-                    ("beide ontzet", "paneel10", 60), ("beide los", "paneel15", 45), ("beide los", "paneel15", -140), ("op de weg", "los15", 55), ("op de weg", "los15", -125), ("motorkap los", "paneel3", 20),
+                    ("klep open", "paneel4", -90), ("klep open", "paneel4", 180), ("klep open", "paneel4", -140), ("klep ontzet", "paneel8", -90), ("klep los", "paneel12", -90), ("klep los", "paneel12", 180),
+                    ("klep los", "paneel12", -140), ("op de weg", "los12", -90), ("op de weg", "los15", -130), ("motorkap los", "paneel3", 20), ("motorkap ontzet", "paneel2", 90), ("motorkap los", "paneel3", 60),
                 }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
             return;
         }

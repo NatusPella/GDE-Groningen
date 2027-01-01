@@ -13,7 +13,7 @@ public enum PanelKind { Bonnet, Boot }
 /// </summary>
 internal static class PanelShapes
 {
-    private static readonly Color Bay = Hex(0x1d1f22), Block = Hex(0x5b5f66), Cover = Hex(0x2a2d31), Can = Hex(0xcfd3d6), Mat = Hex(0x2b2e33);
+    private static readonly Color Bay = Hex(0x1d1f22), Block = Hex(0x5b5f66), Cover = Hex(0x2a2d31), Can = Hex(0xcfd3d6), Mat = Hex(0x33373d), Cap = Hex(0xc9a227), Seat = Hex(0x424f5d);
 
     // hinges in (y, z): the bonnet at the foot of the windscreen, the hatch at the roof
     private static readonly Vector3 BonnetHinge = new(0, 0.93f, 0.93f), BootHinge = new(0, 1.34f, -1.11f);
@@ -59,7 +59,48 @@ internal static class PanelShapes
 
     private static float Angle(PanelKind kind, PanelState state) => kind == PanelKind.Bonnet
         ? state == PanelState.Open ? -0.9f : -0.38f
-        : state == PanelState.Open ? 1.25f : 0.3f;
+        : state == PanelState.Open ? 1.15f : 0.3f;
+
+    /// <summary>The panel with a body to it, for when it does not sit shut: a painted edge all round and a lining under it.</summary>
+    public static MeshData Solid(MeshData data, PanelKind kind)
+    {
+        var panel = Panel(data, kind);
+        var up = kind == PanelKind.Bonnet ? Vector3.Up : new Vector3(0, 1, -1).Normalized();
+        static Vector3I Key(Vector3 v) => new((int)MathF.Round(v.X * 250), (int)MathF.Round(v.Y * 250), (int)MathF.Round(v.Z * 250));
+        var normals = new Dictionary<Vector3I, Vector3>();
+        var edges = new Dictionary<(Vector3I, Vector3I), (Vector3 A, Vector3 B, Vector3 Middle, int Count)>();
+        var painted = new List<int>();
+        var middle = Vector3.Zero;
+        for (var i = 0; i + 2 < panel.Vertices.Count; i += 3)
+        {
+            // only the outer bodywork: glass stays see-through, and the spoiler strip has faces of its own
+            if ((int)panel.Uv[i].X % 32 != (int)VehicleModels.Surface.Paint || panel.Colors[i].A < 0.99f || panel.Normals[i].Dot(up) <= 0.1f) continue;
+            painted.Add(i);
+            var centre = (panel.Vertices[i] + panel.Vertices[i + 1] + panel.Vertices[i + 2]) / 3;
+            for (var k = 0; k < 3; k++)
+            {
+                Vector3 a = panel.Vertices[i + k], b = panel.Vertices[i + (k + 1) % 3];
+                Vector3I from = Key(a), to = Key(b);
+                normals[from] = normals.GetValueOrDefault(from) + panel.Normals[i];
+                var key = from < to ? (from, to) : (to, from);
+                edges[key] = (a, b, centre, edges.GetValueOrDefault(key).Count + 1);
+            }
+        }
+        // the lower part of a tailgate is a box of its own, the top and a bonnet are thinner
+        Vector3 Under(Vector3 v) => v - normals.GetValueOrDefault(Key(v)).Normalized() * (kind == PanelKind.Bonnet ? 0.045f : v.Y < 1.02f ? 0.12f : 0.06f);
+        var solid = new MeshBuilder(false);
+        var paint = panel.Colors.Count > 0 && painted.Count > 0 ? panel.Colors[painted[0]] : Colors.White;
+        foreach (var i in painted)
+        {
+            Vector3 a = panel.Vertices[i], b = panel.Vertices[i + 1], c = panel.Vertices[i + 2];
+            solid.Tri(Under(a), Under(b), Under(c), -panel.Normals[i], Mat);
+        }
+        foreach (var e in edges.Values)
+            if (e.Count == 1)
+                solid.Quad(e.A, e.B, Under(e.B), Under(e.A), (e.A + e.B) / 2 - e.Middle, paint, VehicleModels.Surface.Paint);
+        panel.Add(solid.Data);
+        return panel;
+    }
 
     /// <summary>How the panel stands in this state: turned about its hinge, and askew when a crash sprung it.</summary>
     public static Transform3D Turned(PanelKind kind, PanelState state)
@@ -81,34 +122,95 @@ internal static class PanelShapes
             var kind = Part(data, i, PanelKind.Bonnet) ? PanelKind.Bonnet : Part(data, i, PanelKind.Boot) ? PanelKind.Boot : (PanelKind?)null;
             var state = kind == PanelKind.Bonnet ? bonnet : kind == PanelKind.Boot ? boot : PanelState.Shut;
             if (state == PanelState.Shut) Take(result, data, i);
-            else if (state != PanelState.Off) Take(result, data, i, Turned(kind!.Value, state));
+        }
+        // with the hatch away the tips at the back of the rear quarters would stick out above the opening
+        if (boot != PanelState.Shut)
+            for (var k = 0; k < result.Vertices.Count; k++)
+            {
+                var v = result.Vertices[k];
+                if (v.Z < -1.5f && v.Y > 0.915f && MathF.Abs(v.X) > 0.45f && (int)result.Uv[k].X == (int)VehicleModels.Surface.Paint)
+                    result.Vertices[k] = new Vector3(v.X, 0.915f, v.Z);
+            }
+        foreach (var (kind, state) in ((PanelKind, PanelState)[])[(PanelKind.Bonnet, bonnet), (PanelKind.Boot, boot)])
+        {
+            if (state is PanelState.Shut or PanelState.Off) continue;
+            var solid = Solid(data, kind);
+            if (kind == PanelKind.Boot && state == PanelState.Open) Straighten(solid);
+            var turn = Turned(kind, state);
+            for (var i = 0; i + 2 < solid.Vertices.Count; i += 3) Take(result, solid, i, turn);
         }
         var under = new MeshBuilder(false);
         if (bonnet != PanelState.Shut) EngineBay(under);
         if (boot != PanelState.Shut) BootSpace(under);
+        // the two struts that hold the hatch up
+        if (boot == PanelState.Open)
+            foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+                under.Beam(new Vector3(s * 0.52f, 0.88f, -1.2f), Turned(PanelKind.Boot, boot) * new Vector3(s * 0.46f, 0.93f, -1.4f), 0.028f, Can);
         result.Add(under.Data);
         return result;
+    }
+
+    // Shut, the tail of the hatch lies as a shelf behind the window; raised that reads as a bent strip. Raised, the
+    // shelf runs on in the line of the window and the back of it hangs down as the lip of a tailgate.
+    private static void Straighten(MeshData lid)
+    {
+        var at = new Vector3(0, 0.98f, -1.49f);
+        var bend = new Basis(Vector3.Right, -0.6f);
+        for (var i = 0; i < lid.Vertices.Count; i++)
+        {
+            if (lid.Vertices[i].Z >= at.Z) continue;
+            lid.Vertices[i] = at + bend * (lid.Vertices[i] - at);
+            lid.Normals[i] = bend * lid.Normals[i];
+        }
     }
 
     private static void EngineBay(MeshBuilder b)
     {
         b.Box(new Vector3(1.14f, 0.03f, 0.84f), new Vector3(0, 0.5f, 1.34f), Bay);
         b.Box(new Vector3(1.22f, 0.4f, 0.03f), new Vector3(0, 0.71f, 0.93f), Bay);
-        foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Box(new Vector3(0.03f, 0.26f, 0.82f), new Vector3(s * 0.57f, 0.63f, 1.34f), Bay);
-        // the radiator at the front, the engine with its cover, the battery and the washer bottle
+        foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+        {
+            b.Box(new Vector3(0.03f, 0.26f, 0.82f), new Vector3(s * 0.57f, 0.63f, 1.34f), Bay);
+            // the painted channel the bonnet closes on, and the suspension turrets
+            b.Paint(new Vector3(0.07f, 0.025f, 0.74f), new Vector3(s * 0.545f, 0.745f, 1.34f), 0.75f);
+            b.Cylinder(new Vector3(s * 0.43f, 0.66f, 1.36f), 1, 0.1f, 0.12f, 8, Block);
+            b.Cylinder(new Vector3(s * 0.43f, 0.73f, 1.36f), 1, 0.035f, 0.03f, 6, Can);
+        }
+        // the brace along the bulkhead, and the radiator at the front with its filler cap
+        b.Box(new Vector3(1.08f, 0.05f, 0.08f), new Vector3(0, 0.79f, 0.99f), Cover);
         b.Box(new Vector3(0.86f, 0.22f, 0.05f), new Vector3(0, 0.62f, 1.7f), Cover);
-        b.Box(new Vector3(0.52f, 0.2f, 0.44f), new Vector3(-0.06f, 0.62f, 1.3f), Block);
-        b.Box(new Vector3(0.42f, 0.06f, 0.34f), new Vector3(-0.06f, 0.75f, 1.3f), Cover);
-        b.Box(new Vector3(0.18f, 0.18f, 0.24f), new Vector3(0.38f, 0.61f, 1.13f), Cover);
-        b.Box(new Vector3(0.13f, 0.13f, 0.15f), new Vector3(-0.41f, 0.62f, 1.1f), Can);
-        b.Box(new Vector3(0.1f, 0.07f, 0.4f), new Vector3(0.22f, 0.76f, 1.42f), Block);
+        b.Box(new Vector3(0.9f, 0.04f, 0.09f), new Vector3(0, 0.74f, 1.7f), Block);
+        b.Cylinder(new Vector3(0.24f, 0.775f, 1.7f), 1, 0.035f, 0.03f, 6, Cap);
+        // the engine with its ribbed cover and oil cap
+        b.Box(new Vector3(0.52f, 0.2f, 0.44f), new Vector3(-0.06f, 0.6f, 1.31f), Block);
+        b.Box(new Vector3(0.44f, 0.06f, 0.36f), new Vector3(-0.06f, 0.73f, 1.31f), Cover);
+        foreach (var x in (ReadOnlySpan<float>)[-0.17f, -0.06f, 0.05f]) b.Box(new Vector3(0.04f, 0.025f, 0.3f), new Vector3(x, 0.77f, 1.31f), Block);
+        b.Cylinder(new Vector3(0.11f, 0.775f, 1.4f), 1, 0.04f, 0.04f, 6, Cap);
+        // the air filter with its hose, the battery with its poles, the washer bottle
+        b.Box(new Vector3(0.18f, 0.16f, 0.26f), new Vector3(0.33f, 0.62f, 1.13f), Cover);
+        b.Beam(new Vector3(0.3f, 0.71f, 1.13f), new Vector3(0.06f, 0.75f, 1.22f), 0.07f, Cover);
+        b.Box(new Vector3(0.16f, 0.14f, 0.2f), new Vector3(-0.41f, 0.62f, 1.11f), Bay);
+        foreach (var z in (ReadOnlySpan<float>)[1.05f, 1.17f]) b.Box(new Vector3(0.035f, 0.04f, 0.035f), new Vector3(-0.41f, 0.71f, z), z < 1.1f ? Cap : Can);
+        b.Box(new Vector3(0.11f, 0.12f, 0.13f), new Vector3(-0.42f, 0.66f, 1.6f), Can);
     }
 
     private static void BootSpace(MeshBuilder b)
     {
+        // a floor of carpet with the lid over the spare wheel let into it
         b.Box(new Vector3(1.14f, 0.03f, 0.76f), new Vector3(0, 0.68f, -1.43f), Mat);
-        b.Box(new Vector3(0.96f, 0.05f, 0.06f), new Vector3(0, 0.69f, -1.82f), Cover);
-        b.Box(new Vector3(1.16f, 0.3f, 0.04f), new Vector3(0, 0.83f, -1.06f), Mat);
-        foreach (var s in (ReadOnlySpan<float>)[-1, 1]) b.Box(new Vector3(0.03f, 0.22f, 0.6f), new Vector3(s * 0.55f, 0.8f, -1.36f), Mat);
+        b.Box(new Vector3(0.74f, 0.012f, 0.52f), new Vector3(0, 0.7f, -1.46f), Cover);
+        b.Box(new Vector3(0.14f, 0.012f, 0.03f), new Vector3(0, 0.71f, -1.66f), Can);
+        // the sill one loads over, with its catch
+        b.Paint(new Vector3(0.96f, 0.035f, 0.07f), new Vector3(0, 0.695f, -1.83f), 0.85f);
+        b.Box(new Vector3(0.09f, 0.02f, 0.04f), new Vector3(0, 0.72f, -1.82f), Can);
+        // the back of the rear seat in two parts, under the parcel shelf
+        foreach (var s in (ReadOnlySpan<float>)[-1, 1])
+        {
+            b.Box(new Vector3(0.54f, 0.24f, 0.06f), new Vector3(s * 0.285f, 0.81f, -1.08f), Seat);
+            // trim along the side with the wheel arch under it
+            b.Box(new Vector3(0.03f, 0.2f, 0.6f), new Vector3(s * 0.55f, 0.8f, -1.36f), Mat);
+            b.Box(new Vector3(0.14f, 0.11f, 0.34f), new Vector3(s * 0.47f, 0.745f, -1.24f), Cover);
+        }
+        b.Box(new Vector3(1.16f, 0.025f, 0.18f), new Vector3(0, 0.955f, -1.14f), Cover);
     }
 }
