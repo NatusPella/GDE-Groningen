@@ -146,7 +146,8 @@ export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
   const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
   const apk = names.find((n) => /-android(-debug)?\.apk$/.test(n));
-  const launcher = (end) => names.find((n) => n === `GDE-Groningen-Launcher-${version}-${end}`);
+  // the launcher has its own number (ADR 0129)
+  const launcher = (end) => names.find((n) => /^GDE-Groningen-Launcher-\d+\.\d+\.\d+-/.test(n) && n.endsWith(`-${end}`));
   const [setup, winZip, mac, linux] = ['windows-setup.exe', 'windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map(launcher);
   const first = [
     setup && `- **Windows** (64-bit): \`${setup}\`. Dubbelklik: hij installeert de launcher alleen voor jou, zonder
@@ -158,7 +159,8 @@ export function godotRegels(version, names = []) {
   ].filter(Boolean);
   const intro = first.length
     ? `**Download dit.** De launcher haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
-bewaart oudere versies ernaast. Hij werkt zichzelf niet bij. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
+bewaart oudere versies ernaast. Hij werkt zichzelf niet bij en heeft een eigen versienummer: dat verandert alleen als
+de launcher zelf anders is. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
 mee starten; je oude savegames krijgen eerst een back-up.
 
 ${first.join('\n')}

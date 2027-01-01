@@ -1,0 +1,10 @@
+{
+ "consent.title": "Mogen we meekijken?",
+ "consent.crashes": "Foutmeldingen en techniek: fouten en waarschuwingen met de plek in de code, laadtijden, beelden per seconde en haperingen, met de spelversie, je besturingssysteem en videokaart, naar Sentry (servers in de EU).",
+ "consent.statistics": "Speelgegevens: welke missies en activiteiten je begint, afmaakt of overslaat, hoe lang je speelt en hoe vloeiend het draait, naar PostHog (servers in de EU).",
+ "consent.never": "We sturen nooit je naam, account, berichten of bestanden mee. Bij het versturen ziet de dienst je IP-adres, zoals elke website. Zonder ja gaat er niets weg, en in Instellingen zet je beide los aan of uit.",
+ "consent.yes": "Ja, versturen",
+ "consent.no": "Nee, niet versturen",
+ "telemetry.crashes": "Foutmeldingen en techniek versturen (Sentry, EU)",
+ "telemetry.statistics": "Speelgegevens versturen (PostHog, EU)"
+}

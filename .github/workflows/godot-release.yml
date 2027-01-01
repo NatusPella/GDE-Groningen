@@ -57,6 +57,7 @@ jobs:
       stempel: ${{ steps.plan.outputs.stempel }}
       volledige_tag: ${{ steps.plan.outputs.volledige_tag }}
       versie: ${{ steps.plan.outputs.versie }}
+      launcher_versie: ${{ steps.plan.outputs.launcher_versie }}
       soort: ${{ steps.plan.outputs.soort }}
       publiceren: ${{ steps.plan.outputs.publiceren }}
       vorige: ${{ steps.plan.outputs.vorige }}
@@ -162,6 +163,8 @@ jobs:
             echo "stempel=$STEMPEL"
             echo "volledige_tag=$FULL"
             echo "versie=$VERSIE"
+            # the launcher has its own number (ADR 0129)
+            echo "launcher_versie=$(tr -d '[:space:]' < godot/LAUNCHER_VERSION)"
             echo "soort=$SOORT_RUN"
             echo "publiceren=$PUBLICEREN"
             echo "vorige=$VORIGE"
@@ -345,7 +348,7 @@ jobs:
             runner: macos-15-intel
     env:
       PRESET: ${{ matrix.preset }}
-      VERSIE: ${{ needs.plan.outputs.versie }}
+      VERSIE: ${{ needs.plan.outputs.launcher_versie }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -396,7 +399,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     env:
-      VERSIE: ${{ needs.plan.outputs.versie }}
+      VERSIE: ${{ needs.plan.outputs.launcher_versie }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -603,6 +606,27 @@ jobs:
             fi
           fi
           echo "Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      # ADR 0129: the commit that first ships a launcher number gets the tag launcher-vX.Y.Z, which
+      # launcher_version.mjs compares with. A tag only, no release; it matches no tag filter of a workflow.
+      - name: Launcherversie taggen
+        if: ${{ needs.plan.outputs.soort == 'echt' }}
+        env:
+          EIGEN_TOKEN: ${{ secrets.GDE_RELEASE_TOKEN }}
+          LAUNCHER_VERSIE: ${{ needs.plan.outputs.launcher_versie }}
+        run: |
+          set -euo pipefail
+          [ -z "$EIGEN_TOKEN" ] || export GH_TOKEN="$EIGEN_TOKEN"
+          NAAM="launcher-v$LAUNCHER_VERSIE"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$NAAM" >/dev/null 2>&1; then
+            echo "$NAAM bestaat al: de launcher is niet veranderd"
+          elif gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$NAAM" -f sha="$GITHUB_SHA" >/dev/null; then
+            echo "Tag $NAAM gezet" >> "$GITHUB_STEP_SUMMARY"
+          else
+            MELDING="de tag $NAAM is niet gezet; zet hem met de hand op $GITHUB_SHA, anders keurt niets de launcherversie"
+            echo "::warning::$MELDING"
+            echo "**$MELDING**" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # update/latest.json (ADR 0058): hieraan zien ook spelers van 0.74 dat er een nieuwe versie is. Uit met de
       # repovariabele GDE_UPDATE_UIT=true.

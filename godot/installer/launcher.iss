@@ -13,6 +13,8 @@
 AppId={{5B7D0A94-2E61-4C8F-B3A5-91D4E6F20C77}
 AppName=GDE Groningen Launcher
 AppVersion={#Version}
+; the file version of the setup itself
+VersionInfoVersion={#Version}
 AppVerName=GDE Groningen Launcher {#Version}
 AppPublisher=NatusPella
 DefaultDirName={localappdata}\Programs\GDE-Groningen-Launcher

@@ -491,6 +491,9 @@ public partial class Hud : CanvasLayer
         SetMenu(false);
     }
 
+    /// <summary>When the load that just ended began.</summary>
+    public DateTime? LoadStarted => _saves?.LoadStarted;
+
     private void OnLoaded(TextKey message)
     {
         CloseTitle();

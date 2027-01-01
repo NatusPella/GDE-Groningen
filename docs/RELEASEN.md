@@ -30,12 +30,20 @@ Een tag `vX.Y.Z` start `godot-release.yml`: Windows (zip; de installer is die va
 launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen nog bugfixes 0.74.x).
 
 **Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait
-`godot/scripts/package_launcher.sh` per desktopsysteem en levert `GDE-Groningen-Launcher-X.Y.Z-windows.zip`,
+`godot/scripts/package_launcher.sh` per desktopsysteem en levert `GDE-Groningen-Launcher-L.M.N-windows.zip`,
 `-mac.tar.gz` en `-linux.tar.gz`. De taak `launcher-installer` maakt van de Windows-versie
-`GDE-Groningen-Launcher-X.Y.Z-windows-setup.exe` (`godot/installer/launcher.iss`,
+`GDE-Groningen-Launcher-L.M.N-windows-setup.exe` (`godot/installer/launcher.iss`,
 [ADR 0127](../.specs-fire/standards/adr/0127-een-windows-installer-die-van-de-launcher.md)) en probeert installeren,
 eroverheen installeren en verwijderen. De taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
 `SHA256SUMS.txt`. Zonder launcher geen release.
+
+**Eigen versienummer van de launcher** ([ADR 0129](../.specs-fire/standards/adr/0129-de-launcher-heeft-een-eigen-versie.md)).
+`L.M.N` staat in `godot/LAUNCHER_VERSION` en heeft niets met het spelnummer te maken. Verander je de launcher, verhoog
+het dan in dezelfde wijziging met `node scripts/release/launcher_version.mjs patch|minor` (een keer tot de volgende
+release, niet per commit); `scripts/launcher_version_test.mjs` faalt anders. `bump_version.mjs` blijft eraf. De eerste
+echte release met een nieuw nummer zet zelf de tag `launcher-vL.M.N` (met `GDE_RELEASE_TOKEN`); zeg in de samenvatting
+van de run dat dat mislukte, zet hem dan met de hand op die commit. Een wijziging aan de launcher komt pas uit met een
+release, dus zet er een regel voor onder `[Unreleased]`.
 
 **Vaste namen.** De launcher herkent een versie aan `GDE-Groningen-X.Y.Z-windows.zip`, `-mac.tar.gz`, `-linux.tar.gz`,
 `-data-N.zip` (vanaf 1, zonder gaten) en `SHA256SUMS.txt`. Hernoem die niet: wie de launcher al heeft, ziet de versie

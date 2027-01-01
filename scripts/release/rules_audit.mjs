@@ -69,6 +69,7 @@ const TODO_RE = /(?:\/\/|\/\*|^\s*\*|#|<!--)\s*(?:TODO|FIXME|HACK|XXX)\b/;
 // Goedgekeurde openbare leesopvragen (AGENTS.md constitutie 4: alleen OPHALEN, zonder spelergegevens, met uitzetter en terugval).
 // Een bestand staat hier alleen met zijn host en de reden; een URL op een andere host, of een fetch-aanroep, blijft blokkerend.
 export const NETWERK_GOEDGEKEURD = {
+  'godot/src/Gde.Launcher/Telemetry/PostHog.cs': { host: 'eu.i.posthog.com', reden: 'speelgegevens naar PostHog (EU), alleen na toestemming van de speler (besluit eigenaar 01-01-2027, constitution 4k, ADR 0130, docs/TELEMETRIE.md); standaard uit, niet in tests, editor, headless, server of speelbot' },
   'game/js/roadsigns/draw.js': { host: 'www.w3.org', reden: 'alleen de XML-naamruimte van SVG (xmlns) in de verkeersbord-SVG; geen verbinding' },
   'game/js/updatecheck.js': { host: ['raw.githubusercontent.com', 'github.com'], reden: 'nieuwe versie melden (besluit eigenaar 01-12, ADR 0058): één leesopvraag naar update/latest.json op GitHub (alleen GET, zonder cookies en zonder gegevens van de speler), links alleen naar de releases van het project; uitzetter updateControle, niet in de webversie en de testruns' },
   // alleen links in de credits (CC BY vraagt bron- en licentielink bij de naamsvermelding); het spel haalt hier niets mee op (review 22-11)
@@ -647,7 +648,7 @@ function git(args) {
 }
 
 function lastTag() {
-  const r = git(['describe', '--tags', '--abbrev=0']);
+  const r = git(['describe', '--tags', '--abbrev=0', '--match=v*']); // not launcher-v*
   return r.status === 0 ? String(r.stdout || '').trim() : '';
 }
 

@@ -182,7 +182,7 @@ export const HELP_PAGES = [
       <h2>Radio</h2>
       <p>Kies je zender in <strong>Instellingen › Geluid</strong> of met <strong>Shift+N</strong> in het spel. G-Music is de hoofdzender; Nachtstreek en Wierde Radio komen erbij en er is een geheime zender die je vrijspeelt. Elke zender herhaalt zijn nummers niet kort na elkaar.</p>
       <h2>Privacy</h2>
-      <p>Er is geen account, geen tracking en geen statistiek. De desktopapp speelt altijd online in een eigen besloten sessie (ook met één speler). Daarnaast kies je zelf of je een sessie deelt of met iemand meespeelt (<strong>Samen spelen</strong>) en of de <strong>live busposities</strong> worden opgehaald (staan standaard aan en zijn in Instellingen uit te zetten). Op Android staat Samen spelen uit. Zie <a href="https://github.com/NatusPella/GDE-Groningen/blob/main/docs/PRIVACY-EN-CREDITS.md">docs/PRIVACY-EN-CREDITS.md</a>.</p>
+      <p>Er is geen account en geen tracking. Foutmeldingen en speelgegevens versturen we alleen als je daar ja op zegt (standaard uit). De desktopapp speelt altijd online in een eigen besloten sessie (ook met één speler). Daarnaast kies je zelf of je een sessie deelt of met iemand meespeelt (<strong>Samen spelen</strong>) en of de <strong>live busposities</strong> worden opgehaald (staan standaard aan en zijn in Instellingen uit te zetten). Op Android staat Samen spelen uit. Zie <a href="https://github.com/NatusPella/GDE-Groningen/blob/main/docs/PRIVACY-EN-CREDITS.md">docs/PRIVACY-EN-CREDITS.md</a>.</p>
       <p class="help-terug"><a href="./">← Terug naar de hulpindex</a></p>
     `,
   },

@@ -38,8 +38,8 @@ Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md) en [docs/RELEASEN.md](../..
 **Launcher en bijwerken (ADR 0115).** Een Godot-release die de launcher kan installeren heeft `GDE-Groningen-<v>-windows.zip`,
 `-mac.tar.gz`, `-linux.tar.gz`, `-data-N.zip` en `SHA256SUMS.txt`, plus `launcher.json` (`godot/scripts/launcher_manifest.mjs`)
 voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
-`GDE-Groningen-Launcher-<v>-<systeem>` mee. De enige Windows-installer is die van de launcher
-(`GDE-Groningen-Launcher-<v>-windows-setup.exe`, `godot/installer/launcher.iss`, ADR 0127); `update_manifest.mjs` zet die
+`GDE-Groningen-Launcher-<l>-<systeem>` mee, met `<l>` het eigen nummer van de launcher (`godot/LAUNCHER_VERSION`, ADR 0129). De enige Windows-installer is die van de launcher
+(`GDE-Groningen-Launcher-<l>-windows-setup.exe`, `godot/installer/launcher.iss`, ADR 0127); `update_manifest.mjs` zet die
 onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel.
 
 De oude webversie (0.74.x) komt uit de tag (`pages-deploy.yml`); zie [ADR 0123](adr/0123-javascript-spel-uit-main.md).
@@ -175,12 +175,6 @@ Uit de docs:
    `scripts/`; de build en de service worker worden alleen met de hand
    gecontroleerd.
 
+## Foutmeldingen en speelgegevens
 
-
-
-
-
-
-
-
-
+Spel en launcher sturen na toestemming naar Sentry en PostHog (EU), zonder SDK, uit `godot/src/Gde.Launcher/Telemetry`. Regels: constitution 4k; besluit: [ADR 0130](adr/0130-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen en inhouds-id's en komt in die lijst.
