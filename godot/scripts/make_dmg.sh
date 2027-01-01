@@ -31,8 +31,11 @@ apps=("$work/root"/*.app)
 [ ${#apps[@]} -eq 1 ] && [ -d "${apps[0]}" ] || { echo "::error::in $source_dir hoort precies een .app" >&2; exit 1; }
 app="$(basename "${apps[0]}")"
 
-# some room above the content, for the layout Finder writes
-megabytes=$(($(du -sm "$work/root" | cut -f1) + 100))
+# the size of every file, not what du says: the disk of the runner stores less than the image needs (a first try with
+# du ran out of space). The room that stays empty costs nothing in the compressed image.
+bytes="$(find "$work/root" -type f -exec stat -f %z {} + | awk '{ sum += $1 } END { printf "%.0f", sum }')"
+megabytes=$((bytes / 1000000 * 3 / 2 + 300))
+du -sh "$work/root"
 df -h "$work"
 echo "schijfkopie van ${megabytes} MB"
 hdiutil create -srcfolder "$work/root" -volname "$volume" -fs HFS+ -format UDRW -size "${megabytes}m" "$work/rw.dmg"
