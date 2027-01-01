@@ -276,7 +276,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), dx = p.X - v.X, dy = p.Y - v.Y;
         double along = Math.Max(0, Math.Abs(dx * c + dy * s) - v.Spec.Length / 2), side = Math.Max(0, Math.Abs(-dx * s + dy * c) - v.Spec.Radius);
-        return Math.Sqrt(along * along + side * side);
+        var body = Math.Sqrt(along * along + side * side);
+        if (!v.Spec.Heavy) return body;
+        // the foot of the stairs of the airliner stands well clear of its side
+        var (x, y) = Boarding.Entry(v.Spec, v.X, v.Y, v.Heading);
+        return Math.Min(body, Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)));
     }
 
     /// <summary>A seat of somebody who is not connected (after loading) counts as free.</summary>
@@ -305,11 +309,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         var seat = command.Seat;
         if (seat < 0)
         {
-            for (var i = 0; i < v.Spec.Seats && seat < 0; i++)
-                if (Free(v, i, context)) seat = i;
+            // from where they stand: the server picks, so that two never get the same seat
+            seat = Boarding.SeatFor(new BoardVehicle(v.Id.Value, v.Spec, v.Position, v.Heading, v.Speed), player.Position, i => Free(v, i, context));
             if (seat < 0) { Refuse(player.Id, "full", context); return; }
         }
-        else if (seat >= v.Spec.Seats || !Free(v, seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
+        else if (seat >= Boarding.SeatsOf(v.Spec) || !Free(v, seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
         Sit(v, seat, player, context);
     }
 
@@ -335,11 +339,33 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not { } v) return;
         var from = v.SeatOf(player.Id);
-        if (command.Seat < 0 || command.Seat >= v.Spec.Seats || command.Seat == from) return;
+        if (command.Seat < 0 || command.Seat >= Boarding.SeatsOf(v.Spec) || command.Seat == from) return;
         if (!Free(v, command.Seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
         v.Occupants[from] = null;
         if (from == 0) v.Input = default;
         Sit(v, command.Seat, player, context);
+    }
+
+    /// <summary>
+    /// Down into another chair of the bus one walks about in. Whoever stands and had that chair gets the old one; a
+    /// chair somebody sits on is not to be had.
+    /// </summary>
+    public bool Reseat(PlayerId id, int seat, Func<PlayerId, bool> standing, SimContext context)
+    {
+        if (context.Find(id) is not { } player || VehicleOf(id) is not { } v || seat < 0 || seat >= Boarding.SeatsOf(v.Spec)) return false;
+        var from = v.SeatOf(id);
+        if (seat == from) return true;
+        if (v.Occupants[seat] is { } other && context.Find(other) is { Connected: true })
+        {
+            if (seat == 0 || !standing(other)) return false;
+            (v.Occupants[from], v.Occupants[seat]) = (other, id);
+            player.Position = v.SeatPosition(seat);
+            context.Publish(new VehicleEntered(id, v.Id, seat));
+            return true;
+        }
+        v.Occupants[from] = null;
+        Sit(v, seat, player, context);
+        return true;
     }
 
     private void Steer(DriveCommand c)

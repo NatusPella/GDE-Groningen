@@ -1,4 +1,4 @@
-# 0130 - Foutmeldingen en speelgegevens, alleen met toestemming
+# 0132 - Foutmeldingen en speelgegevens, alleen met toestemming
 
 - **Status:** besloten
 - **Datum:** 2027-01-01

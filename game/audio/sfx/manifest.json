@@ -4423,6 +4423,68 @@
       },
       "bewerking": "ffmpeg: knippen, hoogdoorlaat 60 Hz, laagdoorlaat 7 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 400 ms), niveau RMS -18 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
     },
+    "regen_blik": {
+      "bestand": "regen_blik.ogg",
+      "gebruik": "weer: regen op blik, autodaken, een schuurtje of abri (lus)",
+      "loop": true,
+      "duur_s": 20,
+      "grootte_kb": 162.2,
+      "herkomst": {
+        "titel": "Rain dropping on metal surface.WAV",
+        "auteur": "BonnyOrbit",
+        "freesound_id": 399683,
+        "url": "https://freesound.org/people/BonnyOrbit/sounds/399683/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "315aee4cee6408a48f40879567c9ac9657ab60d8e490c4088427614db9a9b9f2"
+      },
+      "knip_s": {
+        "start": 141,
+        "duur": 20
+      },
+      "naad": {
+        "sprong_ratio": 0.37,
+        "niveaustap_db": -0.36,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -23,
+        "piek_db": -3.2
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -23 dB, ogg (Vorbis q2)"
+    },
+    "regen_boot": {
+      "bestand": "regen_boot.ogg",
+      "gebruik": "weer: regen op het dak van een boot (lus)",
+      "loop": true,
+      "duur_s": 22,
+      "grootte_kb": 175.9,
+      "herkomst": {
+        "titel": "RAIN_ON_BOAT.wav",
+        "auteur": "johndynaudio",
+        "freesound_id": 567027,
+        "url": "https://freesound.org/people/johndynaudio/sounds/567027/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "11ef41f0516990ca68c76d44aab84ff084ee67a08569c01c8923811456f75252"
+      },
+      "knip_s": {
+        "start": 42,
+        "duur": 22
+      },
+      "naad": {
+        "sprong_ratio": 0.51,
+        "niveaustap_db": -0.39,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -22,
+        "piek_db": -4.9
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 70 Hz, laagdoorlaat 10 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -22 dB, ogg (Vorbis q2)"
+    },
     "regen_bui": {
       "bestand": "regen_bui.ogg",
       "gebruik": "weer: gewone bui, regen buiten (lus)",
@@ -4453,6 +4515,37 @@
         "piek_db": -7.1
       },
       "bewerking": "ffmpeg: knippen, hoogdoorlaat 100 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 400 ms), niveau RMS -25 dB, ogg (Vorbis q2)"
+    },
+    "regen_busdak": {
+      "bestand": "regen_busdak.ogg",
+      "gebruik": "weer: regen op het dak van een bus of bestelwagen, van binnen (lus)",
+      "loop": true,
+      "duur_s": 22,
+      "grootte_kb": 171.2,
+      "herkomst": {
+        "titel": "rainoncarroof.wav",
+        "auteur": "Spandau",
+        "freesound_id": 40700,
+        "url": "https://freesound.org/people/Spandau/sounds/40700/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "d24970bb322529e29f3adb843d9a8d3a29a43f3e2c7c4b28682aa8f29abfa0ff"
+      },
+      "knip_s": {
+        "start": 10,
+        "duur": 22
+      },
+      "naad": {
+        "sprong_ratio": 0.04,
+        "niveaustap_db": 0.01,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -22,
+        "piek_db": -2.3
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 60 Hz, laagdoorlaat 10 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -22 dB, ogg (Vorbis q2)"
     },
     "regen_dak": {
       "bestand": "regen_dak.ogg",
@@ -4485,6 +4578,37 @@
       },
       "bewerking": "ffmpeg: knippen, hoogdoorlaat 80 Hz, laagdoorlaat 9 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 400 ms), niveau RMS -17 dB, ogg (Vorbis q2)"
     },
+    "regen_goot": {
+      "bestand": "regen_goot.ogg",
+      "gebruik": "weer: regenpijp en goot die lopen (lus)",
+      "loop": true,
+      "duur_s": 15,
+      "grootte_kb": 158.1,
+      "herkomst": {
+        "titel": "AMBIENT - Rain Spilling from Drainpipe(LOOP).mp3",
+        "auteur": "Arctura",
+        "freesound_id": 34072,
+        "url": "https://freesound.org/people/Arctura/sounds/34072/",
+        "licentie": "Creative Commons Attribution 3.0",
+        "licentie_url": "https://creativecommons.org/licenses/by/3.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "33cfab36e893ddccc3706ac064c8115732647e50056e3246c86d4f60d96a292a"
+      },
+      "knip_s": {
+        "start": 2.25,
+        "duur": 15
+      },
+      "naad": {
+        "sprong_ratio": 0.07,
+        "niveaustap_db": 0.86,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -31.6,
+        "piek_db": -1.5
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 120 Hz, laagdoorlaat 11 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -23 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
     "regen_motregen": {
       "bestand": "regen_motregen.ogg",
       "gebruik": "weer: motregen, lichte regen buiten (lus)",
@@ -4516,6 +4640,99 @@
       },
       "bewerking": "ffmpeg: knippen, hoogdoorlaat 120 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 400 ms), niveau RMS -28 dB, ogg (Vorbis q2)"
     },
+    "regen_nadrup": {
+      "bestand": "regen_nadrup.ogg",
+      "gebruik": "weer: goten die nalopen en druppen na de bui (lus)",
+      "loop": true,
+      "duur_s": 24,
+      "grootte_kb": 237.5,
+      "herkomst": {
+        "titel": "water after rain pour from gutter alley wet drips.wav",
+        "auteur": "kyles",
+        "freesound_id": 629938,
+        "url": "https://freesound.org/people/kyles/sounds/629938/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "b553bd12bcb0ebf8e94496cb8e054af45dfaab5161f259786adf176b00739fcd"
+      },
+      "knip_s": {
+        "start": 11.25,
+        "duur": 24
+      },
+      "naad": {
+        "sprong_ratio": 0.04,
+        "niveaustap_db": -0.1,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -36.1,
+        "piek_db": -1.5
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 11 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -25 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
+    "regen_paraplu": {
+      "bestand": "regen_paraplu.ogg",
+      "gebruik": "weer: regen op een paraplu (lus)",
+      "loop": true,
+      "duur_s": 20,
+      "grootte_kb": 219.9,
+      "herkomst": {
+        "titel": "Rain From Under An Umbrella",
+        "auteur": "jordanrainer325",
+        "freesound_id": 534929,
+        "url": "https://freesound.org/people/jordanrainer325/sounds/534929/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "863cdc80d66a0a84c823def76d159fed71cc7bc4c633f899710490ef83358e9d"
+      },
+      "knip_s": {
+        "start": 23.75,
+        "duur": 20
+      },
+      "naad": {
+        "sprong_ratio": 0.03,
+        "niveaustap_db": 0.14,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -26.6,
+        "piek_db": -1.5
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -22 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
+    "regen_plassen": {
+      "bestand": "regen_plassen.ogg",
+      "gebruik": "weer: regen in plassen (lus)",
+      "loop": true,
+      "duur_s": 14,
+      "grootte_kb": 119.9,
+      "herkomst": {
+        "titel": "EXT_RainInPuddle.wav",
+        "auteur": "jongrubbs",
+        "freesound_id": 202898,
+        "url": "https://freesound.org/people/jongrubbs/sounds/202898/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "9ddd7419241ad0e89d03643b6b23af1711cb40aa648c381640737e73fd181c79"
+      },
+      "knip_s": {
+        "start": 2.5,
+        "duur": 14
+      },
+      "naad": {
+        "sprong_ratio": 0.37,
+        "niveaustap_db": -0.19,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -24.9,
+        "piek_db": -1.5
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 200 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -24 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
     "regen_plens": {
       "bestand": "regen_plens.ogg",
       "gebruik": "weer: plensbui, harde regen buiten (lus)",
@@ -4546,6 +4763,208 @@
         "piek_db": -1.5
       },
       "bewerking": "ffmpeg: knippen, hoogdoorlaat 80 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 400 ms), niveau RMS -22 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
+    "regen_raam": {
+      "bestand": "regen_raam.ogg",
+      "gebruik": "weer: regen die op een ruit tikt, van binnen gehoord (lus)",
+      "loop": true,
+      "duur_s": 22,
+      "grootte_kb": 183.8,
+      "herkomst": {
+        "titel": "Rain on Windows, Interior, A.wav",
+        "auteur": "InspectorJ",
+        "freesound_id": 346642,
+        "url": "https://freesound.org/people/InspectorJ/sounds/346642/",
+        "licentie": "Creative Commons Attribution 4.0",
+        "licentie_url": "https://creativecommons.org/licenses/by/4.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "d17715e83c8d734716081742158a8c9530639b3071540e77c53b81698b657c69"
+      },
+      "knip_s": {
+        "start": 6.75,
+        "duur": 22
+      },
+      "naad": {
+        "sprong_ratio": 0.17,
+        "niveaustap_db": 0.89,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -22,
+        "piek_db": -4.2
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 200 Hz, laagdoorlaat 11 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -22 dB, ogg (Vorbis q2)"
+    },
+    "regen_sis_0": {
+      "bestand": "regen_sis_0.ogg",
+      "gebruik": "weer: auto die door het natte wegdek sist",
+      "loop": false,
+      "duur_s": 4.5,
+      "grootte_kb": 37.7,
+      "herkomst": {
+        "titel": "Cars and trucks passing by on a wet road",
+        "auteur": "klau78",
+        "freesound_id": 648786,
+        "url": "https://freesound.org/people/klau78/sounds/648786/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "6bd5702119ad9b1ff5e770f07b6eafed10de98647ef28f0c1a34f56799833d4a"
+      },
+      "knip_s": {
+        "start": 56.5,
+        "duur": 4.5
+      },
+      "niveau": {
+        "rms_db": -22,
+        "piek_db": -5.4
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, fade-in en cosinus-fade-uit, niveau RMS -22 dB, ogg (Vorbis q2)"
+    },
+    "regen_sis_1": {
+      "bestand": "regen_sis_1.ogg",
+      "gebruik": "weer: auto die door het natte wegdek sist",
+      "loop": false,
+      "duur_s": 4.5,
+      "grootte_kb": 38.2,
+      "herkomst": {
+        "titel": "Cars and trucks passing by on a wet road",
+        "auteur": "klau78",
+        "freesound_id": 648786,
+        "url": "https://freesound.org/people/klau78/sounds/648786/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "6bd5702119ad9b1ff5e770f07b6eafed10de98647ef28f0c1a34f56799833d4a"
+      },
+      "knip_s": {
+        "start": 25.8,
+        "duur": 4.5
+      },
+      "niveau": {
+        "rms_db": -22,
+        "piek_db": -6.8
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, fade-in en cosinus-fade-uit, niveau RMS -22 dB, ogg (Vorbis q2)"
+    },
+    "regen_sis_2": {
+      "bestand": "regen_sis_2.ogg",
+      "gebruik": "weer: auto die door het natte wegdek sist",
+      "loop": false,
+      "duur_s": 4.5,
+      "grootte_kb": 37.7,
+      "herkomst": {
+        "titel": "Cars and trucks passing by on a wet road",
+        "auteur": "klau78",
+        "freesound_id": 648786,
+        "url": "https://freesound.org/people/klau78/sounds/648786/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "6bd5702119ad9b1ff5e770f07b6eafed10de98647ef28f0c1a34f56799833d4a"
+      },
+      "knip_s": {
+        "start": 64.2,
+        "duur": 4.5
+      },
+      "niveau": {
+        "rms_db": -22,
+        "piek_db": -3.4
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, fade-in en cosinus-fade-uit, niveau RMS -22 dB, ogg (Vorbis q2)"
+    },
+    "regen_straat": {
+      "bestand": "regen_straat.ogg",
+      "gebruik": "weer: regen op straatstenen dichtbij (lus)",
+      "loop": true,
+      "duur_s": 20,
+      "grootte_kb": 172.4,
+      "herkomst": {
+        "titel": "rain medium on street pavement.flac",
+        "auteur": "kyles",
+        "freesound_id": 454143,
+        "url": "https://freesound.org/people/kyles/sounds/454143/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "d72b0394ee42093776cd73daf28c8dc1e8d26bcca0f729726f3af6520afd24bc"
+      },
+      "knip_s": {
+        "start": 7.25,
+        "duur": 20
+      },
+      "naad": {
+        "sprong_ratio": 0.03,
+        "niveaustap_db": 0.06,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -28.6,
+        "piek_db": -1.5
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 120 Hz, laagdoorlaat 13 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -23 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
+    "regen_tent": {
+      "bestand": "regen_tent.ogg",
+      "gebruik": "weer: regen op tentdoek, marktzeil en terrasparasol (lus)",
+      "loop": true,
+      "duur_s": 20,
+      "grootte_kb": 165.7,
+      "herkomst": {
+        "titel": "Rain on tent",
+        "auteur": "Breviceps",
+        "freesound_id": 484723,
+        "url": "https://freesound.org/people/Breviceps/sounds/484723/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "e96bd7de32d0c2c6d59c319e0c4220564f736b483154457a627a638a5fca48a5"
+      },
+      "knip_s": {
+        "start": 59,
+        "duur": 20
+      },
+      "naad": {
+        "sprong_ratio": 0.01,
+        "niveaustap_db": 0.22,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -32,
+        "piek_db": -1.5
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 120 Hz, laagdoorlaat 11 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -22 dB (piekbegrenzing -1,5 dB), ogg (Vorbis q2)"
+    },
+    "regen_water": {
+      "bestand": "regen_water.ogg",
+      "gebruik": "weer: regen op een vijver of kanaal (lus)",
+      "loop": true,
+      "duur_s": 20,
+      "grootte_kb": 162.8,
+      "herkomst": {
+        "titel": "Rain on pond",
+        "auteur": "Mjeno",
+        "freesound_id": 399281,
+        "url": "https://freesound.org/people/Mjeno/sounds/399281/",
+        "licentie": "Creative Commons 0 (CC0 1.0)",
+        "licentie_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "datum": "2027-01-01",
+        "bron_sha256": "c58bf352c33102ba42464ec6804208684fcc04aea747259842fe567330299cbb"
+      },
+      "knip_s": {
+        "start": 3.75,
+        "duur": 20
+      },
+      "naad": {
+        "sprong_ratio": 0.22,
+        "niveaustap_db": 0.13,
+        "kruisfade_ms": 600
+      },
+      "niveau": {
+        "rms_db": -23,
+        "piek_db": -2.2
+      },
+      "bewerking": "ffmpeg: knippen, hoogdoorlaat 150 Hz, laagdoorlaat 12 kHz, mono 44,1 kHz, naadloze lus (nuldoorgang, gelijk-vermogen-kruisfade 600 ms), niveau RMS -23 dB, ogg (Vorbis q2)"
     },
     "remmen_grind": {
       "bestand": "remmen_grind.ogg",

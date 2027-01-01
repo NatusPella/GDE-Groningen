@@ -60,7 +60,7 @@ textures/vram_compression/import_etc2_astc=true
 
 [sentry]
 
-; the Sentry SDK (fetched by scripts/fetch_sentry.mjs, ADR 0130): only native crashes, only after a yes. It starts from
+; the Sentry SDK (fetched by scripts/fetch_sentry.mjs, ADR 0132): only native crashes, only after a yes. It starts from
 ; code, sends a stack and no memory dump, and collects no logs, breadcrumbs or sessions.
 schema_version=5
 options/auto_init=false

@@ -7,7 +7,7 @@ using Godot;
 namespace Gde.Game.Privacy;
 
 /// <summary>
-/// Crash reports and play statistics in the running game (AGENTS.md 4k, ADR 0130). One node under the root, so it lives
+/// Crash reports and play statistics in the running game (AGENTS.md 4k, ADR 0132). One node under the root, so it lives
 /// as long as the program: it asks for consent on the title screen, measures how fluent the game was and says when the
 /// session ends. Only an exported program a player started sends anything (<see cref="TelemetryGate"/>).
 /// </summary>

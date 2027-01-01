@@ -36,7 +36,8 @@ internal sealed class VehiclesSection(GameSession session) : ISnapshotSection
             w.Byte((byte)v.Paint);
             w.Byte((byte)v.Tuning);
             w.Byte((byte)(Gde.Vehicles.VehicleWear.Damage(v) | (v.Street ? 8 : 0) | ((int)v.Dents.Loose(v.Spec) << 4)));
-            w.I32(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt) | Gde.Vehicles.VehicleWear.ImplementCode(v.Work, v.Load, v.ImplementBroken));
+            w.I32(Gde.Vehicles.VehiclePanels.Pack(Gde.Vehicles.VehicleWear.ArmCode(v.ArmLift, v.BucketTilt) | Gde.Vehicles.VehicleWear.ImplementCode(v.Work, v.Load, v.ImplementBroken),
+                Gde.Vehicles.VehiclePanels.Code(v, session.Simulation.Players)));
             w.U16((ushort)v.Lamps);
             VehicleRecord.WritePredicted(w, v);
         }

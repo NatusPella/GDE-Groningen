@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Gde.Telemetry;
 
-/// <summary>What the player said yes to. Both are off until the player says otherwise (AGENTS.md 4k, ADR 0130).</summary>
+/// <summary>What the player said yes to. Both are off until the player says otherwise (AGENTS.md 4k, ADR 0132).</summary>
 public sealed record Consent(bool Crashes = false, bool Statistics = false);
 
 /// <summary>

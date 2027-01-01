@@ -59,6 +59,30 @@ public sealed class OldProfile(string real, string home)
         }
     }
 
+    /// <summary>
+    /// A version before 0.60.2 has no switch for its profile: 0.24.0 and later pin it to AppData, the earlier ones
+    /// follow Chromium's --user-data-dir. It gets both, into its own folder: USERPROFILE moves AppData along, and with
+    /// it every version of the JavaScript game. Nothing is copied in, so nothing of the real profile is read.
+    /// </summary>
+    public void Isolate(Version version, ProcessStartInfo start)
+    {
+        var own = Path.GetFullPath(Own(version));
+        var user = Path.Combine(own, "home");
+        var roaming = Path.Combine(user, "AppData", "Roaming");
+        var local = Path.Combine(user, "AppData", "Local");
+        try
+        {
+            Directory.CreateDirectory(roaming);
+            Directory.CreateDirectory(local);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new LauncherException("disk", e);
+        }
+        (start.Environment["USERPROFILE"], start.Environment["APPDATA"], start.Environment["LOCALAPPDATA"]) = (user, roaming, local);
+        start.ArgumentList.Add("--user-data-dir=" + Path.Combine(own, "profile"));
+    }
+
     /// <summary>Names of the backups, newest first: "yyyyMMdd-HHmmss-fff reason".</summary>
     public IReadOnlyList<string> List() => Directory.Exists(Backups)
         ? [.. Directory.GetDirectories(Backups).Select(d => Path.GetFileName(d)).Where(n => !n.EndsWith(".half", StringComparison.Ordinal))

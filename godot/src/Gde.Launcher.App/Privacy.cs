@@ -7,7 +7,7 @@ using Godot;
 namespace Gde.LauncherApp;
 
 /// <summary>
-/// Crash reports and play statistics of the launcher (AGENTS.md 4k, ADR 0130): the question, the two switches and what
+/// Crash reports and play statistics of the launcher (AGENTS.md 4k, ADR 0132): the question, the two switches and what
 /// is said. The answer is the file in the user folder of the game, so the game does not ask again.
 /// </summary>
 public partial class Main

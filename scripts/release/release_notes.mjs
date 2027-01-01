@@ -145,22 +145,25 @@ export function godotServerRegels(version, names) {
 export function godotRegels(version, names = []) {
   const data = names.filter((n) => /-data-\d+\.zip$/.test(n)).sort();
   const list = data.length ? data : [`GDE-Groningen-${version}-data-1.zip`, `GDE-Groningen-${version}-data-2.zip`];
-  const apk = names.find((n) => /-android(-debug)?\.apk$/.test(n));
+  const apk = names.find((n) => /-android(-debug)?\.apk$/.test(n) && !/-Launcher-/.test(n));
   // the launcher has its own number (ADR 0129)
   const launcher = (end) => names.find((n) => /^GDE-Groningen-Launcher-\d+\.\d+\.\d+-/.test(n) && n.endsWith(`-${end}`));
-  const [setup, winZip, mac, linux] = ['windows-setup.exe', 'windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map(launcher);
+  const [setup, winZip, mac, linux, phone] = ['windows-setup.exe', 'windows.zip', 'mac.tar.gz', 'linux.tar.gz', 'android.apk'].map(launcher);
   const first = [
     setup && `- **Windows** (64-bit): \`${setup}\`. Dubbelklik: hij installeert de launcher alleen voor jou, zonder
   beheerdersrechten. Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.`,
     mac && `- **macOS:** \`${mac}\`; uitpakken en \`GDE Groningen Launcher\` starten. macOS houdt hem de eerste keer tegen: sta
   hem toe via Systeeminstellingen > Privacy en beveiliging > **Toch openen**.`,
     linux && `- **Linux** (64-bit): \`${linux}\`; uitpakken en \`./gde-groningen-launcher\` starten.`,
-    apk && `- **Android** (arm64): installeer \`${apk}\` en start het spel.`,
+    phone && `- **Android** (arm64): \`${phone}\`. Installeer hem; de launcher haalt het spel op, werkt het bij en kan het
+  weer verwijderen. Android vraagt daarbij eerst of de launcher apps mag installeren.`,
+    apk && (phone ? `- **Android zonder launcher:** installeer \`${apk}\` en start het spel.`
+      : `- **Android** (arm64): installeer \`${apk}\` en start het spel.`),
   ].filter(Boolean);
   const intro = first.length
     ? `**Download dit.** De launcher haalt na een klik de nieuwste versie op, controleert, installeert en start haar, en
-bewaart oudere versies ernaast. Hij werkt zichzelf niet bij en heeft een eigen versienummer: dat verandert alleen als
-de launcher zelf anders is. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
+bewaart oudere versies ernaast. Is er een nieuwere launcher, dan werkt hij zichzelf na een klik bij. Zijn versienummer
+is een eigen nummer: dat verandert alleen als de launcher zelf anders is. Op Windows en Linux kun je er ook het oude spel (tot 0.75.0)
 mee starten; je oude savegames krijgen eerst een back-up.
 
 ${first.join('\n')}

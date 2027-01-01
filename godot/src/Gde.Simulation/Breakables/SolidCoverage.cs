@@ -40,7 +40,7 @@ public static class SolidCoverage
         ["TowView"] = "on a vehicle", ["WaitCircle"] = "marker", ["FarmFieldView"] = "crops on the field, driven over", ["FieldWorkView"] = "guide line and dust", ["StoryGuideView"] = "markers of a stage and the thing being chased", ["GhostCar"] = "a ghost of a lap, driven through on purpose", ["FlatBackdrop"] = "indoors", ["FlatScene"] = "indoors", ["HomeRoomView"] = "indoors",
         ["SignalLamps"] = "lamps on posts that are baked", ["AirView"] = "in the air", ["Airliner"] = "set of the opening films", ["BridgeMeshes"] = "driven over; the barriers stop by the bridge rules",
         ["CrossingMeshes"] = "level crossing rules", ["LockMeshes"] = "water", ["PigeonScene"] = "pigeons", ["PlayViews"] = "playthings on their own ground",
-        ["SignalMeshes"] = "beside the rails", ["StationBoardView"] = "high up", ["TaxiCabinView"] = "vehicle inside", ["TrackMesh"] = "rails", ["TrainRideView"] = "aboard",
+        ["SignalMeshes"] = "beside the rails", ["StationBoardView"] = "high up", ["TaxiCabinView"] = "vehicle inside", ["TrackMesh"] = "rails", ["TrainRideView"] = "aboard", ["BusRideView"] = "aboard", ["BusInsideMesh"] = "aboard",
         ["TransitScene"] = "trains and platforms: rail rules", ["VehiclePreviewView"] = "menu picture", ["BikeModels"] = "vehicles", ["BikeQuirks"] = "vehicles",
         ["CargoHoldView"] = "in a vehicle", ["DiscoLights"] = "light", ["ExtraFleet"] = "vehicles", ["PlateDraw"] = "on a vehicle", ["TrafficInsides"] = "vehicle inside",
         ["VehicleDoorView"] = "on a vehicle", ["VehicleFleet"] = "vehicles", ["VehicleSheet"] = "tool", ["VrView"] = "headset", ["Warmup"] = "behind the loading screen",

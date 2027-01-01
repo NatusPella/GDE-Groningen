@@ -40,7 +40,9 @@ Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md) en [docs/RELEASEN.md](../..
 voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
 `GDE-Groningen-Launcher-<l>-<systeem>` mee, met `<l>` het eigen nummer van de launcher (`godot/LAUNCHER_VERSION`, ADR 0129). De enige Windows-installer is die van de launcher
 (`GDE-Groningen-Launcher-<l>-windows-setup.exe`, `godot/installer/launcher.iss`, ADR 0127); `update_manifest.mjs` zet die
-onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel.
+onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel. De launcher werkt zichzelf na een klik bij als de
+nieuwste release een hoger launchernummer heeft ([ADR 0130](adr/0130-de-launcher-werkt-zichzelf-bij.md)). Voor Android is er
+`GDE-Groningen-Launcher-<l>-android.apk`, in de Android-taak met de sleutel van het spel getekend ([ADR 0131](adr/0131-een-launcher-voor-android.md)).
 
 De oude webversie (0.74.x) komt uit de tag (`pages-deploy.yml`); zie [ADR 0123](adr/0123-javascript-spel-uit-main.md).
 
@@ -177,4 +179,4 @@ Uit de docs:
 
 ## Foutmeldingen en speelgegevens
 
-Spel en launcher sturen na toestemming naar Sentry en PostHog (EU): eigen verzender uit `godot/src/Gde.Launcher/Telemetry`, en op de desktop de officiële Sentry-SDK voor native crashes (`Privacy/NativeCrashes.cs`, vastgepind opgehaald door `godot/scripts/fetch_sentry.mjs`, niet in git). Regels: constitution 4k; besluit: [ADR 0130](adr/0130-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen, inhouds-id's en geschoonde namen van onderdelen (`DeviceText`), en komt in die lijst.
+Spel en launcher sturen na toestemming naar Sentry en PostHog (EU): eigen verzender uit `godot/src/Gde.Launcher/Telemetry`, en op de desktop de officiële Sentry-SDK voor native crashes (`Privacy/NativeCrashes.cs`, vastgepind opgehaald door `godot/scripts/fetch_sentry.mjs`, niet in git). Regels: constitution 4k; besluit: [ADR 0132](adr/0132-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen, inhouds-id's en geschoonde namen van onderdelen (`DeviceText`), en komt in die lijst.

@@ -14,7 +14,9 @@ public sealed class CharacterRagdolls
 {
     public const int Slots = 8;
     /// <summary>Rows of the live texture: the ragdolls and behind them the people of <see cref="NearBodies"/>.</summary>
-    public const int AllRows = Slots + NearBodies.Slots;
+    public const int AllRows = Slots + NearBodies.Slots + BoardPoser.Slots;
+    /// <summary>Where the rows of <see cref="BoardPoser"/> start.</summary>
+    public const int BoardRow = Slots + NearBodies.Slots;
 
     public sealed class Body
     {

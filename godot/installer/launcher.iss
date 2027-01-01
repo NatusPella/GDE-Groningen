@@ -56,14 +56,39 @@ Name: "{userdesktop}\GDE Groningen Launcher"; Filename: "{app}\GDE Groningen Lau
 [Run]
 Filename: "{app}\GDE Groningen Launcher.exe"; Description: "{cm:LaunchProgram,GDE Groningen Launcher}"; Flags: nowait postinstall skipifsilent
 
+; the launcher updating itself (ADR 0130): silent, then start it again
+Filename: "{app}\GDE Groningen Launcher.exe"; Flags: nowait; Check: Relaunch
+
 [UninstallDelete]
 ; Only what can be downloaded again. Never the whole folder: old-profiles and old-backups hold saves of old versions,
 ; and state.json says which version the shared saves belong to. The saves of the game are in %APPDATA%.
 Type: filesandordirs; Name: "{#Home}\versions"
 Type: filesandordirs; Name: "{#Home}\downloads"
+Type: filesandordirs; Name: "{#Home}\self"
 Type: dirifempty; Name: "{#Home}"
 
 [Code]
+var Finished: Boolean;
+
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssDone then Finished := True;
+end;
+
+{ an update that could not finish starts the launcher that is there, which then says so }
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+begin
+  if Relaunch and not Finished then
+    Exec(ExpandConstant('{param:DIR}') + '\GDE Groningen Launcher.exe', '', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
 { the game registers the invitation link gde:// itself; take it away when it points at a version that goes now }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var

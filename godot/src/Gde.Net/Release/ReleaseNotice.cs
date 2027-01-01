@@ -40,10 +40,28 @@ public static class ReleaseNotice
     /// <summary>Only an exported program with a real version number asks anything: no editor, test or development run.</summary>
     public static bool Active(bool exported, bool testRun, string version) => exported && !testRun && Parse(version) is not null;
 
-    /// <summary>The counting pixel of a channel ("windows", "macos", "linux"): a fixed path and title, nothing else.</summary>
-    public static string? CountUrl(string channel) => channel is "windows" or "macos" or "linux"
-        ? $"https://natuspella.goatcounter.com/count?p=/desktop/{channel}&t=GDE%20Groningen"
-        : null;
+    /// <summary>The counting pixel of a channel ("windows", "macos", "linux", "android"): a fixed path and title, nothing else.</summary>
+    public static string? CountUrl(string channel) => channel switch
+    {
+        "windows" or "macos" or "linux" => Pixel("/desktop/" + channel),
+        "android" => Pixel("/android"),
+        _ => null,
+    };
+
+    private static string Pixel(string path) => $"https://natuspella.goatcounter.com/count?p={path}&t=GDE%20Groningen";
+
+    /// <summary>
+    /// The fixed user agent of the pixel, one per platform. The counter drops anything short or without a space as a
+    /// robot, so a bare "Mozilla/5.0" was never counted. No version and nothing about the machine.
+    /// </summary>
+    public static string CountAgent(string url)
+    {
+        var system = url.Contains("p=/android&", StringComparison.Ordinal) ? "Linux; Android 10"
+            : url.Contains("p=/desktop/macos&", StringComparison.Ordinal) ? "Macintosh; Intel Mac OS X 10_15_7"
+            : url.Contains("p=/desktop/linux&", StringComparison.Ordinal) ? "X11; Linux x86_64"
+            : "Windows NT 10.0; Win64; x64";
+        return $"Mozilla/5.0 ({system}) GDE-Groningen";
+    }
 
     public static (int, int, int)? Parse(string? version)
     {
@@ -94,7 +112,7 @@ public sealed class HttpReleaseSource : IReleaseSource
     private static HttpClient Client()
     {
         var client = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(8) };
-        // a fixed name for everybody: a counter drops requests without one as a robot
+        // a fixed name for everybody; the pixel sets its own, see CountAgent
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0");
         client.MaxResponseContentBufferSize = ReleaseNotice.MaxBytes;
         return client;
@@ -118,6 +136,8 @@ public sealed class HttpReleaseSource : IReleaseSource
         try
         {
             using var client = Client();
+            client.DefaultRequestHeaders.UserAgent.Clear();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(ReleaseNotice.CountAgent(url));
             using var answer = await client.GetAsync(url).ConfigureAwait(false);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException)

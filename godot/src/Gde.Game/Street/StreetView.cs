@@ -25,6 +25,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
     public override void _Ready() => AddChild(_doors = new VehicleDoorView());
 
     // carjackvictim.js: shake a fist, run after the car, knock when it stands still, then phone and walk off
+    private const double PulledAfter = 1.3;
     private const double Fist = 1.8, ChaseMax = 5, ChaseGiveUp = 28, ChaseSpeed = 4.6, KnockReach = 2.6, Knock = 1.5, Phoning = 3.5, Leaving = 4;
 
     private sealed class Victim
@@ -37,6 +38,8 @@ public sealed partial class StreetView(GameSession session) : Node3D
         public double Moving, ChaseEnded = -1, Knocked = -1;
         // getting out of the car that is taken, before the fist
         public BoardChain Out;
+        // seconds in the seat before they are taken out of it
+        public double Wait;
         public BoardVehicle Car;
         public Color Paint;
     }
@@ -67,9 +70,10 @@ public sealed partial class StreetView(GameSession session) : Node3D
         var paint = look.Paint;
         var car = new BoardVehicle(0, spec, new WorldPos(taken.Where.X, taken.Where.Y, session.World.Terrain!.GroundHeight(taken.Where.X, taken.Where.Y, taken.Where.Height)), taken.Heading, 0);
         var door = Boarding.Door(spec, 0);
-        var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(at) / Boarding.WalkSpeed);
+        var walk = Math.Min(Boarding.LongestWalk, Boarding.Length(Boarding.Way(car, door, at)) / Boarding.WalkSpeed);
         _victims.Add(new Victim { X = at.X, Y = at.Y, Height = at.Height, Heading = side + Math.PI, Seed = taken.Variant, Since = Time(), Last = Time(), Id = Leavers + _next++, Thief = taken.Player,
-            Out = new BoardChain(true, walk, door.HasLeaf, door.Tall), Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
+            // pulled out: the door is that of whoever takes the car (Main.Street), who opens it and takes hold first
+            Out = new BoardChain(true, walk, false, door.Tall), Wait = taken.Bike ? 0 : PulledAfter, Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
         // whoever rode along gets out by their own door: the same people that sat in the car
         var riders = taken.Bike ? 0 : Occupants.Passengers(taken.Variant, spec);
         var places = Occupants.Places(spec);
@@ -82,7 +86,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
             var seat = car.ToWorld((place.Along - 0.3 * i, side2 * (spec.Width / 2 + 0.9)));
             var doorSeat = place.Right > 0 ? (place.Along < places[0].Along - 0.4 ? 3 : 1) : 2;
             var theirs = Boarding.Door(spec, doorSeat);
-            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(theirs.Approach).DistanceTo(seat) / Boarding.WalkSpeed), theirs.HasLeaf, theirs.Tall);
+            var out1 = new BoardChain(true, Math.Min(Boarding.LongestWalk, Boarding.Length(Boarding.Way(car, theirs, seat)) / Boarding.WalkSpeed), theirs.HasLeaf, theirs.Tall);
             _leaving.Add((new WorldPos(seat.X, seat.Y, car.Position.Height), beside, Occupants.Seed(taken.Variant, i), Time(), Leavers + _next++, out1, car, doorSeat, _victims[^1].Paint));
         }
     }
@@ -92,13 +96,14 @@ public sealed partial class StreetView(GameSession session) : Node3D
         for (var i = _victims.Count - 1; i >= 0; i--)
         {
             var v = _victims[i];
-            var age = (Time() - v.Since) * Simulation.TickSeconds;
+            var age = (Time() - v.Since) * Simulation.TickSeconds - v.Wait;
             var step = (Time() - v.Last) * Simulation.TickSeconds;
             v.Last = Time();
-            if (Boarding.Pose(v.Out, age, v.Car, 0, new WorldPos(v.X, v.Y, v.Car.Position.Height), out var pose))
+            if (Boarding.Pose(v.Out, Math.Max(0, age), v.Car, 0, new WorldPos(v.X, v.Y, v.Car.Position.Height), out var pose))
             {
                 var (act, pace) = VehicleDoorView.ActionOf(pose);
                 people.Set(v.Id, pose.At, pose.Heading, pace, v.Seed, action: act);
+                people.Limbs(v.Id, pose.Body);
                 _doors.Draw(v.Id, pose, v.Paint, OriginX(), OriginY());
                 continue;
             }
@@ -149,6 +154,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
             {
                 var (act, pace) = VehicleDoorView.ActionOf(pose);
                 people.Set(id, pose.At, pose.Heading, pace, seed, action: act);
+                people.Limbs(id, pose.Body);
                 _doors.Draw(id, pose, paint, OriginX(), OriginY());
                 continue;
             }

@@ -64,7 +64,7 @@ for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url)
   const on = code(workflow(n.replace(/\.yml$/, ''))).split(/^jobs:/m)[0];
   // a push without a branch or tag filter, or a create event, would also run on the tag launcher-vX.Y.Z
   assert.ok(!/^ {2}create:/m.test(on), `${n} start op een nieuwe tag`);
-  if (/^ {2}push:/m.test(on)) assert.match(on, /^ {2}push:\n(?: {4}#.*\n|\s*\n)* {4}(branches|tags):/m, `${n}: push zonder filter`);
+  if (/^ {2}push:/m.test(on)) assert.match(on, /^ {2}push:\n(?: {4}#.*\n|[ \t\r]*\n)* {4}(branches|tags):/m, `${n}: push zonder filter`);
 }
 const eigen = buildNotes({
   godot: true,
@@ -79,6 +79,23 @@ const releases = read('godot/src/Gde.Launcher/Releases.cs');
 for (const end of ['-windows.zip', '-mac.tar.gz', '-linux.tar.gz', '-data-', 'SHA256SUMS.txt', 'launcher.json']) {
   assert.ok(releases.includes(end), `de launcher vraagt ${end}`);
 }
+// the Android launcher (ADR 0131): built and signed in the Android job, and never taken for the APK of the game
+const apkTaak = workflow('godot-pakket');
+assert.ok(release.includes('android_launcher: true'), 'de release vraagt de Android-launcher');
+const launcherStep = apkTaak.indexOf('package_launcher.sh --preset=Android');
+assert.ok(launcherStep > apkTaak.indexOf('Release-sleutel klaarzetten') && launcherStep < apkTaak.indexOf('Sleutel opruimen'), 'dezelfde sleutel');
+const beide = ['GDE-Groningen-Launcher-1.0.0-android.apk', 'GDE-Groningen-1.2.3-android.apk'];
+const telefoon = bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: beide });
+assert.ok(telefoon.apk.endsWith('/GDE-Groningen-1.2.3-android.apk'), 'de APK van het spel');
+assert.ok(telefoon.launcher.android.endsWith('-Launcher-1.0.0-android.apk'));
+const notitie = buildNotes({
+  godot: true,
+  tag: 'v1.2.3',
+  version: '1.2.3',
+  section: '- Iets.',
+  assets: beide.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
+}).notes;
+assert.ok(notitie.includes('Android zonder launcher:** installeer `GDE-Groningen-1.2.3-android.apk`'), 'launcher eerst');
 const launcherZips = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map((n) => `GDE-Groningen-Launcher-1.2.3-${n}`);
 assert.deepEqual(
   bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads,
@@ -123,6 +140,10 @@ assert.ok(
 assert.ok(!/secrets[.:]/.test(code(rook)), 'de rooktest heeft geen geheimen nodig');
 assert.ok(rook.includes('uses: ./.github/workflows/godot-pakket.yml'), 'dezelfde pakketten als de release');
 assert.ok(!release.includes('android_x86_64'), 'de release-APK blijft arm64');
+// Godot 4.8 kent geen permissions/request_install_packages: zo'n regel doet niets, dus het recht staat bij de eigen rechten
+for (const preset of ['godot/src/Gde.Game/export_presets.cfg', 'godot/src/Gde.Launcher.App/export_presets.cfg']) {
+  assert.match(read(preset), /custom_permissions=PackedStringArray\("android\.permission\.REQUEST_INSTALL_PACKAGES"/, preset);
+}
 assert.match(read('godot/src/Gde.Game/export_presets.cfg'), /architectures\/x86_64=false/);
 for (const naam of ['Linux', 'macOS', 'Windows-zip']) {
   assert.ok(rook.includes(`- naam: ${naam}\n`), `rooktest voor ${naam}`);
@@ -284,12 +305,16 @@ assert.ok(!/userappdata|\{userappdata|\{commonappdata/i.test(installer), 'de ins
 const removed = installer.split('[UninstallDelete]')[1].split('[Code]')[0].split('\n').filter((l) => l.startsWith('Type:'));
 assert.deepEqual(
   removed.map((l) => `${/Type: (\w+)/.exec(l)[1]} ${/Name: "([^"]*)"/.exec(l)[1]}`),
-  ['filesandordirs {#Home}\\versions', 'filesandordirs {#Home}\\downloads', 'dirifempty {#Home}'],
+  ['filesandordirs {#Home}\\versions', 'filesandordirs {#Home}\\downloads', 'filesandordirs {#Home}\\self', 'dirifempty {#Home}'],
   'verwijderen haalt alleen weg wat opnieuw te downloaden is',
 );
 assert.ok(installer.includes('OutputBaseFilename=GDE-Groningen-Launcher-{#Version}-windows-setup'));
 assert.ok(release.includes('godot\\installer\\launcher.iss'), 'de releaseworkflow bouwt de installer');
 assert.ok(release.includes('name: build-godot-launcher-installer'), 'en zet hem in SHA256SUMS en de release');
+// the launcher updates itself with the setup (ADR 0130): the setup, the launcher and the smoke test agree
+const selfUpdate = read('godot/src/Gde.Launcher/SelfUpdate.cs');
+for (const part of [installer, selfUpdate, release]) assert.ok(/relaunch/.test(part), 'opnieuw starten na bijwerken');
+assert.ok(selfUpdate.includes('"/relaunch=1"') && release.includes("'/relaunch=1'"), 'de rookproef werkt bij zoals de launcher');
 assert.match(release, /needs: \[plan, bewijs, godot-tests, wereld, pakket, launcher, launcher-installer\]/);
 assert.ok(!/gde\.iss|build-godot-installer/.test(workflow('godot-pakket') + rook), 'geen installer van het spel meer');
 // a Linux runner cannot run the Windows export: its server check is a job on Windows

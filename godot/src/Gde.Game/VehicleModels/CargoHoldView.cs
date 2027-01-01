@@ -51,6 +51,16 @@ public sealed partial class CargoHoldView(
             Mesh = new BoxMesh { Size = size }, Position = at, Rotation = new Vector3(0, turn, 0),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = colour, Roughness = 0.9f },
         });
+        // a car with a hatch of its own opens it itself (VehiclePanels); the load lies in its boot
+        if (DoorShapes.Hinged(v.Spec))
+        {
+            foreach (var box in CargoHold.Boxes(kind, width - 0.2f, v.Id.Value))
+            {
+                var tall = Math.Min(box.High, 0.22f);
+                Box(new Vector3(box.Wide, tall, box.Depth), new Vector3(box.X, 0.7f + tall / 2, back + 0.3f + box.Depth / 2), new Color((box.Colour << 8) | 0xff));
+            }
+            return root;
+        }
         Box(new Vector3(width - 0.16f, high, 0.02f), new Vector3(0, sill + high / 2, back - 0.02f), new Color("14161a"));
         Box(new Vector3(width - 0.14f, 0.04f, 0.34f), new Vector3(0, sill, back - 0.17f), new Color("2a2c2f"));
         foreach (var box in CargoHold.Boxes(kind, width, v.Id.Value))

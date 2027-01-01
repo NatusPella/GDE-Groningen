@@ -59,7 +59,7 @@ public static class TelemetryLimits
 }
 
 /// <summary>
-/// Crash reports, technical data (Sentry) and play statistics (PostHog) of one program (AGENTS.md 4k, ADR 0130).
+/// Crash reports, technical data (Sentry) and play statistics (PostHog) of one program (AGENTS.md 4k, ADR 0132).
 /// The first switch of the consent covers all of Sentry, the second all of PostHog. Nothing without a yes in the consent
 /// file, which is read again every time, also just before sending: the other program may have changed it. The caller
 /// never waits; the queue is small, and what cannot be sent is gone. Safe from any thread.

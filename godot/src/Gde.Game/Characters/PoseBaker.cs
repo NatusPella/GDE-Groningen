@@ -181,7 +181,7 @@ public static class PoseBaker
     }
 
     // the feet hang from the root: where each ankle sits on its shin, before the body moves away from them
-    private static Vector3[] Ankles(PoseSkeleton s)
+    internal static Vector3[] Ankles(PoseSkeleton s)
     {
         var ankles = new Vector3[2];
         for (var k = 0; k < 2; k++)
@@ -193,7 +193,7 @@ public static class PoseBaker
     }
 
     // one foot to a point, the knee towards a side
-    private static void Leg(PoseSkeleton s, string side, Vector3 ankle, Vector3 target, Vector3 knee)
+    internal static void Leg(PoseSkeleton s, string side, Vector3 ankle, Vector3 target, Vector3 knee)
     {
         int up = s.Bone("UpperLeg" + side), lo = s.Bone("LowerLeg" + side), foot = s.Bone("Foot" + side);
         var reached = s.Reach(up, lo, s.World(lo) * ankle, target);
@@ -203,7 +203,7 @@ public static class PoseBaker
     }
 
     /// <summary>One hand to a point in model space, the elbow down and out; the palm ends on the point.</summary>
-    private static void Hand(PoseSkeleton s, string side, Vector3 target)
+    internal static void Hand(PoseSkeleton s, string side, Vector3 target)
     {
         int up = s.Bone("UpperArm" + side), lo = s.Bone("LowerArm" + side), wrist = s.Bone("Wrist" + side);
         var out_ = side == "R" ? 1f : -1f;

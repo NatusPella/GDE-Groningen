@@ -83,6 +83,25 @@ legt en hem met `OS.ShellOpen` aan het installatiescherm geeft (Godot maakt daar
 FileProvider). Daarvoor vraagt de app `REQUEST_INSTALL_PACKAGES`. Alleen de APK wordt opgehaald, niet de wereld- en
 geluidszips ([0113](0113-android-gegevens-als-eigen-zips.md)).
 
+**Aanvulling 01-01-2027 (eigenaar: "Ik wil tot en met 0.0.0 willen spelen").** Vervangt de ondergrens hierboven op
+Windows.
+
+- De versielijst wordt per bladzijde van 100 opgehaald (er zijn er meer). Oude versies staan pas in de lijst na "Oude
+  versies tonen" bij Instellingen; wat al geinstalleerd of gekozen is blijft zichtbaar.
+- **Windows:** alle oude versies terug tot 0.0.0, ook de tag `0.55.0` zonder v. Voor 0.70 is het programma de
+  `-windows-portable.exe` (pakt zich bij elke start uit: dat duurt). Zonder `SHA256SUMS.txt` geldt de `digest` die
+  GitHub per bijlage geeft.
+- **Voor 0.60.2** is er geen schakelaar voor het profiel. 0.0.0 tot 0.23 volgen Chromiums `--user-data-dir`; 0.24 en
+  later zetten hun map vast onder AppData. De launcher doet beide: `--user-data-dir` en een eigen `USERPROFILE`,
+  `APPDATA` en `LOCALAPPDATA` onder `old-profiles/X.Y.Z`. Er wordt niets in gekopieerd: zo'n versie leest je savegames
+  niet en begint leeg. Staat AppData niet op zijn standaardplek (register "User Shell Folders"), dan verplaatst
+  `USERPROFILE` het niet en start de launcher haar niet.
+- **Linux voor 0.60.2 niet:** `XDG_CONFIG_HOME` zou het moeten doen, maar dat is niet met de oude programma's beproefd.
+  macOS ongewijzigd: geen oud spel.
+- Beproefd op 01-01-2027 met de echte programma's, onzichtbaar, zonder geluid en netwerk: 0.0.0, 0.4.0, 0.23.0, 0.24.0,
+  0.28.0, 0.29.0, 0.55.0, 0.57.4 en 0.60.1 (elk alleen in de eigen map geschreven, echte mappen ongewijzigd). Of elke oude versie
+  goed speelt is niet bekeken.
+
 ## Gevolgen en beperkingen
 
 - De launcher zelf werkt zich niet bij en is niet ondertekend. macOS: een download via de browser wordt door Gatekeeper

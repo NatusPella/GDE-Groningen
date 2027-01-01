@@ -178,6 +178,7 @@ public sealed partial class AudioDirector
             for (; i > 0 && _nearest[i - 1].Distance > distance; i--) _nearest[i] = _nearest[i - 1];
             _nearest[i] = (distance, sound);
         }
+        if (count > 0) Hiss(_nearest[0].Sound, _nearest[0].Distance);
         for (var i = 0; i < TrafficVoices; i++)
         {
             var player = _traffic[i];

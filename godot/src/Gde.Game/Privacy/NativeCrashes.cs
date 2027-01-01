@@ -5,7 +5,7 @@ namespace Gde.Privacy;
 
 /// <summary>
 /// Crashes of the engine and other native code, which our own sender cannot see, through the official Sentry SDK for
-/// Godot (ADR 0130). Shared by game and launcher. The SDK is only there in a desktop export made after
+/// Godot (ADR 0132). Shared by game and launcher. The SDK is only there in a desktop export made after
 /// scripts/fetch_sentry.mjs; without it this does nothing. It starts only after a yes and stops when that is taken back.
 /// It sends the stack of a crash and no memory dump; errors in our own code go through <see cref="TelemetryClient"/>.
 /// </summary>

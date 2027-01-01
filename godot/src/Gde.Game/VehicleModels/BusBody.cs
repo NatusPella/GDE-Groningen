@@ -47,7 +47,7 @@ internal static class BusBody
         // from where the corners of the back wall have come forward
         SlidingDoor(data, model);
         // the width of this body, not of what hangs on it: the mirrors and leaves of the midibus reach further out
-        if (!far && behind.Count > 0) Seats(data, behind.Values[^1], front, behind.Keys[^1]);
+        if (!far) Seats(data, model);
     }
 
     // per distance from the middle, where the wall ends at the top of the windows
@@ -197,26 +197,20 @@ internal static class BusBody
     /// <summary>The motion of the baked bus doors: the shader slides these along the bus.</summary>
     internal const int DoorMotion = 80;
 
-    // two and two with the aisle between, none before a door
-    private static void Seats(MeshData data, float rear, float front, float half)
+    // the chairs where the inside of the bus has them: a passenger sits on a chair that is there
+    private static void Seats(MeshData data, string model)
     {
-        var doors = new List<(float X, float Z)>();
-        for (var i = 0; i < data.Vertices.Count; i++)
-        {
-            var v = data.Vertices[i];
-            if ((int)data.Uv[i].X / 32 >= 16) doors.Add((v.X, v.Z));
-        }
+        var bus = Gde.Transit.BusInterior.Of(model);
         var into = new MeshBuilder(false);
-        for (var z = rear + 0.6f; z < front - 2.6f; z += 0.95f)
-            foreach (var side in (ReadOnlySpan<int>)[1, -1])
-            {
-                if (doors.Any(d => d.X * side > 0 && MathF.Abs(d.Z - z) < 0.45f)) continue;
-                var x = side * (half - 0.52f);
-                into.Box(new Vector3(0.1f, 0.4f, 0.3f), new Vector3(x, 0.72f, z), SeatLeg);
-                into.Box(new Vector3(0.84f, 0.1f, 0.44f), new Vector3(x, 0.97f, z), Seat);
-                foreach (var one in (ReadOnlySpan<float>)[-0.22f, 0.22f])
-                    into.Box(new Vector3(0.38f, 0.62f, 0.09f), new Vector3(x + one, 1.33f, z - 0.22f), Seat);
-            }
+        const float floor = (float)Gde.Transit.BusInterior.FloorY, top = (float)Gde.Transit.BusInterior.SeatTop;
+        foreach (var chair in bus.Chairs.Skip(bus.HasDriver ? 1 : 0))
+        {
+            // +X of a model is its left
+            float x = -(float)chair.Z, z = (float)chair.X;
+            into.Box(new Vector3(0.08f, top - 0.1f - floor, 0.3f), new Vector3(x, (floor + top - 0.1f) / 2, z), SeatLeg);
+            into.Box(new Vector3(0.42f, 0.1f, 0.44f), new Vector3(x, top - 0.05f, z), Seat);
+            into.Box(new Vector3(0.38f, 0.62f, 0.09f), new Vector3(x, top + 0.31f, z - 0.22f), Seat);
+        }
         data.Add(into.Data);
     }
 

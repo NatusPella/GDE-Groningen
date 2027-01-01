@@ -1,6 +1,6 @@
 # Foutmeldingen en speelgegevens
 
-Wat spel en launcher versturen na toestemming. Besluit en grenzen: [ADR 0130](../.specs-fire/standards/adr/0130-foutmeldingen-en-speelgegevens-met-toestemming.md). Code: `godot/src/Gde.Launcher/Telemetry`, `godot/src/Gde.Game/Privacy`, `godot/src/Gde.Launcher.App/Privacy.cs`.
+Wat spel en launcher versturen na toestemming. Besluit en grenzen: [ADR 0132](../.specs-fire/standards/adr/0132-foutmeldingen-en-speelgegevens-met-toestemming.md). Code: `godot/src/Gde.Launcher/Telemetry`, `godot/src/Gde.Game/Privacy`, `godot/src/Gde.Launcher.App/Privacy.cs`.
 
 Bij elke speelgebeurtenis: programma (`game` of `launcher`), versie, besturingssysteem, omgeving (`production` of `debug`) en een willekeurig nummer van deze start.
 

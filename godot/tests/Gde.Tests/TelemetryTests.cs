@@ -4,7 +4,7 @@ using Gde.Telemetry;
 
 namespace Gde.Tests;
 
-/// <summary>Crash reports and play statistics (ADR 0130). Nothing here goes on the wire: the transport is a list.</summary>
+/// <summary>Crash reports and play statistics (ADR 0132). Nothing here goes on the wire: the transport is a list.</summary>
 public static class TelemetryTests
 {
     private sealed class Wire : ITelemetryTransport

@@ -10,7 +10,6 @@ public sealed class AmbientOneShots(Func<double> random)
         ("frog_croak", 8, (e, h) => Night(h) && e.WaterDistance < 45 && e.Rain < 0.5),
         ("owl_hoot", 60, (e, h) => Night(h) && e.Green > 0.3),
         ("wind_gust", 35, (e, _) => e.Open > 0.4 || e.Rural > 0.5),
-        ("rain_drips", 3, (e, _) => e.Rain > 0.1),
         ("dier_meeuw", 25, (e, h) => Day(h) && e.WaterDistance < 45),
         ("chicken_cluck", 30, (e, h) => Day(h) && e.Rural > 0.5),
         ("cow_moo", 40, (e, h) => Day(h) && e.Rural > 0.5 && e.Green > 0.3),

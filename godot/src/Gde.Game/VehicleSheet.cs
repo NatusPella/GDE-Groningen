@@ -17,10 +17,12 @@ public partial class VehicleSheet(string output, string only) : Node3D
     private int Columns = 5;
     private const int Rows = 6;
     // a chosen few are drawn twice as large
-    private int Wide => _close ? 768 : 384;
-    private int High => _close ? 480 : 240;
+    // a flat side view, large, to judge the shut lines by
+    private bool Flank => only.StartsWith("zijkant", StringComparison.Ordinal);
+    private int Wide => Flank ? 1536 : _close ? 768 : 384;
+    private int High => Flank ? 800 : _close ? 480 : 240;
     private bool _close;
-    private readonly List<(string Page, List<(string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw)> Cells)> _pages = [];
+    private readonly List<(string Page, int Columns, List<(string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw)> Cells)> _pages = [];
     private SubViewport _view = null!;
     private Camera3D _camera = null!;
     private Label _label = null!;
@@ -40,7 +42,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
     public override void _Ready()
     {
         Atmosphere.AtmosphereDirector.RegisterShaderGlobals();
-        _close = only.Length > 0 && only is not ("mods" or "zij" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
+        _close = only.Length > 0 && !only.Contains(';') && only is not ("mods" or "zij" or "auto" or "wrak" or "panelen" or "deuren" or "instappen" or "lampen" or "inzittenden" or "muur" or "trein" or "deurstand" or "klim" or "spring" or "nacht" or "regen" or "schade") && !only.StartsWith("reeks", StringComparison.Ordinal);
         var catalog = VehicleCatalog.Parse(File.ReadAllText(GamePaths.DataSource("vehicles", "vehicles.json")));
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(Wide, High), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(_view);
@@ -69,14 +71,25 @@ public partial class VehicleSheet(string output, string only) : Node3D
 
     private void Fill(VehicleCatalog catalog)
     {
+        // several sheets in one run, apart by a semicolon; each mode sets how wide its pages are
+        foreach (var part in only.Split(';'))
+        {
+            Columns = 5;
+            Fill(catalog, part);
+        }
+    }
+
+    private void Fill(VehicleCatalog catalog, string part)
+    {
         void Page(string name, IEnumerable<(string, VehicleSpec, string, TuningParts, float)> cells)
         {
             var all = cells.ToList();
-            for (var i = 0; i < all.Count; i += Columns * Rows)
-                _pages.Add(($"{name}-{i / (Columns * Rows) + 1}", all.Skip(i).Take(Columns * Rows).ToList()));
+            var columns = Columns;
+            for (var i = 0; i < all.Count; i += columns * Rows)
+                _pages.Add(($"{name}-{i / (columns * Rows) + 1}", columns, all.Skip(i).Take(columns * Rows).ToList()));
         }
 
-        var wanted = only.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var wanted = part.Split(',', StringSplitOptions.RemoveEmptyEntries);
         if (wanted is ["nacht" or "regen" or "schade"])
         {
             // the kinds of glass, everybody aboard, under the weather that changes it
@@ -85,6 +98,7 @@ public partial class VehicleSheet(string output, string only) : Node3D
             {
                 RenderingServer.GlobalShaderParameterSet("gde_soak", 1f);
                 RenderingServer.GlobalShaderParameterSet("gde_rain", 1f);
+                RenderingServer.GlobalShaderParameterSet("gde_wiper", 0.6f);
             }
             string[] ids = ["escapade", "klusbus", "poen", "ambulance", "fjordfrituur", "taxi", "politie", "stadsbus", "streekbus", "bakwagen", "trekker", "maaidorser", "sloep", "wiekenwubbo", "kist"];
             var look = wanted[0] == "schade" ? "gebarsten" : "bezet";
@@ -128,6 +142,95 @@ public partial class VehicleSheet(string output, string only) : Node3D
                     .Append(($"{id} werkplaats", catalog[id], "", (TuningParts)31, 145f)));
             return;
         }
+        if (wanted is ["straat", ..])
+        {
+            // a car with doors as somebody on the pavement sees it: shut, every door half and fully open, getting in
+            Columns = 4;
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["escapade"])
+            {
+                var s = catalog[id];
+                var cells = new List<(string, VehicleSpec, string, TuningParts, float)>
+                {
+                    ($"{id} shut left", s, "straat", TuningParts.None, 90), ($"{id} shut right", s, "straat", TuningParts.None, -90),
+                    ($"{id} shut front quarter", s, "straat", TuningParts.None, 40), ($"{id} shut rear quarter", s, "straat", TuningParts.None, -140),
+                };
+                foreach (var (name, seat, yaw) in ((string, int, float)[])[("front left", 0, 50), ("front right", 1, -50), ("rear right", 2, -125), ("rear left", 3, 125)])
+                    cells.AddRange(new[] { (0.5, yaw), (1.0, yaw), (1.0, seat is 0 or 3 ? 90f : -90f) }
+                        .Select(v => ($"{id} {name} {v.Item1:0.0}", s, $"stand{seat}", TuningParts.None, v.Item2)));
+                cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} boarding {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
+                Page("straat-" + id, cells);
+            }
+            return;
+        }
+        // one row a car: seated behind a lost door, shut, doors half and wide, boot open, bent, torn off and lying
+        if (wanted is ["auto", ..])
+        {
+            Columns = 8;
+            var chosen = catalog.All.Where(s => DoorShapes.Hinged(s) && (wanted.Length == 1 ? !s.Id.EndsWith("-oud", StringComparison.Ordinal) : wanted.Contains(s.Id))).ToList();
+            for (var from = 0; from < chosen.Count; from += 5)
+                Page($"auto-{chosen[from].Id}", chosen.Skip(from).Take(5).SelectMany(spec => new (string Label, string Look, float Yaw)[]
+                {
+                    ("zit 9", "gat48", 75), ("dicht", "paneel0", 90), ("half", "zwaai50", 55), ("open", "zwaai100", 70), ("klep", "paneel6", -135), ("ontzet", "paneel2730", 45), ("eraf", "paneel4095", 55), ("on the road", "los4095", -125),
+                }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw))));
+            return;
+        }
+        if (wanted is ["wrak", ..])
+        {
+            Columns = 6;
+            var chosen = catalog.All.Where(s => DoorShapes.Hinged(s) && (wanted.Length == 1 || wanted.Contains(s.Id))).ToList();
+            foreach (var spec in chosen)
+                Page("wrak-" + spec.Id, new (string Label, string Look, float Yaw)[]
+                {
+                    ("portier ontzet", "paneel32", 60), ("portier ontzet", "paneel32", 90), ("alle ontzet", "paneel2720", 45), ("alle ontzet", "paneel2720", 0), ("voorportier eraf", "paneel48", 90), ("achterportier eraf", "paneel3072", 90),
+                    ($"instappen {0.25}", "gat48", 90), ($"instappen {0.5}", "gat48", 90), ($"instappen {0.75}", "gat48", 90), ($"instappen {1.2}", "gat48", 90), ($"instappen {1.8}", "gat48", 60), ("zit 9", "gat48", 90),
+                    ("links eraf", "paneel3120", 70), ("alles eraf", "paneel4095", 45), ("alles eraf", "paneel4095", -120), ("on the road", "los4080", 40), ("on the road", "los3120", 80), ("on the road", "los4095", 150),
+                }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
+            return;
+        }
+        if (wanted is ["panelen", ..])
+        {
+            Columns = 6;
+            var chosen = catalog.All.Where(s => DoorShapes.Hinged(s) && (wanted.Length == 1 || wanted.Contains(s.Id))).ToList();
+            foreach (var spec in chosen)
+                Page("panelen-" + spec.Id, new (string Label, string Look, float Yaw)[]
+                {
+                    ("flap open", "paneel4", -90), ("flap open", "paneel4", 180), ("flap open", "paneel4", -140), ("flap bent", "paneel8", -90), ("flap off", "paneel12", -90), ("flap off", "paneel12", 180),
+                    ("flap off", "paneel12", -140), ("on road", "los12", -90), ("on road", "los15", -130), ("bonnet off", "paneel3", 20), ("bonnet bent", "paneel2", 90), ("bonnet off", "paneel3", 60),
+                }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
+            return;
+        }
+        if (wanted is ["wisser"])
+        {
+            // rain on the glass and the wipers half way, everybody aboard
+            RenderingServer.GlobalShaderParameterSet("gde_rain", 1f);
+            RenderingServer.GlobalShaderParameterSet("gde_wiper", 0.6f);
+            Columns = 2;
+            string[] wet = ["mug", "klusbus", "stadsbus", "bakwagen", "trekker", "sloep"];
+            Page("wisser", wet.Select(id => (id, catalog[id], "bezet", TuningParts.None, 25f)));
+            return;
+        }
+        if (wanted is ["zijkant", ..])
+        {
+            // every car body from both sides, shut, as large as the sheet allows
+            Columns = 1;
+            foreach (var id in wanted[1..])
+                Page("zijkant-" + id, [($"{id} links", catalog[id], "straat", TuningParts.None, 90f), ($"{id} rechts", catalog[id], "straat", TuningParts.None, -90f)]);
+            return;
+        }
+        if (wanted is ["deurstand", ..])
+        {
+            // every vehicle with a door, on both sides: shut, half open and open
+            Columns = 6;
+            var chosen = catalog.All.Where(s => (wanted.Length == 1 || wanted.Contains(s.Id)) && Boarding.Door(s, 0).HasLeaf && !s.Id.EndsWith("-oud", StringComparison.Ordinal)).ToList();
+            foreach (var chunk in chosen.Chunk(Rows))
+                Page("deurstand-" + chunk[0].Id, chunk.SelectMany(s => new (string, int, double, float)[]
+                {
+                    ("dicht", 0, 0, 90), ("half", 0, 0.5, 55), ("open", 0, 1, 90), ("open", 0, 1, 40), ("open", 1, 1, -55), ("achter open", 2, 1, -125),
+                    // the rear doors, shut, half open and open on both sides
+                    ("achter dicht", 3, 0, 90), ("achter half", 3, 0.5, 70), ("achter open", 3, 1, 110), ("achter dicht", 2, 0, -90), ("achter half", 2, 0.5, -70), ("achter open", 2, 1, -110),
+                }.Select(v => ($"{s.Id} {v.Item1} {v.Item3:0.0}", s, $"stand{Math.Min(v.Item2, s.Seats - 1)}", TuningParts.None, v.Item4))));
+            return;
+        }
         if (wanted is ["deuren"])
         {
             string[] ids = ["escapade", "statig", "klusbus", "stadsbus", "trekker", "bakwagen"];
@@ -149,10 +252,19 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Columns = 14;
             var ids = wanted.Length > 1 ? wanted[1..] : ["escapade", "klusbus", "bakwagen", "trekker", "stadsbus", "stormvogel", "brommer", "stadsfiets", "quad", "roeiboot", "kist", "wiekenwubbo"];
             foreach (var id in ids)
-                Page("reeks-" + id, new[] { (Look: "deur", Seat: 0), (Look: "uit", Seat: 0), (Look: "deur", Seat: 1), (Look: "uit", Seat: 1) }
-                    .Where(r => r.Seat < catalog[id].Seats)
+                Page("reeks-" + id, new[] { (Look: "deur", Seat: 0), (Look: "uit", Seat: 0), (Look: "deur", Seat: 1), (Look: "uit", Seat: 1), (Look: "deur", Seat: 3), (Look: "uit", Seat: 3) }
+                    .Where(r => r.Seat < Gde.Vehicles.Boarding.SeatsOf(catalog[id]))
                     .SelectMany(r => Enumerable.Range(0, Columns).Select(n =>
-                        ($"{id} {(r.Look == "uit" ? "uit" : "in")} {(r.Seat == 0 ? "bestuurder" : "bij")} {n * 0.1:0.0}", catalog[id], $"{r.Look}{r.Seat}", TuningParts.None, r.Seat % 2 == 0 ? 62f : -62f))));
+                        ($"{id} {(r.Look == "uit" ? "uit" : "in")} {(r.Seat == 0 ? "bestuurder" : r.Seat == 1 ? "bij" : "achter")} {n * Span(catalog[id], r.Look == "uit", r.Seat) / Columns:0.00}", catalog[id], $"{r.Look}{r.Seat}", TuningParts.None,
+                            Boarding.Door(catalog[id], r.Seat).Side < 0 ? 62f : -62f))));
+            return;
+        }
+        if (wanted is ["kaping", ..])
+        {
+            // taking an occupied car: the door, the driver out of it, and in
+            Columns = 14;
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["mug", "bakwagen"])
+                Page("kaping-" + id, Enumerable.Range(0, Columns * 2).Select(n => ($"{id} kaping {n * 0.14:0.00}", catalog[id], "kaping", TuningParts.None, 55f)));
             return;
         }
         if (wanted is ["inzittenden"])
@@ -160,6 +272,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
             // everybody who drives, every place taken
             var driven = catalog.All.Where(s => !s.TwoWheeled && Gde.Traffic.Occupants.Places(s).Length > 0 && !s.Id.EndsWith("-oud", StringComparison.Ordinal)).ToList();
             Page("inzittenden", driven.SelectMany(s => new[] { (s.Id + " voor", s, "bezet", TuningParts.None, 40f), (s.Id + " zij", s, "bezet", TuningParts.None, -90f) }));
+            return;
+        }
+        if (wanted is ["busbinnen", ..])
+        {
+            // inside the buses: from the back, from a chair, from the front, and from above without the roof
+            Columns = 2;
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["stadsbus", "midibus"])
+                Page("busbinnen-" + id, Enumerable.Range(0, 4).Select(n => ($"{id} binnen {n}", catalog[id], "binnen" + n, TuningParts.None, 0f)));
             return;
         }
         if (wanted is ["lucht"])
@@ -182,12 +302,12 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 .Select(p => ($"{id} {(p.Item1 == "uit" ? "uit" : "in")} {p.Item2:0.00} s", catalog[id], p.Item1, TuningParts.None, 70f))));
             return;
         }
-        if (wanted is ["klim"])
+        if (wanted is ["klim", ..])
         {
-            // the tall cabs from close by: up the step, in, and down again
-            foreach (var id in (string[])["bakwagen", "trekker", "stadsbus"])
-                Page("klim-" + id, new[] { "deur0", "uit0" }.SelectMany(look => Enumerable.Range(0, 8)
-                    .Select(n => ($"{id} {(look == "uit0" ? "uit" : "in")} {(look == "uit0" ? 0.2 : 0.7) + n * 0.16:0.00}", catalog[id], look, TuningParts.None, 55f))));
+            // the tall ones and the aircraft from close by: the whole chain in and out, by the door of the driver or the named seat
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["bakwagen", "trekker", "stadsbus", "lijnvliegtuig", "kist", "wiekenwubbo"])
+                Page("klim-" + id, new[] { "deur0", "uit0" }.SelectMany(look => Enumerable.Range(0, 10)
+                    .Select(n => ($"{id} {(look == "uit0" ? "uit" : "in")} {(n + 0.5) * Span(catalog[id], look == "uit0", 0) / 10:0.00}", catalog[id], look, TuningParts.None, 55f))));
             return;
         }
         if (wanted is ["muur"])
@@ -229,10 +349,16 @@ public partial class VehicleSheet(string output, string only) : Node3D
     private ExtraFleet? _train;
     private string? _carriage;
     private bool _open;
+    private int _gone;
 
     private void Put((string Label, VehicleSpec Spec, string Look, TuningParts Kit, float Yaw) cell)
     {
         foreach (var child in _stage.GetChildren()) child.Free();
+        if (cell.Look.StartsWith("binnen", StringComparison.Ordinal))
+        {
+            Inside(cell.Spec, cell.Look[^1] - '0', cell.Label);
+            return;
+        }
         var paint = Models.DefaultPaint(cell.Spec);
         void Add(Mesh mesh)
         {
@@ -241,14 +367,21 @@ public partial class VehicleSheet(string output, string only) : Node3D
             var lights = cell.Look == "gebarsten" ? VehicleLights.Dented1 | VehicleLights.Dented2
                 : cell.Look is not ("lamp" or "stuk") ? VehicleLights.None
                 : VehicleLights.Braking | VehicleLights.Reversing | VehicleLights.Left | VehicleLights.Right | VehicleLights.Siren;
+            if (cell.Look == "bezet") lights |= VehicleLights.Wipers;
             if (cell.Look == "stuk") lights = Models.With(lights, LampParts.HeadLeft | LampParts.TailLeft | LampParts.BrakeLeft | LampParts.IndicatorRearLeft);
             Models.Apply(node, paint, lights);
         }
         _carriage = cell.Look is "trein" or "treinopen" ? cell.Label : cell.Look == "open" ? cell.Spec.Id : null;
         _open = cell.Look is "treinopen" or "open";
         var body = _carriage is null ? Models.Mesh(cell.Spec) : Models.Extra(_carriage);
-        if (_carriage is null) Add(body);
-        _pose = null;
+        if (_carriage is null && cell.Spec.Heavy)
+        {
+            var plane = Airliner.Plane(true);
+            plane.GetNode<Node3D>("Trap").Visible = true;
+            _stage.AddChild(plane);
+        }
+        else if (_carriage is null) Add(body);
+        (_pose, _victim) = (null, null);
         (_manned, _sitting) = (cell.Look is "bezet" or "gebarsten" ? cell.Spec : null, -1);
         if (cell.Look is ['d', 'e', 'u', 'r', var s] || cell.Look is ['u', 'i', 't', _])
         {
@@ -261,8 +394,79 @@ public partial class VehicleSheet(string output, string only) : Node3D
         }
         else if (cell.Look is "deur" or "uit") Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^2], System.Globalization.CultureInfo.CurrentCulture), paint, cell.Look == "uit");
         else if (cell.Look == "jump") Jump(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
+        else if (cell.Look == "kaping") Jack(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
+        else if (cell.Look.StartsWith("stand", StringComparison.Ordinal)) Stand(cell.Spec, cell.Look[^1] - '0', double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
+        else if (cell.Look == "straat") _doors.Draw(1, null, default, 0, 0);
         else if (cell.Look == "muur") ByTheWall(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint);
         else _doors.Draw(1, null, default, 0, 0);
+        // bonnet and boot: "paneel" and the code of VehiclePanels, "los" also lays the torn off ones in the road
+        if (cell.Look.StartsWith("paneel", StringComparison.Ordinal) || cell.Look.StartsWith("los", StringComparison.Ordinal) || cell.Look.StartsWith("gat", StringComparison.Ordinal))
+        {
+            var code = int.Parse(cell.Look.TrimStart("panelosgt".ToCharArray()), System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var child in _stage.GetChildren())
+                if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
+            var gaps = 0;
+            for (var d = 0; d < VehiclePanels.Doors; d++)
+                if (d < Models.Doors(cell.Spec).Length && VehiclePanels.DoorState(code, d) != PanelState.Shut) gaps |= 1 << d;
+            Add(Models.Opened(cell.Spec, gaps | (code & 15) << 4));
+            for (var d = 0; d < Models.Doors(cell.Spec).Length; d++)
+            {
+                var state = VehiclePanels.DoorState(code, d);
+                if (state == PanelState.Off && cell.Look[0] == 'l')
+                {
+                    var lost = Driving.LoosePartsView.LooseDoor(cell.Spec, d, paint);
+                    lost.Position = new Vector3(Models.Doors(cell.Spec)[d].Side * 2.1f, 0.08f, (d < 2 ? 0.6f : -0.9f));
+                    _stage.AddChild(lost);
+                }
+                if (state == PanelState.Off) continue;
+                Add(Models.Leaf(cell.Spec, d));
+                var leaf = (MeshInstance3D)_stage.GetChild(_stage.GetChildCount() - 1);
+                if (state == PanelState.Sprung) leaf.Transform = DoorShapes.Hung(Models.Doors(cell.Spec)[d], 0);
+            }
+            // getting in by a door that is gone
+            if (cell.Look[0] == 'g')
+            {
+                _gone = code;
+                Board(cell.Spec, double.Parse(cell.Label.Split(' ')[^1], System.Globalization.CultureInfo.CurrentCulture), paint, false, 0);
+                _gone = 0;
+                if (_pose is null) (_manned, _sitting) = (cell.Spec, 0);
+            }
+            var (bonnet, boot) = VehiclePanels.Of(code);
+            var lying = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.5f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+            if (cell.Look[0] == 'l')
+                foreach (var (kind, state, z) in new[] { (PanelKind.Bonnet, bonnet, 1.9f), (PanelKind.Boot, boot, -1.9f) })
+                    if (state == PanelState.Off)
+                        _stage.AddChild(new MeshInstance3D { Mesh = Models.Loose(cell.Spec, kind, paint), MaterialOverride = lying, Position = new Vector3(1.9f, 0.12f, z), Rotation = new Vector3(0, z, 0) });
+        }
+        // every door swung this far
+        if (cell.Look.StartsWith("zwaai", StringComparison.Ordinal))
+        {
+            var wide = int.Parse(cell.Look[5..], System.Globalization.CultureInfo.InvariantCulture) / 100f;
+            foreach (var child in _stage.GetChildren())
+                if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
+            var doors = Models.Doors(cell.Spec);
+            Add(Models.Opened(cell.Spec, (1 << doors.Length) - 1));
+            for (var d = 0; d < doors.Length; d++)
+            {
+                Add(Models.Leaf(cell.Spec, d));
+                ((MeshInstance3D)_stage.GetChild(_stage.GetChildCount() - 1)).Transform = DoorShapes.Swung(doors[d], wide);
+            }
+        }
+        // as the fleet draws a vehicle with a door open: the body with the opening, and the leaf on its hinge
+        Span<float> swings = stackalloc float[4];
+        var open = DoorStates.For(cell.Spec, 0, 0, swings, out _);
+        if (open != 0 && _carriage is null)
+        {
+            foreach (var child in _stage.GetChildren())
+                if (child is MeshInstance3D { Mesh: var mesh } shut && mesh == body) shut.Visible = false;
+            Add(Models.Opened(cell.Spec, open));
+            for (var d = 0; d < swings.Length; d++)
+            {
+                if ((open >> d & 1) == 0) continue;
+                Add(Models.Leaf(cell.Spec, d));
+                ((MeshInstance3D)_stage.GetChild(_stage.GetChildCount() - 1)).Transform = DoorShapes.Swung(Models.Doors(cell.Spec)[d], swings[d]);
+            }
+        }
         if (cell.Look.Contains('=')) Add(Models.Look(cell.Spec, cell.Look));
         if (cell.Kit != TuningParts.None) Add(Models.Kit(cell.Spec, cell.Kit));
         _insides.Begin();
@@ -271,7 +475,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var box = body.GetAabb();
         var middle = box.GetCenter();
         var turn = Mathf.DegToRad(cell.Yaw);
-        var far = box.Size.Length() / 2 / Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2) * (cell.Look is ['d', 'e', 'u', 'r', _] or ['u', 'i', 't', _] ? 1.25f : 0.85f);
+        var far = box.Size.Length() / 2 / Mathf.Tan(Mathf.DegToRad(_camera.Fov) / 2) * (cell.Look is ['d', 'e', 'u', 'r', _] or ['u', 'i', 't', _] or "kaping" ? 1.25f : 0.85f);
+        if (cell.Look == "kaping" && far < 10) far = 10;
         if (cell.Look is [.., '0' or '1'] && far < 9) far = 9;
         var from = new Vector3(Mathf.Sin(turn), 0.34f, Mathf.Cos(turn)).Normalized();
         if (cell.Look is "lamp" or "stuk")
@@ -290,13 +495,31 @@ public partial class VehicleSheet(string output, string only) : Node3D
         if (only == "klim" || only.StartsWith("klim,", StringComparison.Ordinal))
         {
             var door = Boarding.Door(cell.Spec, 0);
-            (middle, far) = (new Vector3(-(float)(door.Side * door.Half), 1.3f, (float)door.Along), 12);
+            (middle, far) = (new Vector3(-(float)(door.Side * door.Half), 1.3f, (float)door.Along), cell.Spec.Heavy ? 17 : 12);
             // from behind the door that is used, past its open leaf
             from = new Vector3(-door.Side, 0.3f, -0.55f).Normalized();
         }
         // the cockpit only
         if (only == "lucht") (middle, far) = (new Vector3(0, 1.7f, 0.3f), 7.5f);
         if (cell.Look == "jump") (middle, far) = (new Vector3(-1.2f, 1, 0.4f), 9);
+        if (Flank)
+        {
+            var centre = new Vector3(0, 0.78f, 0);
+            _camera.Projection = Camera3D.ProjectionType.Orthogonal;
+            _camera.Size = (float)cell.Spec.Length * 1.06f * High / Wide;
+            _camera.LookAtFromPosition(centre + new Vector3(Mathf.Sin(turn) * 12, 0, Mathf.Cos(turn) * 12), centre, Vector3.Up);
+            _label.Text = cell.Label;
+            return;
+        }
+        if (only.StartsWith("straat", StringComparison.Ordinal))
+        {
+            // eye height, a few steps away
+            middle = new Vector3(0, 0.9f, 0);
+            _camera.Fov = 42;
+            _camera.LookAtFromPosition(new Vector3(Mathf.Sin(turn) * 5.6f, 1.65f, Mathf.Cos(turn) * 5.6f), middle, Vector3.Up);
+            _label.Text = cell.Label;
+            return;
+        }
         var eye = middle + from * far;
         if (cell.Look is "bord" or "open")
         {
@@ -324,8 +547,40 @@ public partial class VehicleSheet(string output, string only) : Node3D
         var door = Boarding.Door(spec, seat);
         var approach = car.ToWorld(door.Approach);
         var from = new Gde.Core.WorldPos(approach.X + door.Side * -1.1, approach.Y - 0.6, 0);
-        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf, door.Tall), t, car, seat, from, out var pose)) _pose = pose;
+        var aboard = spec.Family == VehicleFamily.Bus ? Boarding.AboardTime(car, door, seat) : 0;
+        if (Boarding.Pose(new BoardChain(exit, 0.6, door.HasLeaf && !VehiclePanels.DoorGone(_gone, seat, door.Side < 0), door.Tall) { Stairs = door.Kind == BoardKind.Stairs, Aboard = aboard }, t, car, seat, from, out var pose)) _pose = pose;
         _doors.Draw(1, _pose, paint, 0, 0);
+    }
+
+    private static double Span(VehicleSpec spec, bool exit, int seat)
+    {
+        var door = Boarding.Door(spec, seat);
+        var aboard = spec.Family == VehicleFamily.Bus ? Boarding.AboardTime(new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0), door, seat) : 0;
+        return new BoardChain(exit, 0.6, door.HasLeaf, door.Tall) { Astep = door.Kind is BoardKind.Step or BoardKind.Edge, Stairs = door.Kind == BoardKind.Stairs, Aboard = aboard }.Duration;
+    }
+
+    private (BoardPose Pose, double Wait)? _victim;
+
+    // the driver is pulled out while whoever takes the car stands at the door (StreetView)
+    private void Jack(VehicleSpec spec, double t, Color paint)
+    {
+        var car = new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0);
+        var door = Boarding.Door(spec, 0);
+        var from = car.ToWorld((door.Along - 1.3, door.Approach.Right));
+        var taking = new BoardChain(false, 0.6, door.HasLeaf, door.Tall) { Takes = true };
+        if (Boarding.Pose(taking, t, car, 0, from, out var pose)) _pose = pose;
+        _doors.Draw(1, _pose, paint, 0, 0);
+        var away = car.ToWorld((door.Along - 0.9, door.Side * (door.Half + 1.6)));
+        var pulled = new BoardChain(true, 0.6, false, door.Tall);
+        _victim = Boarding.Pose(pulled, Math.Max(0, t - 1.3), car, 0, away, out var out_) ? (out_, t) : (out_ with { At = away, Vehicle = car, Body = null, Phase = BoardPhase.Away }, t);
+    }
+
+    // a door held at a part of its swing, nobody there
+    private void Stand(VehicleSpec spec, int seat, double swing, Color paint)
+    {
+        var car = new BoardVehicle(1, spec, new Gde.Core.WorldPos(0, 0, 0), Math.PI / 2, 0);
+        var door = Boarding.Door(spec, seat);
+        _doors.Draw(1, new BoardPose(car.ToWorld(door.Approach), 0, BoardPhase.DoorOpen, 1, car, door, swing), paint, 0, 0);
     }
 
     // out of a vehicle that still rolls, as the watch plays it
@@ -361,9 +616,48 @@ public partial class VehicleSheet(string output, string only) : Node3D
         });
     }
 
+    private (BusSheet Look, Node3D Node)? _bus;
+
+    private readonly record struct BusSheet(Gde.Transit.BusLayout Layout, int View);
+
+    // the inside as BusRideView shows it, half full, somebody standing in the aisle
+    private void Inside(VehicleSpec spec, int view, string label)
+    {
+        _bus?.Node.QueueFree();
+        var layout = Gde.Transit.BusInterior.Of(spec.Id);
+        var node = Transit.BusInsideMesh.Build(layout, roof: view != 3);
+        _view.AddChild(node);
+        _bus = (new BusSheet(layout, view), node);
+        var back = layout.Chairs[^1];
+        var (from, to, fov) = view switch
+        {
+            0 => (new Vector3((float)layout.Rear + 0.2f, 2.07f, 0), new Vector3((float)layout.Front, 1.2f, 0), 70f),
+            1 => (new Vector3((float)back.X + 2, 1.77f, (float)back.Z), new Vector3((float)layout.Front, 1.4f, 0), 75f),
+            2 => (new Vector3((float)layout.Front - 0.3f, 2.07f, 0.4f), new Vector3((float)layout.Rear, 1f, 0), 70f),
+            _ => (new Vector3(-1.5f, 10.5f, (float)layout.Length * 0.8f), new Vector3(0, 0.8f, 0), 45f),
+        };
+        _camera.Fov = fov;
+        _camera.LookAtFromPosition(from, to, Vector3.Up);
+        _label.Text = label;
+    }
+
+    private void Aboard(in BusSheet bus)
+    {
+        foreach (var p in Gde.Transit.BusInterior.Passengers(bus.Layout, 7, 0.4))
+        {
+            var chair = bus.Layout.Chairs[p.Index];
+            // in the sheet x of the world is along the bus and y to the right, as in BusRideView
+            _people.Set(100 + p.Index, new Gde.Core.WorldPos(chair.X, chair.Z, chair.Hip - 0.1 - _people.SeatContact(p.Seed)), 0, 0, p.Seed,
+                Gde.Pedestrians.AgeGroup.Adult, Characters.CharacterAction.Sit);
+        }
+        _people.Set(99, new Gde.Core.WorldPos(1.2, 0, Gde.Transit.BusInterior.FloorY), Math.PI, 0, 4127, Gde.Pedestrians.AgeGroup.Adult,
+            Characters.CharacterAction.Move);
+    }
+
     public override void _Process(double delta)
     {
         _people.Begin();
+        if (_bus is { } inside) Aboard(inside.Look);
         if (_carriage is not null)
         {
             _train ??= new ExtraFleet(_view, 4) { Drivers = _people };
@@ -405,6 +699,13 @@ public partial class VehicleSheet(string output, string only) : Node3D
         {
             var (action, pace) = VehicleDoorView.ActionOf(standing);
             _people.Set(1, standing.At, standing.Heading, pace, 4127, Gde.Pedestrians.AgeGroup.Adult, action);
+            _people.Limbs(1, standing.Body);
+        }
+        if (_victim is { } pulled)
+        {
+            var (action, pace) = VehicleDoorView.ActionOf(pulled.Pose);
+            _people.Set(2, pulled.Pose.At, pulled.Pose.Heading, pace, 911, Gde.Pedestrians.AgeGroup.Adult, action);
+            _people.Limbs(2, pulled.Pose.Body);
         }
         // a fixed step, so a pose has blended in by the time the picture is taken
         _people.Draw(1, 0, 0, _camera, 0.1);
@@ -413,14 +714,14 @@ public partial class VehicleSheet(string output, string only) : Node3D
             GetTree().Quit();
             return;
         }
-        var (page, cells) = _pages[_page];
+        var (page, columns, cells) = _pages[_page];
         if (_frame == 0) Put(cells[_cell]);
         if (++_frame < 8) return;
         _frame = 0;
-        _sheet ??= Image.CreateEmpty(Wide * Columns, High * ((cells.Count + Columns - 1) / Columns), false, Image.Format.Rgb8);
+        _sheet ??= Image.CreateEmpty(Wide * columns, High * ((cells.Count + columns - 1) / columns), false, Image.Format.Rgb8);
         var shot = _view.GetTexture().GetImage();
         shot.Convert(Image.Format.Rgb8);
-        _sheet.BlitRect(shot, new Rect2I(0, 0, Wide, High), new Vector2I(_cell % Columns * Wide, _cell / Columns * High));
+        _sheet.BlitRect(shot, new Rect2I(0, 0, Wide, High), new Vector2I(_cell % columns * Wide, _cell / columns * High));
         if (++_cell < cells.Count) return;
         Directory.CreateDirectory(output);
         _sheet.SavePng(Path.Combine(output, page + ".png"));

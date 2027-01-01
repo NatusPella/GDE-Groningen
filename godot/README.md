@@ -243,17 +243,25 @@ Opgeslagen spellen. Als debug-APK gebouwd (28-12, op Windows), nog niet op een t
 
 De launcher (ADR [0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)) haalt een versie van de releases op,
 controleert, installeert en start haar. Logica in `src/Gde.Launcher` (tests: `scripts/test.sh Launcher`), venster in
-`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies (Windows en Linux, vanaf 0.60.2)
-spelen op een eigen profielkopie (`old-profiles/`), met een back-up in `old-backups/` voor elke start.
+`src/Gde.Launcher.App`, teksten in `text/launcher.nl.json`. Oude JavaScript-versies staan achter
+"Oude versies tonen". Vanaf 0.60.2 (Windows en Linux) spelen ze op een eigen profielkopie (`old-profiles/`), met een
+back-up in `old-backups/` voor elke start; ouder (alleen Windows, terug tot 0.0.0) op een leeg eigen profiel.
 
 ```bash
 godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]
 ```
 
 Mappen: `%LOCALAPPDATA%\GDE Groningen Launcher` (macOS `~/Library/Application Support/...`, Linux
-`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere. De Windows-installer
+`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere. Staat er in de nieuwste release een
+launcher met een hoger nummer, dan werkt hij zichzelf na een klik bij
+([ADR 0130](../.specs-fire/standards/adr/0130-de-launcher-werkt-zichzelf-bij.md)). De Windows-installer
 (`installer/launcher.iss`) zet het programma in `%LOCALAPPDATA%\Programs\GDE-Groningen-Launcher`; verwijderen haalt ook
 `versions` en `downloads` weg, niet de back-ups van saves.
+
+Android ([ADR 0131](../.specs-fire/standards/adr/0131-een-launcher-voor-android.md)): `scripts/package_launcher.sh
+--preset=Android` maakt de APK (zonder `GODOT_ANDROID_KEYSTORE_RELEASE_*` een debug-APK). Op de computer toont
+`GDE_LAUNCHER_PHONE=1` het telefoonscherm; `GDE_LAUNCHER_WINDOW=BxH` en `GDE_LAUNCHER_SCALE` zetten een venster van die
+maat buiten beeld.
 
 Beelden van elke toestand maak je zonder release met het programma van Godot (niet met de export: die code zit daar niet
 in): `GDE_LAUNCHER_HOME` (wegwerpmap), `GDE_LAUNCHER_ORIGIN` (een releaselijst op 127.0.0.1), `GDE_LAUNCHER_DEMO` (de

@@ -9,7 +9,7 @@
 #   droogloop       push naar ci/godot-release-proef of workflow_dispatch (dry_run): het automatische pad, niets publiceren
 #
 # Versie: godot/VERSION (bump_version.mjs). Windows (zip), macOS, Linux, Android, de launcher voor de drie
-# desktopsystemen (ADR 0115) met voor Windows een installer (ADR 0127); geen Pages.
+# desktopsystemen (ADR 0115) met voor Windows een installer (ADR 0127) en die voor Android (ADR 0131); geen Pages.
 # Uitleg: docs/RELEASEN.md.
 # Geheimen: de standaard GITHUB_TOKEN, de Android-sleutel en optioneel GDE_RELEASE_TOKEN (environment release): de regelset
 # 'tags: alleen de eigenaar' laat GITHUB_TOKEN geen tag maken. Geen code signing (macOS alleen ad hoc).
@@ -323,6 +323,7 @@ jobs:
       versie: ${{ needs.plan.outputs.stempel }}
       wereldtests: true
       beeldproef: true
+      android_launcher: true
     secrets: inherit
     permissions:
       contents: read
@@ -447,6 +448,16 @@ jobs:
           Install-Launcher
           if (Test-Path "$data\oud.dll") { throw 'een bestand van de oude launcher bleef staan na bijwerken' }
           foreach ($f in $keep + $go) { if (-not (Test-Path $f)) { throw "bijwerken haalde weg: $f" } }
+          # as the launcher updates itself (ADR 0130; SelfUpdate.Setup). Not -Wait: that would wait for the launcher too
+          New-Item -ItemType File "$data\oud.dll" | Out-Null
+          $up = Start-Process $setup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/NORESTARTAPPLICATIONS', '/relaunch=1', "/DIR=$dir" -PassThru
+          if (-not $up.WaitForExit(300000)) { throw 'het bijwerken bleef hangen' }
+          if ($up.ExitCode) { throw "bijwerken mislukte: $($up.ExitCode)" }
+          if (Test-Path "$data\oud.dll") { throw 'bijwerken door de launcher verving de bibliotheken niet' }
+          Start-Sleep 5
+          $again = Get-Process 'GDE Groningen Launcher' -ErrorAction SilentlyContinue
+          if ($again) { $again | Stop-Process -Force; Start-Sleep 3 }
+          else { "::warning::de launcher draaide niet (meer) na het bijwerken" }
           $un = Start-Process "$dir\unins000.exe" -ArgumentList $quiet -Wait -PassThru
           if ($un.ExitCode) { throw "verwijderen mislukte: $($un.ExitCode)" }
           Start-Sleep 5
