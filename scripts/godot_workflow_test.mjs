@@ -64,7 +64,7 @@ for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url)
   const on = code(workflow(n.replace(/\.yml$/, ''))).split(/^jobs:/m)[0];
   // a push without a branch or tag filter, or a create event, would also run on the tag launcher-vX.Y.Z
   assert.ok(!/^ {2}create:/m.test(on), `${n} start op een nieuwe tag`);
-  if (/^ {2}push:/m.test(on)) assert.match(on, /^ {2}push:\n(?: {4}#.*\n|\s*\n)* {4}(branches|tags):/m, `${n}: push zonder filter`);
+  if (/^ {2}push:/m.test(on)) assert.match(on, /^ {2}push:\n(?: {4}#.*\n|[ \t\r]*\n)* {4}(branches|tags):/m, `${n}: push zonder filter`);
 }
 const eigen = buildNotes({
   godot: true,
