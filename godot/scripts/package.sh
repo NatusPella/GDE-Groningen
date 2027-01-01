@@ -3,7 +3,7 @@
 # Usage: package.sh [--dry-run] [--preset=macOS|Windows|Linux|Android] [output directory]
 # Without --preset: the built project with a start script for Godot (.NET). With --preset: an exported program,
 # which needs the export templates of Godot (Editor > Manage Export Templates). For the desktop programs it downloads
-# one thing: the pinned Sentry SDK (fetch_sentry.mjs, ADR 0130).
+# one thing: the pinned Sentry SDK (fetch_sentry.mjs, ADR 0132).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -55,7 +55,7 @@ else
     done
 fi
 
-# native crash reports on the desktop (ADR 0130); Android keeps our own sender, and a server asks nobody
+# native crash reports on the desktop (ADR 0132); Android keeps our own sender, and a server asks nobody
 case "$preset" in
     macOS|Windows|Linux) run node "$GODOT_DIR/scripts/fetch_sentry.mjs" "$GAME_DIR" ;;
     *) run node "$GODOT_DIR/scripts/fetch_sentry.mjs" --remove "$GAME_DIR" ;;

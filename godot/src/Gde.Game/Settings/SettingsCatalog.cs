@@ -60,7 +60,7 @@ public static class SettingsCatalog
     /// <summary>The rows a category shows at once; the rest stands behind "Meer".</summary>
     public static readonly HashSet<string> Basic =
     [
-        "graphics", "brightness", "shadows", "bloom", "fullscreen", "saver",
+        "graphics", "renderer", "brightness", "shadows", "bloom", "fullscreen", "saver",
         "volume", "music", "radiostation", "sfx", "voice", "muted", "subtitles",
         "autosave", "rage", "gears", "flight", "livebuses", "livetrains",
         "mouse", "invert", "padlayout", "rumble", "steersens", "touch",
@@ -111,8 +111,11 @@ public static class SettingsCatalog
 
         Toggle("fullscreen", "overzicht", s => !s.Windowed, (s, v) => s with { Windowed = !v }, words: "volledig scherm venster");
         Toggle("vsync", "omdraaien", s => s.VSync, (s, v) => s with { VSync = v }, words: "beeld tearing");
+        if (!GameSettings.Phone)
+            Choice("renderer", "overzicht", [Gde.Launcher.RendererChoice.Auto, Gde.Launcher.RendererChoice.Vulkan, Gde.Launcher.RendererChoice.OpenGl],
+                s => s.Renderer, (s, v) => s with { Renderer = v }, words: "renderer vulkan opengl videokaart stuurprogramma driver zwart beeld crash");
         Choice("graphics", "ster", [GraphicsLevel.Laag, GraphicsLevel.Middel, GraphicsLevel.Hoog, GraphicsLevel.Ultra],
-            s => s.Graphics, (s, v) => s with { Graphics = v }, words: "kwaliteit licht prestaties");
+            s => s.Graphics, (s, v) => s with { Graphics = v, GraphicsChosen = true }, words: "kwaliteit licht prestaties");
         Choice("edges", "ster", [EdgeMode.Off, EdgeMode.Soft, EdgeMode.Sharp, EdgeMode.Extra],
             s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],
@@ -127,10 +130,10 @@ public static class SettingsCatalog
         Toggle("particles", "energie", s => s.Particles, (s, v) => s with { Particles = v }, Low, "stof rook water vonken deeltjes uitlaat");
         Toggle("morningmist", "maan", s => s.MorningMist, (s, v) => s with { MorningMist = v }, Low, "mist nevel ochtend velden");
         Toggle("reflections", "zon", s => s.Reflections, (s, v) => s with { Reflections = v }, Simple, "ramen lak weerspiegeling spiegeling glans");
-        Choice("upscaling", "zoek", [Upscaler.Off, Upscaler.Fsr1, Upscaler.Fsr2],
-            s => s.Upscaling, (s, v) => s with { Upscaling = v }, words: "fsr amd scherpte opschalen");
+        Choice("upscaling", "zoek", [Upscaler.Auto, Upscaler.Off, Upscaler.Fsr1, Upscaler.Fsr2],
+            s => s.Upscaling, (s, v) => s with { Upscaling = v }, words: "opschalen automatisch snel scherp scherpte fsr metalfx");
         Toggle("taa", "tijd", s => s.TemporalSmoothing, (s, v) => s with { TemporalSmoothing = v },
-            s => s.Upscaling == Upscaler.Fsr2 ? "ui.why.fsr2" : null, "temporeel anti-aliasing flikkeren kartels");
+            s => s.Upscaling == Upscaler.Fsr2 ? "ui.why.sharp_upscaling" : null, "temporeel anti-aliasing flikkeren kartels");
         Toggle("saver", "blad", s => s.Saver, (s, v) => s with { Saver = v }, words: "zuinig accu batterij warmte 30");
         Toggle("farskyline", "gebouw", s => s.FarSkyline, (s, v) => s with { FarSkyline = v }, words: "horizon verte");
 

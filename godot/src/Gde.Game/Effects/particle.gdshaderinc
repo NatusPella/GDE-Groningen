@@ -1,5 +1,6 @@
 // One quad per particle, moved entirely on the GPU. The instance basis carries the parameters:
-// x = (life, drag, rise), y = (start size, end size, gravity), z.x = stretch along the velocity.
+// x = (life, drag, rise), y = (start size, end size, gravity), z = (stretch along the velocity, birth). The custom data
+// is the velocity. The birth is not in there: OpenGL keeps that as half floats, too coarse for a clock.
 uniform float now;
 uniform vec3 tint : source_color = vec3(1.0);
 
@@ -7,7 +8,7 @@ varying float alpha;
 
 void vertex() {
     float life = MODEL_MATRIX[0].x;
-    float age = now - INSTANCE_CUSTOM.w;
+    float age = now - MODEL_MATRIX[2].y;
     if (age < 0.0 || age >= life) {
         alpha = 0.0;
         VERTEX = vec3(0.0);

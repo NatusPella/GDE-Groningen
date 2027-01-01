@@ -22,7 +22,8 @@ internal sealed class PlateDraw
             UV = (cell + UV) * vec2(0.25, 0.125);
             // where the two plates sit comes from the car: distance to the nose and tail, and their heights
             VERTEX.z += UV2.y < 0.5 ? INSTANCE_CUSTOM.g : -INSTANCE_CUSTOM.b;
-            VERTEX.y += UV2.y < 0.5 ? INSTANCE_CUSTOM.a : fract(INSTANCE_CUSTOM.r) * 10.0;
+            // OpenGL keeps the custom data as half floats, too coarse for the fraction: the instance colour has the height
+            VERTEX.y += UV2.y < 0.5 ? INSTANCE_CUSTOM.a : OUTPUT_IS_SRGB ? COLOR.r : fract(INSTANCE_CUSTOM.r) * 10.0;
         }
         void fragment() { ALBEDO = texture(atlas, UV).rgb * 0.85; }
         """;
@@ -85,6 +86,7 @@ internal sealed class PlateDraw
             place = Places[spec.Id];
         }
         _mesh.SetInstanceTransform(Count, pose);
+        if (Instancing.Colours) _mesh.SetInstanceColor(Count, new Color(place.High, 1, 1));
         _mesh.SetInstanceCustomData(Count, new Color((own is { Length: > 0 } ? CellOf(own) : PlateText.IndexOf(id)) + place.High * 0.1f, place.Front, place.Back, place.Low));
         Count++;
     }

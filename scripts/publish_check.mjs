@@ -19,7 +19,7 @@ const SELF = new Set(['scripts/publish_check.mjs', 'scripts/publish_check_test.m
 // Patronen worden uit stukjes opgebouwd, zodat dit bestand zichzelf niet raakt.
 const j = (...p) => p.join('');
 // De enige waarde die als sleutel mag staan: het openbare PostHog-projecttoken van het spel. Het kan alleen
-// insturen, niet lezen (eigenaar, 01-01-2027, ADR 0130). Alleen precies deze waarde.
+// insturen, niet lezen (eigenaar, 01-01-2027, ADR 0132). Alleen precies deze waarde.
 const PUBLIC_VALUES = ['phc_yVUkTRUwr5hgm6EEaHuq6Y4TW2VA8DBte6JkPHVtnhvx'];
 export const SECRET_PATTERNS = [
   { name: 'OpenAI/OpenRouter-sleutel', re: new RegExp(j('\\bsk-(?:or-v1-|proj-)?[A-Za-z0-9_-]{', '32,}')) },
