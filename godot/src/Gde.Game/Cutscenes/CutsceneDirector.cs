@@ -275,6 +275,9 @@ public partial class CutsceneDirector : Node3D
         else _hold.Press();
     }
 
+    /// <summary>The player skipped the film with this id (or the opening up to the next choice).</summary>
+    public event Action<string>? Skipped;
+
     /// <summary>The moment in this film at which the player still has something to choose, or null.</summary>
     public Func<string, double?>? Choice { get; set; }
 
@@ -290,6 +293,7 @@ public partial class CutsceneDirector : Node3D
             _dialogue.Skip();
             return;
         }
+        Skipped?.Invoke(_film.Id);
         if (!IsOpening(_film))
         {
             End();

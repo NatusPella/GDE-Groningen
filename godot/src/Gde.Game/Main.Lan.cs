@@ -37,6 +37,7 @@ public partial class Main
 
     private void Send(ICommand command)
     {
+        ReportCommand(command);
         if (_lan is null) _session.Simulation.Enqueue(command);
         else _lan.Submit(command);
     }

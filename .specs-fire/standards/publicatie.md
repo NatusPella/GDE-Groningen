@@ -175,12 +175,6 @@ Uit de docs:
    `scripts/`; de build en de service worker worden alleen met de hand
    gecontroleerd.
 
+## Foutmeldingen en speelgegevens
 
-
-
-
-
-
-
-
-
+Spel en launcher sturen na toestemming naar Sentry en PostHog (EU), zonder SDK, uit `godot/src/Gde.Launcher/Telemetry`. Regels: constitution 4k; besluit: [ADR 0130](adr/0130-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen en inhouds-id's en komt in die lijst.

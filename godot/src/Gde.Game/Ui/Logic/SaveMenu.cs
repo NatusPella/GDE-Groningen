@@ -251,8 +251,12 @@ public sealed class SaveMenu(SaveStore store, Sim simulation, PlayerId player, s
         return !_toldUnsaved;
     }
 
-    public SaveResult Load(int slot)
+/// <summary>When the last load began, for its duration in the crash reports' timings.</summary>
+    public DateTime LoadStarted { get; private set; }
+
+        public SaveResult Load(int slot)
     {
+        LoadStarted = DateTime.UtcNow;
         if (!Alone) return new(false, GroupDecides);
         var result = store.Load(slot);
         if (result.Document is not { } document || result.Status == ReadStatus.Newer)

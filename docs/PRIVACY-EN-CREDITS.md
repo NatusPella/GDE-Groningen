@@ -9,7 +9,7 @@ verstuurd. De eigenaar beslist wat waar komt te staan.
 | Onderwerp | Feit | Bron |
 |---|---|---|
 | Account, inlog | Geen | |
-| Telemetrie, analytics, advertenties | Geen, met één uitzondering: de anonieme paginatelling van alleen de webversie op Pages (zie de rij hieronder, ADR 0055) | |
+| Telemetrie, analytics, advertenties | Geen advertenties. Foutmeldingen (Sentry, EU) en speelgegevens (PostHog, EU) alleen na toestemming, standaard uit (ADR 0130, `docs/TELEMETRIE.md`); verder de anonieme tellingen hieronder | |
 | Saves en instellingen | Alleen lokaal op het apparaat (`gde-save-v1`, `gde-settings`, `gde-prestaties-v1` in localStorage) | `game/js/storagekeys.js` |
 | Foutrapport | Wordt alleen gekopieerd door de speler, niet verstuurd; bevat geen persoonsgegevens | CONTRIBUTING.md |
 | Desktopapp (Electron) | Bij elke start kies je Alleen spelen (geen netwerk voor Samen spelen) of Samen spelen (een eigen besloten sessie, 21-11); haalt daarnaast de live busposities (#395) en de live treinvertragingen (#1085) standaard op, ook bij Alleen spelen (openbare leesopvragen zonder gegevens van de speler, elk met een eigen uitzetter in Instellingen; live treinen alleen met een station in de buurt en nooit in Samen spelen). Externe links openen in de systeembrowser | `desktop/livebussen.cjs`, `desktop/livetrains.cjs`, `desktop/main.js` |

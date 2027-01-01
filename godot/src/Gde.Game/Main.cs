@@ -65,6 +65,8 @@ public partial class Main : Node3D
             SetProcessUnhandledInput(false);
             return;
         }
+        // after the server and a missing data folder: crash reports and statistics, only with consent
+        Privacy.GameTelemetry.Install(this, raw);
         // the one world folder of the bake (ADR 0111): the world itself and its baked tiles
         var data = args.GetValueOrDefault("--data") ?? GamePaths.Data("wereld");
         _bench = Number(args, "--bench", 0);
