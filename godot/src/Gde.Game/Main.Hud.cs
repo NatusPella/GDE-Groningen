@@ -316,7 +316,7 @@ public partial class Main
         AdTaxiFrame(delta, !(_director?.Filming ?? false));
         if (_guide is { } guide) guide.Speed = _speed;
         var weather = _session.Weather.At(FocusX, FocusY);
-        var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0;
+        var indoors = !Guest && _session.Interiors.InsideOf(Me) != 0 || _interiors?.Indoors == true;
         // what is on nearby is heard: the fair has its own noise, the rest sounds as a crowd
         var on = Gde.Services.AgendaRules.SoundAt(_session.Services.Catalog, Focus, _session.Clock.Day, _session.Clock.Hour, out var gain);
         var fair = on?.Kind.Sound == "kermis";
@@ -327,7 +327,9 @@ public partial class Main
         };
         // a film sounds like its own scene, and the player's car and feet are not in it
         var film = _director is { Filming: true } playing ? playing : null;
-        _audio.SetEnvironment(film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around);
+        var heard = film?.Ambience is { } ambience ? FilmSurroundings.Of(ambience, around) : around;
+        // the rain follows where the ears are, under a film the camera of the shot
+        _audio.SetEnvironment(heard with { Around = RainAround(delta, film) });
         // never dead silent under a film: a soft loop where the staging turns the music off
         _audio.SilentFilm = film?.Music == "uit" ? film.Showing : null;
         _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music == "uit" ? "laag" : film?.Music);

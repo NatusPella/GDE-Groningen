@@ -151,13 +151,13 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 var s = catalog[id];
                 var cells = new List<(string, VehicleSpec, string, TuningParts, float)>
                 {
-                    ($"{id} dicht links", s, "straat", TuningParts.None, 90), ($"{id} dicht rechts", s, "straat", TuningParts.None, -90),
-                    ($"{id} dicht schuin voor", s, "straat", TuningParts.None, 40), ($"{id} dicht schuin achter", s, "straat", TuningParts.None, -140),
+                    ($"{id} shut left", s, "straat", TuningParts.None, 90), ($"{id} shut right", s, "straat", TuningParts.None, -90),
+                    ($"{id} shut front quarter", s, "straat", TuningParts.None, 40), ($"{id} shut rear quarter", s, "straat", TuningParts.None, -140),
                 };
-                foreach (var (name, seat, yaw) in ((string, int, float)[])[("voor links", 0, 50), ("voor rechts", 1, -50), ("achter rechts", 2, -125), ("achter links", 3, 125)])
+                foreach (var (name, seat, yaw) in ((string, int, float)[])[("front left", 0, 50), ("front right", 1, -50), ("rear right", 2, -125), ("rear left", 3, 125)])
                     cells.AddRange(new[] { (0.5, yaw), (1.0, yaw), (1.0, seat is 0 or 3 ? 90f : -90f) }
                         .Select(v => ($"{id} {name} {v.Item1:0.0}", s, $"stand{seat}", TuningParts.None, v.Item2)));
-                cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} instappen {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
+                cells.AddRange(Enumerable.Range(0, 12).Select(n => ($"{id} boarding {n * Span(s, false, 0) / 12:0.00}", s, "deur0", TuningParts.None, 60f)));
                 Page("straat-" + id, cells);
             }
             return;
@@ -194,8 +194,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
             foreach (var spec in chosen)
                 Page("panelen-" + spec.Id, new (string Label, string Look, float Yaw)[]
                 {
-                    ("klep open", "paneel4", -90), ("klep open", "paneel4", 180), ("klep open", "paneel4", -140), ("klep ontzet", "paneel8", -90), ("klep los", "paneel12", -90), ("klep los", "paneel12", 180),
-                    ("klep los", "paneel12", -140), ("op de weg", "los12", -90), ("op de weg", "los15", -130), ("motorkap los", "paneel3", 20), ("motorkap ontzet", "paneel2", 90), ("motorkap los", "paneel3", 60),
+                    ("flap open", "paneel4", -90), ("flap open", "paneel4", 180), ("flap open", "paneel4", -140), ("flap bent", "paneel8", -90), ("flap off", "paneel12", -90), ("flap off", "paneel12", 180),
+                    ("flap off", "paneel12", -140), ("on road", "los12", -90), ("on road", "los15", -130), ("bonnet off", "paneel3", 20), ("bonnet bent", "paneel2", 90), ("bonnet off", "paneel3", 60),
                 }.Select(v => ($"{spec.Id} {v.Label}", spec, v.Look, TuningParts.None, v.Yaw)));
             return;
         }

@@ -17,6 +17,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - De portieren van de Escapade kunnen bij een harde klap van opzij krom openhangen en bij een volgende eraf vliegen; ze liggen even op de weg en repareren zet ze terug. Door een portier dat weg is stap je zo in. Samen spelen: iedereen ziet dezelfde portieren open, krom of eraf.
 - De motorkap en de achterklep van de Escapade gaan open, met een motorruimte en een bagageruimte eronder. De klep opent als je achter de geparkeerde auto staat. Een harde klap buigt kap of klep open en een tweede slaat hem eraf; hij vliegt weg en ligt even op de weg. Repareren zet alles terug. Samen spelen: iedereen ziet dezelfde kap en klep open, krom of eraf.
 - De Escapade heeft echte portieren: vier losse deuren met lak, binnenkant, raam en randen in een carrosserie met een echte opening. Dicht sluiten ze vlak aan, met alleen de smalle naad ertussen. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.
+### Opgelost
+
+- De anonieme telling per start kwam niet aan: de teller zag het verzoek als een robot. Nu telt hij op computer en telefoon (alleen het soort systeem; uit te zetten in Instellingen). Samen spelen: elke speler telt voor zichzelf.
+
+- De motorkap en de achterklep van de Escapade gaan open, met een motorruimte en een bagageruimte eronder. De klep opent als je achter de geparkeerde auto staat. Een harde klap buigt kap of klep open en een tweede slaat hem eraf; hij vliegt weg en ligt even op de weg. Repareren zet alles terug. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde kap en klep open, krom of eraf.
+- De Escapade heeft echte portieren: vier losse deuren met lak, binnenkant, raam en randen in een carrosserie met een echte opening. Dicht sluiten ze vlak aan, met alleen de smalle naad ertussen. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde deur van dezelfde auto open.
 - In- en uitstappen is opnieuw gemaakt: je loopt naar de greep, trekt de deur open, zet eerst het ene en dan het andere been naar binnen en trekt de deur dicht; eruit andersom. Op een fiets of motor zwaai je je been over het zadel, in een vrachtwagen of trekker klim je met je handen aan de beugels, in een boot stap je over de rand. Neem je een bezette auto, dan trek je de bestuurder eruit. Gas geven versnelt het instappen en wegloop je gewoon. Samen spelen: iedereen ziet bij elkaar hetzelfde in- en uitstappen; het uit de auto trekken van een bestuurder zie je alleen bij je eigen instappen.
 - Passagiers achterin stapten door de deur aan de verkeerde kant in en uit. Samen spelen: voor iedereen goed.
 - Bussen, auto's, fietsers, politie, ambulance en brandweer rijden nu op de weg zelf, ook waar die hoog ligt. Eerst reden ze onder een viaduct of dijkweg door het talud: bussen overal op vaste hoogte, het andere verkeer op de kale grond. Wie meerijdt met een bus zit nu ook op de goede hoogte. Op een viaduct bots je weer op het verkeer dat daar rijdt, en eronder niet meer op wat boven je rijdt. Samen spelen: het verkeer krijgt zijn hoogte van de wereld en staat voor iedereen op dezelfde plek; bussen rekent elk spel zelf uit dezelfde wereld.
@@ -117,6 +123,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Waterkanten: er ligt geen strook bestrating of gras meer over het water van vijvers en grachten met eilandjes, en waar twee wateren samenkomen sluiten de oevers op de hoek, zonder witte gaten. Geparkeerde fietsen vlak voor de camera hebben hun volle vorm, ook in films, en kerken in de verte hebben de kleur van hun muur in plaats van roze of fel rood. Samen spelen: voor iedereen hetzelfde.
 - Museum: de ramen van het paviljoen zitten niet meer achter de kademuur. Samen spelen: voor iedereen hetzelfde.
 - Zwanen en ganzen hebben een gebogen hals en een rond lijf, treurwilgen hebben geen ijspegels meer, op de reclamezuil hangen affiches, er drijft geen gazon meer in de gracht en windmolens staan niet meer door een dak. Samen spelen: voor iedereen hetzelfde.
+
+### Nieuw
+
+- Regen klinkt naar waar je bent. Op straat hoor je de stenen, goten en regenpijpen, plassen, druppels op geparkeerde auto's, marktkramen, parasols, abri's en paraplu's en het water; een steeg klinkt anders dan een plein, en onder een boom, afdak of poort is het gedempter. Auto's sissen door natte straten en je voeten spetteren nog na de bui, terwijl de goten nalopen. Binnen is de regen gedempt: tikken op de ruit bij een raam, harder bij een open deur, roffelen onder het dak of in een schuur en bijna stil diep binnen of onder de grond. In de auto, bus, boot of het vliegtuig klinkt elk dak anders. Ook in filmpjes, vanaf de camera van het shot. Samen spelen: elke speler hoort de eigen plek.
 
 ## [0.75.0] - 2026-12-30
 

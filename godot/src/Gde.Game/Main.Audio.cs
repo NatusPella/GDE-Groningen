@@ -268,7 +268,10 @@ public partial class Main
         // on a bridge the water is far below; with the feet in it, it is wading
         if (kind == GroundKind.Water)
             return _walkZ > _session.World.Terrain.WaterLevel(_walkX, _walkY) + 0.3 ? "klinkers" : "water";
-        if (kind != GroundKind.Grass && rain > 0.25) return "wet";
+        // the street still splashes after the shower, and in a full puddle it sounds like wading
+        var weather = _session.Weather.At(_walkX, _walkY);
+        if (kind != GroundKind.Grass && weather.Pool > 0.35 && Random.Shared.NextDouble() < weather.Pool * 0.25) return "water";
+        if (kind != GroundKind.Grass && Math.Max(rain, weather.Wet) > 0.25) return "wet";
         return GroundSound.Feet(kind);
     }
 

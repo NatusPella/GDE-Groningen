@@ -1447,6 +1447,15 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         return new FigureMesh(positions, data.Bones, data.Weights, data.Colors, data.Indices);
     }
 
+    /// <summary>How far the nearest open umbrella is from here, for its sound.</summary>
+    public double UmbrellaNear(WorldPos at)
+    {
+        var best = Gde.Game.Audio.RainScene.Far;
+        foreach (var person in _walkers.Values)
+            if (UmbrellaUp(person)) best = Math.Min(best, person.Position.DistanceTo(at));
+        return best;
+    }
+
     private bool UmbrellaUp(Person person) => (person.Gear & Gear.Umbrella) != 0 && Rain > WeatherDress.Raining && person.Role is null or RoleOutfits.Supporter;
 
     private void HoldUmbrella(Person person, CharacterRig rig, Transform3D instance, float[] live)
