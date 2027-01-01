@@ -188,7 +188,7 @@ public sealed class TransitScene
         {
             var v = _near[i];
             // buses keep right
-            var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, 0.1);
+            var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, v.Position.Height);
             if (Hidden?.Invoke(at) ?? false) continue;
             if (signs < BusSigns && Math.Abs(at.X - x) < SignReach && Math.Abs(at.Y - y) < SignReach) Sign(signs++, BusKey(v), SignText(buses, v));
             // the rigid 12 m bus of the Ommelandlijn
@@ -367,9 +367,9 @@ public sealed class TransitScene
             if (shared) continue;
             var key = -1L - player.Id.Value;
             var p = player.Position;
-            if (mode == RideMode.Train) _cars.Set(key, "trein-wink-car-kop", p with { Height = _data.RailHeight(p.X, p.Y) + 0.2 }, player.Heading, Colors.White);
-            else if (mode == RideMode.Bus) _buses.Set(key, "streekbus", p with { Height = 0.1 }, player.Heading, new Color("1f2a3a"));
-            else _cars.Set(key, "taxi", p with { Height = 0.1 }, player.Heading, new Color("e8c547"));
+            if (mode == RideMode.Train) _cars.Set(key, "trein-wink-car-kop", p, player.Heading, Colors.White);
+            else if (mode == RideMode.Bus) _buses.Set(key, "streekbus", p, player.Heading, new Color("1f2a3a"));
+            else _cars.Set(key, "taxi", p, player.Heading, new Color("e8c547"));
         }
     }
 

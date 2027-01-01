@@ -98,6 +98,7 @@ public sealed partial class GameSession
         var transit = Task.Run(LoadTransit);
 
         Services = ServicesModule.AddTo(Simulation, dataDirectory, WorldDirectory, graph, Clock, Weather, Vehicles, Police, Story, World);
+        Services.Emergency.Surface = RoadHeight;
         AddMadeProps();
         Services.Scenes.SideDone = Story.IsDone;
 
@@ -279,7 +280,10 @@ public sealed partial class GameSession
             [.. l.Stops.Where(s => !s.OffMap).Select(s => (s.Name, s.S))]))]);
         // the rails of the province lie on the terrain, those of the city on their lifts
         Simulation.Add(new TrainContactSystem(Trains, Vehicles, Pedestrians, (x, y) => World.Terrain!.TerrainHeight(x, y) + transit.RailHeight(x, y)));
-        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index.json")));
+        Buses = new BusSystem(transit.Buses, Clock, File.ReadAllText(Path.Combine(WorldDirectory, "index.json"))) { Surface = RoadHeight };
+        Journeys.Surface = (x, y, heading, from, mode) => mode == RideMode.Train
+            ? World.Terrain is { } land && land.Ready(x, y) ? land.TerrainHeight(x, y) + transit.RailHeight(x, y) + 0.2 : null
+            : RoadHeight(x, y, heading, from);
         Bridges = new BridgeSystem(transit.Bridges);
         Locks = new LockSystem(LockSystem.LoadDefinitions(File.ReadAllText(Path.Combine(GameDirectory, "sluizen.json"))));
         Simulation.Add(Trains);
