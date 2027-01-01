@@ -52836,13 +52836,13 @@
 "Anita|Moi.": {
 "src": "anita/moi_3f8a9d26.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
+"via": "openrouter",
 "lang": "own",
 "voice": "Callirrhoe",
 "input": "Moi.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+"style": "Dutch (nl-NL) speech from start to finish, Dutch vowels and consonants. spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-15"
+"date": "2027-01-01"
 },
 "Anita|Moi. …Goedemorgen, bedoel ik. Het recept van 1953 heeft er zestig nodig.": {
 "src": "anita/moi_goedemorgen_bedoel_ik_het_re_41c4c998.mp3",
@@ -147495,13 +147495,13 @@
 "Tammo|Moi. De bank?": {
 "src": "tammo/moi_de_bank_4497e8ad.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
+"via": "openrouter",
 "lang": "own",
 "voice": "Orus",
 "input": "Moi. De bank?",
-"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"style": "Dutch (nl-NL) speech from start to finish, Dutch vowels and consonants. spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-11"
+"date": "2027-01-01"
 },
 "Tammo|Moi. Ik kom voor de Eierbal.": {
 "src": "tammo/moi_ik_kom_voor_de_eierbal_d80b1b47.mp3",
@@ -156981,9 +156981,9 @@
 "lang": "own",
 "voice": "Orus",
 "input": "…Moi.",
-"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aarzelend, zacht.",
+"style": "Dutch (nl-NL) speech from start to finish, Dutch vowels and consonants. spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aarzelend, zacht.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-13"
+"date": "2027-01-01"
 },
 "Tammo|…Samen.": {
 "src": "tammo/samen_14256fe1.mp3",
