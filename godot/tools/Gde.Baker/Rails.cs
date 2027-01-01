@@ -17,15 +17,16 @@ internal sealed partial class TileBaker
             // a filled dip (the continuous viaduct) replaces the profile of the row
             var profile = Decks?.Of(source) is { } deck && deck.Length == source.Length ? deck
                 : t.Get("z", row) is double[] known && known.Length == source.Length ? known : null;
-            var line = RoadHeights.Drape(source, profile, null, t.Get("bridge", row) is true || t.Get("tunnel", row) is true, 1.7, ground);
+            // every way that runs under the track gets a bridge over it, also one that crosses only a corner of a segment
+            var (line, overStreet) = RailSpans.Of(RoadHeights.Drape(source, profile, null, t.Get("bridge", row) is true || t.Get("tunnel", row) is true, 1.7, ground),
+                (p, under) => NearestRoad(Local(p), 0, (r, k) => r.Z[k] < under) is not null);
             var points = Array.ConvertAll(line.Points, Local);
             var z = line.Height;
             // overhead wire only over running tracks, not in yards and sidings
             var wired = t.Get("el", row) is not null && t.Text("service", row).Length == 0;
             var sides = Sides(points);
             float along = 0, pole = 10;
-            bool OverStreet(int i) => NearestRoad((points[i] + points[i + 1]) / 2, 0, (r, k) => r.Z[k] < z[i] - 1.92f) is not null;
-            bool Spans(int i) => WaterUnder(points[i], points[i + 1]) || OverStreet(i);
+            bool Spans(int i) => WaterUnder(points[i], points[i + 1]) || overStreet[i];
             for (var i = 0; i < points.Length - 1; i++)
             {
                 Vector2 a = points[i], b = points[i + 1], sa = sides[i], sb = sides[i + 1];
@@ -59,9 +60,9 @@ internal sealed partial class TileBaker
                             !WaterUnder(p0 - (p1 - p0), p0), !WaterUnder(p1, p1 + (p1 - p0)));
                     }
                 }
-                else if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
+                else if (MathF.Max(line.Above[i], line.Above[i + 1]) > RailSpans.Raised)
                 {
-                    if (OverStreet(i))
+                    if (overStreet[i])
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
                     else

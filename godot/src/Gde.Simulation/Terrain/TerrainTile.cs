@@ -308,17 +308,22 @@ public sealed class TerrainTile
         {
             var points = t.Points("pts", r);
             if (points.Length < 2 || t.Get("z", r) is not double[] z || z.Length != points.Length) continue;
-            Bank.OfRail(banks, RoadHeights.Drape(points, z, null, t.Get("bridge", r) is true || t.Get("tunnel", r) is true, 1.7, terrain), Spans);
+            var (line, bridge) = RailSpans.Of(RoadHeights.Drape(points, z, null, t.Get("bridge", r) is true || t.Get("tunnel", r) is true, 1.7, terrain), LowerWay);
+            Bank.OfRail(banks, line, i => bridge[i] || OverWater(line.Points[i], line.Points[i + 1]));
         }
     }
 
-    // over water, or over a street that lies under this height (Rails.cs of the baker)
-    private bool Spans(Point a, Point b, float under)
+    private bool OverWater(Point a, Point b)
     {
         var pieces = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)) / 3));
         for (var k = 0; k <= pieces; k++)
             if (Waters.Find(a.X + (b.X - a.X) * k / pieces, a.Y + (b.Y - a.Y) * k / pieces) >= 0) return true;
-        double x = (a.X + b.X) / 2, y = (a.Y + b.Y) / 2;
+        return false;
+    }
+
+    private bool LowerWay(Point p, float under)
+    {
+        var (x, y) = p;
         foreach (var n in RoadGrid.At(x, y))
         {
             ref readonly var s = ref Segments[n];

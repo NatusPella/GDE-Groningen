@@ -27,8 +27,8 @@ internal readonly record struct Bank(double Ax, double Ay, double Bx, double By,
     // the structure codes of a road profile (roadprofile.js STRUCT)
     internal const int DeckStructure = 1, BankStructure = 2;
 
-    // Rails.cs of the baker: half the width of the ballast bed, and from where a track has a bank
-    private const float RailHalf = 2, RailRaised = 0.52f, RailTop = 0.06f, RailClearance = 1.92f;
+    // Rails.cs of the baker: the ballast bed over the bank
+    private const float RailTop = 0.06f;
 
     public float Reach => Half + MathF.Max(UpA, UpB) * Run;
 
@@ -45,18 +45,18 @@ internal readonly record struct Bank(double Ax, double Ay, double Bx, double By,
     private static BankEnd End(DrapedLine line, int next) =>
         next < 0 || next >= line.Structure.Length ? BankEnd.Way : line.Structure[next] == DeckStructure ? BankEnd.Abutment : BankEnd.Runs;
 
-    /// <param name="spans">Whether the track lies on a bridge between two points at a height: over water or a street.</param>
-    internal static void OfRail(List<Bank> into, DrapedLine line, Func<Point, Point, float, bool> spans)
+    /// <param name="spans">Whether a segment of the track lies on a bridge: over water or a street.</param>
+    internal static void OfRail(List<Bank> into, DrapedLine line, Func<int, bool> spans)
     {
         var count = line.Points.Length - 1;
         // 0 level, 1 bank, 2 bridge
         Span<byte> kinds = count <= 256 ? stackalloc byte[count] : new byte[count];
         for (var i = 0; i < count; i++)
-            kinds[i] = MathF.Max(line.Above[i], line.Above[i + 1]) <= RailRaised ? (byte)0
-                : spans(line.Points[i], line.Points[i + 1], line.Height[i] - RailClearance) ? (byte)2 : (byte)1;
+            kinds[i] = MathF.Max(line.Above[i], line.Above[i + 1]) <= RailSpans.Raised ? (byte)0
+                : spans(i) ? (byte)2 : (byte)1;
         for (var i = 0; i < count; i++)
             if (kinds[i] != 0)
-                into.Add(Piece(line, i, RailHalf, RailTop, kinds[i] == 2, i == 0 ? BankEnd.Way : kinds[i - 1] == 2 ? BankEnd.Abutment : BankEnd.Runs,
+                into.Add(Piece(line, i, RailSpans.Half, RailTop, kinds[i] == 2, i == 0 ? BankEnd.Way : kinds[i - 1] == 2 ? BankEnd.Abutment : BankEnd.Runs,
                     i == count - 1 ? BankEnd.Way : kinds[i + 1] == 2 ? BankEnd.Abutment : BankEnd.Runs));
     }
 

@@ -170,6 +170,15 @@ public static class BankGroundTests
         Check.That(climbed > 25, $"only {climbed} walks went up");
     }
 
+    // the cycle path of the Eikenlaan crossed a corner of a segment of the track: the bank lay over it
+    [Test]
+    public static void EveryWayUnderARealTrackIsOpen()
+    {
+        var world = TerrainWorld.Open(Check.World());
+        foreach (var off in new[] { 0.0, 2, 4, 6, 8, 10 })
+            Check.That(!world.InBank(-458.5 + off * 0.2, -1482 - off, 0), $"a bank over the path at {off}: {world.BankTop(-458.5 + off * 0.2, -1482 - off)}");
+    }
+
     // the slope of one piece of the Europaweg came out from under the abutment at the end of the next
     [Test]
     public static void NoSlopeComesOutUnderARealViaduct()
