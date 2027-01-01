@@ -40,7 +40,8 @@ Zie [docs/RELEASEGATE.md](../../docs/RELEASEGATE.md) en [docs/RELEASEN.md](../..
 voor het protocol van Samen spelen. De launcher zelf (`godot/scripts/package_launcher.sh`) gaat als
 `GDE-Groningen-Launcher-<l>-<systeem>` mee, met `<l>` het eigen nummer van de launcher (`godot/LAUNCHER_VERSION`, ADR 0129). De enige Windows-installer is die van de launcher
 (`GDE-Groningen-Launcher-<l>-windows-setup.exe`, `godot/installer/launcher.iss`, ADR 0127); `update_manifest.mjs` zet die
-onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel.
+onder `downloads.windows` en `launcher.windows`, en behandelt de andere launcherbestanden niet als spel. De launcher werkt zichzelf na een klik bij als de
+nieuwste release een hoger launchernummer heeft ([ADR 0130](adr/0130-de-launcher-werkt-zichzelf-bij.md)).
 
 De oude webversie (0.74.x) komt uit de tag (`pages-deploy.yml`); zie [ADR 0123](adr/0123-javascript-spel-uit-main.md).
 

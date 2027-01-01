@@ -148,6 +148,33 @@ public static class LauncherTests
             Files["releases"] = JsonSerializer.SerializeToUtf8Bytes(_releases);
         }
 
+        /// <summary>A Godot release that only matters for its launcher: an archive with the program and one library.</summary>
+        public void PublishLauncher(string game, string launcher, bool badSum = false, bool complete = true)
+        {
+            var bytes = new MemoryStream();
+            using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, true))
+            using (var tar = new TarWriter(gzip))
+            {
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.Directory, "./"));
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.Directory, "./data/"));
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "./data/lib") { DataStream = new MemoryStream(Encoding.UTF8.GetBytes(launcher)) });
+                var program = complete ? "./gde-groningen-launcher" : "./something-else";
+                tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, program) { DataStream = new MemoryStream(Encoding.UTF8.GetBytes(launcher)) });
+            }
+            var linux = $"GDE-Groningen-Launcher-{launcher}-linux.tar.gz";
+            var setup = $"GDE-Groningen-Launcher-{launcher}-windows-setup.exe";
+            var files = new Dictionary<string, byte[]> { [linux] = bytes.ToArray(), [setup] = Encoding.UTF8.GetBytes("setup " + launcher) };
+            files["SHA256SUMS.txt"] = Encoding.UTF8.GetBytes(string.Concat(files.Select(f => $"{(badSum ? new string('0', 64) : Sha(f.Value))}  {f.Key}\n")));
+            foreach (var (name, content) in files) Files[$"{game}/{name}"] = content;
+            _releases.Add(new
+            {
+                tag_name = "v" + game,
+                draft = false,
+                assets = files.Select(f => new { name = f.Key, size = f.Value.Length, browser_download_url = $"{Base}{game}/{f.Key}" }).ToArray(),
+            });
+            Files["releases"] = JsonSerializer.SerializeToUtf8Bytes(_releases);
+        }
+
         private static byte[] Program(string version)
         {
             var bytes = new MemoryStream();
@@ -588,6 +615,114 @@ public static class LauncherTests
     }
 
     [Test]
+    public static void OffersTheLauncherOfTheNewestReleaseOnlyWhenItIsNewer()
+    {
+        using var rig = new Rig();
+        rig.Server.PublishLauncher("0.78.0", "0.78.0");
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.That(rig.Core.Update(new(1, 0, 0)) is null, "the numbers from before ADR 0129 are lower");
+        rig.Server.PublishLauncher("0.80.0", "1.1.0");
+        rig.Server.PublishLauncher("0.79.0", "2.0.0");
+        rig.Core.Refresh().GetAwaiter().GetResult();
+        Check.Equal(new Version(1, 1, 0), rig.Core.Update(new(1, 0, 0))!.Version);
+        Check.That(rig.Core.Update(new(1, 1, 0)) is null && rig.Core.Update(null) is null, "the same is not offered");
+    }
+
+    [Test]
+    public static void UpdatesAnOldLauncherInAThrowawayFolder()
+    {
+        var root = Directory.CreateTempSubdirectory("gde-self-").FullName;
+        try
+        {
+            using var rig = new Rig();
+            var program = Path.Combine(root, "gde-groningen-launcher");
+            Write(root, "gde-groningen-launcher", "1.0.0");
+            Write(root, "data/lib", "1.0.0");
+            Write(root, "own file", "keep");
+            var started = new List<System.Diagnostics.ProcessStartInfo>();
+            rig.Core.Launch = start =>
+            {
+                started.Add(start);
+                return Ended();
+            };
+            void Unchanged(string reason, Action act)
+            {
+                Check.Equal(reason, Fails(act));
+                Check.Equal("1.0.0 1.0.0 keep", $"{Read(root, "gde-groningen-launcher")} {Read(root, "data/lib")} {Read(root, "own file")}");
+                Check.Equal(0, started.Count);
+                Check.Equal(1, Directory.GetDirectories(root).Length);
+            }
+            void Update()
+            {
+                rig.Core.Refresh().GetAwaiter().GetResult();
+                rig.Core.UpdateLauncher(rig.Core.Update(new(1, 0, 0))!, program).GetAwaiter().GetResult();
+            }
+
+            rig.Server.PublishLauncher("0.80.0", "1.1.0", badSum: true);
+            Unchanged("checksum", Update);
+            rig.Server.PublishLauncher("0.81.0", "1.2.0", complete: false);
+            Unchanged("incomplete", Update);
+            rig.Server.PublishLauncher("0.82.0", "1.3.0");
+            // not while a game runs: this test process plays it
+            var running = System.Diagnostics.Process.GetCurrentProcess();
+            File.WriteAllText(Path.Combine(rig.Home, "running"), $"0.80.0|{running.Id}|{running.StartTime.ToUniversalTime().Ticks}");
+            Unchanged("game", Update);
+            File.Delete(Path.Combine(rig.Home, "running"));
+
+            Update();
+            Check.Equal("1.3.0 1.3.0 keep", $"{Read(root, "gde-groningen-launcher")} {Read(root, "data/lib")} {Read(root, "own file")}");
+            Check.Equal(program, started.Single().FileName);
+            // the next start: the new one says nothing, an old one that came back does
+            rig.Core.Dispose();
+            rig.Core = rig.Open();
+            Check.That(rig.Core.UpdateFailed(new(1, 0, 0), program), "still the old one");
+            Check.That(!rig.Core.UpdateFailed(new(1, 0, 0), program), "said once");
+            Check.Equal(1, Directory.GetDirectories(root).Length);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Test]
+    public static void OnWindowsRunsTheNewSetupOverTheInstalledFolder()
+    {
+        var root = Directory.CreateTempSubdirectory("gde-self-").FullName;
+        using var server = new Server();
+        try
+        {
+            var program = Path.Combine(root, "program", "GDE Groningen Launcher.exe");
+            Write(root, "program/GDE Groningen Launcher.exe", "old");
+            server.PublishLauncher("0.80.0", "1.1.0");
+            using var core = new LauncherCore(Path.Combine(root, "home"), Path.Combine(root, "user"), Platform.Windows, server.Origin,
+                Path.Combine(root, "profile"));
+            core.Refresh().GetAwaiter().GetResult();
+            var offer = core.Update(new(1, 0, 0))!;
+            Check.Equal(UpdateKind.Manual, SelfUpdate.Kind(Platform.Windows, program));
+            Check.Equal("update", Fails(() => core.UpdateLauncher(offer, program).GetAwaiter().GetResult()));
+            Write(root, "program/unins000.exe", "");
+            core.Launch = _ => throw new System.ComponentModel.Win32Exception();
+            Check.Equal("update", Fails(() => core.UpdateLauncher(offer, program).GetAwaiter().GetResult()));
+            System.Diagnostics.ProcessStartInfo? started = null;
+            core.Launch = start =>
+            {
+                started = start;
+                return Ended();
+            };
+            core.UpdateLauncher(offer, program).GetAwaiter().GetResult();
+            Check.Equal("setup 1.1.0", File.ReadAllText(started!.FileName));
+            Check.That(started.ArgumentList.Contains("/DIR=" + Path.GetDirectoryName(program)) && started.ArgumentList.Contains("/relaunch=1"),
+                "over the installed folder, and start again");
+            Check.Equal("old", File.ReadAllText(program));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Test]
     public static void OnlyHttpsOfTheProjectIsFollowed()
     {
         var allows = Origin.GitHub.Allows;
@@ -706,7 +841,7 @@ public static class LauncherTests
     [Test]
     public static void EveryReasonHasAText()
     {
-        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning", "game", "limit", "isolation" })
+        foreach (var reason in new[] { "network", "address", "checksum", "incomplete", "space", "disk", "busy", "saves", "start", "running", "warning", "game", "limit", "isolation", "update" })
             Check.That(LauncherTexts.Get("launcher.error." + reason) != "launcher.error." + reason, reason);
     }
 }

@@ -75,5 +75,11 @@
   "launcher.unsigned.mac": "macOS: houdt macOS het spel tegen, ga dan naar Systeeminstellingen > Privacy en beveiliging en kies “Toch openen”.",
   "launcher.unsigned.linux": "Linux: je hoeft niets toe te staan. Bij Samen spelen kan je firewall in de weg zitten.",
   "launcher.unsigned.accept": "Begrepen, installeren",
-  "launcher.own.version": "Launcher versie {0}. Hij werkt zichzelf niet bij; een nieuwere staat op de GitHub-pagina."
+  "launcher.own.version": "Launcher versie {0}. Is er een nieuwere, dan kun je hem op het tabblad Spelen met een klik bijwerken.",
+  "launcher.update.available": "Er is een nieuwe launcher: versie {0}.",
+  "launcher.update.now": "Launcher bijwerken",
+  "launcher.update.byhand": "Zelf downloaden",
+  "launcher.update.failed": "De nieuwe launcher kun je ook zelf downloaden.",
+  "launcher.update.stopped": "Gestopt. Er is niets veranderd.",
+  "launcher.error.update": "Het bijwerken van de launcher lukte niet. Deze blijft gewoon werken; download de nieuwe zelf."
 }

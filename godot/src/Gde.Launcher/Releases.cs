@@ -64,6 +64,48 @@ public static partial class ReleaseList
 
     public static IReadOnlyList<Release> Read(string json, Platform platform, Origin origin) => Read([json], platform, origin);
 
+    [GeneratedRegex(@"^GDE-Groningen-Launcher-(\d{1,4}\.\d{1,4}\.\d{1,4})-(windows-setup\.exe|linux\.tar\.gz|mac\.tar\.gz)$")]
+    private static partial Regex LauncherFile();
+
+    /// <summary>
+    /// The launcher of the newest release of the game that carries one for this platform, with the number of the
+    /// launcher itself (ADR 0129), or null.
+    /// </summary>
+    public static LauncherOffer? Launcher(IEnumerable<string> pages, Platform platform, Origin origin)
+    {
+        var end = platform switch { Platform.Windows => "windows-setup.exe", Platform.MacOS => "mac.tar.gz", _ => "linux.tar.gz" };
+        (Version Game, LauncherOffer Offer)? newest = null;
+        foreach (var page in pages)
+        {
+            using var document = JsonDocument.Parse(page);
+            foreach (var item in document.RootElement.EnumerateArray())
+            {
+                if (item.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) continue;
+                var match = Tag().Match(Text(item, "tag_name") ?? "");
+                if (!match.Success || match.Groups[1].Length == 0 || Parse(match.Groups[2].Value) is not { } game || IsOld(game)
+                    || newest is { } known && game <= known.Game) continue;
+                var files = Files(item, origin);
+                foreach (var file in files.Values)
+                    if (LauncherFile().Match(file.Name) is { Success: true } name && name.Groups[2].Value == end
+                        && Parse(name.Groups[1].Value) is { } version && files.TryGetValue("SHA256SUMS.txt", out var sums))
+                        newest = (game, new LauncherOffer(version, file, sums));
+            }
+        }
+        return newest?.Offer;
+    }
+
+    /// <summary>The attachments of a release that may be followed, by name; empty without attachments.</summary>
+    private static Dictionary<string, ReleaseFile> Files(JsonElement item, Origin origin)
+    {
+        var files = new Dictionary<string, ReleaseFile>(StringComparer.Ordinal);
+        if (!item.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return files;
+        foreach (var asset in assets.EnumerateArray())
+            if (Text(asset, "name") is { } name && Uri.TryCreate(Text(asset, "browser_download_url"), UriKind.Absolute, out var url)
+                && origin.Allows(url) && asset.TryGetProperty("size", out var size) && size.TryGetInt64(out var bytes) && bytes > 0)
+                files[name] = new ReleaseFile(name, url, bytes, Text(asset, "digest"));
+        return files;
+    }
+
     /// <summary>
     /// Newest first. Left out: drafts, trial tags, releases without the program of this platform or a checksum, Godot
     /// releases without SHA256SUMS.txt or a data part, on Linux JavaScript releases before
@@ -88,13 +130,7 @@ public static partial class ReleaseList
             var (prefix, old) = (match.Groups[1].Value, IsOld(version));
             if (old ? platform == Platform.MacOS || prefix == "godot-v" : prefix.Length == 0) continue;
             if (old && platform == Platform.Linux && version < FirstWithOwnProfile) continue;
-            if (!item.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
-
-            var files = new Dictionary<string, ReleaseFile>(StringComparer.Ordinal);
-            foreach (var asset in assets.EnumerateArray())
-                if (Text(asset, "name") is { } name && Uri.TryCreate(Text(asset, "browser_download_url"), UriKind.Absolute, out var url)
-                    && origin.Allows(url) && asset.TryGetProperty("size", out var size) && size.TryGetInt64(out var bytes) && bytes > 0)
-                    files[name] = new ReleaseFile(name, url, bytes, Text(asset, "digest"));
+            var files = Files(item, origin);
 
             var stem = $"GDE-Groningen-{match.Groups[2].Value}";
             var suffix = platform switch { Platform.Windows => "-windows.zip", Platform.MacOS => "-mac.tar.gz", _ => "-linux.tar.gz" };

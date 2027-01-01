@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Win32;
 
@@ -7,7 +8,7 @@ namespace Gde.Launcher;
 
 /// <summary>Choice "" means the newest version, and keeps following it.</summary>
 public sealed record LauncherState(string Choice = "", string? SavesVersion = null, bool CheckOnOpen = true, IReadOnlyList<string>? Warned = null,
-    bool UnsignedRead = false, bool ShowOld = false);
+    bool UnsignedRead = false, bool ShowOld = false, string? UpdatingTo = null);
 
 /// <summary>What the screen shows: the version the choice points at and what there is to do for it.</summary>
 public sealed record Plan(Version? Target, bool Installed, Release? Release, Version? Fallback);
@@ -17,10 +18,10 @@ public sealed class LauncherCore : IDisposable
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private readonly FileStream _lock;
+    private FileStream _lock;
     private readonly Downloads _downloads;
     private readonly Origin _origin;
-    private readonly string _stateFile, _runFile, _userData;
+    private readonly string _stateFile, _runFile, _userData, _home;
 
     public Platform Platform { get; }
     /// <summary>The user folder of the game: laadtijden.log, fouten.log and logs/godot.log are there.</summary>
@@ -36,14 +37,8 @@ public sealed class LauncherCore : IDisposable
     public LauncherCore(string home, string userData, Platform platform, Origin origin, string? oldProfile = null)
     {
         Directory.CreateDirectory(home);
-        try
-        {
-            _lock = new FileStream(Path.Combine(home, "lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        }
-        catch (IOException e)
-        {
-            throw new LauncherException("running", e);
-        }
+        _home = home;
+        _lock = Lock();
         (_userData, Platform, _origin) = (userData, platform, origin);
         _stateFile = Path.Combine(home, "state.json");
         _runFile = Path.Combine(home, "running");
@@ -52,6 +47,18 @@ public sealed class LauncherCore : IDisposable
         Installer.Recover();
         OldProfile = new OldProfile(oldProfile ?? OldProfile.Real(platform), home);
         State = Load();
+    }
+
+    private FileStream Lock()
+    {
+        try
+        {
+            return new FileStream(Path.Combine(_home, "lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (IOException e)
+        {
+            throw new LauncherException("running", e);
+        }
     }
 
     /// <summary>Per user, no administrator rights. GDE_LAUNCHER_HOME overrides it (tests, portable use).</summary>
@@ -75,10 +82,87 @@ public sealed class LauncherCore : IDisposable
                 if (ReleaseList.Count(json) < ReleaseList.PageSize) break;
             }
             Releases = ReleaseList.Read(pages, Platform, _origin);
+            Offer = ReleaseList.Launcher(pages, Platform, _origin);
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException)
         {
             throw new LauncherException("network", e);
+        }
+    }
+
+    /// <summary>The launcher of the newest release; known after <see cref="Refresh"/>.</summary>
+    public LauncherOffer? Offer { get; private set; }
+
+    /// <summary>The offer when it is newer than the launcher that runs.</summary>
+    public LauncherOffer? Update(Version? own) => own is not null && Offer is { } offer && offer.Version > own ? offer : null;
+
+    /// <summary>
+    /// Call once at the start. True when an update was handed over and this is still the old launcher; removes what an
+    /// update left behind.
+    /// </summary>
+    public bool UpdateFailed(Version own, string program)
+    {
+        SelfUpdate.CleanUp(Platform, program);
+        try
+        {
+            var downloaded = Path.Combine(_home, "self");
+            if (Directory.Exists(downloaded)) Directory.Delete(downloaded, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the setup may still be closing; the next start removes it
+        }
+        if (State.UpdatingTo is null) return false;
+        var failed = ReleaseList.Parse(State.UpdatingTo) is { } wanted && wanted > own;
+        Store(State with { UpdatingTo = null });
+        return failed;
+    }
+
+    /// <summary>
+    /// Fetches and checks the newer launcher, puts it in place and starts it (on Windows: starts its setup). The caller
+    /// closes this one right after. Never while a game runs; on any failure this launcher stays as it was.
+    /// </summary>
+    public async Task UpdateLauncher(LauncherOffer offer, string program, Action<InstallProgress>? progress = null, CancellationToken cancel = default)
+    {
+        if (Running() is not null) throw new LauncherException("game");
+        var kind = SelfUpdate.Kind(Platform, program);
+        if (kind == UpdateKind.Manual) throw new LauncherException("update");
+        var sums = ReleaseList.Checksums(await _downloads.Text(offer.Sums.Url, cancel).ConfigureAwait(false));
+        var sha = Installer.Expected(offer.File, sums, old: false);
+        var folder = Path.Combine(_home, "self");
+        var target = Path.Combine(folder, offer.File.Name);
+        try
+        {
+            Directory.CreateDirectory(folder);
+            await _downloads.Fetch(offer.File.Url, target, offer.File.Size, n => progress?.Invoke(new("download", n, offer.File.Size)), cancel)
+                .ConfigureAwait(false);
+            await using (var stream = File.OpenRead(target))
+                if (Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, cancel).ConfigureAwait(false)) != sha)
+                {
+                    stream.Close();
+                    File.Delete(target);
+                    throw new LauncherException("checksum");
+                }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new LauncherException("disk", e);
+        }
+        // a game may have been started in the meantime
+        if (Running() is not null) throw new LauncherException("game");
+        var start = kind == UpdateKind.Installer ? SelfUpdate.Setup(target, program)
+            : new ProcessStartInfo(SelfUpdate.Replace(Platform, target, program)) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(program) };
+        Store(State with { UpdatingTo = offer.Version.ToString(3) });
+        // the new one takes the lock of the home folder
+        _lock.Dispose();
+        try
+        {
+            Run(start);
+        }
+        catch (LauncherException e)
+        {
+            _lock = Lock();
+            throw new LauncherException("update", e);
         }
     }
 

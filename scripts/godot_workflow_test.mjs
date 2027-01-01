@@ -284,12 +284,16 @@ assert.ok(!/userappdata|\{userappdata|\{commonappdata/i.test(installer), 'de ins
 const removed = installer.split('[UninstallDelete]')[1].split('[Code]')[0].split('\n').filter((l) => l.startsWith('Type:'));
 assert.deepEqual(
   removed.map((l) => `${/Type: (\w+)/.exec(l)[1]} ${/Name: "([^"]*)"/.exec(l)[1]}`),
-  ['filesandordirs {#Home}\\versions', 'filesandordirs {#Home}\\downloads', 'dirifempty {#Home}'],
+  ['filesandordirs {#Home}\\versions', 'filesandordirs {#Home}\\downloads', 'filesandordirs {#Home}\\self', 'dirifempty {#Home}'],
   'verwijderen haalt alleen weg wat opnieuw te downloaden is',
 );
 assert.ok(installer.includes('OutputBaseFilename=GDE-Groningen-Launcher-{#Version}-windows-setup'));
 assert.ok(release.includes('godot\\installer\\launcher.iss'), 'de releaseworkflow bouwt de installer');
 assert.ok(release.includes('name: build-godot-launcher-installer'), 'en zet hem in SHA256SUMS en de release');
+// the launcher updates itself with the setup (ADR 0130): the setup, the launcher and the smoke test agree
+const selfUpdate = read('godot/src/Gde.Launcher/SelfUpdate.cs');
+for (const part of [installer, selfUpdate, release]) assert.ok(/relaunch/.test(part), 'opnieuw starten na bijwerken');
+assert.ok(selfUpdate.includes('"/relaunch=1"') && release.includes("'/relaunch=1'"), 'de rookproef werkt bij zoals de launcher');
 assert.match(release, /needs: \[plan, bewijs, godot-tests, wereld, pakket, launcher, launcher-installer\]/);
 assert.ok(!/gde\.iss|build-godot-installer/.test(workflow('godot-pakket') + rook), 'geen installer van het spel meer');
 // a Linux runner cannot run the Windows export: its server check is a job on Windows

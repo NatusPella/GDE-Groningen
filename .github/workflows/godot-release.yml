@@ -447,6 +447,16 @@ jobs:
           Install-Launcher
           if (Test-Path "$data\oud.dll") { throw 'een bestand van de oude launcher bleef staan na bijwerken' }
           foreach ($f in $keep + $go) { if (-not (Test-Path $f)) { throw "bijwerken haalde weg: $f" } }
+          # as the launcher updates itself (ADR 0130; SelfUpdate.Setup). Not -Wait: that would wait for the launcher too
+          New-Item -ItemType File "$data\oud.dll" | Out-Null
+          $up = Start-Process $setup -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/NORESTARTAPPLICATIONS', '/relaunch=1', "/DIR=$dir" -PassThru
+          if (-not $up.WaitForExit(300000)) { throw 'het bijwerken bleef hangen' }
+          if ($up.ExitCode) { throw "bijwerken mislukte: $($up.ExitCode)" }
+          if (Test-Path "$data\oud.dll") { throw 'bijwerken door de launcher verving de bibliotheken niet' }
+          Start-Sleep 5
+          $again = Get-Process 'GDE Groningen Launcher' -ErrorAction SilentlyContinue
+          if ($again) { $again | Stop-Process -Force; Start-Sleep 3 }
+          else { "::warning::de launcher draaide niet (meer) na het bijwerken" }
           $un = Start-Process "$dir\unins000.exe" -ArgumentList $quiet -Wait -PassThru
           if ($un.ExitCode) { throw "verwijderen mislukte: $($un.ExitCode)" }
           Start-Sleep 5

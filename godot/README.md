@@ -252,7 +252,9 @@ godot/scripts/package_launcher.sh --preset=macOS|Windows|Linux [uitvoermap]
 ```
 
 Mappen: `%LOCALAPPDATA%\GDE Groningen Launcher` (macOS `~/Library/Application Support/...`, Linux
-`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere. De Windows-installer
+`~/.local/share/gde-groningen-launcher`); `GDE_LAUNCHER_HOME` zet een andere. Staat er in de nieuwste release een
+launcher met een hoger nummer, dan werkt hij zichzelf na een klik bij
+([ADR 0130](../.specs-fire/standards/adr/0130-de-launcher-werkt-zichzelf-bij.md)). De Windows-installer
 (`installer/launcher.iss`) zet het programma in `%LOCALAPPDATA%\Programs\GDE-Groningen-Launcher`; verwijderen haalt ook
 `versions` en `downloads` weg, niet de back-ups van saves.
 

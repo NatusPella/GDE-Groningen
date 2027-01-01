@@ -181,7 +181,7 @@ public sealed class Installer(string home, Platform platform, Downloads download
     /// The checksum of SHA256SUMS.txt; the one GitHub computed itself has to agree when the list gives it. An old
     /// release without the list has only the latter.
     /// </summary>
-    private static string Expected(ReleaseFile file, Dictionary<string, string> sums, bool old)
+    internal static string Expected(ReleaseFile file, Dictionary<string, string> sums, bool old)
     {
         if (!sums.TryGetValue(file.Name, out var sha))
         {
