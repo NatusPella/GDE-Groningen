@@ -9,7 +9,7 @@ public sealed partial class MarktView
     private const double TowerClockHeight = 60.6, TowerClockOut = 6.2, TowerClockRadius = 2.3;
     private const double AaU = -27, AaV = -0.8, AaClockHeight = 26.6, AaClockOut = 5.75, AaClockRadius = 1.8;
 
-    private static readonly Color TowerBrick = C(0x93604a), Bentheim = C(0xb3a58a), BentheimDark = C(0x978b76),
+    private static readonly Color Bentheim = C(0xb3a58a), BentheimDark = C(0x978b76),
         ChurchBrick = C(0x9a644f), AaBrick = C(0xa06a50), Plaster = C(0xe4ddcd), AaYellow = C(0xd6c386);
 
     private static Vector3 P(double u, double h, double v) => Kit.P(u, h, v);
@@ -107,8 +107,8 @@ public sealed partial class MarktView
         }
 
         k.Band(Kit.Rect(-8.5, 8.5, -8.5, 8.5), 0, 1.3, 0.22, BentheimDark, Mat.Stone);
-        // the brick foot: the great west door under a tall window, blind niches on the other sides
-        Stage(8.4, 0, 24, TowerBrick, Mat.Brick, (face, len) => face switch
+        // the foot, clad in sandstone like the rest: the great west door under a tall window, blind niches on the other sides
+        Stage(8.4, 0, 24, Bentheim, Mat.Stone, (face, len) => face switch
         {
             3 => [new(len / 2, 3.4, 0, 3.8, Arch.Pointed, Fill.Door), new(len / 2, 4.2, 9.5, 17.5, Arch.Pointed, Fill.Window, 3)],
             1 => null,
@@ -116,7 +116,7 @@ public sealed partial class MarktView
                 new(len / 2, 1.2, 0, 2.1, Arch.Round, Fill.Door)],
             _ => [new(len * 0.27, 2.4, 5, 17.5, Arch.Pointed, Fill.Blind), new(len * 0.73, 2.4, 5, 17.5, Arch.Pointed, Fill.Blind)],
         });
-        // three stages of sandstone, each a little narrower, with arcades and louvred sound holes
+        // three more stages, each a little narrower, with arcades and louvred sound holes
         Stage(8.1, 24, 40, Bentheim, Mat.Stone, (_, len) =>
             [new(len * 0.2, 2.6, 26.5, 34.5, Arch.Pointed, Fill.Blind), new(len * 0.5, 3.0, 26.5, 35, Arch.Pointed, Fill.Louvre),
                 new(len * 0.8, 2.6, 26.5, 34.5, Arch.Pointed, Fill.Blind)]);
@@ -136,7 +136,7 @@ public sealed partial class MarktView
         {
             // the corner buttresses step back with every stage
             foreach (var (half, low, high, size) in new[] { (8.4, 0.0, 24.0, 2.0), (8.1, 24.0, 40.0, 1.6), (7.2, 41.0, 55.0, 1.2), (6.2, 56.0, 66.0, 0.9) })
-                k.Box(sx * half, low, sz * half, size, high - low - 1, size, low == 0 ? TowerBrick : BentheimDark, low == 0 ? Mat.Brick : Mat.Stone);
+                k.Box(sx * half, low, sz * half, size, high - low - 1, size, BentheimDark, Mat.Stone);
         }
         Gallery(6.8, 66.5, 6);
 

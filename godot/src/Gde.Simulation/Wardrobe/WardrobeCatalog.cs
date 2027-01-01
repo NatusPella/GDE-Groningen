@@ -73,7 +73,7 @@ public sealed record AppearanceData(string[] HairStyles, HairGroupDef[] HairGrou
 public sealed record ClothingData(string[] Slots, string[] RequiredSlots, ColorDef[] Palette, string[] Profiles, ItemDef[] Items, SetDef[] Sets,
     string[] Disguises, Dictionary<string, Dictionary<string, string>> DefaultWorn, Dictionary<string, string> DefaultHair, string[] Rewards,
     BrandDef[] Brands, int Slogans, Dictionary<string, string[]> Workwear, Dictionary<string, string> JobWear,
-    Dictionary<string, string> Neighbourhoods, WardrobeRules Rules);
+    Dictionary<string, string> Neighbourhoods, WardrobeRules Rules, Dictionary<string, string[]>? StartOwned = null);
 
 /// <summary>A parsed piece: the garment and its colour.</summary>
 public readonly record struct Piece(ItemDef Item, string Color);
@@ -99,6 +99,7 @@ public sealed class WardrobeCatalog
         _sets = data.Sets.ToDictionary(s => s.Id, StringComparer.Ordinal);
         foreach (var piece in data.Sets.SelectMany(s => s.Pieces)
                      .Concat(data.DefaultWorn.Values.SelectMany(w => w.Values))
+                     .Concat(data.StartOwned?.Values.SelectMany(w => w) ?? [])
                      .Concat(data.Rewards)
                      .Concat(data.Workwear.Values.SelectMany(w => w))
                      .Concat(appearance.StartOutfits.Values.SelectMany(l => l).SelectMany(l => l.Worn.Values)))
@@ -106,6 +107,15 @@ public sealed class WardrobeCatalog
     }
 
     public ClothingData Data { get; }
+
+    /// <summary>What a character has in the wardrobe at the start without wearing it: the jacket stays indoors in summer.</summary>
+    public IReadOnlyList<string> AtHome(Hero hero) => Data.StartOwned?.GetValueOrDefault(hero.Id()) ?? [];
+
+    /// <summary>The start clothes and what hangs at home, as one outfit each, for the choices in the creator.</summary>
+    public IEnumerable<IReadOnlyDictionary<string, string>> StartWardrobe() =>
+        Data.DefaultWorn.Values.Cast<IReadOnlyDictionary<string, string>>()
+            .Concat((Data.StartOwned?.Values.SelectMany(p => p) ?? []).Select(p => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { [SlotOf(p)!] = p }))
+            .Concat(Appearance.StartOutfits.Values.SelectMany(l => l).Select(l => (IReadOnlyDictionary<string, string>)l.Worn));
     public AppearanceData Appearance { get; }
     public WardrobeRules Rules => Data.Rules;
 

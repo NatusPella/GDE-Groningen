@@ -57,8 +57,10 @@ internal sealed partial class TileBaker
         return fallback;
     }
 
-    private void ReadWater(Table t)
+    private void ReadWater(Table t, Table? roads)
     {
+        var quays = Enumerable.Range(0, t.Rows).Where(r => t.Text("bank", r) == "kade").Select(r => t.Points("pts", r)).Where(p => p.Length > 2).ToList();
+        var squares = Enumerable.Range(0, roads?.Rows ?? 0).Where(r => roads!.Text("type", r) == "pedestrian").Select(r => roads!.Points("pts", r)).ToList();
         for (var row = 0; row < t.Rows; row++)
         {
             var ring = Ring(t.Points("pts", row));
@@ -73,7 +75,7 @@ internal sealed partial class TileBaker
             var ditch = t.Text("kind", row) == "sloot";
             if (ditch) _ditches.Add(ring);
             if (t.Text("kind", row) == "zee") _seas.Add(ring);
-            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", ditch, triangles));
+            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade" || StoneEdges.Has(t.Text("kind", row), t.Points("pts", row), quays, squares), ditch, triangles));
         }
     }
 
@@ -222,9 +224,13 @@ internal sealed partial class TileBaker
             if (ring.Count == 0 || Vector2.Distance(ring[^1], p) >= 0.2f) ring.Add(p);
         if (ring.Count > 1 && Vector2.Distance(ring[^1], ring[0]) < 0.2f) ring.RemoveAt(ring.Count - 1);
         if (ring.Count < 3) return;
+        // a water with islets is one ring cut open to them: what is walked both ways is that cut and no shore
+        var edges = new HashSet<(Vector2, Vector2)>(ring.Count);
+        for (var i = 0; i < ring.Count; i++) edges.Add((ring[i], ring[(i + 1) % ring.Count]));
         for (var i = 0; i < ring.Count; i++)
         {
             var (from, to) = (ring[i], ring[(i + 1) % ring.Count]);
+            if (edges.Contains((to, from))) continue;
             var length = Vector2.Distance(from, to);
             var outward = Outward(from, to);
             var atFrom = Miter(Outward(ring[(i + ring.Count - 1) % ring.Count], from), outward);

@@ -16,7 +16,11 @@ internal sealed partial class PadelStage : ActivityStage
 
     public override (Vector3 Eye, Vector3 Target)? View => (_eye, _target);
 
-    protected override Field Place(SceneFrame frame) => Field.North(-2270, -1855);
+    // exactly on a court of the built world: its middle, and its long axis at -0.366 rad
+    private const double CourtTurn = -0.366;
+
+    protected override Field Place(SceneFrame frame) =>
+        new(-1794.01, 933.19, -Math.Sin(CourtTurn), Math.Cos(CourtTurn), Math.Cos(CourtTurn), Math.Sin(CourtTurn));
 
     public override void Build(SceneFrame frame, Func<string, string> text)
     {
@@ -85,7 +89,7 @@ internal sealed partial class PadelStage : ActivityStage
             if ((actor.Flags & SceneFlags.Mine) == 0) continue;
             _marker.Position = at;
             var side = actor.Y < 0 ? -1 : 1;
-            _eye = Field.Offset(at.X * 0.25 * Field.Ex, side * 16.5, 8);
+            _eye = Field.Offset(actor.X * 0.25, side * 17, 10.5);
             _target = Field.Offset(0, -side * 1.5, 0.4);
         }
         var (ball, _, _) = Smooth(-1, Field.Offset(frame.BallX, frame.BallY, frame.BallZ + 0.08), 0, delta);

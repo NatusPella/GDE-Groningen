@@ -11,6 +11,13 @@ public sealed record PersonStyle(bool Female, string HairStyle, int Skin, int Ha
     // records compare lists by reference; the key says when the figure has to be rebuilt
     public string Key { get; } = string.Join(',', Female, HairStyle, Skin, Hair, Cover, Height, Width, string.Join(';', Pieces), Eyes);
 
+    /// <summary>The piece in the hat slot, or null.</summary>
+    public string? Hat { get; init; }
+
+    /// <summary>The same person with a helmet on: without the hat, which would stick out through it (#1973).</summary>
+    public PersonStyle UnderHelmet() => Hat is null ? this
+        : new PersonStyle(Female, HairStyle, Skin, Hair, Cover, Height, Width, [.. Pieces.Where(p => p != Hat)], Eyes);
+
     /// <summary>What the mesh depends on; skin and hair colour are per instance.</summary>
     public string MeshKey => $"{Female},{HairStyle},{Eyes},{string.Join(';', Pieces)}";
 
@@ -49,7 +56,8 @@ public sealed record PersonStyle(bool Female, string HairStyle, int Skin, int Ha
             // a bald head and a shaved woman's head lose the hair from the mesh; a man's buzz cut is tinted
             style == "buzz" && !female ? HairCover.Buzz : HairCover.Full,
             (float)(look.HeightScale * (build?.Hs ?? 1)), (float)bs, pieces,
-            catalog.Appearance.Fields.First(f => f.Id == "ogen").Options.FirstOrDefault(o => o.Id == look["ogen"])?.Hex);
+            catalog.Appearance.Fields.First(f => f.Id == "ogen").Options.FirstOrDefault(o => o.Id == look["ogen"])?.Hex)
+            { Hat = worn.GetValueOrDefault("hat") };
     }
 
     /// <summary>What a player of this simulation looks like now, with a story costume or club kit over the own clothes.</summary>

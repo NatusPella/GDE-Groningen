@@ -31,7 +31,7 @@ public static class SolidCoverage
         ["PancakeBoat"] = "on the water", ["ParkPeopleView"] = "people and a ball", ["TerraceView"] = "the terrace props are baked and in PropTable",
         ["Cabins"] = "vehicle inside", ["CockpitView"] = "vehicle inside", ["EnterMarker"] = "marker", ["LoosePartsView"] = "debris", ["TractorGearView"] = "on a tractor",
         ["BreakableView"] = "the flying pieces", ["CameraPosts"] = "MadeProps places them", ["CityMood"] = "effects", ["FxMesh"] = "effects", ["ParticlePool"] = "effects",
-        ["Rotors"] = "on a vehicle", ["SkidMarks"] = "flat", ["SkylineBeacon"] = "far off", ["SkyTrafficView"] = "in the air", ["VehicleLightField"] = "light",
+        ["Rotors"] = "on a vehicle", ["RotorBlur"] = "the disc of a turning rotor, on a vehicle", ["SkidMarks"] = "flat", ["SkylineBeacon"] = "far off", ["SkyTrafficView"] = "in the air", ["VehicleLightField"] = "light",
         ["ForumView"] = "a building, walls of the terrain", ["Mesher"] = "the Forum", ["BrokenWindowsView"] = "on walls",
         ["HallsView"] = "buildings", ["InteriorView"] = "indoors", ["InteriorController"] = "indoors", ["OutdoorView"] = "animals and things on the water",
         ["LineUp"] = "tool", ["Main"] = "own car, markers and pictures", ["RemotePlayers"] = "players: combat rules", ["SocialPanel"] = "screen",

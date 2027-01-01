@@ -181,7 +181,7 @@ public partial class Main
     // the last drawn lies on top
     private static T? Under<T>(Node node, Vector2 at) where T : Control
     {
-        if (node is CanvasLayer { Visible: false } || node is CanvasItem { Visible: false } || node is TouchControls) return null;
+        if (node is CanvasLayer { Visible: false } || node is CanvasItem { Visible: false } or CanvasItem { VisibilityLayer: 0 } || node is TouchControls) return null;
         for (var i = node.GetChildCount() - 1; i >= 0; i--)
             if (Under<T>(node.GetChild(i), at) is { } found) return found;
         return node is T hit && hit.GetGlobalRect().HasPoint(at) ? hit : null;

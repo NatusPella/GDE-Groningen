@@ -1,3 +1,4 @@
+using Gde.Rooms;
 using Godot;
 
 namespace Gde.Game.Street;
@@ -19,6 +20,7 @@ public sealed partial class FlatScene
     {
         FrontDoor((float)depth);
         Doorways(walls);
+        if (_fill != FlatFill.Furnished) return;
         Television();
         Pictures();
         Furnishings();
@@ -122,7 +124,7 @@ public sealed partial class FlatScene
             RemoveChild(lamp);
             hung.AddChild(lamp);
         }
-        Sign(hung, "11.03", new Vector3(2.5f, 1.55f, depth - 0.15f), Mathf.Pi, 0.0022f);
+        Sign(hung, _plate, new Vector3(2.5f, 1.55f, depth - 0.15f), Mathf.Pi, 0.0022f);
     }
 
     // a frame in every doorway of the plan and, where the gap is as wide as a door, the leaf standing open beside it

@@ -14,7 +14,8 @@ public static class ActivitySpots
     private static readonly (string Id, double X, double Y, double Reach)[] Extra =
     [
         ("penalty", 1804.3, 1549.5, 12), ("voetbal", 1797.3, 1549.5, 6),
-        ("voetbaltraining", 1797.3, 1537, 6), ("padel", -2270, -1855, 20),
+        // padel: the middle court of the Suikerfabriekterrein (#1973: at Paddepoel it lay across two courts and parked cars)
+        ("voetbaltraining", 1797.3, 1537, 6), ("padel", -1794.01, 933.19, 20),
         ("skatepark", -1142.3, 1737.5, 8), ("skatefiets", -1142.3, 1737.5, 8), ("kermis", 160.5, 109.2, 6),
         ("hoogvlieger", 146.6, 62.6, 6), ("regatta", -300, 4360, 60), ("zwembad", 415, 1794.5, 8),
         ("klimtoren", -1837.5, -1844, 8), ("waterski", 1941.9, -581.7, 10), ("hengelen", 6146, -1188.3, 25),

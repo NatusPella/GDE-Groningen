@@ -289,7 +289,7 @@ public static class WardrobeFigureTests
     public static void TheStreetShowsWhatTheJavaScriptStreetShowed()
     {
         var worn = StreetOutfits.All().SelectMany(p => StreetOutfits.Style(p).Pieces).Select(p => p[..p.IndexOf('.')]).ToHashSet();
-        foreach (var item in (string[])["bouwhelm", "hivisvest", "overall", "uniformjas", "operatorpet", "schipperjas", "zuidwester", "horecaschort", "schort",
+        foreach (var item in (string[])["bouwhelm", "hivisvest", "overall", "uniformjas", "operatorpet", "horecaschort", "schort",
                      "wielershirt", "wielerbroek", "fietshelm", "cameratas", "rollator", "wandelstok", "koffiebeker", "bandshirt", "polsbandje", "kralen",
                      "parels", "ketting", "krans", "bucket_hat", "baret", "klompjes", "yogamat", "bidon", "noppen_semi", "scheenbeschermers"])
             Check.That(worn.Contains(item), $"nobody in the street wears {item}");

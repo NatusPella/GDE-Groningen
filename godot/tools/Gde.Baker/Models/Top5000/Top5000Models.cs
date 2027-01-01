@@ -285,6 +285,24 @@ internal sealed class Top5000Models : IModelPackage
                 (x, z) = (p.X, p.Z);
             }
             var hs = size / 2;
+            if (k.Kind is "dakruiter" or "lantaarn" or "koepel" || k.Kind == "toren" && room < 4)
+            {
+                // something small on the roof only where the height data show something above it, or on the ridge of a church
+                if (room < 1 && k.Pos != "voor" && !(k.Kind == "lantaarn" && _flat)) return;
+                if (!_flat)
+                {
+                    // on the ridge, at the end by the front; without a known ridge it would float beside the roof
+                    if (_roof is not { } rf) return;
+                    double mid = (rf.A0 + rf.A1) / 2, a = mid;
+                    if (_main is { } f && k.Pos is "voor" or "hoek")
+                    {
+                        var p = f.At(f.Len / 2, 0, 0);
+                        var inset = Math.Min(2.5, (rf.A1 - rf.A0) * 0.25);
+                        a = p.X * rf.Ax + p.Z * rf.Az < mid ? rf.A0 + inset : rf.A1 - inset;
+                    }
+                    (x, z, baseY) = (a * rf.Ax + rf.CMid * rf.Cx, a * rf.Az + rf.CMid * rf.Cz, rf.TopY - 0.4);
+                }
+            }
             if (k.Kind == "toren")
             {
                 // a real tower only when something high was measured above the ridge; otherwise a ridge turret
@@ -302,7 +320,7 @@ internal sealed class Top5000Models : IModelPackage
                 }
                 else
                 {
-                    var b0 = _flat ? _depth : _top - 0.5;
+                    var b0 = _flat ? _depth : baseY - 0.4;
                     Frustum(x, z, r * 0.8, r * 0.8, b0, b0 + 1.6, 8, _wallFlat, Math.PI / 8);
                     Frustum(x, z, r * 0.95, 0.15, b0 + 1.6, b0 + 1.6 + r * 1.1, 8, Copper, Math.PI / 8);
                 }

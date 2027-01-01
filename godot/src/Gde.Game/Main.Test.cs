@@ -641,6 +641,11 @@ public partial class Main
                 RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
                 _frameCount = new FrameStats(GetViewport().GetViewportRid());
                 break;
+            // --open=fuel:5@8 leaves five litres in the tank of the own vehicle, to try a pump; --open=fuel@12 only says
+            case "fuel":
+                if (name.Length > 0 && MyVehicle is { } thirsty) thirsty.Fuel = double.Parse(name, CultureInfo.InvariantCulture);
+                GD.Print($"fuel: {MyVehicle?.Fuel:0.0} l, price {(MyVehicle is { } at3 ? _session.World.FuelPrice(at3.X, at3.Y) : 0):0.00}");
+                break;
             // next to the nearest parked vehicle, so a script can get in
             case "beside":
                 // beside:model takes the nearest of that model, at its side

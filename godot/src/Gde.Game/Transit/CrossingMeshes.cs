@@ -8,7 +8,8 @@ namespace Gde.Game.Transit;
 /// half or full barriers that follow the simulation, the rubber deck over the rails and the approach beacons
 /// (game/js/railway3d.js). Follows <see cref="TrainSystem.Crossing"/>, so host and guest see the same.
 /// </summary>
-public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<double, double, double> ground)
+public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<double, double, double> ground,
+    Func<double, double, double> surface, IReadOnlyList<(double X, double Y)[]> tracks)
 {
     private const double Near = 500, Far = 600;
     private const float BoomUp = 1.45f, Range = 450;
@@ -17,7 +18,7 @@ public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<doubl
     private sealed record Site(Node3D Root, Post[] Posts);
 
     private static readonly Color White = new(0.91f, 0.91f, 0.89f), Dark = new(0.1f, 0.105f, 0.115f), Red = new(0.83f, 0.125f, 0.165f),
-        Deck = new(0.19f, 0.19f, 0.2f);
+        Deck = new(0.19f, 0.19f, 0.2f), Rail = new(0.62f, 0.63f, 0.66f);
 
     private readonly Dictionary<int, Site> _built = [];
     private readonly Dictionary<int, Mesh> _booms = [];
@@ -61,6 +62,30 @@ public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<doubl
         }
     }
 
+    // the rails through the deck: every track that cuts this road here, on top of the road
+    private void Rails(SurfaceTool mesh, CrossingSite site, CrossingRoad road)
+    {
+        double ux = Math.Cos(road.Angle), uy = Math.Sin(road.Angle);
+        foreach (var track in tracks)
+            for (var i = 1; i < track.Length; i++)
+            {
+                var (ax, ay) = track[i - 1];
+                double dx = track[i].X - ax, dy = track[i].Y - ay, length = Math.Sqrt(dx * dx + dy * dy);
+                var cross = ux * dy - uy * dx;
+                if (length < 0.05 || Math.Abs(cross) < 0.25 * length) continue;
+                double qx = ax - road.X, qy = ay - road.Y;
+                double along = (qx * dy - qy * dx) / cross, t = (qx * uy - qy * ux) / cross;
+                if (t < 0 || t > 1 || along < road.From - 1.6 || along > road.To + 1.6) continue;
+                double x = road.X + ux * along, y = road.Y + uy * along;
+                // across the road and the pavements beside it
+                var half = (road.Width / 2 + 2) / (Math.Abs(cross) / length);
+                var turn = new Basis(Vector3.Up, (float)-Math.Atan2(dy, dx));
+                var top = new Vector3((float)(x - site.X), (float)surface(x, y) + 0.16f, (float)(y - site.Y));
+                foreach (var z in (ReadOnlySpan<float>)[-0.75f, 0.75f])
+                    Box(mesh, new Transform3D(turn, top), new Vector3(0, 0, z), new Vector3((float)(2 * half), 0.02f, 0.1f), Rail);
+            }
+    }
+
     private Site Build(CrossingSite site)
     {
         var root = new Node3D { Name = "Crossing" };
@@ -71,8 +96,10 @@ public sealed class CrossingMeshes(Node3D parent, TrainSystem trains, Func<doubl
             // the rubber deck between and beside the rails
             var mid = (road.From + road.To) / 2;
             double cx = road.X + Math.Cos(road.Angle) * mid - site.X, cy = road.Y + Math.Sin(road.Angle) * mid - site.Y;
-            var at = new Vector3((float)cx, (float)ground(site.X + cx, site.Y + cy) + 0.1f, (float)cy);
+            // on the road itself: it can lie above the ground, and would cover the deck and the track (#1973)
+            var at = new Vector3((float)cx, (float)surface(site.X + cx, site.Y + cy) + 0.1f, (float)cy);
             Box(mesh, new Transform3D(new Basis(Vector3.Up, (float)-road.Angle), at), Vector3.Zero, new Vector3((float)(road.To - road.From + 3.2), 0.09f, (float)road.Width), Deck);
+            Rails(mesh, site, road);
             foreach (var beacon in road.Beacons ?? [])
             {
                 var post = new Transform3D(new Basis(Vector3.Up, (float)-beacon.Angle),

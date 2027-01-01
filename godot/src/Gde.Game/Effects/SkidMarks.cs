@@ -14,8 +14,10 @@ public partial class SkidMarks : Node3D
 
     /// <param name="seconds">How long a mark stays at full before fading; it fades as long again.</param>
     /// <param name="spread">How much wider a mark grows per second, as foam does.</param>
-    public SkidMarks(Color? colour = null, float seconds = 45, float spread = 0)
+    /// <param name="foam">Soft edges and patches, for water.</param>
+    public SkidMarks(Color? colour = null, float seconds = 45, float spread = 0, bool foam = false)
     {
+        _material.SetShaderParameter("foam", foam ? 1f : 0f);
         if (colour is { } c) _material.SetShaderParameter("colour", new Vector3(c.R, c.G, c.B));
         _material.SetShaderParameter("seconds", seconds);
         _material.SetShaderParameter("spread", spread);
@@ -39,7 +41,7 @@ public partial class SkidMarks : Node3D
         for (var i = 0; i < Max; i++) _mesh.SetInstanceTransform(i, dead);
     }
 
-    public void Segment(double ax, double ay, double aUp, double bx, double by, double bUp, float width, float strength)
+    public void Segment(double ax, double ay, double aUp, double bx, double by, double bUp, float width, float strength, float drift = 0)
     {
         if (!_anchored || Math.Abs(ax - _anchorX) > 4000 || Math.Abs(ay - _anchorY) > 4000)
         {
@@ -53,7 +55,7 @@ public partial class SkidMarks : Node3D
         var side = along.Cross(Vector3.Up).Normalized() * width;
         _mesh.SetInstanceTransform(_next, new Transform3D(new Basis(along, Vector3.Up, side),
             new Vector3((float)((ax + bx) / 2 - _anchorX), (float)(aUp + bUp) / 2 + 0.06f, (float)((ay + by) / 2 - _anchorY))));
-        _mesh.SetInstanceCustomData(_next, new Color((float)_now, strength, 0, 0));
+        _mesh.SetInstanceCustomData(_next, new Color((float)_now, strength, drift, width));
         _next = (_next + 1) % Max;
     }
 

@@ -22,7 +22,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
     {
         const int rails = 6, canopies = 7, passages = 8, junctions = 9, parcels = 16;
         // water and cuttings first: they are the holes in everything that lies flat
-        if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water);
+        if (tables.TryGetValue(Gdt.Water, out var water)) ReadWater(water, tables.GetValueOrDefault(Gdt.Roads));
         ReadSea();
         ReadPatches();
         if (tables.TryGetValue(Gdt.Roads, out var roads)) ReadRoads(roads);
@@ -58,6 +58,7 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
         Culverts();
         DitchGrowth(tables.GetValueOrDefault(Gdt.Buildings));
         Rural(tables.GetValueOrDefault(Gdt.Buildings), tables.GetValueOrDefault(rails), tables.GetValueOrDefault(parcels), tables.GetValueOrDefault(Gdt.Green));
+        MadeUpForecourts();
         ClearForecourts();
         foreach (var cell in _cells.Values)
         {

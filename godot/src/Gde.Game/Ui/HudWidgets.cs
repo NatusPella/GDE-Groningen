@@ -135,7 +135,7 @@ public partial class BlocksView(HudIcon sign, Color full) : Control
 /// <summary>Speed on a round dial: the rev arc, the big number, the unit and the gear.</summary>
 public partial class SpeedView : Control
 {
-    private const float Side = 267, Arc = 108, Band = 20;
+    private const float Side = HudSpace.Dial, Arc = 108, Band = 20;
     // a dial of 260 degrees, open at the bottom (hud_panel.js, RPM_ARC)
     private static readonly float From = Mathf.DegToRad(140), Sweep = Mathf.DegToRad(260);
     private static readonly Color Track = new("e6dabd");
@@ -182,8 +182,20 @@ public partial class SpeedView : Control
         QueueRedraw();
     }
 
+    /// <summary>Smaller where a short window has no room under the status corner.</summary>
+    public float Across
+    {
+        set
+        {
+            if (value == CustomMinimumSize.X) return;
+            CustomMinimumSize = new Vector2(value, value);
+            QueueRedraw();
+        }
+    }
+
     public override void _Draw()
     {
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One * (CustomMinimumSize.X / Side));
         var centre = new Vector2(Side, Side) / 2;
         DrawCircle(centre + new Vector2(6, 6), Side / 2 - 3, UiTheme.Ink);
         DrawCircle(centre, Side / 2 - 3, UiTheme.Paper);

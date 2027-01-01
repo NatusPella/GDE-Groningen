@@ -140,8 +140,8 @@ internal static class FaunaMeshes
     {
         FaunaKind.Drake => Duck(new(0.62f, 0.6f, 0.56f), new(0.42f, 0.22f, 0.12f), new(0.09f, 0.4f, 0.25f), new(0.95f, 0.72f, 0.12f), new(0.1f, 0.1f, 0.12f), 1).Mesh(material),
         FaunaKind.Hen => Duck(new(0.52f, 0.38f, 0.24f), new(0.46f, 0.33f, 0.2f), new(0.55f, 0.42f, 0.28f), new(0.85f, 0.55f, 0.18f), new(0.36f, 0.26f, 0.18f), 0.95f).Mesh(material),
-        FaunaKind.Goose => Waterbird(new(0.48f, 0.42f, 0.36f), new(0.78f, 0.74f, 0.68f), new(0.3f, 0.26f, 0.23f), new(0.95f, 0.55f, 0.2f), 0.3f).Mesh(material),
-        FaunaKind.Swan => Waterbird(new(0.96f, 0.96f, 0.94f), new(0.96f, 0.96f, 0.94f), new(0.96f, 0.96f, 0.94f), new(0.95f, 0.45f, 0.1f), 0.48f).Mesh(material),
+        FaunaKind.Goose => Goose().Mesh(material),
+        FaunaKind.Swan => Swan().Mesh(material),
         FaunaKind.Heron => Heron().Mesh(material),
         FaunaKind.Seal => Seal().Mesh(material),
         FaunaKind.Fish => Fish().Mesh(material),
@@ -157,15 +157,32 @@ internal static class FaunaMeshes
         .Lump(new(0, 0.24f * size, 0.29f * size), new Vector3(0.08f, 0.045f, 0.12f) * size, bill)
         .Lump(new(0, 0.1f * size, -0.2f * size), new Vector3(0.11f, 0.08f, 0.18f) * size, rump, Tail, -0.5f);
 
-    private static Builder Waterbird(Color flank, Color chest, Color head, Color bill, float neck)
+    // a greylag goose: heavy grey-brown body, pale under the tail, a thick neck that leans back a little and an orange bill
+    private static Builder Goose()
     {
+        Color flank = new(0.5f, 0.45f, 0.39f), neck = new(0.58f, 0.52f, 0.45f), pale = new(0.85f, 0.83f, 0.79f), wing = new(0.41f, 0.36f, 0.31f), orange = new(0.93f, 0.5f, 0.2f);
         return new Builder()
-            .Lump(new(0, 0.09f, -0.05f), new(0.36f, 0.3f, 0.66f), flank)
-            .Lump(new(0, 0.09f, 0.18f), new(0.28f, 0.26f, 0.26f), chest)
-            .Lump(new(0, 0.17f + neck / 2, 0.3f), new(0.13f, neck + 0.22f, 0.13f), head, Body, 0.15f)
-            .Lump(new(0, 0.22f + neck, 0.36f), new(0.13f, 0.11f, 0.17f), head)
-            .Lump(new(0, 0.21f + neck, 0.44f), new(0.07f, 0.055f, 0.13f), bill)
-            .Lump(new(0, 0.15f, -0.33f), new(0.16f, 0.1f, 0.26f), chest, Tail, -0.45f);
+            .Loft([(new(0, 0.17f, -0.46f), 0.03f, 0.02f, pale), (new(0, 0.13f, -0.34f), 0.11f, 0.09f, pale), (new(0, 0.09f, -0.1f), 0.18f, 0.16f, flank),
+                (new(0, 0.1f, 0.1f), 0.165f, 0.16f, flank), (new(0, 0.15f, 0.24f), 0.11f, 0.12f, flank), (new(0, 0.24f, 0.31f), 0.066f, 0.075f, neck),
+                (new(0, 0.34f, 0.31f), 0.052f, 0.055f, neck), (new(0, 0.44f, 0.29f), 0.046f, 0.046f, neck), (new(0, 0.51f, 0.31f), 0.05f, 0.05f, neck),
+                (new(0, 0.54f, 0.36f), 0.052f, 0.052f, neck), (new(0, 0.53f, 0.42f), 0.036f, 0.036f, neck)])
+            .Loft([(new(0, 0.53f, 0.41f), 0.031f, 0.032f, orange), (new(0, 0.51f, 0.5f), 0.02f, 0.012f, orange)], 6)
+            .Lump(new(-0.11f, 0.18f, -0.12f), new(0.14f, 0.18f, 0.5f), wing, Body, 0.12f)
+            .Lump(new(0.11f, 0.18f, -0.12f), new(0.14f, 0.18f, 0.5f), wing, Body, 0.12f);
+    }
+
+    // a mute swan: a round body with the wings folded high over the back, and the neck in an S with the bill down
+    private static Builder Swan()
+    {
+        Color white = new(0.96f, 0.96f, 0.94f), shade = new(0.88f, 0.89f, 0.89f), orange = new(0.93f, 0.42f, 0.1f), black = new(0.08f, 0.08f, 0.09f);
+        return new Builder()
+            .Loft([(new(0, 0.2f, -0.6f), 0.02f, 0.02f, white), (new(0, 0.15f, -0.45f), 0.13f, 0.1f, white), (new(0, 0.1f, -0.15f), 0.24f, 0.2f, white),
+                (new(0, 0.1f, 0.12f), 0.22f, 0.2f, white), (new(0, 0.15f, 0.32f), 0.13f, 0.14f, white), (new(0, 0.24f, 0.42f), 0.07f, 0.08f, white),
+                (new(0, 0.36f, 0.44f), 0.052f, 0.055f, white), (new(0, 0.48f, 0.38f), 0.046f, 0.046f, white), (new(0, 0.6f, 0.33f), 0.043f, 0.043f, white),
+                (new(0, 0.71f, 0.35f), 0.045f, 0.045f, white), (new(0, 0.77f, 0.42f), 0.055f, 0.055f, white), (new(0, 0.75f, 0.5f), 0.042f, 0.04f, white)])
+            .Loft([(new(0, 0.755f, 0.49f), 0.036f, 0.034f, black), (new(0, 0.735f, 0.53f), 0.032f, 0.026f, black), (new(0, 0.7f, 0.61f), 0.026f, 0.014f, orange)], 6)
+            .Lump(new(-0.14f, 0.24f, -0.2f), new(0.2f, 0.26f, 0.62f), shade, Body, 0.18f)
+            .Lump(new(0.14f, 0.24f, -0.2f), new(0.2f, 0.26f, 0.62f), shade, Body, 0.18f);
     }
 
     private static Builder Heron()

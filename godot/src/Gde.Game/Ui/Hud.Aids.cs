@@ -62,7 +62,7 @@ public partial class Hud
         _subtitlePlate = UiTheme.Card(_spoken);
         _subtitlePlate.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _subtitlePlate.Visible = false;
-        _subtitlePlate.AddToGroup(UiZones.Panels);
+        UiZones.Rank(_subtitlePlate, HudRank.Message);
         _subtitles.AddChild(_subtitlePlate);
         _root.AddChild(_subtitles);
         _root.MoveChild(_subtitles, index);
@@ -200,6 +200,8 @@ public partial class Hud
         var explaining = _systems?.Explaining?.Invoke() ?? false;
         // with explanations off, the news of what opened still comes through
         _lessons.Quiet = !wanted;
+        // a card that waits for room keeps its time
+        explaining |= _view.LessonWaits;
         if (!_practice.Active)
             _lessons.Update(delta, new LessonMoment(input.Kmh is not null && !riding, input.ObjectiveText is { Length: > 0 }, input.Stars > 0, _paid, _missionDone, InSession, riding,
                 _missionDone || _systems?.Story?.IsDone(_systems.Player, "M01") == true), blocked || explaining);
