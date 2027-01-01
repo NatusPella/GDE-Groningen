@@ -188,6 +188,104 @@
   "range": 400,
   "gap": 0
  },
+ "regen_raam": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_tent": {
+  "category": "omgeving",
+  "gain": 2.6,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_paraplu": {
+  "category": "omgeving",
+  "gain": 1.5,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_busdak": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_boot": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_water": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_straat": {
+  "category": "omgeving",
+  "gain": 1.8,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_goot": {
+  "category": "omgeving",
+  "gain": 2.5,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_plassen": {
+  "category": "omgeving",
+  "gain": 1.2,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_blik": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_nadrup": {
+  "category": "omgeving",
+  "gain": 3,
+  "reference": 10,
+  "range": 400,
+  "gap": 0
+ },
+ "regen_sis_0": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 8,
+  "range": 60,
+  "gap": 2.5
+ },
+ "regen_sis_1": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 8,
+  "range": 60,
+  "gap": 2.5
+ },
+ "regen_sis_2": {
+  "category": "omgeving",
+  "gain": 1,
+  "reference": 8,
+  "range": 60,
+  "gap": 2.5
+ },
  "wind_gras": {
   "category": "omgeving",
   "gain": 1,
