@@ -272,9 +272,11 @@ public partial class AtmosphereDirector : Node3D
         RenderEffects.MistGrid = rich && _picture.Mist ? q.MistGrid : 0;
         RenderEffects.Reflections = rich && q.Probe && _picture.Reflections;
         RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
-        EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
+        _machine = Machine(rich && !viewport.UseXR);
+        _upscaling.Update(_picture.Upscaling, _machine, DrawScale);
+        EdgeSmoothing.Temporal = (_upscaling.Method, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
-        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
+        viewport.Scaling3DScale = DrawScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
         _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
@@ -316,8 +318,32 @@ public partial class AtmosphereDirector : Node3D
         {
             if (value == _autoScale) return;
             _autoScale = value;
-            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+            if (!IsNodeReady()) return;
+            var viewport = GetViewport();
+            var before = _upscaling.Method;
+            if (_upscaling.Update(_picture.Upscaling, _machine, DrawScale) != before)
+            {
+                EdgeSmoothing.Temporal = EdgeSmoothing.Temporal with { Upscaling = _upscaling.Method };
+                EdgeSmoothing.Apply(viewport);
+            }
+            viewport.Scaling3DScale = DrawScale;
         }
+    }
+
+    private readonly Upscaling _upscaling = new();
+    private UpscaleMachine _machine;
+
+    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale;
+
+    /// <summary>How the picture is upscaled now and the share of the screen it is drawn at; for reports and statistics.</summary>
+    public (UpscaleMethod Method, double Scale) Upscaled => (_upscaling.Method, IsNodeReady() ? GetViewport().Scaling3DScale : 1);
+
+    private static UpscaleMachine Machine(bool rich)
+    {
+        // none with OpenGL; MetalFX only with the system's own driver on macOS
+        var device = rich ? RenderingServer.GetRenderingDevice() : null;
+        return new(rich, device?.HasFeature(RenderingDevice.Features.MetalfxSpatial) ?? false,
+            device?.HasFeature(RenderingDevice.Features.MetalfxTemporal) ?? false);
     }
 
     /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>

@@ -15,12 +15,13 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Passagiers achterin stapten door de deur aan de verkeerde kant in en uit. Samen spelen: voor iedereen goed.
 ### Nieuw
 
+- Nieuw: Opschalen staat voor nieuwe spelers op Automatisch: zodra de resolutie omlaag gaat, brengt het spel het beeld scherp naar schermgrootte. Zelf kies je uit Automatisch, Uit, Snel en Scherp; op een Mac gebruiken Snel en Scherp waar dat kan de technieken van het systeem. Wie al een keuze had, houdt die. Samen spelen: per speler op de eigen computer.
 - Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
 
 ### Opgelost
 
 - Oudere en zwakkere videokaarten beginnen op de stand Laag en laden minder vooraf. Loopt het spel een halve minuut lang traag, dan gaat een zelf niet gekozen beeldkwaliteit een stap omlaag, of krijg je het advies dat te doen; Zelf bijstellen zakt dan ook verder.
-- Op een computer met een oude videodriver crasht het spel niet meer bij het starten: het schakelt zelf over op OpenGL en onthoudt dat tot de videodriver nieuwer is. Bij Instellingen kies je de renderer (Automatisch, Vulkan of OpenGL). Samen spelen: per speler op de eigen computer.
+- Op een computer met een oude videodriver crasht het spel niet meer bij het starten: het schakelt zelf over op OpenGL en onthoudt dat tot de videodriver nieuwer is. Bij Instellingen kies je de tekenwijze (Automatisch, Modern of Eenvoudig). Samen spelen: per speler op de eigen computer.
 - Onder OpenGL (ook op de telefoon) bewegen personages, deeltjes en bandensporen weer goed; iedereen stond in dezelfde houding. Samen spelen: per speler.
 - Stopt het spel met een fout, dan toont de launcher wat er mis is en wat je kunt doen, met een knop (bijvoorbeeld Start met OpenGL of Opnieuw installeren). Alleen wat je niet zelf kunt oplossen kun je melden, nadat je hebt gezien wat er gaat. Samen spelen: per speler.
 
