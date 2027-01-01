@@ -41,7 +41,7 @@ public static partial class Synth
         "synth_whistle_short", "synth_whistle_three", "synth_net", "synth_holster",
         "synth_disc", "synth_chain", "synth_skateland", "synth_grab", "synth_bite", "synth_splashout", "synth_burner",
         "synth_heli", "synth_traffic", "synth_industry", "synth_surf", "synth_reed", "synth_terrace", "synth_bikes", "synth_machine", "synth_jingle",
-        "synth_crackle",
+        "synth_crackle", "synth_wiper",
     ];
 
     /// <summary>The beds that are played round and round.</summary>
@@ -58,7 +58,7 @@ public static partial class Synth
             "synth_crash" => 0.9, "synth_crackle" => 7, "synth_bell" => 1.2, "synth_howl" => 2.4, "synth_heron" => 0.6, "synth_seal" => 1.4, "synth_purr" => 1.6, "synth_yip" => 0.22, "synth_quake" => 4, "synth_rumble" => 1, "synth_pickup" => 0.5, "synth_lure0" or "synth_lure1" or "synth_lure2" => 0.35,
             "synth_sting_start" or "synth_sting_medal" => 1.4, "synth_sting_fail" or "synth_ui_rank" => 1, "synth_sting_step" or "synth_ui_discover" => 0.6,
             "synth_jingle" => 8.6,
-            "synth_whistle_three" => 1.6, "synth_burner" => 1.5, "synth_splashout" or "synth_chain" => 0.7,
+            "synth_whistle_three" => 1.6, "synth_burner" => 1.5, "synth_wiper" => 0.4, "synth_splashout" or "synth_chain" => 0.7,
             "synth_harbour" or "synth_heli" or "synth_traffic" or "synth_industry" or "synth_surf" or "synth_reed" or "synth_terrace" or "synth_bikes" or "synth_machine" => 4,
             "synth_heartbeat" => 0.4, "synth_breath" => 1.2,
             _ => 0.25,
@@ -138,6 +138,8 @@ public static partial class Synth
                 "synth_grab" => low * Decay(0.03) * 1.2,
                 "synth_bite" => (Note(0, 660, 0.03) + Note(0.08, 660, 0.03)) * 0.3,
                 "synth_splashout" => (noise - low * 0.5) * (Decay(0.18) + 0.3 * Math.Exp(-Math.Abs(t - 0.35) / 0.06)) * 0.3,
+                // rubber over wet glass, and the soft knock of the blades turning round
+                "synth_wiper" => soft * Math.Sin(Math.PI * t / seconds) * 0.4 + (t > 0.33 ? Math.Sin(Math.Tau * 140 * (t - 0.33)) * Math.Exp(-(t - 0.33) / 0.012) * 0.25 : 0),
                 "synth_burner" => (low * 2 + noise * 0.25) * Math.Sin(Math.PI * t / seconds) * 0.5,
                 // beds of the surroundings; each loops
                 // water slapping a quay: a low wash with a soft slap now and then, nothing that hisses
@@ -224,6 +226,7 @@ public static partial class Synth
         "synth_disc" or "synth_chain" or "synth_skateland" or "synth_grab" or "synth_bite" => ("omgeving", 0.6, 6, 50, 0.1),
         "synth_splashout" => ("water", 0.7, 6, 60, 0.5),
         "synth_burner" => ("omgeving", 0.8, 40, 650, 1.45),
+        "synth_wiper" => ("voertuig", 0.3, 5, 40, 0.3),
         "synth_heli" => ("omgeving", 0.8, 80, 1400, 3.9),
         "synth_jingle" => ("omgeving", 0.5, 15, 130, 8.5),
         "synth_crackle" => ("omgeving", 0.5, 4, 26, 0),

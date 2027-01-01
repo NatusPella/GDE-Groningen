@@ -147,6 +147,8 @@ public static class SavingSafetyTests
             "craft.atc", "craft.balloons", "craft.berths", "craft.glider", "craft.pigeon",
             // the duty boats of the world, and the day limit of money bags counted by the host
             "kade", "police.cashvan",
+            // who sits or stands where in a bus of the host's world
+            "transit.cabin",
             // what was done together is of the session it happened in
             "town.evening",
             // the round, and the boats of the world

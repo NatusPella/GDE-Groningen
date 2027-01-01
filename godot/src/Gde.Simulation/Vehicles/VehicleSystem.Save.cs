@@ -69,7 +69,7 @@ public sealed partial class VehicleSystem
                 Sink = (SinkPhase)o["sink"].Int(), SinkTime = D("sinkTime"), SinkDirection = D("sinkDir"),
                 Lamps = (LampParts)o["lamps"].Int(), Sliding = B("sliding"), HitCooldown = D("hitCooldown"), ClimbOut = B("climbOut"), Towing = Link("towing"), TowedBy = Link("towedBy"),
             };
-            if (o["dents"] is JsonArray { Count: 3 } d)
+            if (o["dents"] is JsonArray { Count: >= 3 } d)
                 v.Dents = new VehicleDents { Front = d[0].Num(), Rear = d[1].Num(), Side = d[2].Num(), Right = d.Count > 3 ? d[3].Num() : 0 };
             var seats = o["seats"];
             for (var i = 0; i < v.Occupants.Length; i++)
