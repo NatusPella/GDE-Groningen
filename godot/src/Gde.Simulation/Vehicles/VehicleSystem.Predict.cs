@@ -93,6 +93,8 @@ public sealed partial class VehicleSystem
         return bang;
     }
 
+    /// <summary>A car of the traffic this far above somebody drives over them, on a viaduct.</summary>
+    public const double TrafficOver = 2.5;
     // the round of a car of the traffic, as GameWorld hands it to the physics of the host
     private const double TrafficRadius = 1.3, TrafficTop = 2;
     private readonly Dictionary<string, Vehicle> _others = [];
@@ -106,7 +108,7 @@ public sealed partial class VehicleSystem
             double nx, ny, depth, share = 1, ox = 0, oy = 0;
             if (body.Spec is not { } spec)
             {
-                if (body.Z + TrafficTop <= v.Z + 0.05
+                if (body.Z + TrafficTop <= v.Z + 0.05 || body.Z >= v.Z + TrafficOver
                     || !Collision.Against(v, Obstacle.Circle(body.X, body.Y, TrafficRadius), fromX, fromY, out nx, out ny, out depth, out _, out _)) continue;
             }
             else

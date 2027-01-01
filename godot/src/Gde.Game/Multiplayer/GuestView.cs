@@ -370,7 +370,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                 people.Police(officer);
                 continue;
             }
-            var ground = grounded(new WorldPos(pose.Position.X, pose.Position.Y));
+            var ground = kind is not (Gde.Police.PoliceUnitKind.Helicopter or Gde.Police.PoliceUnitKind.Boat) && OnRoad is { } road ? road(pose.Position, pose.Heading) : grounded(new WorldPos(pose.Position.X, pose.Position.Y));
             var unit = new Gde.Police.PoliceUnitView((int)id, kind, target, pose.Position, pose.Heading, down ? 0 : 12, sees, down);
             if (!police.Set(unit, PoliceFleet + id, fleet, ground, client.View.TryGetPlayer(target, out var chased) ? chased.Position : null))
                 fleet.Set(PoliceFleet + id, Gde.Game.VehicleModels.Models.PoliceModel(id), ground, pose.Heading, PolicePaint, down ? 0 : 12, lights: down ? VehicleLights.Wrecked | VehicleLights.Off : VehicleLights.Siren,
@@ -451,7 +451,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             rest.I32();
             rest.Bool();
             if (rest.Bool() || kind is not (Gde.Police.PoliceUnitKind.Patrol or Gde.Police.PoliceUnitKind.Interceptor or Gde.Police.PoliceUnitKind.Roadblock)) continue;
-            crew.Car(PoliceFleet + id, catalog[Models.PoliceModel(id)], grounded(new WorldPos(pose.Position.X, pose.Position.Y)), pose.Heading, PolicePaint);
+            crew.Car(PoliceFleet + id, catalog[Models.PoliceModel(id)], OnRoad?.Invoke(pose.Position, pose.Heading) ?? grounded(new WorldPos(pose.Position.X, pose.Position.Y)), pose.Heading, PolicePaint);
         }
         client.View.Ids(ExtraPeopleSection.Key_, _ids);
         foreach (var id in _ids)
@@ -474,6 +474,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     }
 
     /// <summary>Position and heading of a moving record; <paramref name="rest"/> reads what follows them.</summary>
+    /// <summary>The place of a police car on the road it follows, given its heading.</summary>
+    public Func<WorldPos, double, WorldPos>? OnRoad { get; set; }
+
     private bool TryPose(string section, long id, out Pose2 pose, out PacketReader rest)
     {
         pose = default;
