@@ -49,8 +49,8 @@ public static class VehicleDoorTests
                 if ((int)mesh.Uv[i].X / 32 % 16 is not ((int)Motion.Wheel or (int)Motion.SteeredWheel)) continue;
                 var hub = new Vector2(mesh.Uv2[i].Y, mesh.Uv2[i].X);
                 foreach (var plan in spec.Family == VehicleFamily.Tractor ? [] : plans)
-                    for (var e = 0; e < plan.Outline.Length; e++)
-                        if (Near(hub, plan.Outline[e], plan.Outline[(e + 1) % plan.Outline.Length]) < WheelAt(mesh, hub) - 0.01f)
+                    for (var e = 0; e < plan.Edge.Length; e++)
+                        if (Near(hub, plan.Edge[e], plan.Edge[(e + 1) % plan.Edge.Length]) < WheelAt(mesh, hub) - 0.01f)
                             bad.Add($"{spec.Id}: a shut line through the wheel at {hub.X:0.00}");
             }
         }
@@ -77,7 +77,7 @@ public static class VehicleDoorTests
         }
         // what is no door stays: the rear wing behind the rear door
         var body = new BodyShape(DoorShapes.Shell(mesh, plans));
-        Check.That(body.Hit(0, 0.85f, -0.9f, 1) is { } wing && wing.At > 0.6f, "the rear wing");
+        Check.That(body.Hit(0, 0.85f, -1.25f, 1) is { } wing && wing.At > 0.6f, "the rear wing");
     }
 
     [Test]

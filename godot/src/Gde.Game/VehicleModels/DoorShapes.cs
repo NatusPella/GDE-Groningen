@@ -10,7 +10,9 @@ namespace Gde.Game.VehicleModels;
 /// </summary>
 /// <param name="Side">+1 the left side of the mesh, -1 the right.</param>
 /// <param name="Skin">The outermost x of the body at the hinge, as a distance from the middle.</param>
-internal sealed record DoorPlan(int Seat, int Side, Vector2[] Outline, float Back, float Front, float Sill, float Belt, float Top, float Skin);
+/// <param name="Arch">A convex piece of the outline that stays on the body, where a wheel arch reaches into it.</param>
+/// <param name="Edge">The real edge of the door: the outline with the arch taken out.</param>
+internal sealed record DoorPlan(int Seat, int Side, Vector2[] Outline, float Back, float Front, float Sill, float Belt, float Top, float Skin, Vector2[] Arch, Vector2[] Edge);
 
 /// <summary>
 /// The doors of a model (#1533), authored per model: the outline of each door follows the windows, pillars and arches of
@@ -28,14 +30,18 @@ internal static class DoorShapes
     private const float Gap = 0.004f, Thick = 0.055f, Deep = 0.1f;
 
     /// <summary>The outlines of one side, mirrored for the other; (z, y) in metres of the model.</summary>
-    private sealed record Body(Vector2[] Front, Vector2[] Rear, float Belt);
+    private sealed record Body(Vector2[] Front, Vector2[] Rear, Vector2[] Arch, Vector2[] RearEdge, float Belt);
 
     private static readonly Dictionary<string, Body> Bodies = new()
     {
         ["escapade"] = new(
             // the front edge above the belt runs along the rear edge of the windscreen pillar, which stays on the body
             [new(-0.178f, 0.32f), new(0.82f, 0.32f), new(0.82f, 0.9165f), new(0.245f, 1.27f), new(-0.19f, 1.335f)],
-            [new(-0.69f, 0.32f), new(-0.178f, 0.32f), new(-0.19f, 1.335f), new(-0.69f, 1.31f)],
+            // the rear door reaches back over the front part of the quarter window; its lower rear corner follows the arch
+            [new(-1.02f, 0.32f), new(-0.178f, 0.32f), new(-0.19f, 1.335f), new(-0.69f, 1.31f), new(-0.9f, 1.25f), new(-1.02f, 1.17f)],
+            [new(-1.2f, 0.2f), new(-0.783f, 0.2f), new(-0.783f, 0.32f), new(-0.834f, 0.491f), new(-0.896f, 0.572f), new(-0.977f, 0.634f), new(-1.02f, 0.655f), new(-1.2f, 0.7f)],
+            [new(-0.783f, 0.32f), new(-0.178f, 0.32f), new(-0.19f, 1.335f), new(-0.69f, 1.31f), new(-0.9f, 1.25f), new(-1.02f, 1.17f),
+                new(-1.02f, 0.655f), new(-0.977f, 0.634f), new(-0.896f, 0.572f), new(-0.834f, 0.491f)],
             0.94f),
     };
 
@@ -67,14 +73,18 @@ internal static class DoorShapes
     {
         if (!Bodies.TryGetValue(spec.Id, out var body)) return [];
         var shape = new BodyShape(data);
-        DoorPlan One(int seat, int side, Vector2[] outline)
+        DoorPlan One(int seat, int side, Vector2[] outline, Vector2[] arch, Vector2[] edge)
         {
             float back = outline.Min(p => p.X), front = outline.Max(p => p.X), sill = outline.Min(p => p.Y), top = outline.Max(p => p.Y);
             var skin = MathF.Abs(shape.Hit(0, sill + 0.35f, front - 0.08f, side)?.At ?? side * (float)spec.Width / 2);
-            return new DoorPlan(seat, side, outline, back, front, sill, body.Belt, top, skin);
+            return new DoorPlan(seat, side, outline, back, front, sill, body.Belt, top, skin, arch, edge);
         }
         // seats: the driver (left), beside the driver (right), behind the passenger, behind the driver
-        return [One(0, 1, body.Front), One(1, -1, body.Front), One(2, -1, body.Rear), One(3, 1, body.Rear)];
+        return
+        [
+            One(0, 1, body.Front, [], body.Front), One(1, -1, body.Front, [], body.Front),
+            One(2, -1, body.Rear, body.Arch, body.RearEdge), One(3, 1, body.Rear, body.Arch, body.RearEdge),
+        ];
     }
 
     /// <summary>The door somebody of this seat uses: their own, else the nearest on their side.</summary>
@@ -105,10 +115,23 @@ internal static class DoorShapes
         return true;
     }
 
+    // the post between the rear door window and the quarter window: it goes with the rear door
+    private static bool Divider(MeshData data, int i, int side)
+    {
+        if (Glass(data, i)) return false;
+        for (var k = i; k < i + 3; k++)
+        {
+            var v = data.Vertices[k];
+            if (v.X * side < 0.45f || v.Y < 0.92f || v.Z < -0.701f || v.Z > -0.645f) return false;
+        }
+        return true;
+    }
+
     // the outer shell of one side and what hangs on it: mirror, handle, stickers, rust, side windows
     private static bool OnSide(MeshData data, int i, int side) =>
         // the glass leans further in than the paint: its upper part goes with the door as well
-        !Moving(data, i) && !Pillar(data, i) && (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > (Glass(data, i) ? 0.4f : 0.55f);
+        !Moving(data, i) && !Pillar(data, i)
+        && (Divider(data, i, side) || (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > (Glass(data, i) ? 0.4f : 0.55f));
 
     // the mirror stands out of the door and up past its front edge; it goes along as a whole
     private static bool Mirror(MeshData data, int i, DoorPlan plan)
@@ -172,6 +195,21 @@ internal static class DoorShapes
         return result;
     }
 
+    // splits a polygon along a convex outline moved inwards by an offset: the parts outside go to a list, the rest is inside
+    private static List<Vector3> Cut(List<Vector3> polygon, Vector2[] outline, float offset, List<List<Vector3>> outside)
+    {
+        var rest = polygon;
+        for (var e = 0; e < outline.Length && rest.Count >= 3; e++)
+        {
+            Vector2 a = outline[e], b = outline[(e + 1) % outline.Length];
+            var step = (b - a).Rotated(MathF.PI / 2).Normalized() * offset;
+            var part = Half(rest, a + step, b + step, false);
+            if (part.Count >= 3) outside.Add(part);
+            rest = Half(rest, a + step, b + step, true);
+        }
+        return rest;
+    }
+
     /// <summary>The body without any door: openings with their jambs, B pillar, sill and floor.</summary>
     public static MeshData Shell(MeshData data, DoorPlan[] plans)
     {
@@ -186,14 +224,12 @@ internal static class DoorShapes
                 var next = new List<List<Vector3>>();
                 foreach (var piece in pieces)
                 {
-                    var rest = piece;
-                    var outline = plan.Outline;
-                    for (var e = 0; e < outline.Length && rest.Count >= 3; e++)
+                    var rest = Cut(piece, plan.Outline, 0, next);
+                    // inside the door, but under the arch: that stays as well
+                    if (plan.Arch.Length > 0 && rest.Count >= 3)
                     {
-                        Vector2 a = outline[e], b = outline[(e + 1) % outline.Length];
-                        var outside = Half(rest, a, b, false);
-                        if (outside.Count >= 3) next.Add(outside);
-                        rest = Half(rest, a, b, true);
+                        var under = Cut(rest, plan.Arch, 0, []);
+                        if (under.Count >= 3) next.Add(under);
                     }
                 }
                 pieces = next;
@@ -230,7 +266,6 @@ internal static class DoorShapes
         var edges = new Dictionary<((int, int, int), (int, int, int)), (Vector3 A, Vector3 B, int Source, int Count)>();
         var skin = new List<(int Source, List<Vector3> Points)>();
         var inward = new Vector3(-plan.Side * Thick, 0, 0);
-        var outline = plan.Outline;
         for (var i = 0; i + 2 < data.Vertices.Count; i += 3)
         {
             if (Mirror(data, i, plan))
@@ -240,16 +275,17 @@ internal static class DoorShapes
             }
             if (!OnSide(data, i, plan.Side) || OldCard(data, i, plans)) continue;
             var piece = new List<Vector3> { data.Vertices[i], data.Vertices[i + 1], data.Vertices[i + 2] };
-            for (var e = 0; e < outline.Length && piece.Count >= 3; e++)
-            {
-                Vector2 a = outline[e], b = outline[(e + 1) % outline.Length];
-                var step = (b - a).Rotated(MathF.PI / 2).Normalized() * Gap;
-                piece = Half(piece, a + step, b + step, true);
-            }
+            piece = Cut(piece, plan.Outline, Gap, []);
             if (piece.Count < 3) continue;
-            Copy(result, data, i, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(piece));
+            var pieces = new List<List<Vector3>>();
+            if (plan.Arch.Length == 0) pieces.Add(piece);
+            else Cut(piece, plan.Arch, -Gap, pieces);
             var paint = (int)data.Uv[i].X % 32 == (int)Surface.Paint && data.Colors[i].A > 0.99f;
-            if (paint && MathF.Abs(data.Normals[i].X) > 0.2f) skin.Add((i, piece));
+            foreach (var part in pieces)
+            {
+                Copy(result, data, i, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(part));
+                if (paint && MathF.Abs(data.Normals[i].X) > 0.2f) skin.Add((i, part));
+            }
         }
         static (int, int, int) Key(Vector3 p) => ((int)MathF.Round(p.X * 500), (int)MathF.Round(p.Y * 500), (int)MathF.Round(p.Z * 500));
         foreach (var (source, points) in skin)
@@ -280,8 +316,8 @@ internal static class DoorShapes
             var mid = (a + b) / 2;
             var away = new Vector3(0, mid.Y - centre.Y, mid.Z - centre.X);
             var onOutline = false;
-            for (var e = 0; e < outline.Length; e++)
-                onOutline |= Geometry(new Vector2(mid.Z, mid.Y), outline[e], outline[(e + 1) % outline.Length]) < 0.02f;
+            for (var e = 0; e < plan.Edge.Length; e++)
+                onOutline |= Geometry(new Vector2(mid.Z, mid.Y), plan.Edge[e], plan.Edge[(e + 1) % plan.Edge.Length]) < 0.02f;
             if (!onOutline) away = -away;
             var n = (b - a).Cross(inward);
             if (n.LengthSquared() < 1e-14f) continue;
@@ -390,7 +426,7 @@ internal static class DoorShapes
     // what shows where a door stands open: the jambs, the B pillar, the sill and the floor
     private static void Opening(MeshBuilder b, BodyShape shape, DoorPlan plan)
     {
-        var outline = plan.Outline;
+        var outline = plan.Edge;
         var centre = new Vector2((plan.Back + plan.Front) / 2, (plan.Sill + plan.Top) / 2);
         for (var e = 0; e < outline.Length; e++)
         {
@@ -410,7 +446,8 @@ internal static class DoorShapes
                     new Vector3(xq - plan.Side * Deep, qi.Y, qi.X), new Vector3(xp - plan.Side * Deep, pi.Y, pi.X), new Vector3(plan.Side, 0, 0), Jamb);
             }
         }
-        float outer = plan.Side * (plan.Skin - Deep), floor = plan.Sill + 0.015f, z0 = plan.Back, z1 = plan.Front;
+        float outer = plan.Side * (plan.Skin - Deep), floor = plan.Sill + 0.015f, z1 = plan.Front;
+        var z0 = outline.Where(p => p.Y <= plan.Sill + 0.001f).Min(p => p.X);
         // the step over the sill and the floor behind it
         b.Box(new Vector3(0.1f, 0.02f, z1 - z0), new Vector3(plan.Side * (plan.Skin - 0.075f), plan.Sill + 0.005f, (z0 + z1) / 2), Sill);
         b.Quad(new Vector3(outer, floor, z0), new Vector3(outer, floor, z1), new Vector3(plan.Side * 0.4f, floor, z1), new Vector3(plan.Side * 0.4f, floor, z0), Vector3.Up, Floor);

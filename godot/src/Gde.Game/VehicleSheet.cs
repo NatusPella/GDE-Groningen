@@ -158,6 +158,8 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 Page("deurstand-" + chunk[0].Id, chunk.SelectMany(s => new (string, int, double, float)[]
                 {
                     ("dicht", 0, 0, 90), ("half", 0, 0.5, 55), ("open", 0, 1, 90), ("open", 0, 1, 40), ("open", 1, 1, -55), ("achter open", 2, 1, -125),
+                    // the rear doors, shut, half open and open on both sides
+                    ("achter dicht", 3, 0, 90), ("achter half", 3, 0.5, 70), ("achter open", 3, 1, 110), ("achter dicht", 2, 0, -90), ("achter half", 2, 0.5, -70), ("achter open", 2, 1, -110),
                 }.Select(v => ($"{s.Id} {v.Item1} {v.Item3:0.0}", s, $"stand{Math.Min(v.Item2, s.Seats - 1)}", TuningParts.None, v.Item4))));
             return;
         }
