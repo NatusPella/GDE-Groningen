@@ -309,6 +309,13 @@ public partial class GameInput : Node
 
     private void Track(InputEvent happened)
     {
+        // two fingers on a trackpad (macOS) are no mouse motion: while the mouse looks around, they look around too
+        if (happened is InputEventPanGesture pan && MouseGrab.Looking)
+        {
+            var (x, y) = PanLook.AsMouse(pan.Delta.X, pan.Delta.Y);
+            Input.ParseInputEvent(new InputEventMouseMotion { Relative = new Vector2(x, y), Position = pan.Position });
+            return;
+        }
         if (happened is InputEventScreenTouch or InputEventScreenDrag)
         {
             Finger(true);

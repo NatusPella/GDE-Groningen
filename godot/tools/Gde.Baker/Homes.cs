@@ -91,8 +91,9 @@ internal sealed partial class TileBaker
                     for (var i = 0; i <= piers; i++)
                     {
                         var corner = i == 0 || i == piers;
-                        var at = e.At(Math.Clamp(i * e.Length / piers, 0.4f, e.Length - 0.4f), -0.4f);
                         var half = corner ? 0.55f : 0.25f;
+                        // flush outside the facade: one walks on this roof, up to the parapet
+                        var at = e.At(Math.Clamp(i * e.Length / piers, 0.4f, e.Length - 0.4f), half - 0.2f);
                         var top = h.Ground + h.Depth + (corner ? 3.6f : 2.4f);
                         var yaw = MathF.Atan2(e.T.Y, e.T.X);
                         Geometry.Box(h.Near, at, h.Ground + h.Depth, top, half, half, yaw, Paint3(Cement));
