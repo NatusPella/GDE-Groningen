@@ -232,7 +232,6 @@ function flight() {
     prop('wad', 'wadplaat', [758, -26700, 30], 90),
     prop('akkers', 'akkers', [-5190, -8400, 0], 0),
     prop('piepers', 'aardappels', [-5139, -8360, 0], -127),
-    prop('wei', 'weiland', [-5147.4, -8371.2, 0], -127),
     ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0], 38 + i * 11)),
   );
   props.push(
@@ -836,7 +835,7 @@ function tellingShots(lines, cues, seats, light, duration, city) {
   on('toestel', planeAt, end(3) + 0.3);
   moves.push({ t: round(liftFrom - 0.1), actor: 'tessa-lift', show: true }, { t: round(end(20) + 0.3), actor: 'tessa-lift', hide: true });
   for (const id of ['liftje', 'matrasje', 'valdoos', 'valdoos2']) on(id, liftFrom - 0.1, end(20) + 0.3);
-  moves.push({ t: round(lines[20].at + 1.6), prop: 'valdoos', path: [[lx - 0.45, ly + 0.45, 90.4], [lx - 0.1, ly + 0.2, 90.55], [lx + 0.2, ly - 0.05, 90]], dur: 0.6 });
+  moves.push({ t: round(lines[20].at + 1.6), prop: 'valdoos', path: [[lx - 0.45, ly + 0.45, 90.4], [lx - 0.66, ly + 0.62, 90.5], [lx - 0.82, ly + 0.74, 90]], dur: 0.6 });
   on('andere', radioJelle - 0.1, end(28) + 0.5);
   return {
     shots,

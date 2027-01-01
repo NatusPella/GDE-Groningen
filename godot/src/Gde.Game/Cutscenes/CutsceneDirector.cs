@@ -485,7 +485,8 @@ public partial class CutsceneDirector : Node3D
             return;
         }
         _plates.Hold(_hold.Progress);
-        _plates.Offer(!paused && !Clean);
+        // a recording in film mode has nobody to skip it
+        _plates.Offer(!paused && !Clean && !FilmRender.On);
         var bare = Bare();
         if (paused)
         {

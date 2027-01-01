@@ -259,8 +259,6 @@ public static class PropShapes
         "aardappels" => Potatoes(),
         // nothing to see of its own: the countryside view draws the machine and its driver there
         "veldwerk" => [B(0.05f, 0.05f, 0.05f, -0.5f, Dark)],
-        // grass behind them with a ditch along the far side: where the cows belong
-        "weiland" => [B(34f, 0.14f, 20f, 0.07f, 0x6c8c40), B(34f, 0.03f, 1.6f, 0.15f, 0x4d6a74, z: 9f)],
         // the platform beside the runway and the way from it onto the runway, with its yellow line
         "platform" => [B(22f, 0.05f, 90f, 0.02f, 0x55575b), B(36f, 0.05f, 14f, 0.03f, 0x45474b, -27f, 20f), B(0.3f, 0.01f, 90f, 0.055f, Yellow), B(36f, 0.01f, 0.3f, 0.065f, Yellow, -18f, 20f)],
         // its extent only: the picture of it is wad.gdshader (Shapes)
