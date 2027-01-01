@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Exports the launcher (ADR 0115) into a folder. Usage: package_launcher.sh [--dry-run] --preset=macOS|Windows|Linux [output directory]
 # Needs the export templates of Godot; this script downloads nothing. The release attaches the folder as
-# GDE-Groningen-Launcher-X.Y.Z-<system>.zip (tar.gz for Linux and macOS, which keeps the run permission).
+# GDE-Groningen-Launcher-X.Y.Z-<system>.zip (tar.gz for Linux and macOS, which keeps the run permission). X.Y.Z is the
+# number of the launcher itself (godot/LAUNCHER_VERSION, ADR 0129), not that of the game.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -21,8 +22,8 @@ case "$preset" in macOS|Windows|Linux) ;; *) die "kies --preset=macOS, Windows o
 need_dotnet
 need_godot
 app="$GODOT_DIR/src/Gde.Launcher.App"
-version="$(cat "$GODOT_DIR/VERSION" 2>/dev/null || sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$REPO_DIR/desktop/package.json" | head -1)"
-[ -n "$version" ] || die "geen versienummer in godot/VERSION."
+version="$(tr -d '[:space:]' < "$GODOT_DIR/LAUNCHER_VERSION")"
+[ -n "$version" ] || die "geen versienummer in godot/LAUNCHER_VERSION."
 [ ! -e "$out" ] || die "$out bestaat al; kies een andere map of ruim hem op."
 run mkdir -p "$out" "$app/fonts" "$app/branding"
 for file in branding/icon.png branding/icon.ico branding/icon.icns branding/splash.png Ui/theme/check_on.svg Ui/theme/check_off.svg; do
@@ -33,7 +34,7 @@ run cp "$REPO_DIR/game/img/laad/vismarkt.jpg" "$app/branding/"
 run cp "$GODOT_DIR"/src/Gde.Game/fonts/*.ttf "$GODOT_DIR/src/Gde.Game/fonts/LICENSE.md" "$GODOT_DIR/src/Gde.Game/fonts/OFL-Overpass.txt" "$app/fonts/"
 [ "$DRY_RUN" = 1 ] || out="$(cd "$out" && pwd)"
 
-# the version of the release in the project (the settings page shows it) and in the program; put back afterwards
+# the version of the launcher in the project (the settings page shows it) and in the program; put back afterwards
 stamped=""
 restore() {
     [ -n "$stamped" ] || return 0

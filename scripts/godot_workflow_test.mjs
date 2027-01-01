@@ -56,6 +56,24 @@ assert.ok(release.includes('cp bijlagen/launcher.json uit/'), 'launcher.json is 
 assert.match(read('godot/src/Gde.Launcher.App/project.godot'), /import_etc2_astc=true/, 'nodig voor de macOS-export');
 assert.equal(launcherManifest().schema, 1);
 assert.ok(Number.isInteger(launcherManifest().protocol), 'protocolnummer uit Protocol.cs');
+// ADR 0129: the launcher has its own number in the file names; the game's stays in the names of the game
+assert.equal((release.match(/VERSIE: \$\{\{ needs\.plan\.outputs\.launcher_versie \}\}/g) || []).length, 3, 'launcher en installer');
+assert.ok(read('godot/scripts/package_launcher.sh').includes('$GODOT_DIR/LAUNCHER_VERSION'), 'een bron voor de versie');
+assert.ok(release.includes('refs/tags/$NAAM'), 'de run tagt een nieuwe launcherversie');
+for (const n of fs.readdirSync(new URL('../.github/workflows/', import.meta.url))) {
+  const on = code(workflow(n.replace(/\.yml$/, ''))).split(/^jobs:/m)[0];
+  // a push without a branch or tag filter, or a create event, would also run on the tag launcher-vX.Y.Z
+  assert.ok(!/^ {2}create:/m.test(on), `${n} start op een nieuwe tag`);
+  if (/^ {2}push:/m.test(on)) assert.match(on, /^ {2}push:\n(?: {4}#.*\n|\s*\n)* {4}(branches|tags):/m, `${n}: push zonder filter`);
+}
+const eigen = buildNotes({
+  godot: true,
+  tag: 'v1.2.3',
+  version: '1.2.3',
+  section: '- Iets.',
+  assets: ['windows-setup.exe', 'linux.tar.gz'].map((n) => ({ naam: `GDE-Groningen-Launcher-7.0.1-${n}`, bytes: 1, sha256: 'x' })),
+}).notes;
+assert.ok(eigen.includes('Download dit') && eigen.includes('`GDE-Groningen-Launcher-7.0.1-windows-setup.exe`'), 'eigen nummer');
 // the names Releases.cs asks for
 const releases = read('godot/src/Gde.Launcher/Releases.cs');
 for (const end of ['-windows.zip', '-mac.tar.gz', '-linux.tar.gz', '-data-', 'SHA256SUMS.txt', 'launcher.json']) {
