@@ -818,6 +818,27 @@ public static class LauncherTests
     }
 
     [Test]
+    public static void StartsAgainOnOpenGlAfterAShaderCrash()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.76.0");
+        rig.Install("0.76.0");
+        var before = DateTime.UtcNow;
+        Write(rig.UserData, "logs/godot.log", "Couldn't create Vulkan compute pipelines (VkResult error -1000012000).");
+        var facts = rig.Core.Facts(new(0, 76, 0), before, unchecked((int)0xC0000005));
+        Check.Equal(CrashCause.VideoDriver, CrashAdvice.Classify(facts));
+        Check.Equal(CrashCause.Unknown, CrashAdvice.Classify(rig.Core.Facts(new(0, 76, 0), before.AddHours(1), 1)));
+        System.Diagnostics.ProcessStartInfo? started = null;
+        rig.Core.Launch = start =>
+        {
+            started = start;
+            return Ended();
+        };
+        rig.Core.Start(new(0, 76, 0), openGl: true);
+        Check.Equal("--rendering-driver opengl3 -- --renderer-trial", string.Join(' ', started!.ArgumentList));
+    }
+
+    [Test]
     public static void RefusesAReleaseThatIsStillUploading()
     {
         using var rig = new Rig();

@@ -93,6 +93,8 @@ public static class ReleaseNotice
             var page = Text(root, "pagina");
             if (!Safe(page)) return null;
             var file = root.TryGetProperty("downloads", out var downloads) && downloads.ValueKind == JsonValueKind.Object ? Text(downloads, platform) : null;
+            // downloads.android stays the release page for the JavaScript app (another signing key); this app takes the APK
+            if (platform == "android" && Safe(Text(root, "apk"))) file = Text(root, "apk");
             var date = Text(root, "datum") is { } d && DateOnly.TryParseExact(d, "yyyy-MM-dd", out _) ? d : null;
             return new ReleaseUpdate($"{found.Item1}.{found.Item2}.{found.Item3}", date, Safe(file) ? file! : page!);
         }

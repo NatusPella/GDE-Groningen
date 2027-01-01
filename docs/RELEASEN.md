@@ -31,7 +31,9 @@ launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen
 
 **Launcher** ([ADR 0115](../.specs-fire/standards/adr/0115-launcher-en-bijwerken.md)). De taak `launcher` draait
 `godot/scripts/package_launcher.sh` per desktopsysteem en levert `GDE-Groningen-Launcher-L.M.N-windows.zip`,
-`-mac.tar.gz` en `-linux.tar.gz`. De taak `launcher-installer` maakt van de Windows-versie
+`-mac.tar.gz`, `-mac.dmg` en `-linux.tar.gz`. De DMG (`godot/scripts/make_dmg.sh`, ook voor het spel,
+[ADR 0134](../.specs-fire/standards/adr/0134-downloadpagina-vanzelf-en-schijfkopie.md)) is wat een speler downloadt; de
+`tar.gz` blijft, want daarmee werkt de launcher zichzelf bij en installeert hij het spel. De taak `launcher-installer` maakt van de Windows-versie
 `GDE-Groningen-Launcher-L.M.N-windows-setup.exe` (`godot/installer/launcher.iss`,
 [ADR 0127](../.specs-fire/standards/adr/0127-een-windows-installer-die-van-de-launcher.md)) en probeert installeren,
 eroverheen installeren (ook zoals de launcher zichzelf bijwerkt,
@@ -84,9 +86,9 @@ weigert een echte release bij de notities, na ongeveer een uur.
 **Wereld.** `gde-world.tgz` van de vorige release (nu 0.74.x), of opnieuw uit `world-build.yml` als de wereldbouw is
 aangeraakt; de run bakt er tegels van en zet de gegevens in zips van hooguit 1,8 GB.
 
-**Updatemelding.** `update/latest.json` wijst voor Windows naar de installer van de launcher. Android, de Windows-zip, macOS en Linux
+**Updatemelding.** `update/latest.json` wijst voor Windows naar de installer van de launcher. Voor macOS naar de DMG van de launcher. Android, de Windows-zip en Linux
 gaan naar de releasepagina: de zip heeft geen wereld, en daar staat ook dat je eerst je saves exporteert. De andere
-launcherbestanden staan in het veld `launcher` en de APK in `apk` (alleen voor de downloadpagina). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
+launcherbestanden staan in het veld `launcher` de APK in `apk` (downloadpagina en de Android-app zelf) en de DMG van het spel in `dmg` (downloadpagina). Uitzetten: repovariabele `GDE_UPDATE_UIT=true`.
 
 **Saves van 0.74.** Niet automatisch. In 0.74.1 "Spel exporteren" per spel, in het nieuwe spel importeren. Op Android
 moet dat vóór het installeren van de nieuwe APK: 0.74 is met een debugsleutel getekend en de nieuwe met de
@@ -98,7 +100,7 @@ exporteren" staat wel op `main` maar in geen uitgebrachte versie. De installer l
 
 De root van de Pages-site kan een downloadpagina voor de nieuwste versie tonen; de oude webversie blijft op `play/`
 (zie [PAGES-WORKFLOW-21-11.md](PAGES-WORKFLOW-21-11.md)). Standaard uit. De knoppen komen uit `update/latest.json`:
-eerst de launcher (Windows: de installer, macOS en Linux: het archief) en de APK voor Android; het spel zelf staat bij
+eerst de launcher (Windows: de installer, macOS: de DMG, Linux: het archief) en de APK voor Android; het spel zelf staat bij
 "Losse bestanden". Ontbreekt een bestand, dan wijst de knop naar de uitgavepagina.
 
 1. Breng v0.75.0 (of nieuwer) uit en controleer dat `update/latest.json` op main die tag noemt, met de installer van de launcher en de zip.
@@ -107,7 +109,10 @@ eerst de launcher (Windows: de installer, macOS en Linux: het archief) en de APK
    `play/` en haar wereld komen uit de nieuwste `v0.74.x`-tag, ook als er al nieuwere releases zijn; de downloadpagina
    komt van de huidige `main`. Zo blijft dit werken nadat het JavaScript-spel uit `main` is gehaald.
 
-De pagina verandert alleen bij een Pages-deploy: herhaal stap 3 na elke release. Terug:
+Daarna ververst de pagina vanzelf ([ADR 0134](../.specs-fire/standards/adr/0134-downloadpagina-vanzelf-en-schijfkopie.md)):
+`pages-deploy.yml` start bij een push naar `main` die `update/latest.json` of de downloadpagina raakt, dus zodra de
+eigenaar de pull request met het updatebestand merget (stap 6 hierboven). Een merge door een ander of door
+`GITHUB_TOKEN` start niets; draai dan stap 3. Terug:
 `gh variable delete GDE_PAGES_DOWNLOADPAGINA` en opnieuw deployen. Noemt het manifest geen Godot-release, dan stopt de
 bouw en wordt er niets gepubliceerd.
 

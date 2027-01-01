@@ -379,7 +379,10 @@ jobs:
           case "$PRESET" in
             Windows) zip -qr "$stem-windows.zip" . ;;
             Linux) tar czf "$stem-linux.tar.gz" . ;;
-            macOS) tar czf "$stem-mac.tar.gz" . ;;
+            # the tar.gz is what an installed launcher updates itself with (ADR 0130); a player downloads the DMG
+            macOS)
+              tar czf "$stem-mac.tar.gz" .
+              bash "$GITHUB_WORKSPACE/godot/scripts/make_dmg.sh" . "$stem-mac.dmg" "GDE Groningen Launcher" ;;
           esac
           ls -l "$RUNNER_TEMP/uit"
 

@@ -18,6 +18,10 @@ uniform float head_scale = 1.0;
 // 0 holds everybody's eyes open, for pictures
 uniform float blinking = 1.0;
 
+// the OpenGL renderer only: per instance the custom data and the colour below, two texels, 512 instances a row
+// (InstanceTexture.cs); INSTANCE_CUSTOM.xy is then the number of the instance, low and high
+uniform highp sampler2D instance_data : filter_nearest;
+
 // CUSTOM0 = bone indices, CUSTOM1 = bone weights, CUSTOM2 = base colour and paint kind (0 as is, 1 skin, 2 hair,
 // 3 clothing colour, 4 eyelid, 5 mouth: there CUSTOM2.r is the height below the upper edge of the plate, 6 a darker
 // part of a shoe).
@@ -83,7 +87,15 @@ vec3 turned(vec3 point, vec3 pivot, vec3 axis, float angle) {
 
 void vertex() {
 	// round, not +0.5: above 2^23 a float has no halves left
-	ivec4 bits = ivec4(round(INSTANCE_CUSTOM));
+	vec4 custom = INSTANCE_CUSTOM;
+	vec4 shirt = COLOR;
+	if (OUTPUT_IS_SRGB) {
+		int slot = int(round(custom.x)) + int(round(custom.y)) * 2048;
+		ivec2 texel = ivec2((slot % 512) * 2, slot / 512);
+		custom = texelFetch(instance_data, texel, 0);
+		shirt = texelFetch(instance_data, texel + ivec2(1, 0), 0);
+	}
+	ivec4 bits = ivec4(round(custom));
 	ivec3 rows = ivec3(bits.x / 4096, bits.x % 4096, bits.y / 4096);
 	int upper_row = bits.y % 4096;
 	vec2 share = vec2(float(bits.z / 65536), float((bits.z / 256) % 256)) / 255.0;
@@ -162,12 +174,12 @@ void vertex() {
 		// brows stand out, also in blond and grey hair
 		if (feature == -2) paint = mix(paint, vec3(0.022, 0.012, 0.007), 0.5);
 	}
-	else if (kind == 3 && COLOR.a > 0.5 && COLOR.a < 1.5) paint = pow(COLOR.rgb, vec3(2.2));
+	else if (kind == 3 && shirt.a > 0.5 && shirt.a < 1.5) paint = pow(shirt.rgb, vec3(2.2));
 	else if (kind == 4) paint = pow(skin_tones[person / 128], vec3(2.2)) * 0.93;
 	else if (kind == 5) paint = CUSTOM2.g > 0.5 ? vec3(0.66, 0.62, 0.56) : vec3(0.07, 0.014, 0.012);
-	else if (kind == 6 && COLOR.a > 0.5) paint = pow(COLOR.rgb, vec3(2.2)) * 0.4;
+	else if (kind == 6 && shirt.a > 0.5) paint = pow(shirt.rgb, vec3(2.2)) * 0.4;
 	rest_at = VERTEX_BIND;
-	stripes = kind != 1 && kind != 2 && COLOR.a > 1.5 ? int(round(COLOR.a)) - 2 : 0;
+	stripes = kind != 1 && kind != 2 && shirt.a > 1.5 ? int(round(shirt.a)) - 2 : 0;
 }
 
 void fragment() {

@@ -104,6 +104,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_mirror", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_detail", RenderingServer.GlobalShaderParameterType.Float, 1f);
         Add("gde_gloss", RenderingServer.GlobalShaderParameterType.Float, 0f);
+        Add("gde_smooth_edges", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_origin", RenderingServer.GlobalShaderParameterType.Vec2, Vector2.Zero);
         Add("gde_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(0.76f, 0.64f, 0.07f, 0.22f));
         Add("gde_focus", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
@@ -155,7 +156,8 @@ public partial class AtmosphereDirector : Node3D
             Sky = new Sky { SkyMaterial = _skyMaterial, ProcessMode = Sky.ProcessModeEnum.Realtime, RadianceSize = Sky.RadianceSizeEnum.Size256 },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            // ACES crushes the shade on the desktop OpenGL path
+            TonemapMode = _openGl && !GameSettings.Phone ? Godot.Environment.ToneMapper.Filmic : Godot.Environment.ToneMapper.Aces,
             TonemapWhite = 6,
             FogEnabled = true,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
@@ -175,8 +177,6 @@ public partial class AtmosphereDirector : Node3D
         _light = new DirectionalLight3D
         {
             ShadowBias = 0.04f, ShadowNormalBias = 1.2f,
-            // the first cascade close by, so contact shadows of people and kerbs stay crisp
-            DirectionalShadowSplit1 = 0.06f, DirectionalShadowSplit2 = 0.16f, DirectionalShadowSplit3 = 0.42f,
             DirectionalShadowBlendSplits = true,
         };
         AddChild(_light);
@@ -256,6 +256,7 @@ public partial class AtmosphereDirector : Node3D
         _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
         _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
+        (_light.DirectionalShadowSplit1, _light.DirectionalShadowSplit2, _light.DirectionalShadowSplit3) = q.ShadowSplits;
         RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
         // OpenGL blooms from a clipped picture: sunlit crowns became white blobs with coloured fringes
@@ -274,10 +275,14 @@ public partial class AtmosphereDirector : Node3D
         RenderEffects.MistGrid = rich && _picture.Mist ? q.MistGrid : 0;
         RenderEffects.Reflections = rich && q.Probe && _picture.Reflections;
         RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
-        EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
+        _machine = Machine(rich && !viewport.UseXR);
+        _upscaling.Update(_picture.Upscaling, _machine, DrawScale);
+        EdgeSmoothing.Temporal = (_upscaling.Method, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
-        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
+        viewport.Scaling3DScale = DrawScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
+        // window frames and bars drawn by the shader are out of reach of the smoothing of the edges (MSAA)
+        RenderingServer.GlobalShaderParameterSet("gde_smooth_edges", rich && quality >= QualityName.Hoog ? 1f : 0f);
         _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
@@ -318,8 +323,32 @@ public partial class AtmosphereDirector : Node3D
         {
             if (value == _autoScale) return;
             _autoScale = value;
-            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+            if (!IsNodeReady()) return;
+            var viewport = GetViewport();
+            var before = _upscaling.Method;
+            if (_upscaling.Update(_picture.Upscaling, _machine, DrawScale) != before)
+            {
+                EdgeSmoothing.Temporal = EdgeSmoothing.Temporal with { Upscaling = _upscaling.Method };
+                EdgeSmoothing.Apply(viewport);
+            }
+            viewport.Scaling3DScale = DrawScale;
         }
+    }
+
+    private readonly Upscaling _upscaling = new();
+    private UpscaleMachine _machine;
+
+    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale;
+
+    /// <summary>How the picture is upscaled now and the share of the screen it is drawn at; for reports and statistics.</summary>
+    public (UpscaleMethod Method, double Scale) Upscaled => (_upscaling.Method, IsNodeReady() ? GetViewport().Scaling3DScale : 1);
+
+    private static UpscaleMachine Machine(bool rich)
+    {
+        // none with OpenGL; MetalFX only with the system's own driver on macOS
+        var device = rich ? RenderingServer.GetRenderingDevice() : null;
+        return new(rich, device?.HasFeature(RenderingDevice.Features.MetalfxSpatial) ?? false,
+            device?.HasFeature(RenderingDevice.Features.MetalfxTemporal) ?? false);
     }
 
     /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>
@@ -390,6 +419,9 @@ public partial class AtmosphereDirector : Node3D
         // the sky there, morning and evening. Nothing with the sun high, and nothing once the night has its own
         var lowShade = (1 - dark) * (float)Sun.SmoothStep(38, 18, elevation);
         _environment.AmbientLightEnergy *= 1 + (_openGl ? 1 : 0.7f) * lowShade;
+        // a desktop that falls back to OpenGL (#2047) draws the shade almost black with the values of the phone;
+        // measured against the Vulkan picture at noon. At night the lift above is enough
+        if (_openGl && !GameSettings.Phone) _environment.AmbientLightEnergy *= Mathf.Lerp(4, 1, dark);
 
         if (Film is { } film) Grade(film, camera, elevation);
 
@@ -491,6 +523,8 @@ public partial class AtmosphereDirector : Node3D
         _rain.Emitting = rain > 0.05f && !Sheltered;
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
         _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
+        // unlit drops of the day's brightness stand as white stripes against a dark street
+        ((StandardMaterial3D)((BoxMesh)_rain.DrawPass1).Material).AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.35f).Lerp(new Color(0.4f, 0.45f, 0.6f, 0.2f), night);
         _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
         _drift.Update(_picture.Particles && !Indoors ? _level.Motes : 0, Effects.SummerDrift.Share(night, weather.Rain, weather.WindStrength),
             camera.GlobalPosition, -camera.GlobalBasis.Z, wind);
