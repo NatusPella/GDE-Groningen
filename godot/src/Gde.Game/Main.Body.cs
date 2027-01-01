@@ -166,6 +166,7 @@ public partial class Main
     private double ClearShare(Vector3 pivot, Vector3 wanted)
     {
         if (!_manual) return 1;
+        var bank = BeforeBank(pivot, wanted);
         _sight ??= new PhysicsShapeQueryParameters3D { Shape = _lens };
         _sight.Transform = new Transform3D(Basis.Identity, pivot);
         _sight.Motion = wanted - pivot;
@@ -173,12 +174,34 @@ public partial class Main
         // the swept ball ignores what it already touches where it starts (a car against a facade), and the camera
         // ended up inside the house: a ray from the same spot does not. A node, so that asking costs no allocation
         var length = (wanted - pivot).Length();
-        if (length < 0.01f) return swept;
+        if (length < 0.01f) return Math.Min(bank, swept);
         if (_ray is null) AddChild(_ray = new RayCast3D { Enabled = false, TopLevel = true, CollisionMask = uint.MaxValue });
         _ray.GlobalPosition = pivot;
         _ray.TargetPosition = wanted - pivot;
         _ray.ForceRaycastUpdate();
-        if (!_ray.IsColliding()) return swept;
-        return Math.Min(swept, Math.Max(0, (pivot.DistanceTo(_ray.GetCollisionPoint()) - _lens.Radius) / length));
+        if (!_ray.IsColliding()) return Math.Min(bank, swept);
+        return Math.Min(Math.Min(bank, swept), Math.Max(0, (pivot.DistanceTo(_ray.GetCollisionPoint()) - _lens.Radius) / length));
+    }
+
+    /// <summary>
+    /// The part of the way to the camera before an abutment. A slope is no wall: there the camera rises over the ground.
+    /// </summary>
+    private double BeforeBank(Vector3 pivot, Vector3 wanted)
+    {
+        const float step = 0.4f, steep = 0.8f;
+        if (_session.World.Terrain is not { } terrain) return 1;
+        var way = wanted - pivot;
+        var length = way.Length();
+        // the ground under the last spot; the first is that of the player
+        var ground = (double)pivot.Y;
+        for (var d = 0f; d <= length; d += step)
+        {
+            var p = pivot + way * (d / length);
+            double x = p.X + _originX, y = p.Z + _originY;
+            var bank = terrain.BankTop(x, y);
+            if (bank is { } top && top > ground + steep && top > p.Y) return Math.Max(0, d - step) / length;
+            ground = bank ?? terrain.TerrainHeight(x, y);
+        }
+        return 1;
     }
 }

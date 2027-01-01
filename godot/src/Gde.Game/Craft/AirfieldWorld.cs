@@ -35,6 +35,8 @@ public sealed class AirfieldWorld(IVehicleWorld inner, Strip[] strips) : IVehicl
     public double SpeedCap(double x, double y, double z) => inner.SpeedCap(x, y, z);
     public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => inner.Dock(x, y, z);
 
+    public bool InBank(double x, double y, double z) => inner.InBank(x, y, z);
+
     public double Grip(double x, double y) => inner.Grip(x, y);
 
     public double FuelPrice(double x, double y) => inner.FuelPrice(x, y);

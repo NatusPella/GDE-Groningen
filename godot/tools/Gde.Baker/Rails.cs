@@ -24,6 +24,8 @@ internal sealed partial class TileBaker
             var wired = t.Get("el", row) is not null && t.Text("service", row).Length == 0;
             var sides = Sides(points);
             float along = 0, pole = 10;
+            bool OverStreet(int i) => NearestRoad((points[i] + points[i + 1]) / 2, 0, (r, k) => r.Z[k] < z[i] - 1.92f) is not null;
+            bool Spans(int i) => WaterUnder(points[i], points[i + 1]) || OverStreet(i);
             for (var i = 0; i < points.Length - 1; i++)
             {
                 Vector2 a = points[i], b = points[i + 1], sa = sides[i], sb = sides[i + 1];
@@ -59,10 +61,15 @@ internal sealed partial class TileBaker
                 }
                 else if (MathF.Max(line.Above[i], line.Above[i + 1]) > 0.52f)
                 {
-                    if (NearestRoad((a + b) / 2, 0, (r, k) => r.Z[k] < ya - 2) is not null)
+                    if (OverStreet(i))
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
                             Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
-                    else Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);
+                    else
+                    {
+                        Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);
+                        if (i > 0 && Spans(i - 1)) Abutment(mesh, null, a, sa, Vector2.Normalize(a - b), 2, ya - 0.02f, line.Above[i]);
+                        if (i < points.Length - 2 && Spans(i + 1)) Abutment(mesh, null, b, sb, Vector2.Normalize(b - a), 2, yb - 0.02f, line.Above[i + 1]);
+                    }
                 }
                 for (; wired && pole < length; pole += 55)
                 {

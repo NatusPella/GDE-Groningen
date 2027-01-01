@@ -5,7 +5,8 @@ namespace Gde.Terrain;
 
 public enum GroundKind : byte { Asphalt, Paving, Unpaved, Grass, Water }
 
-internal readonly record struct RoadSegment(double Ax, double Ay, double Bx, double By, double Half, float Za, float Zb, GroundKind Kind, bool Tunnel);
+internal readonly record struct RoadSegment(double Ax, double Ay, double Bx, double By, double Half, float Za, float Zb, GroundKind Kind, bool Tunnel,
+    bool Deck = false, bool Cars = false);
 
 internal readonly record struct PassageSegment(double Ax, double Ay, double Bx, double By, double Half);
 
@@ -21,7 +22,7 @@ public sealed record RoadProfile(double[] Z, double[] Structure);
 public sealed class TerrainTile
 {
     public const int Buildings = Gdt.Buildings, Roads = Gdt.Roads, Water = Gdt.Water, Green = Gdt.Green,
-        Passages = 8, Heights = 10, Pois = 11, Furniture = Gdt.Furniture, Parcels = 16;
+        Railways = 6, Passages = 8, Heights = 10, Pois = 11, Furniture = Gdt.Furniture, Parcels = 16;
 
     // game/js/waterlevels.js: water levels relative to the street, depth by kind
     private const double CityWaterLevel = -2.3, WadeDepth = 1.2;
@@ -36,6 +37,8 @@ public sealed class TerrainTile
     internal readonly WaterBody[] Bodies;
     internal readonly RoadSegment[] Segments;
     internal readonly PassageSegment[] PassageSegments;
+    internal readonly Bank[] Banks;
+    internal readonly Grid BankGrid;
     // railings and other low things of the museum deck: they stop a step or a wheel, not sight
     internal readonly Obstacle[] Rails;
     internal readonly Point[] Pumps;
@@ -57,13 +60,22 @@ public sealed class TerrainTile
             var w = Walls[n];
             Grid.Box(entries, n, w.Ax, w.Ay, w.Bx, w.By);
         });
-        Segments = ReadRoads(tables, profiles, terrain ?? ((x, y) => raster?.Sample(x, y) ?? 0));
+        terrain ??= (x, y) => raster?.Sample(x, y) ?? 0;
+        var banks = Empty(ref _banks);
+        Segments = ReadRoads(tables, profiles, terrain, banks);
         RoadGrid = Index(Segments.Length, (entries, n) =>
         {
             var s = Segments[n];
             Grid.Box(entries, n, s.Ax, s.Ay, s.Bx, s.By, s.Half);
         });
         (Waters, Bodies) = ReadWater(tables);
+        ReadRailways(tables, terrain, banks);
+        Banks = [.. banks];
+        BankGrid = Index(Banks.Length, (entries, n) =>
+        {
+            var b = Banks[n];
+            Grid.Box(entries, n, b.Ax, b.Ay, b.Bx, b.By, b.Reach);
+        });
         var green = Rings(tables, Green);
         green.AddRange(Rings(tables, Parcels));
         Greens = new ShapeLayer(green);
@@ -134,6 +146,7 @@ public sealed class TerrainTile
     [ThreadStatic] private static WeakReference<List<Point[]>>? _rings;
     [ThreadStatic] private static WeakReference<List<(double From, double To)>>? _gaps;
     [ThreadStatic] private static WeakReference<List<RoadSegment>>? _segments;
+    [ThreadStatic] private static WeakReference<List<Bank>>? _banks;
 
     private static List<T> Empty<T>(ref WeakReference<List<T>>? kept)
     {
@@ -254,7 +267,7 @@ public sealed class TerrainTile
         if (at < 1) walls.Add(new Obstacle(a.X + dx * at, a.Y + dy * at, b.X, b.Y, 0, top));
     }
 
-    private RoadSegment[] ReadRoads(Dictionary<int, Table> tables, IReadOnlyDictionary<long, RoadProfile>? profiles, Func<double, double, double> terrain)
+    private RoadSegment[] ReadRoads(Dictionary<int, Table> tables, IReadOnlyDictionary<long, RoadProfile>? profiles, Func<double, double, double> terrain, List<Bank> banks)
     {
         var result = Empty(ref _segments);
         if (!tables.TryGetValue(Roads, out var t)) return [];
@@ -275,13 +288,46 @@ public sealed class TerrainTile
             // the same heights as the baked road
             var line = RoadHeights.Drape(points, profile?.Z ?? Rampart.Profile(points, t.Text("cat", r)), profile?.Structure, tunnel || bridge,
                 RoadHeights.Reach(half, t.Number("kom", r, 0), t.Text("cat", r), t.Number("sw", r, 0)), terrain);
+            if (!tunnel) Bank.OfRoad(banks, line, bridge, (float)half + 0.3f);
+            var cars = t.Text("cat", r) is "major" or "normal" or "minor";
             for (var i = 1; i < line.Points.Length; i++)
             {
                 Point a = line.Points[i - 1], b = line.Points[i];
-                result.Add(new(a.X, a.Y, b.X, b.Y, half + 0.3, line.Height[i - 1], line.Height[i], kind, line.Structure[i - 1] == TunnelStructure));
+                result.Add(new(a.X, a.Y, b.X, b.Y, half + 0.3, line.Height[i - 1], line.Height[i], kind, line.Structure[i - 1] == TunnelStructure,
+                    bridge || line.Structure[i - 1] == Bank.DeckStructure, cars));
             }
         }
         return [.. result];
+    }
+
+    // only the raised track: level track is ground like any other
+    private void ReadRailways(Dictionary<int, Table> tables, Func<double, double, double> terrain, List<Bank> banks)
+    {
+        if (!tables.TryGetValue(Railways, out var t)) return;
+        for (var r = 0; r < t.Rows; r++)
+        {
+            var points = t.Points("pts", r);
+            if (points.Length < 2 || t.Get("z", r) is not double[] z || z.Length != points.Length) continue;
+            Bank.OfRail(banks, RoadHeights.Drape(points, z, null, t.Get("bridge", r) is true || t.Get("tunnel", r) is true, 1.7, terrain), Spans);
+        }
+    }
+
+    // over water, or over a street that lies under this height (Rails.cs of the baker)
+    private bool Spans(Point a, Point b, float under)
+    {
+        var pieces = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)) / 3));
+        for (var k = 0; k <= pieces; k++)
+            if (Waters.Find(a.X + (b.X - a.X) * k / pieces, a.Y + (b.Y - a.Y) * k / pieces) >= 0) return true;
+        double x = (a.X + b.X) / 2, y = (a.Y + b.Y) / 2;
+        foreach (var n in RoadGrid.At(x, y))
+        {
+            ref readonly var s = ref Segments[n];
+            double dx = s.Bx - s.Ax, dy = s.By - s.Ay, l2 = dx * dx + dy * dy;
+            var t = l2 > 1e-9 ? Math.Clamp(((x - s.Ax) * dx + (y - s.Ay) * dy) / l2, 0, 1) : 0;
+            double ex = s.Ax + dx * t - x, ey = s.Ay + dy * t - y;
+            if (s.Za < under && ex * ex + ey * ey <= s.Half * s.Half) return true;
+        }
+        return false;
     }
 
     private static GroundKind Paving(string surface, string type) => surface switch

@@ -84,6 +84,7 @@ public partial class Main
         _people.Stepped = _effects.Footfall;
         _people.Dresser = player => PersonStyle.Of(_session.Wardrobe, new PlayerId(player));
         _fleet.Riders = _people;
+        _fleet.Stand = (at, heading, length, width) => _session.World.Terrain is { } terrain && terrain.Ready(at.X, at.Y) ? terrain.Stand(at, heading, length, width) : null;
         _policeView.Riders = _people;
         AddChild(_people);
         SetupStreet();

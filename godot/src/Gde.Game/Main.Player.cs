@@ -400,7 +400,7 @@ public partial class Main
         // the camera never goes under the ground behind the player, and hovers above water
         var terrain = _session.World.Terrain!;
         double cx = _camera.Position.X + _originX, cy = _camera.Position.Z + _originY;
-        var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : terrain.TerrainHeight(cx, cy) + 0.5);
+        var floor = (float)(terrain.IsDeepWater(cx, cy) ? terrain.WaterLevel(cx, cy) + 0.7 : Math.Max(terrain.TerrainHeight(cx, cy), terrain.BankTop(cx, cy) ?? double.MinValue) + 0.5);
         if (_camera.Position.Y < floor) _camera.Position = new Vector3(_camera.Position.X, floor, _camera.Position.Z);
         SeeOverBank(pivot, delta);
         _followShown = _camera.Position;

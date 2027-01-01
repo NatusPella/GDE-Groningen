@@ -52,6 +52,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         public float UntilStep;
         // for the lean in a bend (gait.js)
         public double LeanHeading, LeanX, LeanZ, Lean;
+        /// <summary>A rider whose vehicle has its nose up, in radians.</summary>
+        public float Nose;
         public long Id;
         public CharacterLook Look;
         public string Style = "";
@@ -887,7 +889,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (_outfits.Count > OutfitCache) Prune();
     }
 
-    private readonly record struct Rider(long Id, string Model, Vector3 At, float Heading, float Spin, RiderWho Who, int Place = -1);
+    private readonly record struct Rider(long Id, string Model, Vector3 At, float Heading, float Spin, RiderWho Who, int Place = -1, float Nose = 0);
     private readonly List<Rider> _riding = [];
     private readonly Dictionary<long, Person> _riders = [];
     private MultiMeshInstance3D? _helmets;
@@ -901,9 +903,9 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     public int HiddenRider { get; set; }
 
     /// <summary>Somebody on a two wheeler this frame; drawn by the next <see cref="Draw"/>.</summary>
-    public void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who, int seat = -1)
+    public void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who, int seat = -1, float nose = 0)
     {
-        if (who.Player == 0 || who.Player != HiddenRider && !Boarding.Contains(who.Player)) _riding.Add(new Rider(id, model, at, heading, spin, who, seat));
+        if (who.Player == 0 || who.Player != HiddenRider && !Boarding.Contains(who.Player)) _riding.Add(new Rider(id, model, at, heading, spin, who, seat, nose));
     }
 
     /// <summary>Players who are still getting in or out: their own figure shows them, not the one in the seat.</summary>
@@ -936,6 +938,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2) - ride.Heading);
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
         var look = person.Look;
+        person.Nose = ride.Nose;
         Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048 + (int)look.Face * 2097152);
         if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
     }
@@ -1364,6 +1367,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         b[0] = cos * up * wide; b[1] = -cos * tip * high; b[2] = sin * wide; b[3] = at.X;
         b[4] = tip * wide; b[5] = up * high; b[6] = 0; b[7] = at.Y;
         b[8] = -sin * up * wide; b[9] = sin * tip * high; b[10] = cos * wide; b[11] = at.Z;
+        if (person.Nose != 0)
+        {
+            // about the line through both wheels: back with the head, up with the knees
+            var (rise, flat) = MathF.SinCos(person.Nose);
+            for (var row = 0; row < 12; row += 4)
+            {
+                float y = b[row + 1] / high, z = b[row + 2] / wide;
+                (b[row + 1], b[row + 2]) = ((y * flat - z * rise) * high, (z * flat + y * rise) * wide);
+            }
+        }
         // the colours are in the mesh; only a shirt pattern travels with the instance
         var shirt = _dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit) && kit.Shirt.A > 1.5f ? kit.Shirt : new Color(0, 0, 0, 0);
         b[12] = shirt.R; b[13] = shirt.G; b[14] = shirt.B; b[15] = shirt.A;
