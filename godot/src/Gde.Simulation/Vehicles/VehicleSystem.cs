@@ -276,7 +276,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), dx = p.X - v.X, dy = p.Y - v.Y;
         double along = Math.Max(0, Math.Abs(dx * c + dy * s) - v.Spec.Length / 2), side = Math.Max(0, Math.Abs(-dx * s + dy * c) - v.Spec.Radius);
-        return Math.Sqrt(along * along + side * side);
+        var body = Math.Sqrt(along * along + side * side);
+        if (!v.Spec.Heavy) return body;
+        // the foot of the stairs of the airliner stands well clear of its side
+        var (x, y) = Boarding.Entry(v.Spec, v.X, v.Y, v.Heading);
+        return Math.Min(body, Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)));
     }
 
     /// <summary>A seat of somebody who is not connected (after loading) counts as free.</summary>
@@ -305,11 +309,11 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         var seat = command.Seat;
         if (seat < 0)
         {
-            for (var i = 0; i < v.Spec.Seats && seat < 0; i++)
-                if (Free(v, i, context)) seat = i;
+            // from where they stand: the server picks, so that two never get the same seat
+            seat = Boarding.SeatFor(new BoardVehicle(v.Id.Value, v.Spec, v.Position, v.Heading, v.Speed), player.Position, i => Free(v, i, context));
             if (seat < 0) { Refuse(player.Id, "full", context); return; }
         }
-        else if (seat >= v.Spec.Seats || !Free(v, seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
+        else if (seat >= Boarding.SeatsOf(v.Spec) || !Free(v, seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
         Sit(v, seat, player, context);
     }
 
@@ -335,7 +339,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
     {
         if (context.Find(command.Player) is not { } player || VehicleOf(player.Id) is not { } v) return;
         var from = v.SeatOf(player.Id);
-        if (command.Seat < 0 || command.Seat >= v.Spec.Seats || command.Seat == from) return;
+        if (command.Seat < 0 || command.Seat >= Boarding.SeatsOf(v.Spec) || command.Seat == from) return;
         if (!Free(v, command.Seat, context)) { Refuse(player.Id, "seat_taken", context); return; }
         v.Occupants[from] = null;
         if (from == 0) v.Input = default;

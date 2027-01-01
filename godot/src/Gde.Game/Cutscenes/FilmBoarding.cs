@@ -53,8 +53,9 @@ public sealed class FilmBoarding
             var door = vehicle.ToWorld(Boarding.Door(spec, seat).Approach);
             var far = Math.Sqrt((door.X - foot.F) * (door.X - foot.F) + (door.Y - foot.S) * (door.Y - foot.S));
             if (far > Reach) continue;
-            var walk = Math.Clamp(far / Boarding.WalkSpeed, 0.3, Boarding.MostWalk);
-            var chain = new BoardChain(exit, walk, true, Boarding.Door(spec, seat).Tall);
+            var way = Boarding.Way(vehicle, Boarding.Door(spec, seat), new WorldPos(foot.F, foot.S, prop.At.H));
+            var walk = Math.Clamp(Boarding.Length(way) / Boarding.WalkSpeed, 0.3, Boarding.LongestWalk);
+            var chain = new BoardChain(exit, walk, true, Boarding.Door(spec, seat).Tall) { Stairs = Boarding.Door(spec, seat).Kind == BoardKind.Stairs };
             var from = exit ? change : change - chain.Duration;
             // too close to the start, or the car is on the move: the staging stays as it is
             if (from < 0 || Moved(staging, index, from, from + chain.Duration - Step)) continue;

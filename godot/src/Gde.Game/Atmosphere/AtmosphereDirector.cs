@@ -81,6 +81,9 @@ public partial class AtmosphereDirector : Node3D
 
     public double WaveTime { get; private set; }
 
+    /// <summary>The stroke of the wipers on screen (<see cref="Gde.Vehicles.Wipers.Stroke"/>), -1 when parked: for their sound.</summary>
+    public long WiperStroke { get; private set; } = -1;
+
     /// <summary>Underground: no rain falls on the view.</summary>
     public bool Sheltered { get; set; }
 
@@ -93,7 +96,7 @@ public partial class AtmosphereDirector : Node3D
         Add("gde_wet", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_rain", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_caustics", RenderingServer.GlobalShaderParameterType.Float, 0f);
-        foreach (var weather in (ReadOnlySpan<string>)["gde_pool", "gde_heat", "gde_drought", "gde_soak"])
+        foreach (var weather in (ReadOnlySpan<string>)["gde_pool", "gde_heat", "gde_drought", "gde_soak", "gde_wiper"])
             Add(weather, RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_tide", RenderingServer.GlobalShaderParameterType.Float, 0f);
         Add("gde_wave_time", RenderingServer.GlobalShaderParameterType.Float, 0f);
@@ -497,6 +500,9 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_hour", (float)clock.Hour);
         RenderingServer.GlobalShaderParameterSet("gde_wet", (float)weather.Wet);
         RenderingServer.GlobalShaderParameterSet("gde_rain", rain);
+        var wiping = Time.GetTicksMsec() / 1000.0;
+        RenderingServer.GlobalShaderParameterSet("gde_wiper", (float)Gde.Vehicles.Wipers.Sweep(rain, wiping));
+        WiperStroke = Gde.Vehicles.Wipers.Stroke(rain, wiping);
         RenderingServer.GlobalShaderParameterSet("gde_pool", (float)weather.Pool);
         RenderingServer.GlobalShaderParameterSet("gde_heat", heat);
         // straw belongs to the hot days; a clear summer day after one stays mostly green

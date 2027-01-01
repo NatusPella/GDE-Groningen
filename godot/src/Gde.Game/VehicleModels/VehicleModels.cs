@@ -27,6 +27,8 @@ public enum VehicleLights
     Coupled = 512,
     /// <summary>The reversing lamps burn. Above this the <see cref="LampParts"/> that are broken, see <see cref="Models.Broken"/>.</summary>
     Reversing = 1024,
+    /// <summary>Somebody is in it: the wipers go when it rains.</summary>
+    Wipers = 2048,
 }
 
 /// <summary>
@@ -102,6 +104,7 @@ public static class Models
             Radii[spec.Id] = data.WheelRadius;
             if (lod == VehicleLod.Near && !rider && PlateDraw.Carries(spec)) PlateDraw.Remember(spec, data);
             if (lod == VehicleLod.Near && !rider && spec.Family == VehicleFamily.Car) Bodies[spec.Id] = new BodyShape(data);
+            if (lod == VehicleLod.Near && !rider && WiperShapes.Carries(spec)) WiperShapes.Add(data);
             Meshes[(spec.Id, lod, rider)] = mesh = Upload(data, lod == VehicleLod.Near && Lined(spec) ? LinedMaterial : Material);
         }
         return mesh;
@@ -275,14 +278,17 @@ public static class Models
     /// <summary>The model with the doors that do not stand open shut in it (a bit per door of <see cref="Doors"/>).</summary>
     public static ArrayMesh Opened(VehicleSpec spec, int open) =>
         // the doors that stand open in the low four bits, the code of the bonnet and boot above them
-        Cached($"{spec.Id}|open{open}", () => PanelShapes.Apply(DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open & 15), open >> 4), Lined(spec) ? LinedMaterial : Material);
+        Cached($"{spec.Id}|open{open}", () => PanelShapes.Apply(Lids(spec), DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open & 15), open >> 4), Lined(spec) ? LinedMaterial : Material);
 
     /// <summary>A bonnet or hatch by itself, in the colour of its car, around its own middle and lying flat: what a crash throws off.</summary>
     public static ArrayMesh Loose(VehicleSpec spec, PanelKind kind, Color paint) => LoosePanels.GetOrAdd((spec.Id, kind, paint), key =>
     {
-        var data = PanelShapes.Solid(Raw(spec, VehicleLod.Near, false), kind);
+        var data = PanelShapes.Solid(Lids(spec), Raw(spec, VehicleLod.Near, false), kind);
+        // a model that has no such lid throws nothing
+        if (data.Vertices.Count == 0) return new ArrayMesh();
         var middle = data.Vertices.Aggregate(Vector3.Zero, (sum, v) => sum + v) / Math.Max(1, data.Vertices.Count);
         var normal = data.Normals.Aggregate(Vector3.Zero, (sum, n) => sum + (n.Y > 0 ? n : Vector3.Zero)).Normalized();
+        if (normal.LengthSquared() < 0.5f) normal = Vector3.Up;
         var flat = new Basis(new Quaternion(normal, Vector3.Up));
         var tool = new SurfaceTool();
         tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
@@ -297,6 +303,10 @@ public static class Models
     });
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, PanelKind, Color), ArrayMesh> LoosePanels = new();
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, PanelPlan> LidPlans = new();
+
+    private static PanelPlan Lids(VehicleSpec spec) => LidPlans.GetOrAdd(spec.Id, _ => PanelPlan.Of(spec, Raw(spec, VehicleLod.Near, false)));
 
     /// <summary>One door of a model as a mesh of its own, placed by <see cref="DoorShapes.Swung"/>.</summary>
     public static ArrayMesh Leaf(VehicleSpec spec, int door) =>

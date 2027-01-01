@@ -12,6 +12,9 @@ public struct VehicleDents
 {
     public double Front, Rear, Side;
 
+    /// <summary>How much of <see cref="Side"/> was on the right; the rest was on the left.</summary>
+    public double Right;
+
     public readonly LooseParts Loose(VehicleSpec spec)
     {
         if (spec.Family is not (VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor)) return LooseParts.None;
@@ -30,7 +33,11 @@ public struct VehicleDents
         var strength = Math.Min(1, closing / 14);
         double c = Math.Cos(heading), s = Math.Sin(heading);
         double along = -(nx * c + ny * s), across = -(-nx * s + ny * c);
-        if (Math.Abs(along) < Math.Abs(across)) Side += strength;
+        if (Math.Abs(along) < Math.Abs(across))
+        {
+            Side += strength;
+            if (across > 0) Right += strength;
+        }
         else if (along >= 0) Front += strength;
         else Rear += strength;
     }

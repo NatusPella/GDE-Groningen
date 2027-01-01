@@ -214,7 +214,11 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             // whoever gets in or out by a door of this vehicle: it is drawn with that opening and the leaf on its hinge
             var open = DoorStates.For(spec, now.Position.X, now.Position.Y, swings, out var sliding);
             // a bonnet or hatch that is not shut is part of the same variant of the mesh
-            if (DoorShapes.Hinged(spec)) open |= now.Panels << 4;
+            // a sprung or torn off door leaves the same hole in the body as an open one
+            var wrung = DoorShapes.Hinged(spec) ? now.Panels : 0;
+            for (var d = 0; d < VehiclePanels.Doors; d++)
+                if (d < Models.Doors(spec).Length && VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
+            open |= (wrung & 15) << 4;
             if (open != 0 && !coarse) batch = OpenedFor(spec, open);
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
@@ -255,6 +259,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (spec.Family == VehicleFamily.Helicopter && now.Speed != 0) (_blur ??= new(parent)).Add(spec, pose);
             // a trailer that rolls is behind something: nobody drives off with the legs down
             var lights = spec.Family == VehicleFamily.Trailer && Math.Abs(now.Speed) > 0.2 ? now.Lights | VehicleLights.Coupled : now.Lights;
+            // somebody in it switches the wipers on; how they go follows from the rain (Wipers)
+            if (Gde.Traffic.Occupants.Manned(spec, now.Speed, now.Crewed, (now.Lights & VehicleLights.Wrecked) != 0) || now.Aboard?.Any(p => p is not null) == true)
+                lights |= VehicleLights.Wipers;
             multimesh.SetInstanceCustomData(batch.Count, Models.Pack(now.Paint, lights, turned, now.Steer is { } wheel ? WheelAngle.FromSteer(wheel, now.Speed, spec.Family)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
@@ -262,9 +269,11 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             for (var door = 0; open != 0 && !coarse && door < swings.Length; door++)
             {
                 if ((open >> door & 1) == 0) continue;
+                var state = VehiclePanels.DoorState(wrung, door);
+                if (state == PanelState.Off) continue;
                 var leaf = LeafFor(spec, door);
                 if (leaf.Count == leaf.Mesh.InstanceCount) Grow(leaf.Mesh);
-                leaf.Mesh.SetInstanceTransform(leaf.Count, pose * DoorShapes.Swung(Models.Doors(spec)[door], swings[door]));
+                leaf.Mesh.SetInstanceTransform(leaf.Count, pose * (state == PanelState.Sprung ? DoorShapes.Hung(Models.Doors(spec)[door], swings[door]) : DoorShapes.Swung(Models.Doors(spec)[door], swings[door])));
                 leaf.Mesh.SetInstanceCustomData(leaf.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
                 leaf.Count++;
             }

@@ -54,6 +54,10 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         return null;
     }
 
+    /// <summary>The code of <see cref="Gde.Vehicles.VehiclePanels"/> of one vehicle.</summary>
+    public int PanelsOf(long id) => client.View.TrySample(SectionKeys.Vehicles, (int)id, out _, out var to, out _)
+        ? Gde.Vehicles.VehiclePanels.Unpack(VehicleRecord.Read(to).Arm) : 0;
+
     /// <summary>The wrecks and the crawling cars of the host, for the matrix signs.</summary>
     public void RoadState(List<(double X, double Y)> wrecks, List<(double X, double Y)> slow)
     {

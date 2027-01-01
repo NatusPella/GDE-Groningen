@@ -2,6 +2,8 @@
 
 uniform float night = 0.0;
 instance uniform vec4 state = vec4(12566463.0, 0.0, 0.0, 1.0);
+// where the wipers are in their stroke, 0 parked (Gde.Vehicles.Wipers)
+global uniform float gde_wiper;
 
 varying flat vec3 paint;
 varying flat int surface;
@@ -12,6 +14,8 @@ varying flat int dented;
 // the broken lamps (LampParts)
 varying flat int broken;
 varying vec3 model_at;
+// the pivot of the first wiper and the length of its blade, on the windscreen only
+varying flat vec4 wiped;
 
 float hash(vec3 p) {
 	return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -81,6 +85,10 @@ void vertex() {
 	// how far the doors of a bus are open, in sixteenths
 	float open = float(packed_parts / 16) / 15.0;
 	model_at = VERTEX;
+	wiped = vec4(0.0);
+	if (motion == 14) {
+		wiped = vec4(UV.y, UV2.x, UV2.y, (UV.x - float(code)) * 8.0);
+	}
 	int dents = (lights / 32) & 3;
 	dented = dents;
 	if (dents > 1 && (motion == 0 || motion == 10) && VERTEX.y > 0.45) {
@@ -135,7 +143,16 @@ void vertex() {
 		n.zx = turn(n.zx, steer);
 		VERTEX = pivot + p;
 		NORMAL = n;
-	} else if (motion != 0) {
+	} else if (motion == 13) {
+		// a wiper turns over the screen, about the normal of the glass it lies on
+		if ((lights & 2048) != 0) {
+			vec3 axis = NORMAL.z < 0.0 ? -NORMAL : NORMAL;
+			vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
+			vec3 p = VERTEX - pivot;
+			float a = gde_wiper * 1.75;
+			VERTEX = pivot + p * cos(a) + cross(axis, p) * sin(a);
+		}
+	} else if (motion != 0 && motion != 14) {
 		vec3 pivot = vec3(UV.y, UV2.x, UV2.y);
 		vec3 p = VERTEX - pivot;
 		vec3 n = NORMAL;
