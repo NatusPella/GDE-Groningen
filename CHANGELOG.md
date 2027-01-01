@@ -22,6 +22,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - De launcher heeft een eigen versienummer (nu 1.0.0), los van dat van het spel: het verandert alleen als de launcher zelf anders is. Samen spelen: geen gevolgen; dat hangt aan de versie van het spel.
 ### Opgelost
 
+- Achter in een diepe winkel, zoals de elektronicazaak bij station Noord, of in een ander diep gebouw kon je vastzitten: de ruimte werd weggehaald terwijl je er nog in stond. "Zit vast" zette je wel op straat, maar de camera en de besturing bleven binnen. Allebei gerepareerd, en een spel dat zo is opgeslagen komt bij het laden vanzelf los. Binnen schuif je nu ook langs muren en rekken in plaats van stil te staan. Samen spelen: per speler, in het eigen spel.
+
 - De anonieme telling per start kwam niet aan: de teller zag het verzoek als een robot. Nu telt hij op computer en telefoon (alleen het soort systeem; uit te zetten in Instellingen). Samen spelen: elke speler telt voor zichzelf.
 
 - De motorkap en de achterklep van de Escapade gaan open, met een motorruimte en een bagageruimte eronder. De klep opent als je achter de geparkeerde auto staat. Een harde klap buigt kap of klep open en een tweede slaat hem eraf; hij vliegt weg en ligt even op de weg. Repareren zet alles terug. Andere voertuigen volgen nog. Samen spelen: iedereen ziet dezelfde kap en klep open, krom of eraf.
