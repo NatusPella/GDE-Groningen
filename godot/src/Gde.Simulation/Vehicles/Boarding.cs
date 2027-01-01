@@ -138,6 +138,10 @@ public static class Boarding
         return middle with { Height = middle.Height + (KindOf(vehicle.Spec) == BoardKind.Step ? SaddleLift : 0) };
     }
 
+    /// <summary>The seconds from the doorstep of a bus to this chair (or back from where one stood).</summary>
+    public static double AboardTime(BoardVehicle vehicle, DoorSpec door, int seat, (double Along, double Right)? stood = null) =>
+        AboardSeconds + Length(AisleWay(vehicle, door, seat, stood)) / Gde.Transit.BusInterior.WalkSpeed + SettleSeconds;
+
     /// <summary>The way on foot between a spot and the door: the shortest that goes round the body, never through it.</summary>
     public static IReadOnlyList<WorldPos> Way(BoardVehicle vehicle, DoorSpec door, WorldPos foot)
     {
@@ -670,8 +674,11 @@ public sealed class BoardingWatch
         if (!exit) p.Stood = null;
         if (vehicle.Spec.Family == VehicleFamily.Bus && !jump && !vehicle.Sunk)
         {
-            var aisle = Boarding.Length(Boarding.AisleWay(vehicle, door, seat, exit ? p.Stood : null)) / Gde.Transit.BusInterior.WalkSpeed;
-            chain = chain with { Aboard = Boarding.AboardSeconds + aisle + Boarding.SettleSeconds, Wait = exit ? 0 : Queue(p, vehicle, door, now + walk) };
+            chain = chain with
+            {
+                Aboard = Boarding.AboardTime(vehicle, door, seat, exit ? p.Stood : null),
+                Wait = exit ? 0 : Queue(p, vehicle, door, now + walk),
+            };
         }
         p.Seen = now;
         (p.Door, p.Left) = (by, false);

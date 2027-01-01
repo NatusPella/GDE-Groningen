@@ -22,6 +22,7 @@ public partial class Main
     private void TickRides()
     {
         _rideView?.Tick();
+        _busView?.Tick();
         _transport?.TickRides();
         _craft?.Tick();
     }
@@ -32,6 +33,7 @@ public partial class Main
 
     private void SetupFolk()
     {
+        SetupBus();
         if (_transit is not null && _session.Trains is not null) AddChild(_rideView = new TrainRideView(_session, _transit, Me, Translate));
         AddChild(_folk = new FolkView(_session, Me, Translate, Grounded, Open, Send));
         var network = Path.Combine(_session.GameDirectory, "vaarnet.json");
@@ -47,6 +49,7 @@ public partial class Main
             Send(new AcknowledgeCabCommand(Me));
             return true;
         }
+        if (!OnTrain && _input.Pressed(happened, "foot_camera") && (_busView?.Toggle() ?? false)) return true;
         if (OnTrain && _input.Pressed(happened, "foot_camera"))
         {
             _rideView?.Toggle();
@@ -60,7 +63,9 @@ public partial class Main
         // a film of the story has the camera and the picture
         var filming = _director?.Filming ?? false;
         _rideView?.Update(_camera, ref _cameraYaw, _cameraPitch, blocked || filming, _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
-        if (_rideView is { Inside: true }) _people.Hide(Me);
+        _busView?.Update(_camera, ref _cameraYaw, _cameraPitch, blocked || filming, _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
+        if (_transit is not null) _transit.InsideBus = _busView?.HiddenScheduled ?? 0;
+        if (_rideView is { Inside: true } || _busView is { Inside: true }) _people.Hide(Me);
         _folk!.Update(_camera, Focus, _originX, _originY, delta);
         _shipping!.Update(Focus, _originX, _originY);
         _meadowBirds!.Update(Focus, _originX, _originY, delta);

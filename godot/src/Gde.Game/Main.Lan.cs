@@ -313,7 +313,7 @@ public partial class Main
             ? mine.Id.Value : 0;
         _lan!.Guest!.OnRoad ??= OnRoad;
         _lan!.Guest!.Fill(_fleet, _people, _session.VehicleCatalog, Grounded, new(UniformShirt, WardenShirt, UniformTrousers), _policeView, _sirens,
-            out _sirenCount, inCabin, _options.BoardAnimation ? Crew : null, Time.GetTicksMsec() / 1000.0, _originX, _originY);
+            out _sirenCount, inCabin != 0 ? inCabin : _busView?.HiddenVehicle ?? 0, _options.BoardAnimation ? Crew : null, Time.GetTicksMsec() / 1000.0, _originX, _originY);
         _walkerCount = _lan.Guest.CopyWalkers(_walkers);
         _explore?.Wildlife.Walkers(_walkers.AsSpan(0, _walkerCount));
         for (var i = 0; i < _walkerCount; i++)

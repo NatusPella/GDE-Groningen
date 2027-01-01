@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuw: rondlopen in de bus. Als passagier kun je opstaan, door het gangpad lopen terwijl de bus rijdt en op een vrije stoel gaan zitten, ook in de lijnbus; met C kijk je van binnen of weer van buiten. De bussen hebben nu veel meer stoelen, precies op de plaatsen die je ziet, en wie instapt loopt na elkaar door de deur en het gangpad naar zijn stoel. Samen spelen: iedereen ziet elkaar zitten, staan en lopen; een bezette stoel is niet te krijgen en niemand heeft voorrang.
 - Niet alleen de Escapade: alle personenauto's, taxi's en politiewagens hebben nu echte portieren, een motorkap en een achterklep of kofferdeksel die opengaan, krom slaan en eraf kunnen. Elke auto met vier plaatsen of meer heeft ook achterportieren, die de achterpassagiers gebruiken; alleen de sportwagen Eemshaven Raket heeft er één per kant. Wie achter het stuur zit, heeft zijn tas afgedaan. Bussen, busjes, vrachtwagens en machines volgen nog. Samen spelen: iedereen ziet dezelfde deuren en dezelfde schade.
 - De naden van de autoportieren zijn nu per deur één lijn: voor- en achterportier delen de naad langs de middenstijl, de bovenrand volgt de ruit en de oude dubbele lijnen en kieren zijn weg. Samen spelen: iedereen ziet dezelfde auto.
 - Nieuw: ruitenwissers. Zit er iemand in een auto, bestelbus, vrachtwagen, bus, trekker of boot met een ruit en regent het, dan vegen ze, sneller bij hardere regen. Samen spelen: iedereen ziet de wissers van elkaar in hetzelfde tempo.

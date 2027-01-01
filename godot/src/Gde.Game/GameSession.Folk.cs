@@ -10,6 +10,8 @@ namespace Gde.Game;
 public sealed partial class GameSession
 {
     public TrainCrewSystem? Crew { get; private set; }
+    /// <summary>Who sits and stands where inside the buses.</summary>
+    public CabinSystem? Cabin { get; private set; }
     public TicketSystem? Tickets { get; private set; }
     public StreetFolkSystem StreetFolk { get; private set; } = null!;
     public ParadeSystem Parades { get; private set; } = null!;

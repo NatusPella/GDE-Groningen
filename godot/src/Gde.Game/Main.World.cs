@@ -200,6 +200,8 @@ public partial class Main
         foreach (var v in _session.Vehicles.Vehicles)
         {
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
+            // seen from within, the bus has an inside of its own
+            if (_busView?.HiddenVehicle == v.Id.Value) continue;
             // whatever is parked there is not in the room of a step
             if (v.Driver is null && (_storyRoom?.Blocks(v.Position) ?? false)) continue;
             var panels = Gde.Vehicles.VehiclePanels.Code(v, _session.Simulation.Players);
@@ -380,6 +382,7 @@ public partial class Main
         // before the people: these put drivers into them
         _transit?.Draw(delta, blend, FocusX, FocusY, _originX, _originY, weather.Rain > 0.05);
         DrawMovement(delta);
+        BusStanders();
         _singles ??= new VehicleModels.TrafficInsides(this);
         _singles.Begin();
         VehicleModels.RollingVehicle.Drivers(_people, _singles, eye.GlobalPosition);

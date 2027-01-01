@@ -45,6 +45,7 @@ public static class Replication
         registry.Section(new InteriorSection(session));
         registry.Section(new HomesSection(session));
         registry.Section(new HomeRoomSection(session));
+        registry.Section(new CabinSection(session));
         return registry;
     }
 
