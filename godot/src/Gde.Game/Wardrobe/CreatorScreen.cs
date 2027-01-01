@@ -48,6 +48,10 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     // where the figure stays one person (a film), who is played is said beside the button
     private HBoxContainer? _as;
     private Hero? _played;
+    // what stays in sight above the pictures: the parts, the filters, the colours
+    private VBoxContainer _bars = null!;
+    private Control? _asking;
+    private Button _undo = null!;
 
     /// <summary>Only the character being made, without the choice who to play.</summary>
     public bool Single { get; init; }
@@ -55,6 +59,11 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     public bool CanGoBack { get; init; } = true;
     /// <summary>Instead of "Klaar": one button per character to say who is played.</summary>
     public bool ChoosesWho { get; init; }
+
+    /// <summary>Who is played now: preselected where <see cref="Single"/> keeps the figure to one person.</summary>
+    public Hero? Playing { get; init; }
+    /// <summary>Who the player says to play.</summary>
+    public Hero Played => _played ?? (Single ? Playing ?? creator.Hero : creator.Hero);
 
     public event Action? Done;
     public event Action? Skipped;
@@ -109,6 +118,13 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         body.AddChild(mirror);
         _who = UiTheme.Row(8);
         mirror.AddChild(_who);
+        // what changes the figure stands above it, well away from the buttons that leave the screen
+        var change = UiTheme.Row(8);
+        change.Alignment = BoxContainer.AlignmentMode.Center;
+        mirror.AddChild(change);
+        change.AddChild(Sign("dice-five", "random", () => Change(creator.Random)));
+        change.AddChild(_undo = Sign("arrow-counter-clockwise", "undo", () => { creator.Undo(); Rebuild(); }));
+        change.AddChild(Sign("user", "reset", () => Change(creator.Reset)));
         _preview = FigurePreview.Inline(this);
         _preview.Sways = true;
         _preview.Close = true;
@@ -117,33 +133,31 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         turn.Alignment = BoxContainer.AlignmentMode.Center;
         mirror.AddChild(turn);
         turn.AddChild(Sign("caret-left", "left", () => _preview.Turn(-Math.PI / 4)));
-        turn.AddChild(Sign("dice-five", "random", () => { creator.Random(); Rebuild(); }));
         turn.AddChild(Sign("person-simple-walk", "walk", () => _preview.Walking = !_preview.Walking));
         turn.AddChild(Sign("caret-right", "right", () => _preview.Turn(Math.PI / 4)));
-        var reset = Small(T("wardrobeui.creator.reset"), "reset", false, () => { creator.Reset(); Rebuild(); });
-        reset.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        mirror.AddChild(reset);
 
         // in a small window the headings scroll, so the buttons along the bottom stay on screen
-        var parts = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(Low ? 88 : 172, 0) };
+        var parts = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(IconRail ? 100 : 172, 0) };
         body.AddChild(parts);
         _nav = UiTheme.Column(10);
         _nav.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        parts.AddChild(_nav);
+        parts.AddChild(Room(_nav));
 
         var right = UiTheme.Column(8);
         right.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         body.AddChild(right);
+        _bars = UiTheme.Column(4);
+        right.AddChild(_bars);
         _scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(_scroll);
         _choices = UiTheme.Column(10);
         _choices.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _scroll.AddChild(_choices);
+        _scroll.AddChild(Room(_choices));
 
         var foot = UiTheme.Row(10);
         right.AddChild(foot);
         if (CanGoBack) foot.AddChild(UiTheme.Button(T("ui.back"), () => Cancelled?.Invoke()));
-        foot.AddChild(UiTheme.Button(T("wardrobeui.creator.skip"), () => Skipped?.Invoke()));
+        foot.AddChild(UiTheme.Button(T("wardrobeui.creator.skip"), () => { if (creator.Changed) Ask(() => Skipped?.Invoke()); else Skipped?.Invoke(); }));
         foot.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         foot.AddChild(_hints = UiTheme.Row(18));
         Hints();
@@ -152,7 +166,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         else
         {
             if (Single) foot.AddChild(_as = UiTheme.Row(8));
-            foot.AddChild(_play = UiTheme.Button("", () => Play(_played ?? creator.Hero), true));
+            foot.AddChild(_play = UiTheme.Button("", () => Play(Played), true));
         }
 
         Rebuild();
@@ -171,30 +185,105 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private void Hints()
     {
         if (GameInput.Shared?.Glyphs.Device != Controls.InputDevice.Pad) return;
-        foreach (var (actions, text) in new[] { (new[] { "menu_prev", "menu_next" }, "wardrobeui.hint.place"), (new[] { "menu_part_prev", "menu_part_next" }, "wardrobeui.hint.turn"), (new[] { "pause" }, "wardrobeui.creator.done") })
+        foreach (var (actions, text) in new[] { (new[] { "menu_prev", "menu_next" }, "wardrobeui.hint.heading"), (new[] { "menu_part_prev", "menu_part_next" }, "wardrobeui.hint.place"), (Array.Empty<string>(), "wardrobeui.hint.turn"), (new[] { "pause" }, "wardrobeui.creator.done") })
         {
-            if (ChoosesWho && actions[0] == "pause") continue;
             var row = UiTheme.Row(6);
+            // the right stick has no action of its own
+            if (actions.Length == 0) row.AddChild(UiTheme.KeyCap("RS"));
             foreach (var action in actions) row.AddChild(UiTheme.KeyCap(GameInput.Cap(action, "", k => texts[new(k)])));
             row.AddChild(UiTheme.Label(T(text), UiTheme.HelpSize, true));
             _hints.AddChild(row);
         }
     }
 
-    // Q/E and the shoulders walk the parts, before the buttons see them; Start is done
+    // room round a scrolling list, or the ring round the focused button is cut off at its top and left
+    private static MarginContainer Room(Control inside)
+    {
+        var margin = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var side in (string[])["margin_left", "margin_top", "margin_right"]) margin.AddThemeConstantOverride(side, 6);
+        margin.AddChild(inside);
+        return margin;
+    }
+
+    // a change of the figure, which "ongedaan maken" takes back
+    private void Change(Action change)
+    {
+        creator.Mark();
+        change();
+        Rebuild();
+    }
+
+    /// <summary>Back and Esc: a step back first, and nothing that was made is thrown away without asking.</summary>
+    public void Back()
+    {
+        if (_asking is not null) StopAsking();
+        else if (_filtering) { _filtering = false; _focus = "filter"; Rebuild(); }
+        else if (_part != Outfit) Open(Outfit);
+        else if (CanGoBack && !creator.Changed) Cancelled?.Invoke();
+        else Ask(() => Skipped?.Invoke());
+    }
+
+    private void Ask(Action leave)
+    {
+        if (_asking is not null) return;
+        var shade = new ColorRect { Color = new Color(0, 0, 0, 0.45f) };
+        var centre = new CenterContainer();
+        shade.AddChild(centre);
+        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var card = new PanelContainer();
+        UiTheme.Panel(card, UiTheme.Sheet(UiTheme.Paper, 5));
+        centre.AddChild(card);
+        var column = UiTheme.Column(14);
+        card.AddChild(column);
+        column.AddChild(UiTheme.Label(T("wardrobeui.creator.leave"), UiTheme.ButtonSize, true));
+        var row = UiTheme.Row(12);
+        row.Alignment = BoxContainer.AlignmentMode.Center;
+        column.AddChild(row);
+        var stay = UiTheme.Button(T("wardrobeui.creator.stay"), StopAsking, true);
+        row.AddChild(stay);
+        row.AddChild(UiTheme.Button(T("wardrobeui.creator.stop"), () => { StopAsking(); leave(); }));
+        AddChild(_asking = shade);
+        // the focus stays on the card while it is there
+        foreach (var button in row.GetChildren().OfType<Button>())
+            button.FocusNeighborTop = button.FocusNeighborBottom = button.GetPath();
+        stay.GrabFocus();
+    }
+
+    private void StopAsking()
+    {
+        _asking?.QueueFree();
+        _asking = null;
+        if (_keys.GetValueOrDefault(_focus) is { } kept && IsInstanceValid(kept) && kept.IsInsideTree()) kept.GrabFocus();
+    }
+
+    // Start is done, back asks; the shoulders (Q/E) walk the headings and the triggers the parts under one
     public override void _Input(InputEvent happened)
     {
         if (!IsVisibleInTree() || GameInput.Shared is not { } input) return;
-        if (!ChoosesWho && happened is InputEventJoypadButton { Pressed: true } && input.Pressed(happened, "pause"))
+        var start = happened is InputEventJoypadButton { Pressed: true } && input.Pressed(happened, "pause");
+        if (start)
         {
             GetViewport().SetInputAsHandled();
-            Done?.Invoke();
+            if (_asking is not null) StopAsking();
+            else if (ChoosesWho) Play(Played);
+            else Done?.Invoke();
             return;
         }
-        var step = input.Pressed(happened, "menu_prev") ? -1 : input.Pressed(happened, "menu_next") ? 1 : 0;
-        if (step == 0) return;
+        if (input.Pressed(happened, "menu_cancel") || input.Pressed(happened, "pause") || happened is InputEventKey { Pressed: true, PhysicalKeycode: Key.Backspace })
+        {
+            GetViewport().SetInputAsHandled();
+            Back();
+            return;
+        }
+        if (_asking is not null) return;
+        var heading = input.Pressed(happened, "menu_prev") ? -1 : input.Pressed(happened, "menu_next") ? 1 : 0;
+        var part = input.Pressed(happened, "menu_part_prev") ? -1 : input.Pressed(happened, "menu_part_next") ? 1 : 0;
+        if (heading == 0 && part == 0) return;
         GetViewport().SetInputAsHandled();
-        _part = Parts[(Array.IndexOf(Parts, _part) + step + Parts.Length) % Parts.Length];
+        var at = Array.FindIndex(Headings, h => h.Parts.Contains(_part));
+        var under = Headings[at].Parts;
+        _part = heading != 0 ? Headings[(at + heading + Headings.Length) % Headings.Length].Parts[0]
+            : under[(Array.IndexOf(under, _part) + part + under.Length) % under.Length];
         _focus = "part:" + _part;
         Rebuild();
     }
@@ -202,13 +291,21 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     // a button under the figure: a picture with a word under it
     private Button Sign(string icon, string what, Action pressed)
     {
-        var button = UiTheme.Button(Low ? "" : T($"wardrobeui.creator.short.{what}"), pressed);
-        button.Icon = Icons.Get(icon, 24);
+        var button = UiTheme.Button(T($"wardrobeui.creator.short.{what}"), pressed);
+        if (Icons.Has(icon)) button.Icon = Icons.Get(icon, 24);
+        else
+        {
+            // not in the drawn set: the file of the same set, tinted like the text
+            button.Icon = GD.Load<Texture2D>($"res://Ui/icons/{icon}.svg");
+            button.AddThemeConstantOverride("icon_max_width", 24);
+            foreach (var state in new[] { "normal", "hover", "pressed", "focus", "hover_pressed" }) UiTheme.Tint(button, $"icon_{state}_color", UiTheme.Ink);
+            UiTheme.Tint(button, "icon_disabled_color", new Color(UiTheme.Ink, 0.45f));
+        }
         button.IconAlignment = HorizontalAlignment.Center;
         button.VerticalIconAlignment = VerticalAlignment.Top;
-        button.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+        button.AddThemeFontSizeOverride("font_size", Low ? SmallWord : UiTheme.HelpSize);
         button.TooltipText = T($"wardrobeui.creator.{what}");
-        button.CustomMinimumSize = new Vector2(Low ? 56 : 82, Low ? 44 : 60);
+        button.CustomMinimumSize = new Vector2(Low ? 80 : 110, Low ? 48 : 60);
         Keep(button, what);
         return button;
     }
@@ -246,7 +343,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
 
     private static void Chosen(Button button)
     {
-        foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, state, UiTheme.Sheet(UiTheme.Green, 0));
+        foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(button, state, UiTheme.Sheet(UiTheme.Green, 4));
         foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
             UiTheme.Tint(button, state, UiTheme.Paper);
     }
@@ -269,8 +366,10 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         _peek = null;
         Clear(_who);
         Clear(_nav);
+        Clear(_bars);
         Clear(_choices);
-        var played = _played ?? creator.Hero;
+        _undo.Disabled = !creator.CanUndo;
+        var played = Played;
         if (_play is not null) _play.Text = T($"wardrobeui.creator.play.{played.Id()}");
         if (_as is not null)
         {
@@ -292,13 +391,13 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         {
             var here = held.Contains(_part);
             var word = T($"wardrobeui.creator.heading.{id}");
-            var button = Marked(Low ? "" : word, id == "clothes" ? "top" : id == "accessories" ? "glasses" : id,
+            var button = Marked(word, id == "clothes" ? "top" : id == "accessories" ? "glasses" : id,
                 id == Outfit ? "part:" + Outfit : "heading:" + id, here, () => { if (!held.Contains(_part)) _part = held[0]; Rebuild(); });
             button.IconAlignment = HorizontalAlignment.Center;
             button.VerticalIconAlignment = VerticalAlignment.Top;
             button.AddThemeConstantOverride("icon_max_width", 44);
-            button.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
-            button.CustomMinimumSize = Low ? new Vector2(76, 72) : new Vector2(164, 96);
+            button.AddThemeFontSizeOverride("font_size", IconRail ? SmallWord : UiTheme.HelpSize);
+            button.CustomMinimumSize = IconRail ? new Vector2(88, 72) : new Vector2(164, 96);
             button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             button.TooltipText = word;
             _nav.AddChild(button);
@@ -328,12 +427,12 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
                     if (field.Id is not ("haarstijl" or "haarkleur" or "gezicht") && creator.Options(field.Id).Length > 1) Field(field.Id);
                 break;
             case Hair:
-                if (creator.Filtered("haarstijl")) StyleFilter(Strip());
+                if (creator.Filtered("haarstijl")) StyleFilter(Strip(), false);
                 Field("haarkleur");
                 Pictured("haarstijl");
                 break;
             case Face:
-                if (creator.Filtered("gezicht")) StyleFilter(Strip());
+                if (creator.Filtered("gezicht")) StyleFilter(Strip(), false);
                 Pictured("gezicht");
                 break;
             case Outfit: Outfits(); break;
@@ -352,7 +451,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     }
 
     // men's, women's or everything: three buttons close together, first on the row of filters
-    private void StyleFilter(Container row)
+    private void StyleFilter(Container row, bool more = true)
     {
         var styles = UiTheme.Row(2);
         foreach (var style in Creator.Styles)
@@ -363,7 +462,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             styles.AddChild(button);
         }
         row.AddChild(styles);
-        row.AddChild(new VSeparator());
+        if (more) row.AddChild(new VSeparator());
     }
 
     private HFlowContainer Group(string heading)
@@ -375,10 +474,16 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     // a small window (a phone) has little room under each other: one line each for chips and colours, smaller pictures
     private bool Low => GetViewportRect().Size.Y < 900;
 
-    // a row of chips: it wraps, and in a low window it slides sideways so the pictures stay in sight
+    // beside a film the sheet is narrow: then the headings are pictures only, and three tiles still fit beside them
+    private bool Beside => OverFilm && AnchorLeft > 0.2f;
+    private bool IconRail => Low || Beside;
+    // the word under a picture where there is little room
+    private const int SmallWord = 14;
+
+    // a row of chips: it wraps, and in a low window or over a film it slides sideways so the pictures stay in sight
     private Container Strip()
     {
-        if (!Low) return Flow();
+        if (!Low && !OverFilm) return Flow(_bars);
         var slide = new ScrollContainer { FollowFocus = true, VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var row = UiTheme.Row(8);
         slide.AddChild(row);
@@ -397,17 +502,20 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         var line = UiTheme.Row(6);
         line.AddChild(slide);
         line.AddChild(more);
-        _choices.AddChild(line);
-        row.Resized += () => more.Visible = row.Size.X > line.Size.X + 1;
+        _bars.AddChild(line);
+        // either can be the last to get its size
+        void Measure() => more.Visible = line.Size.X > 0 && row.GetCombinedMinimumSize().X > line.Size.X + 1;
+        row.Resized += Measure;
+        line.Resized += Measure;
         return row;
     }
 
-    private HFlowContainer Flow()
+    private HFlowContainer Flow(Container? into = null)
     {
         var flow = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         flow.AddThemeConstantOverride("h_separation", 8);
         flow.AddThemeConstantOverride("v_separation", 8);
-        _choices.AddChild(flow);
+        (into ?? _choices).AddChild(flow);
         return flow;
     }
 
@@ -447,7 +555,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         {
             var key = $"{field}:{option.Id}";
             var name = T($"wardrobe.appearance.{field}.{option.Id}");
-            Action pick = () => { creator.Set(field, option.Id); Rebuild(); };
+            Action pick = () => Change(() => creator.Set(field, option.Id));
             var hex = field == "haarkleur" ? option.Id == "naturel" ? PersonStyle.NaturalHair : creator.Catalog.Appearance.HairColors.FirstOrDefault(c => c.Id == option.Id)?.Hex ?? option.Hex : option.Hex;
             flow.AddChild(hex is { } rgb ? Swatch(rgb, name, key, option.Id == now, pick) : Small(name, key, option.Id == now, pick));
         }
@@ -467,7 +575,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             else if (option.Piece is { } piece) worn["face"] = piece;
             else worn.Remove("face");
             var key = $"{field}:{option.Id}";
-            var tile = Tile(T($"wardrobe.appearance.{field}.{option.Id}"), key, option.Id == now, Styled(worn), Crop.Head, () => { creator.Set(field, option.Id); Rebuild(); });
+            var tile = Tile(T($"wardrobe.appearance.{field}.{option.Id}"), key, option.Id == now, Styled(worn), Crop.Head, () => Change(() => creator.Set(field, option.Id)));
             Peek(tile, () => { var seen = creator.Worn(); if (worn.TryGetValue("face", out var face)) seen["face"] = face; else seen.Remove("face"); if (field == "haarstijl") seen[ClothingRules.Hair] = worn[ClothingRules.Hair]; return seen; });
             flow.AddChild(tile);
         }
@@ -485,7 +593,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private Button Tile(string name, string key, bool on, PersonStyle? look, Crop crop, Action pressed)
     {
         var button = UiTheme.Button("", pressed);
-        var tall = crop == Crop.Full ? Low ? 156 : OutfitHigh : Low ? 104 : PictureHigh;
+        var tall = crop == Crop.Full ? Low ? 156 : Beside ? 160 : OutfitHigh : Low ? 104 : PictureHigh;
         var wide = Low ? 186 : TileWide;
         button.TooltipText = name;
         if (on) Chosen(button);
@@ -540,22 +648,26 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             if (styled) StyleFilter(bar);
             if (long_)
             {
-                var filter = Small(string.Format(T("wardrobeui.creator.filter"), T(CategoryName(category))), "filter", _filtering, () => { _filtering = !_filtering; Rebuild(); });
+                var count = creator.Shown(slot).Count(i => i != "" && creator.In(catalog.Item(i)!, category));
+                var filter = Small(string.Format(T("wardrobeui.creator.filter"), T(CategoryName(category)).ToLowerInvariant(), count), "filter", _filtering, () => { _filtering = !_filtering; Rebuild(); });
                 filter.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
                 filter.CustomMinimumSize = new Vector2(0, 52);
                 bar.AddChild(filter);
             }
             if (swatches.Count > 1 && worn is { } piece)
             {
+                // a row of their own with the name in front; a phone has no height for that
+                var colours = Low ? bar : Strip();
+                // so the colour is not told by colour alone
+                var name = UiTheme.Label(string.Format(T("wardrobeui.creator.colour"), T($"wardrobe.color.{Creator.ColourKind(piece.Color)}")), UiTheme.HelpSize, true);
+                name.VerticalAlignment = VerticalAlignment.Center;
+                colours.AddChild(name);
                 foreach (var id in swatches)
                 {
                     var def = catalog.Data.Palette.First(c => c.Id == id);
-                    bar.AddChild(Swatch(def.Hex, T(def.Name), $"{slot}.{id}", id == piece.Color, () => { creator.PickColor(slot, id); Rebuild(); }));
+                    var said = T($"wardrobe.color.{Creator.ColourKind(id)}");
+                    colours.AddChild(Swatch(def.Hex, said, $"{slot}.{id}", id == piece.Color, () => Change(() => creator.PickColor(slot, id))));
                 }
-                // so the colour is not told by colour alone
-                var name = UiTheme.Label(T($"wardrobe.color.{piece.Color}"), UiTheme.HelpSize);
-                name.VerticalAlignment = VerticalAlignment.Center;
-                bar.AddChild(name);
             }
         }
         if (long_ && _filtering)
@@ -563,16 +675,43 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             var tabs = Strip();
             foreach (var id in categories) tabs.AddChild(Filter(T(CategoryName(id)), slot, id, id == category));
         }
-        var items = Flow();
-        foreach (var item in creator.Shown(slot))
+        var shown = creator.Shown(slot).Where(i => i == "" || creator.In(catalog.Item(i)!, category)).ToList();
+        var on_ = worn?.Item.Id ?? "";
+        // the kinds of one thing (the club shirts, the football boots) are one tile, with its kinds above
+        if (Creator.Family(on_) is { } mine && shown.Where(i => Creator.Family(i) == mine).ToList() is { Count: > 1 } kin)
         {
-            if (item != "" && !creator.In(catalog.Item(item)!, category)) continue;
-            var name = item == "" ? T($"wardrobe.slot.{slot}.empty") : T(catalog.Item(item)!.Name);
-            var tile = Tile(name, $"{slot}:{item}", (worn?.Item.Id ?? "") == item,
-                item == "" ? null : Styled(creator.Sample(slot, item)), FigurePages.CropOf(slot), () => { creator.PickItem(slot, item); Rebuild(); });
+            var kinds = Strip();
+            foreach (var item in kin)
+            {
+                var chip = Small(Variant(T(catalog.Item(item)!.Name)), $"kind:{item}", item == on_, () => Change(() => creator.PickItem(slot, item)));
+                chip.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+                chip.CustomMinimumSize = new Vector2(0, 44);
+                kinds.AddChild(chip);
+            }
+        }
+        var items = Flow();
+        foreach (var group in shown.GroupBy(i => Creator.Family(i) ?? i))
+        {
+            var family = Creator.Family(group.First());
+            // the one that is on stands for its family, else the first
+            var item = group.Contains(on_) ? on_ : group.First();
+            var name = item == "" ? T($"wardrobe.slot.{slot}.empty") : family is null ? T(catalog.Item(item)!.Name) : T($"wardrobeui.creator.family.{family}");
+            var tile = Tile(name, $"{slot}:{family ?? item}", on_ == item,
+                item == "" ? null : Styled(creator.Sample(slot, item)), FigurePages.CropOf(slot), () => Change(() => creator.PickItem(slot, item)));
             Peek(tile, () => creator.Appearanced(creator.With(slot, item)));
             items.AddChild(tile);
         }
+    }
+
+    // "Voetbalshirt, lange mouw (kruis)" as a kind under its family: "kruis, lange mouw"
+    private static string Variant(string name)
+    {
+        var open = name.IndexOf('(');
+        if (open < 0) return name;
+        var kind = name[(open + 1)..].TrimEnd(')');
+        var comma = name.IndexOf(',');
+        var whole = comma >= 0 && comma < open ? $"{kind}, {name[(comma + 1)..open].Trim()}" : kind;
+        return char.ToUpperInvariant(whole[0]) + whole[1..];
     }
 
     private Button Filter(string name, string list, string id, bool on)
@@ -610,7 +749,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
                     : id.StartsWith("set:", StringComparison.Ordinal) ? T(creator.Catalog.Set(id[4..])!.Name)
                     : T($"wardrobeui.creator.look.{id}");
                 Dictionary<string, string> Seen() => creator.Appearanced(worn is null ? creator.Catalog.Data.DefaultWorn[creator.Hero.Id()].Where(p => p.Key != "face").ToDictionary() : ClothingRules.EnsureDressed(creator.Catalog, worn, creator.Hero));
-                var tile = Tile(name, "outfit:" + id, id == now, Styled(Seen()), Crop.Full, () => { creator.PickOutfit(id); Rebuild(); });
+                var tile = Tile(name, "outfit:" + id, id == now, Styled(Seen()), Crop.Full, () => Change(() => creator.PickOutfit(id)));
                 Peek(tile, Seen);
                 flow.AddChild(tile);
             }

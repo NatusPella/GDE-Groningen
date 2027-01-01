@@ -8,7 +8,7 @@ namespace Gde.Game.Wardrobe;
 /// </summary>
 internal static class CreatorIcons
 {
-    // 256 by 256, filled
+    // 256 by 256, drawn as a line like the Phosphor icons beside them
     private static readonly Dictionary<string, string> Own = new()
     {
         ["outfit"] = "M128 28a34 34 0 0 1 12 66l-2 16 100 74q14 14 6 28-4 8-16 8H28q-12 0-16-8-8-14 6-28l100-74v-30q20-4 24-18a16 16 0 0 0-32 2h-20a36 36 0 0 1 38-36ZM128 128 44 192h168Z",
@@ -39,7 +39,7 @@ internal static class CreatorIcons
         if (Shared.TryGetValue(part, out var file)) return Cache[part] = GD.Load<Texture2D>($"res://Ui/icons/{file}.svg");
         if (!Own.TryGetValue(part, out var path)) return Cache[part] = null;
         var image = new Image();
-        var svg = $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><path fill=\"#ffffff\" fill-rule=\"evenodd\" d=\"{path}\"/></svg>";
+        var svg = $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><path fill=\"none\" stroke=\"#ffffff\" stroke-width=\"15\" stroke-linejoin=\"round\" stroke-linecap=\"round\" d=\"{path}\"/></svg>";
         return Cache[part] = image.LoadSvgFromString(svg, 0.25f) == Error.Ok ? ImageTexture.CreateFromImage(image) : null;
     }
 }

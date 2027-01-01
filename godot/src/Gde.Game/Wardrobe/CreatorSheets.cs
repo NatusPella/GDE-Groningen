@@ -38,7 +38,7 @@ public sealed partial class CreatorSheets(string output) : Node
         if (output.Split(',').Contains("vrouw")) creator.Hero = Hero.Anita;
         // --creator=dir,film,... is the opening's creator: Tammo, or with vrouw Tessa who also says who is played
         var film = output.Split(',').Contains("film");
-        _screen = new CreatorScreen(creator, texts) { Single = film, OverFilm = film, CanGoBack = !film, ChoosesWho = !film || creator.Hero == Hero.Anita };
+        _screen = new CreatorScreen(creator, texts) { Single = film, OverFilm = film, CanGoBack = !film, ChoosesWho = !film || creator.Hero == Hero.Anita, Playing = Hero.Tammo };
         AddChild(_screen);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GD.Print($"creator open: {clock.Elapsed.TotalMilliseconds:0} ms");
@@ -50,7 +50,8 @@ public sealed partial class CreatorSheets(string output) : Node
         foreach (var part in asked[1..].Where(p => p is not ("vrouw" or "gsm" or "film")))
         {
             clock.Restart();
-            _screen.Open(part);
+            if (part == "leave") _screen.Back();
+            else _screen.Open(part);
             // a few frames for the layout, then until the tiles on screen are taken
             await Wait(3);
             await Filled();

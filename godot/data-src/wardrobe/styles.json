@@ -4,7 +4,7 @@
     "haarstijl": ["long", "bun", "ponytail", "bob", "pixie", "pigtails", "braid"]
   },
   "m": {
-    "items": ["boxershort", "zwembroek_boxer", "zwembroek_board"],
+    "items": ["boxershort", "zwembroek_boxer", "zwembroek_board", "overhemd", "linnen_overhemd", "henley", "compressieshirt", "colbert", "pantalon", "nette_schoenen", "bootschoenen", "platpet", "platte_pet_zomer"],
     "haarstijl": ["short", "buzz", "bald", "quiff", "undercut", "mohawk"],
     "gezicht": ["stoppels", "volbaard", "snor", "sik"]
   }

@@ -51,14 +51,22 @@ public sealed class Creator(WardrobeCatalog catalog)
     private bool Fits(string? style) => Style == "alles" || style is null || style == Style;
 
     /// <summary>The options of a field that the filter shows.</summary>
-    public AppearanceOption[] Shown(AppearanceOption[] options, string field) => [.. options.Where(o => Fits(catalog.StyleOf(field, o.Id)))];
+    public AppearanceOption[] Shown(AppearanceOption[] options, string field) =>
+        [.. options.Where(o => Fits(catalog.StyleOf(field, o.Id))).OrderBy(o => First(catalog.StyleOf(field, o.Id)))];
 
     /// <summary>The pieces of a slot that the filter shows.</summary>
-    public IReadOnlyList<string> Shown(string slot) => [.. Items(slot).Where(i => i == "" || Fits(catalog.StyleOf("items", i)))];
+    public IReadOnlyList<string> Shown(string slot) =>
+        [.. Items(slot).Where(i => i == "" || Fits(catalog.StyleOf("items", i))).OrderBy(i => i == "" ? 0 : First(catalog.StyleOf("items", i)))];
+
+    // what is typically of the chosen filter comes before what is everybody's
+    private int First(string? style) => style == Style ? 1 : 2;
 
     /// <summary>The whole outfits that the filter shows: one is a man's or a woman's when its pieces say only that.</summary>
     public IReadOnlyList<(string Id, IReadOnlyDictionary<string, string>? Worn)> ShownOutfits() =>
-        [.. Outfits().Where(o => o.Worn is null || Fits(OutfitStyle(o.Worn)))];
+        [.. Outfits().Where(o => o.Worn is null || Fits(StyleOfOutfit(o.Id, o.Worn))).OrderBy(o => o.Worn is null ? 0 : First(StyleOfOutfit(o.Id, o.Worn)))];
+
+    // work clothes are everybody's, whatever is in them
+    private string? StyleOfOutfit(string id, IReadOnlyDictionary<string, string> worn) => GroupOf(id) == "werk" ? null : OutfitStyle(worn);
 
     private string? OutfitStyle(IReadOnlyDictionary<string, string> worn)
     {
@@ -69,7 +77,7 @@ public sealed class Creator(WardrobeCatalog catalog)
     /// <summary>Whether the filter makes a difference for these: a slot, "haarstijl", "gezicht" or the outfits ("outfit").</summary>
     public bool Filtered(string what) => what switch
     {
-        "outfit" => Outfits().Any(o => o.Worn is not null && OutfitStyle(o.Worn) is not null),
+        "outfit" => Outfits().Any(o => o.Worn is not null && StyleOfOutfit(o.Id, o.Worn) is not null),
         "haarstijl" or "gezicht" => Options(what).Any(o => catalog.StyleOf(what, o.Id) is not null),
         _ => Items(what).Any(i => catalog.StyleOf("items", i) is not null),
     };
@@ -78,6 +86,31 @@ public sealed class Creator(WardrobeCatalog catalog)
 
     /// <summary>The options of a field that are drawn.</summary>
     public AppearanceOption[] Options(string field) => [.. catalog.Appearance.Fields.First(f => f.Id == field).Options.Where(o => o.Drawn)];
+
+    private (Hero Hero, Dictionary<string, string> Values, Dictionary<string, string>? Clothes)? _before;
+
+    /// <summary>Remembers the figure as it is, before a change.</summary>
+    public void Mark() => _before = (Hero, new(Now.Values), Now.Clothes is null ? null : new(Now.Clothes));
+
+    public bool CanUndo => _before is not null;
+
+    /// <summary>One step back.</summary>
+    public void Undo()
+    {
+        if (_before is not { } before) return;
+        Hero = before.Hero;
+        Now.Values.Clear();
+        foreach (var (field, value) in before.Values) Now.Values[field] = value;
+        Now.Clothes = before.Clothes;
+        _before = null;
+    }
+
+    /// <summary>Whether anything was changed that leaving would throw away.</summary>
+    public bool Changed => _drafts.Any(d => d.Touched);
+
+    /// <summary>The kind of thing a piece is one of, where there are many of them: they share a tile.</summary>
+    public static string? Family(string item) => item.StartsWith("voetbalshirt_", StringComparison.Ordinal) ? "voetbalshirt"
+        : item.StartsWith("noppen_", StringComparison.Ordinal) ? "noppen" : null;
 
     public void Set(string field, string option)
     {
@@ -195,11 +228,13 @@ public sealed class Creator(WardrobeCatalog catalog)
         ["wit", "ecru", "creme"], ["zwart", "diepzwart", "inktzwart", "schoenzwart"], ["donkerbruin", "espresso", "bruin"], ["cognac", "natuur"],
     ];
 
+    /// <summary>What a colour is called in the creator: one of those that look alike ("ecru" shoes are white).</summary>
+    public static string ColourKind(string colour) => Alike.FirstOrDefault(a => a.Contains(colour))?[0] ?? colour;
+
     /// <summary>The colours to offer for a piece: of those that look alike only the one that is on, else the first.</summary>
     public static IReadOnlyList<string> Swatches(ItemDef item, string now)
     {
-        string Kind(string colour) => Alike.FirstOrDefault(a => a.Contains(colour))?[0] ?? colour;
-        return [.. item.Colors.GroupBy(Kind).Select(g => g.Contains(now) ? now : g.First())];
+        return [.. item.Colors.GroupBy(ColourKind).Select(g => g.Contains(now) ? now : g.First())];
     }
 
     /// <summary>Every garment for a slot; "" is nothing.</summary>

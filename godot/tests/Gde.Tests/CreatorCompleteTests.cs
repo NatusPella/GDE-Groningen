@@ -115,6 +115,20 @@ public static class CreatorCompleteTests
     }
 
     [Test]
+    public static void AChangeCanBeUndoneAndCountsAsSomethingToLose()
+    {
+        var creator = new Creator(Catalog);
+        Check.That(!creator.Changed && !creator.CanUndo, "changed at the start");
+        var before = creator.Worn().GetValueOrDefault("top");
+        creator.Mark();
+        creator.PickItem("top", "polo");
+        Check.That(creator.Changed && creator.CanUndo, "nothing to lose");
+        creator.Undo();
+        Check.Equal(before, creator.Worn().GetValueOrDefault("top"));
+        Check.That(!creator.Changed && !creator.CanUndo, "still changed");
+    }
+
+    [Test]
     public static void ASwimsuitNeedsNoShirtAndGivesOneBack()
     {
         var creator = new Creator(Catalog) { Hero = Hero.Anita };
