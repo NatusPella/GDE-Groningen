@@ -107,7 +107,13 @@ Alles hieronder is gemeten (niveau, naad, clipping), niets is beluisterd: de bro
 | `stap_binnen_*` | in de flat | dof, kamerachtig | klinkt als buiten |
 | links en rechts, afstand | lopen in een menigte | voeten wisselen, een menigte klinkt niet gelijk en dof op afstand | een ritme dat in de maat loopt; een menigte die te hard of te druk klinkt |
 | `regen_motregen`, `regen_bui`, `regen_plens` | tijdens het weer, kruisend op de intensiteit | zachte kruisfade, geen sprong in toon; de plensbui is de hardste | een hoorbare herhaling elke 12 tot 14 s; te scherp of schurend (`regen_plens` is begrensd op de piek); regen die luider is dan een gesprek |
-| `regen_dak`, `regen_auto` | in de flat, in een gesloten auto | gedempt van binnen, geen pomp of sprong | `regen_auto` heeft de grootste naadstap (2,8 dB): hoor je de lus? |
+| `regen_dak`, `regen_auto` | onder een dak, in een gesloten auto | gedempt van binnen, geen pomp of sprong | `regen_auto` heeft de grootste naadstap (2,8 dB): hoor je de lus? |
+| `regen_straat`, `regen_goot`, `regen_plassen` | op straat, in een steeg, na de bui | tikken op steen, lopend water, plassen | vogels, stemmen of een herkenbare lus; goot als kraan |
+| `regen_raam` | binnen bij een raam, in het vliegtuig | tikken op glas | klinkt als frituur of ruis |
+| `regen_busdak`, `regen_boot`, `regen_blik` | bus of cabine, boot, schuur en geparkeerde auto | roffelen op blik, elk anders | bonken, wind of vogels in de opname |
+| `regen_tent`, `regen_paraplu` | bij een kraam, parasol, abri of paraplu | droog tikken op doek | te luid naast de straat |
+| `regen_water`, `regen_nadrup` | bij en op het water, na de bui | plinken, losse druppels | een druppel die elke lus op dezelfde tel opvalt |
+| `regen_sis_*` | een auto die langsrijdt op nat wegdek | sis die aanzwelt en wegtrekt | een afgekapte sis; te vaak |
 | `wind_gras` | open land, polder, onweer | steady suizen door gras | pompen; klinkt als ruis in plaats van wind |
 | `donder_dichtbij_*`, `donder_ver_*` | onweer, na de flits | klap met rommel dichtbij, gerommel ver weg, vertraagd met de afstand | te hard; dichtbij zonder flits; de duur (8 tot 12 s) botst met een volgende flits |
 | `zomer_vogels`, `zomer_stadsvogels`, `zomer_insecten` | droge dagen in het groen, in de stad, op de weide | zacht op de achtergrond, geen herhaling die opvalt | de lus van 30 s of 18 s herhaalt hoorbaar; een vogel die niet in Nederland past; te luid bij een gesprek |
