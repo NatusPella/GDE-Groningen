@@ -22,7 +22,8 @@ public partial class CutsceneView : Node3D
     private readonly (double X, double Y)[] _stood;
     private readonly Node3D[] _props;
     private readonly Node3D?[] _wings;
-    private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false };
+    // no highlight of its own: on a cap right below it, it read as a glint
+    private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false, LightSpecular = 0 };
     // a soft lamp beside the camera, so that faces are not lost in a room or against the light
     private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
@@ -459,6 +460,11 @@ public partial class CutsceneView : Node3D
     private float Yaw(double facing) => (float)(Math.PI / 2 - (facing + _spot.Facing));
 
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
+    private static void Glint(bool on) => Gde.Game.VehicleModels.Models.GlassMaterial.SetShaderParameter("glint", on ? 1f : 0f);
+
+    // the panes of the world flash again when the film is gone
+    public override void _ExitTree() => Glint(true);
+
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
         _drawnFrom = (originX, originY);
@@ -522,6 +528,7 @@ public partial class CutsceneView : Node3D
         _fill.Position = look + towards * Mathf.Min(1.2f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 1.2f + Vector3.Up * 0.8f;
         // in the cab of a ride the lamp sits inside with the lens, or the roof leaves the faces in the dark
         if (seat is not null && _def.Interactive) _fill.Position = at - towards * 0.25f + Vector3.Up * 0.08f;
+        Glint(seat is null || !_def.Interactive);
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);

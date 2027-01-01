@@ -487,19 +487,15 @@ function taxi() {
       light = [round(bx - ((by - ay) / d) * 3.3), round(by + ((bx - ax) / d) * 3.3)];
       yaw = turn(from, light) * 0.9;
     }
-    // three ways to sit in the cab, in turn: ahead of the two heads with the road to itself, from the back with both
-    // of them small in the frame, and past one shoulder by the side window
-    const [eye, fov] = [
-      [[1.3, 0.02, 1.52], 64],
-      [[0.62, 0, 1.3], 66],
-      [[1.3, 0.02, 1.52], 64],
-      [[0.1, 0.55, 1.3], 66],
-    ][i % 4];
-    // from the mirror one looks back at the two, from the side window out at what passes
-    if (i % 4 === 1 || i % 4 === 3) {
-      shots.push(seat(starts[i], 'taxi', eye, i % 4 === 1 ? [-0.2, 0, 1.06] : [2.4, 6, 1.2], fov));
+    // in turn: ahead of the two heads with the road to itself, and from the back with both of them small in the frame
+    const [eye, fov] = i % 4 === 1 ? [[0.62, 0, 1.3], 66] : [[1.3, 0.02, 1.52], 64];
+    // from the mirror one looks back at the two
+    if (i % 4 === 1) {
+      shots.push(seat(starts[i], 'taxi', eye, [-0.2, 0, 1.06], fov));
       return;
     }
+    // down the road and not out to the side: in a narrow street a side window is one wall
+    if (i % 4 === 3) yaw = Math.max(-0.2, Math.min(0.2, yaw));
     shots.push(
       seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), eye[0] > 1 ? 1.3 : 0.7], fov),
     );

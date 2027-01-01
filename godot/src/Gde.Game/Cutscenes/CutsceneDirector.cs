@@ -411,6 +411,9 @@ public partial class CutsceneDirector : Node3D
 
     private Label _rideHint = null!;
 
+    /// <summary>Text keys of lines that do not fit how somebody looks: neither said nor shown.</summary>
+    public Func<string, bool>? LeftOut { get; set; }
+
     /// <summary>The label of a moment the player can join in ("answer", "horn"), in this player's keys.</summary>
     public Func<string, string>? PromptText { get; set; }
 
@@ -434,14 +437,15 @@ public partial class CutsceneDirector : Node3D
     private void Prompt()
     {
         var on = _asked is { } asked && _time < asked.Until && _film is not null && !_over;
-        _prompt.Visible = on;
+        _prompt.Visible = on && !FilmRender.On;
         if (on && PromptText is not null) _prompt.Text = PromptText(_asked!.Value.Kind);
     }
 
     private void Hint()
     {
-        var on = Riding && _time is > 0.5 and < 11 && RideHint is not null;
-        _rideHint.Visible = on && !Clean;
+        // only where the head does turn: in a seat shot
+        var on = Riding && _time is > 0.5 and < 20 && RideHint is not null && _film!.Shots.LastOrDefault(s => s.T <= _time)?.Shot == "seat";
+        _rideHint.Visible = on && !Clean && !FilmRender.On;
         if (on && _rideHint.Text.Length == 0) _rideHint.Text = RideHint!();
     }
 
@@ -682,11 +686,17 @@ public partial class CutsceneDirector : Node3D
         {
             var cue = lines[_line];
             var line = _playing.First(s => s.Id == cue.Scene).Lines[cue.Line];
+            if (LeftOut?.Invoke(line.Text) == true)
+            {
+                _line++;
+                return;
+            }
             var over = _subtitled >= 0 && cue.At < lines[_subtitled].At + lines[_subtitled].Dur - 0.05;
             _subtitled = _line++;
             _view!.Say(cue.Actor, _texts[new TextKey(line.Text)], cue.At + cue.Dur);
             var shown = $"{_texts[new TextKey(line.Speaker)]}: {_texts[new TextKey(line.Text)]}";
-            _hud.Subtitle(over ? _shown + "\n" + shown : shown);
+            // talking at once stands one above the other; a sentence that was broken off makes way
+            _hud.Subtitle(over && !_shown.EndsWith('—') ? _shown + "\n" + shown : shown);
             _shown = shown;
             // through the mixer: the voice slider, mute and ducking apply
             if (line.Clip is { } clip) _audio.Speak(clip.StartsWith("audio/") ? clip["audio/".Length..] : clip, SpeechClass.Story, over: over);

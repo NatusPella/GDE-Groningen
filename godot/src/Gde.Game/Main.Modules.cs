@@ -380,6 +380,10 @@ public partial class Main
         };
         _director.Choice = film => _openingCreators.Waiting(film);
         _director.RideHint = () => T("cutscenes.ride.hint");
+        // "this shirt until Thursday" only from somebody who has one on
+        _director.LeftOut = key => key == "story.scene.C00.1b.6" && !Gde.Wardrobe.ClothingRules.WearsShirt(_session.Wardrobe.Catalog,
+            _session.Wardrobe.WornBy(Gde.Wardrobe.Heroes.PlayedBy(Gde.Wardrobe.Hero.Tammo, Me, _session.Wardrobe.HeroOf,
+                _session.Simulation.Players.Where(p => p.Connected).Select(p => p.Id)), Gde.Wardrobe.Hero.Tammo));
         _director.PromptText = kind =>
         {
             var (action, word) = kind == "horn" ? ("vehicle_horn", "cutscenes.prompt.horn") : ("foot_interact", "cutscenes.prompt.answer");

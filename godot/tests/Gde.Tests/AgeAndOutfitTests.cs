@@ -27,4 +27,14 @@ public static class AgeAndOutfitTests
         Check.Equal(0.0, ClothingRules.OutfitStare("set:incognito", 12));
         Check.Equal(0.4, ClothingRules.OutfitStare("set:incognito", 23));
     }
+
+    [Test]
+    public static void AShirtIsNotSpokenOfWithoutOne()
+    {
+        var catalog = WardrobeCatalog.Load(Path.Combine(RulesSource.Godot, "data-src", "wardrobe"));
+        static Dictionary<string, string> Worn(params (string, string)[] pieces) => pieces.ToDictionary(p => p.Item1, p => p.Item2);
+        Check.That(ClothingRules.WearsShirt(catalog, Worn(("top", "tshirt.wit"))), "a T-shirt");
+        Check.That(!ClothingRules.WearsShirt(catalog, Worn(("outer", "jas.zwart"))), "only a jacket");
+        Check.That(!ClothingRules.WearsShirt(catalog, Worn(("bottom", "badpak.marine"))), "a swimsuit");
+    }
 }
