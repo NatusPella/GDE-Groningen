@@ -179,8 +179,11 @@ public sealed partial class WalkerBody(TerrainWorld ground, Stance stance)
         double ax = X + dx * reach, ay = Y + dy * reach;
         if (!input.Open)
         {
+            var clear = ground.Clear(X, Y, ax, ay, Z + stance.Height);
+            // up on the roof of the home tower one is not "inside" it: the parapet and the hatch house hold
             var inside = ground.InBuilding(X, Y);
-            if (!OnFoot.StepAllowed(ground.Clear(X, Y, ax, ay, Z + stance.Height), inside, !inside && ground.InBuilding(ax, ay), inside && ground.CanStand(ax, ay, Z))) return;
+            if (ground.RoofAt(X, Y, Z) is not null) { if (!clear) return; }
+            else if (!OnFoot.StepAllowed(clear, inside, !inside && ground.InBuilding(ax, ay), inside && ground.CanStand(ax, ay, Z))) return;
         }
         // just out of the water, holding the same key does not walk straight back in
         if (_grace > 0 && Deep(X + dx, Y + dy)) return;

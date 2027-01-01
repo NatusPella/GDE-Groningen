@@ -252,7 +252,8 @@ public partial class CutsceneView : Node3D
                     // between the palms, never back into the chest
                     var middle = (left + right) / 2;
                     var clear = Math.Max(0, 0.17f + Math.Min(width, length) / 2 - (middle - _people.Where(Cast + who)).Dot(forward));
-                    at = middle + forward * clear + Vector3.Down * Math.Min(height * 0.5f, 0.3f);
+                    // a wide load rests on the palms, a narrow one is held by its sides
+                    at = middle + forward * clear + Vector3.Down * (Math.Max(width, length) >= 0.42f ? 0.02f : Math.Min(height * 0.5f, 0.3f));
                     break;
             }
             _props[i].Position = at;

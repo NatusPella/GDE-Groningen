@@ -50,8 +50,9 @@ public partial class Hud
     public string Overlaps()
     {
         var panels = new List<(string Name, ScreenPanel At)>();
-        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels).Concat(_moment.GetChildren()))
-            if (node is Godot.Control part && part.IsVisibleInTree() && part.Modulate.A > 0 && part.GetGlobalRect() is var at && at.HasArea())
+        foreach (var node in GetTree().GetNodesInGroup(UiZones.Panels).Concat(GetTree().GetNodesInGroup(UiZones.Yields)).Concat(_moment.GetChildren()))
+            if (node is Godot.Control part && UiZones.Visible(part) && !UiZones.Waiting(part)
+                && (part is Gde.Game.Map.Minimap map ? map.Footprint : part.GetGlobalRect()) is var at && at.HasArea())
                 panels.Add(($"{part.GetType().Name}({(int)at.Position.X},{(int)at.Position.Y} {(int)at.Size.X}x{(int)at.Size.Y})",
                     new ScreenPanel(at.Position.X, at.Position.Y, at.Size.X, at.Size.Y)));
         var view = _moment.Size;

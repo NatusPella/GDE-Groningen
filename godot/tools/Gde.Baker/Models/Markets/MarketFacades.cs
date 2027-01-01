@@ -299,7 +299,9 @@ internal sealed partial class MarketModels
             Slab(c - wn / 2, c + wn / 2, ep + hs, ep + hs + hn);
             var p = WpXz(e, c, -th / 2);
             var rot = Jm.Atan2(e.Ty, e.Tx);
-            MarketKit.HalfDisc(b, wn / 2 + 0.1, th + 0.08, 8, rot, p.X, ep + hs + hn, p.Y, s.Trim, FPlain);
+            // the round top is the wall itself; of the coping only the rim shows
+            MarketKit.HalfDisc(b, wn / 2, th + 0.08, 10, rot, p.X, ep + hs + hn, p.Y, s.Wall, s.G);
+            MarketKit.HalfDisc(b, wn / 2 + 0.12, th, 10, rot, p.X, ep + hs + hn, p.Y, s.Trim, FPlain);
             g = hs + hn + wn / 2;
             foreach (var sg in (ReadOnlySpan<int>)[-1, 1])
             {

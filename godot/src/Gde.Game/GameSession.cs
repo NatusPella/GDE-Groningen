@@ -153,6 +153,7 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         Saves = new SaveStore(saveDirectory);
         World.Cars(() => _cars.AsSpan(0, _carCount));
         Traffic.ProfileAt = ProfileAt;
+        Traffic.Surface = RoadHeight;
         AddStreetData(dataDirectory);
     }
 
@@ -235,6 +236,9 @@ public sealed partial class GameSession : IPoliceSurroundings, IPedestrianEnviro
         for (var i = 0; i < Police.UnitSlots && _carCount < _cars.Length; i++)
             if (Police.TryGetUnit(i, out var unit) && unit.Kind == PoliceUnitKind.Roadblock) _cars[_carCount++] = unit.Position;
     }
+
+    // what follows a road stands on that road, also where another one runs over or under it
+    private double? RoadHeight(double x, double y, double heading, double? from) => World.Terrain?.RoadHeight(x, y, heading, from);
 
     /// <summary>
     /// The traffic a driven vehicle bumps into. Cyclists are left out: a car that runs into one knocks the rider off

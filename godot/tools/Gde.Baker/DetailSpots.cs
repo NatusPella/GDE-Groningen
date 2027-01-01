@@ -119,8 +119,9 @@ internal sealed partial class DetailParts
             // the hanging sign, read from both sides
             var bw = Math.Min(4.6, Math.Max(2.6, z.W * 0.7));
             double bh = bw / 4, height = z.InBuilding ? 3.15 : 2.9;
-            f.Face(board, 0, 0.12, height, bw, bh, white);
-            f.Face(board, 0, 0.115, height, bw, bh, white, true);
+            // in front of the fascia of the shop front, which would cut it in half
+            f.Face(board, 0, 0.2, height, bw, bh, white);
+            f.Face(board, 0, 0.195, height, bw, bh, white, true);
             // a free-standing pavilion gets its own body
             if (!z.InBuilding)
             {
@@ -158,7 +159,7 @@ internal sealed partial class DetailParts
             Capture(new Shape([.. board.Positions], [.. board.Indices]), identity,
                 FromHex(z.Kind >= 0 && z.Kind < SignColours.Length ? SignColours[z.Kind] : 0x2a2a2a), Small);
             var width = Math.Min(4.6, Math.Max(2.6, z.W * 0.7));
-            Sign(z.X + f.Nx * 0.14, z.Y + f.Ny * 0.14, (z.InBuilding ? 3.15 : 2.9) + width / 8, f.Nx, f.Ny, width / 9, width * 0.92,
+            Sign(z.X + f.Nx * 0.22, z.Y + f.Ny * 0.22, (z.InBuilding ? 3.15 : 2.9) + width / 8, f.Nx, f.Ny, width / 9, width * 0.92,
                 z.Kind >= 0 && z.Kind < Letters.Length ? Letters[z.Kind] : 0xffffff,
                 z.Name >= 0 && z.Name < HorecaNames.Length ? HorecaNames[z.Name] : "");
             Count("businesses");

@@ -106,7 +106,7 @@ internal sealed partial class TileBaker
     {
         if (_zebras.Exists(z => Vector2.DistanceSquared(z, middle) < 2.4f * 2.4f)) return true;
         var spot = middle + outward * 0.3f;
-        if (ParkingBeyond(middle + outward * 1.2f)) return true;
+        if (ParkingBeyond(middle + outward * 1.2f) || OnDrive(middle + outward * 0.5f)) return true;
         return NearestRoad(spot, 0.4f, (r, i) => r != road && r.Category is "foot" or "cycle" && MathF.Abs(r.Z[i] - height) < 1
             && r.Points[i + 1] != r.Points[i] && MathF.Abs(Vector2.Dot(Vector2.Normalize(r.Points[i + 1] - r.Points[i]), along)) < 0.5f) is not null;
     }

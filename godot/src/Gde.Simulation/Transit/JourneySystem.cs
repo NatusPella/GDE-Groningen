@@ -28,6 +28,7 @@ public sealed class JourneySystem : ISystem
         public required WorldPos To;
         public Route? Path; // null after loading a save: the player arrives at once
         public double Time;
+        public double? Height;
     }
 
     private readonly List<Journey> _journeys = [];
@@ -82,11 +83,15 @@ public sealed class JourneySystem : ISystem
         return true;
     }
 
-    private static void Carry(Player player, Journey journey)
+    /// <summary>Height of what carries the player there: place, heading, its height a moment ago and the kind of ride.</summary>
+    public Func<double, double, double, double?, RideMode, double?>? Surface { get; set; }
+
+    private void Carry(Player player, Journey journey)
     {
         var path = journey.Path!;
         var (position, heading) = path.At(Along(journey.Time, path.Length, journey.Mode));
-        (player.Position, player.Heading) = (position, heading);
+        journey.Height = Surface?.Invoke(position.X, position.Y, heading, journey.Height, journey.Mode) ?? journey.Height;
+        (player.Position, player.Heading) = (position with { Height = journey.Height ?? 0 }, heading);
     }
 
     private void Arrive(int index, SimContext context)

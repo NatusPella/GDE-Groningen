@@ -31,7 +31,7 @@ public static class SolidCoverage
         ["PancakeBoat"] = "on the water", ["ParkPeopleView"] = "people and a ball", ["TerraceView"] = "the terrace props are baked and in PropTable",
         ["Cabins"] = "vehicle inside", ["CockpitView"] = "vehicle inside", ["EnterMarker"] = "marker", ["LoosePartsView"] = "debris", ["TractorGearView"] = "on a tractor",
         ["BreakableView"] = "the flying pieces", ["CameraPosts"] = "MadeProps places them", ["CityMood"] = "effects", ["FxMesh"] = "effects", ["ParticlePool"] = "effects",
-        ["Rotors"] = "on a vehicle", ["SkidMarks"] = "flat", ["SkylineBeacon"] = "far off", ["SkyTrafficView"] = "in the air", ["VehicleLightField"] = "light",
+        ["Rotors"] = "on a vehicle", ["RotorBlur"] = "the disc of a turning rotor, on a vehicle", ["SkidMarks"] = "flat", ["SkylineBeacon"] = "far off", ["SkyTrafficView"] = "in the air", ["VehicleLightField"] = "light",
         ["ForumView"] = "a building, walls of the terrain", ["Mesher"] = "the Forum", ["BrokenWindowsView"] = "on walls",
         ["HallsView"] = "buildings", ["InteriorView"] = "indoors", ["InteriorController"] = "indoors", ["OutdoorView"] = "animals and things on the water",
         ["LineUp"] = "tool", ["Main"] = "own car, markers and pictures", ["RemotePlayers"] = "players: combat rules", ["SocialPanel"] = "screen",
@@ -45,5 +45,6 @@ public static class SolidCoverage
         ["CargoHoldView"] = "in a vehicle", ["DiscoLights"] = "light", ["ExtraFleet"] = "vehicles", ["PlateDraw"] = "on a vehicle", ["TrafficInsides"] = "vehicle inside",
         ["VehicleDoorView"] = "on a vehicle", ["VehicleFleet"] = "vehicles", ["VehicleSheet"] = "tool", ["VrView"] = "headset", ["Warmup"] = "behind the loading screen",
         ["LookoutView"] = "a deck with a railing on a roof, where no car comes", ["CutsceneView"] = "set of a film, gone when it ends",
+        ["TowerHallScene"] = "indoors", ["RoofDeck"] = "seventy metres up, where no car comes; the parapet and hatch house are walls of the terrain",
     };
 }

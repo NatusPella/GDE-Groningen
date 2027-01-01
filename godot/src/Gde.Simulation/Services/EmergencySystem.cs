@@ -44,6 +44,8 @@ public sealed class EmergencySystem : ISystem
         public WorldPos Home, Position, Target;
         public double Heading, Speed, Until, Best, Still;
         public int Count, Next;
+        /// <summary>Height of its road a moment ago, null before it is known.</summary>
+        public double? Height;
     }
 
     private static readonly TextKey SirenOn = new("services.siren.on"), SirenOff = new("services.siren.off"),
@@ -78,6 +80,12 @@ public sealed class EmergencySystem : ISystem
 
     /// <summary>Random ambulance calls near players; tests and missions can switch them off.</summary>
     public bool RandomCalls { get; set; } = true;
+
+    /// <summary>
+    /// Height of the road under a unit: place, heading and its height a moment ago, null where that is not known yet. Without
+    /// it the units drive at the height of their route.
+    /// </summary>
+    public Func<double, double, double, double?, double?>? Surface { get; set; }
 
     public ReadOnlySpan<ServiceUnitView> Units => _views.AsSpan(0, _viewCount);
 
@@ -310,8 +318,10 @@ public sealed class EmergencySystem : ISystem
         for (var i = 0; i < _units.Length; i++)
         {
             ref var u = ref _units[i];
-            if (u.State != UnitState.Free)
-                _views[_viewCount++] = new(i + 1, u.Kind, u.State, u.Position, u.Heading, u.Speed, u.State == UnitState.Responding, u.Target);
+            if (u.State == UnitState.Free) continue;
+            u.Height = Surface?.Invoke(u.Position.X, u.Position.Y, u.Heading, u.Height) ?? u.Height;
+            if (u.Height is { } height) u.Position = u.Position with { Height = height };
+            _views[_viewCount++] = new(i + 1, u.Kind, u.State, u.Position, u.Heading, u.Speed, u.State == UnitState.Responding, u.Target);
         }
     }
 

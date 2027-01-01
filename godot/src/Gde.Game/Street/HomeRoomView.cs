@@ -43,8 +43,6 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public Action<string>? Sfx { get; set; }
     /// <summary>The page of the home: sleeping, the garage, the board with homes.</summary>
     public Action? Desk { get; set; }
-    /// <summary>Opens the lift of the tower, from the door inside.</summary>
-    public Action? Lift { get; set; }
     /// <summary>The floor of the flat of the start the player chose.</summary>
     public Func<PlayerId, int>? StartFloor { get; set; }
     /// <summary>A screen of the game lies over the room and has the keys.</summary>
@@ -62,6 +60,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     private PlayerId _me;
     private FlatScene? _flat;
     private bool _tower;
+    private FlatFill _fill = FlatFill.Furnished;
     private PersonStyle? _style;
     private bool _tessa;
     private int _companion;
@@ -165,6 +164,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         if (Open) return;
         _visitId = null;
         _viewing = false;
+        _hallAt = null;
         _me = _owner = me;
         _home = own;
         _spot = spot;
@@ -185,21 +185,17 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     /// </summary>
     public void ToApartment(PlayerId me, string? key, bool own)
     {
-        if (Open && _walk is null) return;
+        if (Open && !Built) return;
         if (!Open) Show(me, key);
         else
         {
             Leave();
-            (_me, _owner, _home, _visitId, _spot) = (me, me, key, null, null);
+            (_me, _owner, _home, _visitId, _spot, _hallAt) = (me, me, key, null, null, null);
             (_phase, _fade) = (Phase.Entering, 1);
             Black();
         }
         _viewing = !own;
-        if (_phase == Phase.Entering && _walk is not null)
-        {
-            Build();
-            Sfx?.Invoke("elevator_ding");
-        }
+        if (_phase == Phase.Entering && Built) Build();
     }
 
     /// <summary>Walks into the home of another player, who asked.</summary>
@@ -223,7 +219,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     {
         if (_walk is null) return;
         if (_visit is not null && _visit.Uses.TryGetValue(spot, out var thing)) (_x, _z) = _walk.Entrance(thing.X, thing.Z);
-        else if (Array.Find(FlatModel.Uses, u => u.Id == spot) is { Id: not null } use) (_x, _z) = _walk.Entrance(use.X, use.Z);
+        else if (Array.Find(FlatModel.UsesOf(_fill), u => u.Id == spot) is { Id: not null } use) (_x, _z) = _walk.Entrance(use.X, use.Z);
     }
 
     /// <summary>Turns the camera of the room, for screenshots (degrees, 0 looks towards the back wall).</summary>
@@ -294,7 +290,20 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         screen.AddChild(viewport);
 
         _flat = null;
-        var growth = _visit is null && apartment is null && InTower(id) ? Growth?.Invoke(_owner) : null;
+        _hall = null;
+        _mate = null;
+        if (_hallAt is not null)
+        {
+            (_tower, _visit, _room, _walk) = (true, null, HallRoom, null);
+            BuildHall(viewport);
+            Black();
+            MouseGrab.Capture();
+            return;
+        }
+        var growth = _visit is null && apartment is null && !_viewing && InTower(id) ? Growth?.Invoke(_owner) : null;
+        // the own flat is bare until the story has done it up; one that is only looked at has nothing in it
+        _fill = !_tower ? FlatFill.Furnished : _viewing ? FlatFill.Empty
+            : Growth?.Invoke(_owner).Stage == HomeStage.Bare ? FlatFill.Bare : FlatFill.Furnished;
         var wall = Hex(growth?.Paint ?? palette.Wall);
         if (_visit is not null)
         {
@@ -307,7 +316,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             (_style, _tessa) = Who!(me);
             _companion = Gde.Cutscenes.FilmHeads.Seed(_tessa ? "speaker.tammo" : "speaker.tessa", !_tessa);
             var floor = apartment?.Floor ?? StartFloor?.Invoke(_owner) ?? FlatScene.ModelFloor;
-            viewport.AddChild(_flat = new FlatScene(plan.Walls, wall, plan.W, plan.D, Hour!(), floor));
+            viewport.AddChild(_flat = new FlatScene(plan.Walls, wall, plan.W, plan.D, Hour!(), floor, _fill,
+                (apartment?.Number ?? Number?.Invoke(_owner)) is { } number and > 0 ? $"{number / 100}.{number % 100:00}" : "11.03"));
             if (Backdrop is not null)
             {
                 var city = Backdrop();
@@ -320,6 +330,12 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         {
             Daylight(viewport);
             Box(viewport, width / 2, -0.05f, depth / 2, width, 0.1f, depth, Hex(palette.Floor));
+            // seen through your own eyes: a ceiling over it
+            viewport.AddChild(new MeshInstance3D
+            {
+                Mesh = new PlaneMesh { Size = new Vector2(width, depth), FlipFaces = true, Material = new StandardMaterial3D { AlbedoColor = new Color("f1eee6"), Roughness = 1 } },
+                Position = new Vector3(width / 2, Height, depth / 2), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
             // the plan leaves the window side open; here it is a wall as well
             foreach (var w in plan.Walls.Append([0, 0, width, 0]))
             {
@@ -330,7 +346,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         }
 
         var pieces = new List<FloorBox>();
-        foreach (var s in _visit?.Solids ?? plan.Solids)
+        foreach (var s in _visit?.Solids ?? (_fill == FlatFill.Furnished ? plan.Solids : FlatModel.FixedSolids(plan.Solids)))
         {
             var box = new FloorBox(s[0], s[1], s[2], s[3]);
             pieces.Add(box);
@@ -355,11 +371,21 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             }
         }
 
+        if (_fill == FlatFill.Bare)
+        {
+            bool Bought(string item) => apartment is null && home.SpotOf(_owner, item) is not null;
+            var (bed, couch, cupboard) = (Bought("bed"), Bought("bank"), Bought("kast"));
+            _flat!.Bare(bed, couch, cupboard);
+            foreach (var box in (ReadOnlySpan<(float[] On, bool Gone)>)[(FlatModel.Mattress, bed), (FlatModel.ClothesBox, cupboard),
+                (FlatModel.SeatBoxes[0], couch), (FlatModel.SeatBoxes[1], couch)])
+                if (!box.Gone) pieces.Add(new FloorBox(box.On[0], box.On[1], box.On[2], box.On[3]));
+        }
+
         if (growth is not null) Furnish(viewport, growth, pieces);
 
         _walk = _visit is null ? new RoomWalk(plan.W, plan.D, plan.Walls, pieces) : new RoomWalk(_visit.Width, _visit.Depth, _visit.Walls, pieces);
         var start = _visit?.Entry ?? (_tower ? FlatModel.Entry : (X: plan.W / 2, Z: 3.0));
-        if (_tower && _spot is not null && Array.Find(FlatModel.Uses, u => u.Id == _spot) is { Id: not null } use) start = (use.X, use.Z);
+        if (_tower && _spot is not null && Array.Find(FlatModel.UsesOf(_fill), u => u.Id == _spot) is { Id: not null } use) start = (use.X, use.Z);
         (_x, _z) = _walk!.Entrance(start.X, start.Z);
         // out of the lift you look towards the glass
         (_yaw, _pitch) = _flat is not null ? (_aim ?? Math.PI, 0.65) : (0, -0.15);
@@ -437,7 +463,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public void Close()
     {
         if (_phase is Phase.Closed or Phase.Leaving) return;
-        if (_phase == Phase.Entering && _walk is null) Abort();
+        EndTalk(false);
+        if (_phase == Phase.Entering && !Built) Abort();
         else _phase = Phase.Leaving;
     }
 
@@ -445,7 +472,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public void Abort()
     {
         if (_phase == Phase.Closed) return;
-        var was = _walk is not null;
+        EndTalk(false);
+        var was = Built;
+        _hallAt = null;
         Leave();
         Clear();
         Visible = false;
@@ -457,7 +486,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     {
         foreach (var child in GetChildren())
             if (child != _black && child != _caption) child.QueueFree();
-        (_flat, _walk) = (null, null);
+        (_flat, _walk, _hall) = (null, null, null);
+        (_sitting, _doing) = (false, 0);
+        (_subtitle, _skipHint) = (null, null);
         _names.Clear();
     }
 
@@ -479,16 +510,26 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             Position = new Vector3(x, y, z),
         });
 
+    private bool Built => _walk is not null || _hall is not null;
+
     private void Place(double delta)
     {
+        if (_hall is not null)
+        {
+            _hall.Frame(_me, _at, _heading, _speed, _style!, _yaw, _pitch, delta, HallGuests());
+            return;
+        }
         var others = Others?.Invoke(_room) ?? [];
         // the other hero played by somebody stands there already: no companion beside them
         var taken = others.Any(o => o.Tessa != _tessa);
         // asked again every frame: the closet opens over the room, and the change has to show at once
         if (_flat is not null && Who is not null) (_style, _tessa) = Who(_me);
         if (_flat is not null)
-            _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _visit is null && !taken ? _companion : null, _yaw, _pitch, delta,
-                [.. _folk.Select(f => (f.Seed, f.Figure, f.X, f.Z, f.Heading, f.Speed))], others);
+        {
+            _mate?.Step(delta, FlatStaging.Pace);
+            _flat.Frame(_me, _x, _z, _heading, _speed, _style!, _visit is null && !taken && _tower && _fill != FlatFill.Empty ? _companion : null, _yaw, _pitch, delta,
+                [.. _folk.Select(f => (f.Seed, f.Figure, f.X, f.Z, f.Heading, f.Speed))], others, Doing, _mate);
+        }
         else
         {
             _camera.Position = new Vector3((float)_x, Eye, (float)_z);
@@ -520,23 +561,21 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public override void _Process(double delta)
     {
         if (!Open) return;
-        if (_phase == Phase.Entering && _walk is null)
+        if (_phase == Phase.Entering && !Built)
         {
             _fade = Math.Min(1, _fade + delta / FadeOut);
             Black();
             if (_fade < 1) return;
             Build();
-            // up in the lift of the tower
-            if (_tower) Sfx?.Invoke("elevator_ding");
             Shown?.Invoke(true);
             return;
         }
-        if (_phase == Phase.Leaving && _walk is not null)
+        if (_phase == Phase.Leaving && Built)
         {
             _fade = Math.Min(1, _fade + delta / FadeOut);
             Black();
             if (_fade < 1) return;
-            if (_tower) Sfx?.Invoke("elevator_doors");
+            Sfx?.Invoke("door_close");
             Leave();
             Clear();
             Shown?.Invoke(false);
@@ -559,10 +598,23 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             return;
         }
         var covered = Covered?.Invoke() ?? false;
+        if (_hall is not null)
+        {
+            HallStep(delta, covered);
+            return;
+        }
+        if (Staging)
+        {
+            StageStep(delta, covered);
+            return;
+        }
+        _doing = Math.Max(0, _doing - delta);
         var (side, forward) = covered ? default : input.Move();
         var (turn, look) = covered ? default : input.Look(delta);
         Turn(turn, look);
         var length = Math.Sqrt(side * side + forward * forward);
+        // walking off ends a bite or a rest on the couch
+        if (length > 0.05 && (_sitting || _doing > 0)) Rise();
         var (was, wasZ) = (_x, _z);
         if (length > 0.05)
         {
@@ -585,18 +637,48 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     {
         if ((_told -= delta) > 0) return;
         _told = 0.1;
-        Command?.Invoke(new Gde.Interiors.HomeStand(_me, _room, _x, _z, _heading, Math.Min(_speed, Speed)));
+        var (room, x, z) = _hall is null ? (_room, _x, _z)
+            : (string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{HallRoom}{_at.H:0.0}"), _at.X, _at.Z);
+        Command?.Invoke(new Gde.Interiors.HomeStand(_me, room, x, z, _heading, Math.Min(_speed, HallPace)));
     }
 
     private void Leave()
     {
-        if (_walk is not null) Command?.Invoke(new Gde.Interiors.HomeStand(_me, "", 0, 0, 0, 0));
+        if (Built) Command?.Invoke(new Gde.Interiors.HomeStand(_me, "", 0, 0, 0, 0));
         _told = 0;
     }
 
     private string T(string key) => texts(new TextKey(key));
 
-    private string? UseHere() => _visit is null ? FlatModel.UseAt(_x, _z) : _visit.UseAt(_x, _z);
+    private string? UseHere() => _visit is null ? FlatModel.UseAt(_x, _z, _fill) : _visit.UseAt(_x, _z);
+
+    // a bite from the fridge or the fryer, and a rest on the couch
+    private const double BiteSeconds = 2.6;
+    private double _doing;
+    private bool _sitting;
+    private (double X, double Z) _stoodAt;
+
+    private CharacterAction Doing => _sitting ? CharacterAction.Sit : _doing > 0 ? CharacterAction.Eat : CharacterAction.Move;
+
+    /// <summary>The meal was served: the arm goes to the mouth.</summary>
+    public void Ate()
+    {
+        if (!Open || _hall is not null) return;
+        _doing = BiteSeconds;
+    }
+
+    private void Sit()
+    {
+        (_sitting, _stoodAt) = (true, (_x, _z));
+        (_x, _z, _heading) = (FlatModel.Seat.X, FlatModel.Seat.Z, -Math.PI / 2);
+        (_yaw, _pitch) = (Math.PI, 0.55);
+    }
+
+    private void Rise()
+    {
+        if (_sitting) (_x, _z) = _stoodAt;
+        (_sitting, _doing) = (false, 0);
+    }
 
     // who lives here walks from spot to spot in his own room and stops now and then
     private void Wander(double delta)
@@ -625,27 +707,35 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     }
 
     // a home with one bed of its own is for whoever lives there
-    private bool OwnBed(string use) => use == (_tessa && !(_own && _visit is not null && !_visit.Uses.ContainsKey("bed2")) ? "bed2" : "bed");
+    // the one mattress of the first day is for whoever lies down first
+    private bool OwnBed(string use) => _fill == FlatFill.Bare && _visit is null || use == (_tessa && !(_own && _visit is not null && !_visit.Uses.ContainsKey("bed2")) ? "bed2" : "bed");
 
     private string PromptFor(string? use) => use switch
     {
         null => "",
+        _ when _sitting => T("street.flat.sofa.up"),
+        "sofa" => T(Bare ? "street.flat.box" : "street.flat.sofa"),
         // at somebody else's only the way out is for a visitor
         _ when (Guesting || _viewing) && use != "door" => "",
+        "bed" when Bare => T("street.flat.mattress"),
+        "wardrobe" when Bare => T("street.flat.clothesbox"),
+        "desk" when Bare && _own => T("street.flat.laptop"),
         "bed" or "bed2" => T(OwnBed(use) ? "street.flat.bed" : _tessa ? "street.flat.bed.tammo" : "street.flat.bed.tessa"),
         "wardrobe" or "wardrobe2" => T("street.flat.closet"),
-        "fridge" or "fryer" => T("street.flat.eierbal"),
-        "door" when _tower && !Guesting => T("street.flat.door.lift"),
+        "fridge" => T("street.flat.fridge"),
+        "fryer" => T("street.flat.fryer"),
+        "door" when _tower && !Guesting => T("street.flat.door.tower"),
         "door" => T(_visit is null ? "street.flat.door" : "street.visit.use.door"),
-        "roof" => T("street.flat.roof"),
         "stove" or "radio" or "bench" => T("street.visit.use." + use),
         "desk" when !_own => T("street.visit.use.look"),
         _ => T("street.flat.desk"),
     };
 
+    private bool Bare => _fill == FlatFill.Bare && _visit is null;
+
     private void Use(string use)
     {
-        if ((Guesting || _viewing) && use != "door") return;
+        if ((Guesting || _viewing) && use is not ("door" or "sofa")) return;
         switch (use)
         {
             // by day the page asks until when; at night you just sleep till morning
@@ -656,8 +746,9 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             case "bed" or "bed2": Say?.Invoke(_tessa ? "street.flat.bed.not.tammo" : "street.flat.bed.not.tessa"); break;
             case "wardrobe" or "wardrobe2": Closet?.Invoke(); break;
             case "fridge" or "fryer": Command?.Invoke(new EatEierbalCommand(_me)); break;
+            case "door" when _tower && !Guesting: ToCorridor(); break;
             case "door": Close(); break;
-            case "roof": Say?.Invoke("street.flat.roof.empty"); break;
+            case "sofa": Sit(); break;
             case "desk" when !_own: Say?.Invoke("street.visit.desk"); break;
             case "desk": Desk?.Invoke(); break;
             case "stove" or "radio" or "bench": Say?.Invoke("street.visit." + use); break;
@@ -667,8 +758,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     /// <summary>Night falls or the morning comes: through black, the light of the new hour behind it.</summary>
     public void Slept()
     {
-        if (_phase != Phase.Inside) return;
-        if (!Guesting) _spot = "bed" + (_tessa ? "2" : "");
+        if (_phase != Phase.Inside || _hall is not null) return;
+        if (!Guesting) _spot = "bed" + (_tessa && !Bare ? "2" : "");
         (_fade, _phase) = (1, Phase.Entering);
         Black();
         Build();
@@ -684,11 +775,28 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public override void _Input(InputEvent happened)
     {
         if (!Open || (Covered?.Invoke() ?? false)) return;
-        if (input.Pressed(happened, "pause") || happened.IsActionPressed("ui_cancel")) Close();
-        else if (_phase == Phase.Inside && _tower && !Guesting && input.Pressed(happened, "foot_use") && UseHere() == "door") Lift?.Invoke();
+        // in the tower one leaves by a door: the pause key is the game's own, as anywhere
+        var tower = _tower && !Guesting;
+        if (input.Pressed(happened, "pause") || happened.IsActionPressed("ui_cancel"))
+        {
+            if (tower) return;
+            Close();
+        }
+        else if (Staging) { }
+        else if (_hall is not null)
+        {
+            if (_phase == Phase.Inside && input.Pressed(happened, "foot_interact") && TowerBuilding.UseAt(_at) is { } there) HallUse(there);
+        }
+        else if (_phase == Phase.Inside && tower && input.Pressed(happened, "foot_use") && !_sitting && UseHere() == "door")
+        {
+            // straight down in the lift to the front door
+            Sfx?.Invoke("elevator_doors");
+            EnterHall(_me, TowerBuilding.AtLift(0, 0), Math.PI / 2);
+        }
         else if (_phase == Phase.Inside && _flat is not null && input.Pressed(happened, "foot_interact"))
         {
-            if (UseHere() is { } use) Use(use);
+            if (_sitting) Rise();
+            else if (UseHere() is { } use) Use(use);
         }
         else if (happened is InputEventMouseMotion motion)
         {
@@ -700,7 +808,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
 }
 
 /// <summary>Another player in the same home: who, how they look and where they stand in the room.</summary>
-public sealed record RoomGuest(PlayerId Player, string Name, Color Colour, bool Tessa, PersonStyle Style, double X, double Z, double Heading, double Speed)
+public sealed record RoomGuest(PlayerId Player, string Name, Color Colour, bool Tessa, PersonStyle Style, double X, double Z, double Heading, double Speed,
+    double Height = 0)
 {
     internal static Label3D Tag(RoomGuest guest) => new()
     {

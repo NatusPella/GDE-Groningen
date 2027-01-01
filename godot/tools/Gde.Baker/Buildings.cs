@@ -173,10 +173,14 @@ internal sealed partial class TileBaker
         var (wx, wy) = (originX + middle.X, originY + middle.Y);
         var type = t.Text("type", row) is { Length: > 0 } s ? s : "yes";
         var levels = (float)t.Number("h", row, 2);
+        // the home tower: a lobby and twenty two storeys, whatever the survey says (owner, 31-12)
+        var tower = levels >= 12 && Contains(ring, new Vector2((float)(Halls.Home.Probe.X - originX), (float)(Halls.Home.Probe.Y - originY)));
+        if (tower) levels = Gde.World.HomeFootprint.Storeys;
         var limits = BuildingRules.HeightLimits(type, t.Text("hsrc", row), t.Text("name", row).Length > 0, (float)t.Number("hm", row, levels * Storey), area);
         var ridge = MathF.Min((float)t.Number("hm", row, levels * Storey), limits.Ridge);
         var wall = MathF.Min((float)t.Number("eave", row, levels * Storey), limits.Wall);
-        levels = MathF.Min(levels, limits.Wall / Storey);
+        if (tower) wall = ridge = (float)Gde.World.HomeFootprint.RoofAbove;
+        levels = tower ? levels : MathF.Min(levels, limits.Wall / Storey);
         var lift = (float)t.Number("lift", row, 0);
         var archetype = listed?.Archetype ?? BuildingRules.ArchetypeOf(type, levels);
         var landmark = t.Text("landmark", row) != "";

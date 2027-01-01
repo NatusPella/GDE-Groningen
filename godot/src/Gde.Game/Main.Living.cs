@@ -29,14 +29,7 @@ public partial class Main
     {
         _streamer.Benches = _benches;
         _housingPages = new HousingPages(_session, Translate) { Me = Me };
-        _homeExtraPages = new HomeExtraPages(_session, Translate)
-        {
-            Me = Me, Up = () =>
-            {
-                _sheet?.Close();
-                _room!.Show(Me);
-            },
-        };
+        _homeExtraPages = new HomeExtraPages(_session, Translate) { Me = Me };
         _counterPages = new CounterPages(_session)
         {
             Me = Me, Pets = () =>
@@ -73,22 +66,46 @@ public partial class Main
                 _sheet?.Close();
                 // the flat of the start is the furnished home itself
                 var start = Tower.NumberOfStart(_session.Profile.HomeOf(Me)) == flat.Number;
-                _room!.ToApartment(Me, start ? null : flat.Key, own);
+                _room!.OpenFlat(start ? null : flat.Key, own);
+            },
+            Ride = level =>
+            {
+                _sheet?.Close();
+                _room!.Ride(level);
             },
         };
-        _room.Lift = OpenTower;
+        _room.Number = player => Tower.NumberOfStart(_session.Profile.HomeOf(player));
+        _room.Plate = number => number == Tower.NumberOfStart(_session.Profile.HomeOf(Me)) ? "Tammo & Tessa" : null;
+        _room.LiftPanel = level =>
+        {
+            (_towerPages.Door, _towerPages.Level, _towerPages.Home) = (null, level, Tower.Find(Tower.NumberOfStart(_session.Profile.HomeOf(Me)))?.Floor ?? 0);
+            Open(_towerPages);
+        };
+        _room.OtherDoor = flat =>
+        {
+            _towerPages.Door = flat;
+            Open(_towerPages);
+        };
+        _room.Roof = OutOnRoof;
         _room.StartFloor = player => _session.HomeData.Start(_session.Profile.HomeOf(player)).Floor;
     }
 
-    private void OpenTower()
+    /// <summary>From the top of the stairs through the hatch house on to the roof.</summary>
+    private void OutOnRoof()
     {
-        if (_session.Police.Status(Me).Stars > 0) _hud?.Say("street.flat.wanted");
-        else Open(_towerPages);
+        var (x, y) = Gde.World.HomeFootprint.HatchDoor;
+        (_walkX, _walkY, _walkZ, _bodyStale) = (x, y, _session.World.Terrain!.HomeRoof, true);
+        Send(new MoveCommand(Me, Focus with { Height = _walkZ }, -Math.PI / 2));
+        _walker.Rotation = new Vector3(0, (float)Math.PI, 0);
+        _heading = _cameraYaw = Math.PI;
     }
 
-    /// <summary>At the front door of House of Groningen: the lift to all floors.</summary>
-    private bool AtTowerDoor(WorldPos at) =>
-        Math.Abs(at.X - HomeStart.DoorX) < 3 && Math.Abs(at.Y - HomeStart.DoorY) < 3;
+    /// <summary>On the roof at the door of the hatch house.</summary>
+    private bool AtHatch(WorldPos at)
+    {
+        var (x, y) = Gde.World.HomeFootprint.HatchDoor;
+        return Math.Abs(at.X - x) < 1.6 && Math.Abs(at.Y - y) < 1.6 && _walkZ > _session.World.Terrain!.HomeRoof - 1.5;
+    }
 
     /// <summary>The door of a home the player rents or bought from the board.</summary>
     private Street.Home? OwnMarketHome(WorldPos at)

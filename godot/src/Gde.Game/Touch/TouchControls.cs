@@ -1,4 +1,5 @@
 using Gde.Game.Controls;
+using Gde.Ui;
 using Godot;
 
 namespace Gde.Game.Touch;
@@ -17,22 +18,41 @@ public partial class TouchControls : Control
     public const string TopButtons = "touch-top";
 
     /// <summary>How far down those buttons reach.</summary>
-    public float TopReach => Visible ? 60 + Button : 0;
+    public float TopReach => Visible && _layout == Layout.Play ? TouchSpace.TopReach(_scale) : 0;
 
-    private float StickRadius = 90, Button = 52, _scale = 1;
+    /// <summary>How far the buttons of playing reach in from the right and up from the bottom; nothing while hidden.</summary>
+    public (float Width, float Height) Cluster => Visible && _layout == Layout.Play ? TouchSpace.Cluster(_driving, _scale) : default;
+
+    /// <summary>The buttons on screen, so the HUD keeps off them; the stick apart, a finger may start anywhere there.</summary>
+    public void Areas(List<HudItem> into)
+    {
+        if (!Visible || _layout != Layout.Play) return;
+        var origin = GlobalPosition;
+        void Add(Rect2 at, HudRank rank = HudRank.Control) =>
+            into.Add(new HudItem(new ScreenPanel(origin.X + at.Position.X, origin.Y + at.Position.Y, at.Size.X, at.Size.Y), rank));
+        void Round(Vector2 at, float radius, HudRank rank = HudRank.Control) =>
+            Add(new Rect2(at - new Vector2(radius, radius), new Vector2(radius, radius) * 2), rank);
+        Round(MenuSpot, Button);
+        Round(MoreSpot, Button);
+        Round(StickHome, StickRadius, HudRank.Stick);
+        if (_grid.Count == 0)
+            foreach (var spot in Spots) Round(Centre(spot), Button);
+        for (var i = 0; i < _grid.Count; i++) Add(GridCell(i));
+        for (var i = 0; i < _extra.Count; i++) Add(ExtraCell(i));
+    }
+
+    private float StickRadius = TouchSpace.Stick, Button = TouchSpace.Button, _scale = 1;
 
     private readonly record struct Spot(string Label, string Action, Vector2 FromCorner);
 
-    private static readonly Spot[] OnFoot =
-    [
-        new("touch.act", "foot_interact", new(-90, -170)), new("touch.jump", "foot_jump", new(-210, -150)), new("touch.run", "foot_run", new(-90, -300)),
-        new("touch.hit", "foot_attack", new(-220, -280)), new("touch.wheel", "foot_wheel", new(-340, -150)),
-    ];
-    private static readonly Spot[] Driving =
-    [
-        new("touch.gas", "vehicle_gas", new(-90, -170)), new("touch.brake", "vehicle_brake", new(-220, -140)), new("touch.act", "vehicle_interact", new(-90, -310)),
-        new("touch.handbrake", "vehicle_handbrake", new(-230, -260)), new("touch.horn", "vehicle_horn", new(-350, -140)), new("touch.wheel", "vehicle_wheel", new(-360, -260)),
-    ];
+    private static readonly Spot[] OnFoot = Placed(TouchSpace.OnFoot,
+        ("touch.act", "foot_interact"), ("touch.jump", "foot_jump"), ("touch.run", "foot_run"), ("touch.hit", "foot_attack"), ("touch.wheel", "foot_wheel"));
+    private static readonly Spot[] Driving = Placed(TouchSpace.Driving,
+        ("touch.gas", "vehicle_gas"), ("touch.brake", "vehicle_brake"), ("touch.act", "vehicle_interact"),
+        ("touch.handbrake", "vehicle_handbrake"), ("touch.horn", "vehicle_horn"), ("touch.wheel", "vehicle_wheel"));
+
+    private static Spot[] Placed((float X, float Y)[] at, params (string Label, string Action)[] what) =>
+        [.. what.Select((w, i) => new Spot(w.Label, w.Action, new Vector2(at[i].X, at[i].Y)))];
 
     private readonly Dictionary<int, string> _held = [];
     // every other action of the moment, on the sheet behind the "Meer" button (nothing needs a keyboard)
@@ -91,7 +111,7 @@ public partial class TouchControls : Control
         var scale = size switch { Gde.Settings.TouchSize.Large => 1.2f, Gde.Settings.TouchSize.Huge => 1.45f, _ => 1f };
         var alpha = fade switch { Gde.Settings.TouchFade.Light => 0.75f, Gde.Settings.TouchFade.Strong => 0.45f, _ => 1f };
         if (scale == _scale && Modulate.A == alpha) return;
-        (_scale, StickRadius, Button, Modulate) = (scale, 90 * scale, 52 * scale, new Color(1, 1, 1, alpha));
+        (_scale, StickRadius, Button, Modulate) = (scale, TouchSpace.Stick * scale, TouchSpace.Button * scale, new Color(1, 1, 1, alpha));
         QueueRedraw();
     }
 
@@ -146,7 +166,20 @@ public partial class TouchControls : Control
     // a film has its skip hint at the top right
     private Vector2 MenuSpot => new(_layout == Layout.Film ? 60 : Size.X - 60, 60);
     private Vector2 MoreSpot => new(Size.X - 180, 60);
-    private Vector2 StickHome => new(190, Size.Y - 460);
+    private Vector2 StickHome =>
+        TouchSpace.StickHome(Size.Y, _scale, Ui.SafeArea.Margins(Ui.Inset.Hud).Left - Ui.SafeArea.Margins(Ui.Inset.Device).Left) is var (x, y) ? new(x, y) : default;
+
+    /// <summary>A card lies over the resting stick: it is not drawn until a finger holds it.</summary>
+    public bool StickCovered
+    {
+        set
+        {
+            if (value == _covered) return;
+            _covered = value;
+            QueueRedraw();
+        }
+    }
+    private bool _covered;
 
     public override void _Input(InputEvent happened)
     {
@@ -314,12 +347,7 @@ public partial class TouchControls : Control
             Plate(font, SkipRect, _text("touch.skip_hold"), _held.ContainsValue("dialogue_skip"));
             return;
         }
-        var home = _stickFinger >= 0 ? _stickAt : StickHome;
-        DrawCircle(home, StickRadius, new Color(Ui.UiTheme.Paper, 0.35f), true, -1, true);
-        DrawArc(home, StickRadius, 0, Mathf.Tau, 48, Ui.UiTheme.Ink, 4, true);
-        var thumb = home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero);
-        DrawCircle(thumb, 36, Ui.UiTheme.Ink, true, -1, true);
-        DrawCircle(thumb, 32, Ui.UiTheme.Paper, true, -1, true);
+        if (_stickFinger >= 0 || !_covered) DrawStick();
         if (_grid.Count == 0)
             foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
         for (var i = 0; i < _grid.Count; i++) Plate(font, GridCell(i), _grid[i].Label, _held.ContainsValue(_grid[i].Action));
@@ -328,6 +356,16 @@ public partial class TouchControls : Control
         Knob(font, MoreSpot, _text("touch.more"), _sheetOpen);
         if (!_sheetOpen) return;
         for (var i = 0; i < _sheet.Count; i++) Plate(font, Cell(i), _sheet[i].Label, _held.ContainsValue(_sheet[i].Action));
+    }
+
+    private void DrawStick()
+    {
+        var home = _stickFinger >= 0 ? _stickAt : StickHome;
+        DrawCircle(home, StickRadius, new Color(Ui.UiTheme.Paper, 0.35f), true, -1, true);
+        DrawArc(home, StickRadius, 0, Mathf.Tau, 48, Ui.UiTheme.Ink, 4, true);
+        var thumb = home + (_stickFinger >= 0 ? _stick * StickRadius : Vector2.Zero);
+        DrawCircle(thumb, 36, Ui.UiTheme.Ink, true, -1, true);
+        DrawCircle(thumb, 32, Ui.UiTheme.Paper, true, -1, true);
     }
 
     // a label that does not fit in one line gets smaller letters

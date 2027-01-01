@@ -81,6 +81,7 @@ public sealed class GameWorld : IVehicleWorld
     public bool Wades(double x, double y) => Terrain?.Wades(x, y) ?? false;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double GroundHeight(double x, double y, double from) => Terrain?.GroundHeight(x, y, from) ?? 0;
+    public double LandingHeight(double x, double y, double z) => Terrain?.LandingHeight(x, y, z) ?? 0;
     public (double Dx, double Dy) Carry(double x, double y, double z, double seconds) => Terrain?.Carry(x, y, z, seconds) ?? default;
     public double SpeedCap(double x, double y, double z) => Terrain?.SpeedCap(x, y, z) ?? double.PositiveInfinity;
     public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => Terrain?.Dock(x, y, z);
@@ -93,11 +94,11 @@ public sealed class GameWorld : IVehicleWorld
         // below the street there is no traffic, only the walls of the level
         // far from the Forum its height is not asked: a vehicle at the other end would read the city tile for it
         if (Terrain is null || Math.Abs(x - Gde.Forum.ForumPlan.CentreX) > ForumAround || Math.Abs(y - Gde.Forum.ForumPlan.CentreY) > ForumAround)
-            return Obstacles(x, y, radius, found);
+            return Obstacles(x, y, radius, found, z);
         var foot = Terrain.ForumFoot;
         if (z - foot <= Gde.Forum.ForumGarage.Under && Gde.Forum.ForumGarage.Contains(x, y, z - foot))
             return Terrain.ObstaclesFor(x, y, z, radius, found);
-        var count = Obstacles(x, y, radius, found);
+        var count = Obstacles(x, y, radius, found, z);
         return count + Gde.Forum.ForumGarage.StreetObstacles(x, y, foot, radius, found[count..]);
     }
     public double WaterLevel(double x, double y) => Terrain?.WaterLevel(x, y) ?? -2.3;
@@ -127,12 +128,15 @@ public sealed class GameWorld : IVehicleWorld
 
     public void SnapBoom(int arm) => Trains?.SnapBoom(arm);
 
-    public int Obstacles(double x, double y, double radius, Span<Obstacle> found)
+    public int Obstacles(double x, double y, double radius, Span<Obstacle> found) => Obstacles(x, y, radius, found, double.PositiveInfinity);
+
+    // the traffic on a viaduct is not in the way of who drives under it
+    private int Obstacles(double x, double y, double radius, Span<Obstacle> found, double z)
     {
         var count = 0;
         if (_cars is not null)
             foreach (var car in _cars())
-                if (count < found.Length && Math.Abs(car.X - x) < radius && Math.Abs(car.Y - y) < radius)
+                if (count < found.Length && Math.Abs(car.X - x) < radius && Math.Abs(car.Y - y) < radius && car.Height < z + Gde.Vehicles.VehicleSystem.TrafficOver)
                     // not higher than a car is: an aircraft passes over the traffic
                     found[count++] = Obstacle.Circle(car.X, car.Y, 1.3, Math.Max(car.Height, Terrain?.TerrainHeight(car.X, car.Y) ?? 0) + 2);
         // the terrain knows how high a building is, so that an aircraft passes over it, and where a passage runs through one

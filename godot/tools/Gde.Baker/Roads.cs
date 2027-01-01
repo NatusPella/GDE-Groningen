@@ -20,6 +20,8 @@ internal sealed record Road(Vector2[] Points, float[] Z, int[] Structure, float 
     public float[] Above { get; init; } = [];
     /// <summary>Where each vertex of the map ended up in Points.</summary>
     public int[] Original { get; init; } = [];
+    /// <summary>Drawn by the game itself (the leaf of a movable bridge, the deck of the museum), so in no tile.</summary>
+    public bool Elsewhere { get; init; }
 }
 
 internal sealed partial class TileBaker
@@ -31,7 +33,7 @@ internal sealed partial class TileBaker
     private readonly List<Road> _roads = [];
     private readonly Dictionary<(int, int), List<(int Road, int Segment)>> _roadGrid = [];
 
-    private void ReadRoads(Table t)
+    internal void ReadRoads(Table t)
     {
         Profile? HeightsOf(int row) =>
             heights.TryGetValue((long)t.Number("gid", row, -1), out var p) && !BridgeFixes.Flattens((long)t.Number("gid", row, -1), t.Points("pts", row)) ? p : null;
@@ -54,7 +56,7 @@ internal sealed partial class TileBaker
                 RoadHeights.Reach(half, t.Number("kom", row, 0), t.Text("cat", row), t.Number("sw", row, 0)), ground);
             var points = Array.ConvertAll(line.Points, Local);
             var road = new Road(points, line.Height, line.Structure, half, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row) };
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Owns(source) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row), Elsewhere = onLeaf[row] || MuseumDeck.Carries(bridge, source) };
             var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
             bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
                 && v.ValueKind is not (System.Text.Json.JsonValueKind.False or System.Text.Json.JsonValueKind.Null);
@@ -174,17 +176,22 @@ internal sealed partial class TileBaker
         return n.LengthSquared() < 1e-8f ? Vector3.UnitY : Vector3.Normalize(n);
     }
 
-    private void Roads()
+    internal void Roads()
     {
+        static bool Square(Road road) => !road.Elsewhere && road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1];
+        var squares = _roads.Where(Square).Select(r => (Road: r, Ring: Ring(r.Points))).ToList();
         foreach (var road in _roads)
         {
-            if (!road.Draw) continue;
-            if (road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1])
+            // a square is cut to the tile, so every tile it touches paves its own part; a street belongs to the tile of its first point
+            if (!road.Draw && !Square(road)) continue;
+            if (Square(road))
             {
-                foreach (var (a, b, c) in Polygons.Triangulate(Ring(road.Points)))
-                    // not cut to the tile: a square is stored in the tile of its first point only, so the part over the
-                    // border would be left bare (the Grote Markt crosses y 75)
-                    Flat(a, b, c, 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground, clip: false);
+                // a paved area inside a larger square lies on top of it: at one height the two pavings showed through each other in patches
+                var ring = Ring(road.Points);
+                var inner = squares.Exists(s => s.Road != road && MathF.Abs(Polygons.Area(s.Ring)) > MathF.Abs(Polygons.Area(ring)) && InRing(s.Ring, ring[0]) && InRing(s.Ring, ring[ring.Count / 2]));
+                foreach (var (a, b, c) in Polygons.Triangulate(ring))
+                    // cut to the tile: a square is stored in every tile it touches, and only the tile itself knows its water
+                    Flat(a, b, c, inner ? 0.022f : 0.012f, SurfaceColour(road), true, _holes, MeshKind.Ground);
                 continue;
             }
             Road(road);
@@ -227,7 +234,12 @@ internal sealed partial class TileBaker
                 Ribbon(_far, a, b, sa, sb, za - 0.1f, zb - 0.1f, half, Asphalt);
 
             if (road.Bridge || structure == Profile.Deck) Deck(road, cell, a, b, sa, sb, za + layer, zb + layer);
-            else if (structure == Profile.Embankment) Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1], road);
+            else if (structure == Profile.Embankment)
+            {
+                Embankment(mesh, a, b, sa, sb, za, zb, half + 0.3f, road.Above[i], road.Above[i + 1], road);
+                EmbankmentEnd(mesh, road, i, i, sa, Vector2.Normalize(a - b));
+                EmbankmentEnd(mesh, road, i, i + 1, sb, Vector2.Normalize(b - a));
+            }
             else if (structure is Profile.Cutting or Profile.Tunnel)
             {
                 if (Motorway(road)) RingTrench(road, cell, a, b, sa, sb, za, zb, along - length, structure == Profile.Tunnel);
@@ -343,13 +355,87 @@ internal sealed partial class TileBaker
                 var p0 = p + na * MathF.Max(0, upA + (upB - upA) * t) * 1.4f;
                 var q0 = q + nb * MathF.Max(0, upA + (upB - upA) * u) * 1.4f;
                 float ga = Terrain(p0) - 0.04f, gb = Terrain(q0) - 0.04f;
-                // no bank over the lanes of the road beside it, level or lower
-                bool Lane(Vector2 at) => NearestRoad(at, -0.1f, (r, i) => r != road && Cars(r) && r.Z[i] < ya + 0.3f && r.Z[i] > ya - 6) is not null;
-                if (Lane((p + q) / 2 + (na + nb) * 0.2f) || Lane((p + q + p0 + q0) / 4) || Lane((p0 + q0) / 2)) continue;
+                if (BankOnLane(road, (p + q) / 2 + (na + nb) * 0.2f, ya, ya) || BankOnLane(road, (p + q + p0 + q0) / 4, ya, (ya + ga) / 2)
+                    || BankOnLane(road, (p0 + q0) / 2, ya, ga)) continue;
                 var grass = Style.WithSurface(Verge, Surface.Grass);
                 Geometry.Slope(mesh, Geometry.At(p, ya), Geometry.At(q, yb), Geometry.At(q0, gb), grass, p, q, q0);
                 Geometry.Slope(mesh, Geometry.At(p, ya), Geometry.At(q0, gb), Geometry.At(p0, ga), grass, p, q0, p0);
             }
+    }
+
+    // No bank over the lanes of the road beside it, level or lower. A road only has lanes beside itself, not in a circle round
+    // its end: there a slip road that joins it would lose its bank. Under a deck there is room for one.
+    private bool BankOnLane(Road? road, Vector2 at, float top, float height) =>
+        NearestRoad(at, -0.1f, (r, i) => r != road && Cars(r) && r.Z[i] < top + 0.3f && r.Z[i] > top - 6 && Alongside(r, i, at)
+            && !(OnDeck(r, i) && MathF.Min(r.Z[i], r.Z[i + 1]) - DeckDepth > height)) is not null;
+
+    private const float DeckDepth = 1.25f;
+
+    private static bool OnDeck(Road road, int segment) => road.Bridge || road.Structure[segment] == Profile.Deck;
+
+    private static bool Alongside(Road road, int segment, Vector2 at)
+    {
+        Vector2 a = road.Points[segment], d = road.Points[segment + 1] - a;
+        var s = Vector2.Dot(at - a, d);
+        // only the two ends of the road: in a bend the lanes do run on round the corner
+        return (segment > 0 || s >= 0) && (segment < road.Points.Length - 2 || s <= d.LengthSquared());
+    }
+
+    /// <summary>
+    /// Closes the end of an embankment, which is a shell: with an abutment where a deck takes over, and with a grass corner where
+    /// it meets a road of another width. Where it just runs on nothing is added.
+    /// </summary>
+    /// <param name="end">The vertex of the segment that may be an end.</param>
+    /// <param name="outward">Along the road, away from the embankment.</param>
+    private void EmbankmentEnd(BakedMesh mesh, Road road, int segment, int end, Vector2 side, Vector2 outward)
+    {
+        var at = road.Points[end];
+        float top = road.Z[end], up = road.Above[end];
+        if (up < 0.5f) return;
+        bool deck = false, open = true;
+        var next = end == segment ? segment - 1 : segment + 1;
+        if (next >= 0 && next < road.Structure.Length)
+            (deck, open) = (OnDeck(road, next), road.Structure[next] != Profile.Embankment);
+        else if (_nodes.TryGetValue(Node(at), out var met))
+            foreach (var (other, j) in met)
+            {
+                if (other == road || other.Tunnel || MathF.Abs(other.Z[j] - top) > 0.5f) continue;
+                for (var i = Math.Max(0, j - 1); i <= j && i < other.Structure.Length; i++)
+                {
+                    deck |= OnDeck(other, i);
+                    var way = Vector2.Normalize(other.Points[j == i ? i + 1 : i] - at);
+                    if (other.Structure[i] == Profile.Embankment && MathF.Abs(other.Half - road.Half) < 0.2f && Vector2.Dot(way, outward) > 0.9f) open = false;
+                }
+            }
+        if (!deck && !open) return;
+        var half = road.Half + 0.3f;
+        var ground = Terrain(at) - 0.04f;
+        var stone = Style.WithSurface(Concrete, Surface.Brickwork);
+        if (deck) Geometry.Wall(mesh, at - side * half, at + side * half, ground, ground, top - 0.02f, top - 0.02f, outward, stone);
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            var edge = at + side * half * sign;
+            var toe = edge + side * up * 1.4f * sign;
+            var low = Terrain(toe) - 0.04f;
+            if (BankOnLane(road, (edge + toe) / 2, top, (top + low) / 2) || BankOnLane(road, toe, top, low)) continue;
+            if (deck)
+            {
+                var normal = new Vector3(outward.X, 0, outward.Y);
+                Geometry.Triangle(mesh, Geometry.At(edge, top - 0.02f), Geometry.At(toe, low), Geometry.At(edge, ground), normal, stone,
+                    new(0, top), new(up * 1.4f, low), new(0, ground));
+                continue;
+            }
+            var grass = Style.WithSurface(Verge, Surface.Grass);
+            var last = toe;
+            for (var k = 1; k <= 3; k++)
+            {
+                var (sin, cos) = MathF.SinCos(k * MathF.PI / 6);
+                var corner = edge + (side * sign * cos + outward * sin) * up * 1.4f;
+                if (BankOnLane(road, (edge + corner) / 2, top, (top + low) / 2) || BankOnLane(road, corner, top, low)) break;
+                Geometry.Slope(mesh, Geometry.At(edge, top), Geometry.At(last, Terrain(last) - 0.04f), Geometry.At(corner, Terrain(corner) - 0.04f), grass, edge, last, corner);
+                last = corner;
+            }
+        }
     }
 
     // a strip beside the asphalt on both sides (pavement, verge), in short pieces, left out where it would lie over
@@ -365,6 +451,7 @@ internal sealed partial class TileBaker
                 Vector2 pa = Vector2.Lerp(a, b, t), pb = Vector2.Lerp(a, b, u), na = Vector2.Lerp(sa, sb, t) * side, nb = Vector2.Lerp(sa, sb, u) * side;
                 float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
                 Vector2 middle = (pa + pb) / 2, out_ = (na + nb) / 2;
+                if (OnDrive(middle + out_ * (road.Half + width / 2))) continue;
                 if (Covers(road, middle + out_ * (road.Half + 0.2f), ya) || Covers(road, middle + out_ * (road.Half + width / 2), ya) || Covers(road, middle + out_ * (outer - 0.1f), ya)) continue;
                 Vector2 p = pa + na * inner, q = pb + nb * inner, q1 = pb + nb * outer, p1 = pa + na * outer;
                 float u0 = along + length * t, u1 = along + length * u;

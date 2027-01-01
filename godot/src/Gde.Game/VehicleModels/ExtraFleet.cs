@@ -24,6 +24,9 @@ public sealed class ExtraFleet(Node parent, int capacity)
     /// <summary>Who draws the drivers of the leading carriages in a train.</summary>
     public IRiderSink? Drivers { get; set; }
 
+    /// <summary>Where each was drawn in the last <see cref="Draw"/>, in the frame of the parent.</summary>
+    public readonly Dictionary<long, Transform3D> Poses = [];
+
     /// <summary>Call once per simulation tick, then <see cref="Set"/> for everything that exists.</summary>
     public void Begin()
     {
@@ -46,6 +49,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
     {
         foreach (var key in _keys) _batches[key] = (_batches[key].Mesh, 0);
         _drawnNext.Clear();
+        Poses.Clear();
         if (Cab is not null || Drivers is not null) (_insides ??= new TrafficInsides(parent)).Begin();
         foreach (var (id, now) in _current)
         {
@@ -60,6 +64,7 @@ public sealed class ExtraFleet(Node parent, int capacity)
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
             var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)), new Vector3((float)x, (float)height, (float)y));
             batch.Mesh.SetInstanceTransform(batch.Count, pose);
+            Poses[id] = pose;
             if (Cab is { } cab)
             {
                 double dx = x + originX - x0, dy = y + originY - y0;

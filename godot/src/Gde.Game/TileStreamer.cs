@@ -240,6 +240,9 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private Point _ahead;
     private ulong _looked;
 
+    /// <summary>Where the camera stands, when that is known.</summary>
+    public (double X, double Y)? Eye { get; set; }
+
     public void Update(double x, double y, bool loading)
     {
         var now = Time.GetTicksUsec();
@@ -282,7 +285,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
             else if (--tile.Pending == 0) Completed(tile, x, y);
             if (!loading) WorstUploadMs = Math.Max(WorstUploadMs, (Time.GetTicksUsec() - before) / 1000.0);
         }
-        _bikes.Update(x, y, _down);
+        _bikes.Update(x, y, Eye ?? (x, y), _down);
         CutHorizon(x, y);
         if (!loading) _green.Update(x, y, FocusHeight, Atmosphere.QualityLevel.Of(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
         UpdateSolids(x, y, started);

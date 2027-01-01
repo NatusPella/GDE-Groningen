@@ -98,9 +98,12 @@ public partial class PhotoMode : Node
         _overlay.AddChild(_note = Caption(Control.LayoutPreset.CenterTop, UiTheme.ButtonSize));
         UiTheme.Face(_note, "font", UiTheme.Condensed);
         // the camera sign stands before what the mode says
+        var plate = UiTheme.Sheet(UiTheme.Paper, 3);
+        (plate.ContentMarginLeft, plate.ContentMarginRight) = (56, 16);
+        UiTheme.State(_note, "normal", plate);
         var sign = Icons.Picture("camera", 32);
         _note.AddChild(sign);
-        sign.Position = new Vector2(-44, 6);
+        sign.Position = new Vector2(14, 10);
     }
 
     private static Label Caption(Control.LayoutPreset where, int size)
@@ -179,7 +182,7 @@ public partial class PhotoMode : Node
         }
         if (GameInput.Shared?.Glyphs is not { } glyphs) return;
         // one strip: the keys that move the camera share one word, the rest has its own
-        var card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var card = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         var sheet = UiTheme.Sheet(UiTheme.Paper, 6);
         sheet.ContentMarginTop = sheet.ContentMarginBottom = 9;
         UiTheme.Panel(card, sheet);
@@ -202,9 +205,8 @@ public partial class PhotoMode : Node
             strip.AddChild(row);
         }
         move.AddChild(UiTheme.Label(_text("photo.key.camera"), UiTheme.TextSize, true));
+        // the plate takes the width of the screen, so the strip knows where to fold
         _help.AddChild(card);
-        var wide = strip.GetChildren().Cast<Control>().Sum(c => c.GetCombinedMinimumSize().X + 30) - 30;
-        strip.CustomMinimumSize = new Vector2(Math.Min(wide, _help.GetViewportRect().Size.X - 96), 0);
     }
 
     private string Cap(Glyphs glyphs, string code)

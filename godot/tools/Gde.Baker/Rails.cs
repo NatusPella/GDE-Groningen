@@ -13,7 +13,7 @@ internal sealed partial class TileBaker
         for (var row = 0; row < t.Rows; row++)
         {
             var source = t.Points("pts", row);
-            if (source.Length < 2 || !Inside(source[0])) continue;
+            if (source.Length < 2 || !Owns(source)) continue;
             // a filled dip (the continuous viaduct) replaces the profile of the row
             var profile = Decks?.Of(source) is { } deck && deck.Length == source.Length ? deck
                 : t.Get("z", row) is double[] known && known.Length == source.Length ? known : null;

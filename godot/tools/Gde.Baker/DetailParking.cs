@@ -228,6 +228,15 @@ internal sealed partial class DetailParts
         }
     }
 
+    // the pavement of a bay in the street, else its lines lie on the grass of the verge
+    private void Slab(Bay bay)
+    {
+        double c = Math.Cos(bay.Angle), s = Math.Sin(bay.Angle), hx = c * (bay.Length / 2 + 0.06), hy = s * (bay.Length / 2 + 0.06);
+        double wx = -s * (bay.Width / 2 + 0.08), wy = c * (bay.Width / 2 + 0.08);
+        Quad(Near, Following, new(bay.X - hx - wx, 0.05, bay.Y - hy - wy), new(bay.X - hx + wx, 0.05, bay.Y - hy + wy),
+            new(bay.X + hx + wx, 0.05, bay.Y + hy + wy), new(bay.X + hx - wx, 0.05, bay.Y + hy - wy), FromHex(0x5b5450));
+    }
+
     // the bays along the streets of a block, outside the car parks; moved out of the carriageway as the game moves its cars
     private void StreetBays(DetailMap map, List<Lot> lots, Func<double, double, bool> inside, double cx, double cy, double half)
     {
@@ -242,6 +251,7 @@ internal sealed partial class DetailParts
                         || parks.Any(l => place.X >= l.MinX && place.X <= l.MaxX && place.Y >= l.MinY && place.Y <= l.MaxY && DetailMap.Inside(place.X, place.Y, l.Place.Outline!))
                         || Verge(map, place) is not { } bay) continue;
                     Count("streetbays");
+                    Slab(bay);
                     Lines(bay);
                 }
             }

@@ -21,6 +21,7 @@ public partial class Main
         AddChild(_signals = new SignalLamps((x, y) => _session.World.Terrain!.TerrainHeight(x, y), (x, y) => _session.World.Terrain!.OnCarriageway(x, y), TilesIn, Path.Combine(_session.GameDirectory, "data", "mapillary_meubilair.json.gz")));
         _streamer.Signals = _signals;
         AddChild(_homeMark = HomeMark());
+        AddChild(new Living.RoofDeck(() => (_originX, _originY), () => _session.World.Terrain!.HomeRoof, () => (FocusX, FocusY)));
     }
 
     private const float HomeMarkRange = 200;
@@ -60,6 +61,18 @@ public partial class Main
                 Open(_homePages);
             },
             Covered = () => (_sheet?.Visible ?? false) || _counter.IsOpen || (_hud?.MenuOpen ?? false),
+            Line = (scene, up) =>
+            {
+                var line = scene.Lines[up];
+                var said = Gde.Story.DialogueForm.Shown(line, T(line.Text));
+                return ($"{T(line.Speaker)}: {said}", () =>
+                {
+                    if (line.Clip is { } clip) _audio?.Speak(clip.StartsWith("audio/", StringComparison.Ordinal) ? clip["audio/".Length..] : clip, Audio.SpeechClass.Story);
+                    else _audio?.SpeakLine(new(line.Speaker), new(line.Text), Audio.SpeechClass.Story);
+                });
+            },
+            Hush = () => _audio?.StopSpeech(), SkipText = () => T("cutscenes.skip"),
+            Watched = scene => Send(new Gde.Story.SceneFinished(Me, scene)),
         });
         _room.Shown += ShowRoom;
         _room.Welcome = (me, owner) => Online && _session.HomeRooms.MayEnter(me, owner.Value);
@@ -93,11 +106,19 @@ public partial class Main
         _lan.CopyPlayers(_inRoomPlayers);
         foreach (var p in _inRoomPlayers)
         {
-            if (p.Id == Me || !p.Connected || !_lan.TryGetHome(p.Id, out var at) || at.Room != room) continue;
+            if (p.Id == Me || !p.Connected || !_lan.TryGetHome(p.Id, out var at)) continue;
+            // on the stairs of the tower the room name ends in the height of the feet
+            var height = 0.0;
+            if (room.EndsWith('@'))
+            {
+                if (!at.Room.StartsWith(room, StringComparison.Ordinal)
+                    || !double.TryParse(at.Room.AsSpan(room.Length), System.Globalization.CultureInfo.InvariantCulture, out height)) continue;
+            }
+            else if (at.Room != room) continue;
             var name = _lan.NameOf(p.Id);
             _roomGuests.Add(new Street.RoomGuest(p.Id, name.Length > 0 ? name : T("multiplayer.anonymous"),
                 Gde.Game.Multiplayer.PlayerShapes.Colour(_session.Colours, p.Id), _session.Story.IsTessa(p.Id), Characters.PersonStyle.Of(_session.Wardrobe, p.Id),
-                at.X, at.Z, at.Heading, at.Speed));
+                at.X, at.Z, at.Heading, at.Speed, height));
         }
         return _roomGuests;
     }
@@ -192,6 +213,9 @@ public partial class Main
                 break;
             case Gde.Progress.AchievementEarned earned when earned.Player == Me:
                 _day.Achievement();
+                break;
+            case EierbalEaten eaten when eaten.Player == Me:
+                _room?.Ate();
                 break;
             case TimeSkipped { Kind: SkipKind.Sleep }:
                 _sheet?.Close();
