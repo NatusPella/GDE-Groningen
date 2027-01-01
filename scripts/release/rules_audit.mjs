@@ -647,7 +647,7 @@ function git(args) {
 }
 
 function lastTag() {
-  const r = git(['describe', '--tags', '--abbrev=0']);
+  const r = git(['describe', '--tags', '--abbrev=0', '--match=v*']); // not launcher-v*
   return r.status === 0 ? String(r.stdout || '').trim() : '';
 }
 

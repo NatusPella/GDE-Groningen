@@ -167,3 +167,5 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0126](0126-spel-haalt-eigen-gegevens-op.md) | Het spel haalt na een klik zelf de gegevenszips van de eigen versie op, op elk platform (verruimt 4e) | besloten |
 | [0127](0127-een-windows-installer-die-van-de-launcher.md) | De enige Windows-installer is die van de launcher | besloten |
 | [0128](0128-canonvolgorde-van-de-missies.md) | De missies staan weer in de canonvolgorde | besloten |
+| [0129](0129-de-launcher-heeft-een-eigen-versie.md) | De launcher heeft een eigen versienummer, los van het spel | besloten |
+| [0130](0130-de-launcher-werkt-zichzelf-bij.md) | De launcher werkt zichzelf na een klik bij (verruimt 4e) | besloten |

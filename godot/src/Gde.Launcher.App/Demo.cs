@@ -21,6 +21,10 @@ internal static class Demo
         return (local, Path.Combine(home, "demo-saves"), Path.Combine(home, "demo-profile"));
     }
 
+    /// <summary>Where the launcher thinks it is installed (GDE_LAUNCHER_PROGRAM), to show the button that updates it.</summary>
+    public static string Program(string program) =>
+        System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_PROGRAM") is { Length: > 0 } set ? set : program;
+
     public static async void Act(Main screen)
     {
         var shot = System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_SHOT");

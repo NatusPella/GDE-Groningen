@@ -24,4 +24,4 @@ Verwijderen: met de installer gaat dat via Instellingen > Apps; de gedownloade s
 savegames en back-ups blijven staan. Met de zip: haal eerst de versies weg bij Instellingen en gooi daarna de launcher
 weg. Savegames van het spel staan ergens anders en blijven staan.
 
-De launcher werkt zichzelf niet bij.
+Is er een nieuwere launcher, dan staat dat op het tabblad Spelen; hij werkt zich alleen na een klik bij.

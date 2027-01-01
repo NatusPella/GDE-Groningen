@@ -9,7 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FILES = ['desktop/package.json', 'desktop/package-lock.json', 'android/package.json', 'android/package-lock.json'];
 
-const PROJECTS = ['godot/src/Gde.Game/project.godot', 'godot/src/Gde.Launcher.App/project.godot'];
+// not the launcher: it has its own number (launcher_version.mjs, ADR 0129)
+const PROJECTS = ['godot/src/Gde.Game/project.godot'];
 
 export function nextVersion(current, how) {
   if (/^\d+\.\d+\.\d+$/.test(how)) return how;
