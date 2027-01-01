@@ -488,6 +488,8 @@ public partial class AtmosphereDirector : Node3D
         _rain.Emitting = rain > 0.05f && !Sheltered;
         _rain.AmountRatio = Math.Clamp(rain, 0.1f, 1);
         _rain.Position = camera.GlobalPosition + Vector3.Up * 8;
+        // unlit drops of the day's brightness stand as white stripes against a dark street
+        ((StandardMaterial3D)((BoxMesh)_rain.DrawPass1).Material).AlbedoColor = new Color(0.75f, 0.8f, 0.9f, 0.35f).Lerp(new Color(0.4f, 0.45f, 0.6f, 0.2f), night);
         _rainProcess.Gravity = new Vector3(wind.X * 8, -9.8f, wind.Y * 8);
         _drift.Update(_picture.Particles && !Indoors ? _level.Motes : 0, Effects.SummerDrift.Share(night, weather.Rain, weather.WindStrength),
             camera.GlobalPosition, -camera.GlobalBasis.Z, wind);

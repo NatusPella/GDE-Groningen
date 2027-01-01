@@ -49,7 +49,7 @@ public sealed class TrafficInsides
         _ when spec.Id is "quad" or "trekkerlimo" => null,
         VehicleFamily.Car => new Vector3(0.38f, 0.98f, (float)spec.Length * 0.06f),
         VehicleFamily.Truck => new Vector3(0.55f, 1.95f, (float)spec.Length / 2 - 0.55f),
-        VehicleFamily.Bus => new Vector3(0.7f, 1.45f, (float)spec.Length / 2 - 0.7f),
+        VehicleFamily.Bus => new Vector3(0.7f, 1.8f, (float)spec.Length / 2 - 0.92f),
         VehicleFamily.Tractor => new Vector3(0, 1.95f, -0.2f),
         _ => null,
     };

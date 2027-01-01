@@ -41,7 +41,7 @@ public sealed record TrailerShot(
     string Id, double Seconds, double Hour = 12, CameraKey[]? Camera = null, double[]? Focus = null,
     TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null,
     string? Weather = null, TrailerMover[]? Movers = null, TrailerPerson[]? People = null, TrailerFollow? Follow = null,
-    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null);
+    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null, int? Day = null);
 
 public readonly record struct CameraPose(double X, double Y, double Up, double LookX, double LookY, double LookUp, double Fov);
 
@@ -76,7 +76,7 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
             if (shot.Hour is < 0 or >= 24) Bad("hour outside 0..24");
             if (shot.Camera is null && shot.Card is null && shot.Follow is null && shot.Film is null) Bad("neither camera nor card");
             if ((shot.Follow is not null || shot.Film is not null) && shot.Focus is null) Bad("a follow or film shot needs a focus");
-            if (shot.Follow is { } follow && (follow.Mover < 0 || follow.Mover >= (shot.Movers?.Length ?? 0))) Bad("follow without that mover");
+            if (shot.Follow is { } follow && (follow.Mover < -1 || follow.Mover >= (shot.Movers?.Length ?? 0))) Bad("follow without that mover");
             if (shot.Follow is { } ride && (ride.Eye is not { Length: 3 } || ride.Look is not { Length: 3 })) Bad("follow eye and look are ahead, right, up");
             foreach (var mover in shot.Movers ?? [])
                 if (mover.Route is not { Length: 4 } && mover.Path is not { Length: >= 2 }) Bad("a mover needs a path of two points or a route x, y, x, y");

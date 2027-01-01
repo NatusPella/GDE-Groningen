@@ -98,6 +98,7 @@ public partial class Main
         _trailerSaid.Clear();
         foreach (var node in _trailerProps) node.QueueFree();
         _trailerProps.Clear();
+        if (shot.Day is { } day) _session.Clock.StageDay(day);
         _session.Clock.StageHour(shot.Hour);
         PlaceTrailerPlayer();
         ShowTrailerWords(shot, 0);

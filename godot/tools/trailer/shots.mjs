@@ -40,6 +40,12 @@ const ringFrom = [-1204, 1040];
 const ringTo = [-1689, 69];
 
 export const groups = {
+  farm: [
+    // ripe grain on day 51: the farmer's combine of the countryside, followed by the camera
+    ride('veld-voor', 5, 10, [-9029, -10700], [], { mover: -1, eye: [17, 8, 2.6], eyeTo: [12, 10, 3.2], look: [0, 0, 2], fov: 45 }, { day: 51 }),
+    ride('veld-achter', 5, 10, [-9029, -10700], [], { mover: -1, eye: [-17, 9, 7], eyeTo: [-13, 12, 9], look: [3, 0, 1], fov: 55 }, { day: 51 }),
+    ride('veld-boer', 5, 10, [-9029, -10700], [], { mover: -1, eye: [9, 4.5, 3.4], eyeTo: [7.5, 5, 3.3], look: [1.5, 0, 2.9], fov: 40 }, { day: 51 }),
+  ],
   city: [
     fly('martini', 7, 7.9, martini, orbit(7, martini, 200, 165, 105, 62, 46, 46, 125, 55)),
     fly('grotemarkt', 5, 17.5, [250, 40], line(5, [120, 70, 30], [230, 25, 10], [175, 55, 14], [255, 30, 9])),
@@ -71,7 +77,7 @@ export const groups = {
     ride(
       'chase',
       7,
-      19.6,
+      18.6,
       ringFrom,
       [
         { model: 'escapade', route: [...ringFrom, ...ringTo], speed: 24, start: 46 },
@@ -103,11 +109,11 @@ export const groups = {
       [0, 1, 2, 3, 4].map((i) => ({
         model: i % 2 ? 'omafiets' : 'stadsfiets',
         route: [-111, 47, -443, -805],
-        speed: 4.6,
-        start: 40 + i * 2.6,
+        speed: 4.4 + [0.2, 0, 0.4, 0.1, 0.3][i],
+        start: [40, 43.6, 45.4, 50.2, 52][i],
         rider: true,
       })),
-      { mover: 2, eye: [8, -3.5, 1.9], eyeTo: [6, 3, 1.6], look: [-1, 0, 1], fov: 52 },
+      { mover: 4, eye: [7, -3.5, 1.9], eyeTo: [5, 3, 1.6], look: [-3, 0, 1], fov: 52 },
     ),
     ride(
       'motor',
@@ -123,7 +129,7 @@ export const groups = {
       20.3,
       [30, 741],
       [{ model: 'taxi', route: [29, 741, -44, 897], speed: 9, start: 20 }],
-      { mover: 0, eye: [-8, -2.5, 2.6], eyeTo: [-6, 2, 2], look: [8, 0, 0.8], fov: 62 },
+      { mover: 0, eye: [-7, -0.5, 4.4], eyeTo: [-6, 0.5, 3.6], look: [8, 0, 0.5], fov: 56 },
       { weather: 'Regenbui' },
     ),
     ride(
@@ -255,6 +261,8 @@ export const groups = {
         name,
       })),
       { mover: 1, eye: [7, -7, 3.4], eyeTo: [8, -4, 2.4], look: [-2.5, 0, 1], fov: 50 },
+      // no stranger's car in front of the four
+      { traffic: false },
     ),
     fly('plein', 6, 17.2, [200, 40], line(6, [197, 50.5, 2], [198, 40, 1.2], [199, 47.5, 1.7], [198, 40, 1.2], 48), {
       people: [

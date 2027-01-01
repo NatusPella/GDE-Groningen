@@ -1,3 +1,4 @@
+using Gde.Countryside;
 using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game.Characters;
@@ -23,6 +24,7 @@ public partial class Main
     private double _trailerMoved;
     private IReadOnlyList<double[]>?[] _trailerWays = [];
     private Task<IReadOnlyList<Point>?>?[] _trailerRoutes = [];
+    private double?[] _trailerHeights = [];
     private readonly List<Label3D> _trailerNames = [];
     private readonly List<object[]> _trailerCuts = [];
     private readonly List<int> _trailerShownPlayers = [];
@@ -47,6 +49,7 @@ public partial class Main
         var movers = shot.Movers ?? [];
         _trailerWays = new IReadOnlyList<double[]>?[movers.Length];
         _trailerRoutes = new Task<IReadOnlyList<Point>?>?[movers.Length];
+        _trailerHeights = new double?[movers.Length];
         for (var i = 0; i < movers.Length; i++)
         {
             if (movers[i].Route is not [var x1, var y1, var x2, var y2]) _trailerWays[i] = movers[i].Path;
@@ -115,13 +118,32 @@ public partial class Main
             if (AudioServer.GetBusIndex(name) is var bus and >= 0) AudioServer.SetBusMute(bus, true);
     }
 
+    private readonly FarmerView[] _trailerFarmers = new FarmerView[32];
+
+    private (double X, double Y, double Height, double Heading)? FarmMachineAt(TrailerShot shot)
+    {
+        if (shot.Focus is not [var x, var y]) return null;
+        var n = _session.Countryside.CopyFarmers(x, y, _trailerFarmers);
+        (double X, double Y, double Height, double Heading)? best = null;
+        var nearest = double.MaxValue;
+        foreach (var f in _trailerFarmers.AsSpan(0, n))
+        {
+            if (!f.Machine || f.Task == FieldTask.None) continue;
+            var d = (f.X - x) * (f.X - x) + (f.Y - y) * (f.Y - y);
+            if (d < nearest) (nearest, best) = (d, (f.X, f.Y, _session.World.Terrain!.GroundHeight(f.X, f.Y), f.Heading));
+        }
+        return best;
+    }
+
     private (double X, double Y, double Height, double Heading) MoverAt(int index, double seconds)
     {
         var mover = Shooting!.Movers![index];
         var way = _trailerWays[index]!;
         var at = TrailerPlan.Along(way, mover.Start + mover.Speed * seconds);
         var terrain = _session.World.Terrain!;
-        var ground = mover.Water ? terrain.WaterLevel(at.X, at.Y) : terrain.GroundHeight(at.X, at.Y);
+        // on its own road as all traffic, not on the ground under a viaduct
+        var ground = mover.Water ? terrain.WaterLevel(at.X, at.Y)
+            : (_trailerHeights[index] = terrain.RoadHeight(at.X, at.Y, at.Heading, _trailerHeights[index])) ?? terrain.GroundHeight(at.X, at.Y);
         return (at.X, at.Y, ground + at.Up + mover.Up, at.Heading);
     }
 
@@ -211,8 +233,9 @@ public partial class Main
         var seconds = Math.Max(0, _trailerMoved - Simulation.TickSeconds + _accumulator);
         if (!_trailerRolling) seconds = 0;
         TrailerNames(seconds);
-        if (_trailerWays.Length <= follow.Mover || _trailerWays[follow.Mover] is null) return true;
-        var at = MoverAt(follow.Mover, seconds);
+        // mover -1 is no mover of the plan: the farmer's machine at work near the focus
+        if (follow.Mover >= 0 && (_trailerWays.Length <= follow.Mover || _trailerWays[follow.Mover] is null)) return true;
+        if ((follow.Mover < 0 ? FarmMachineAt(shot) : MoverAt(follow.Mover, seconds)) is not { } at) return true;
         var share = Math.Clamp(_trailerFrame / (double)_trailer!.Frames(shot), 0, 1);
         var (sin, cos) = Math.SinCos(at.Heading);
         Vector3 Beside(double[] from, double[]? to)

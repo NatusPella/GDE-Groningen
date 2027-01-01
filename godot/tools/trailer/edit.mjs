@@ -25,20 +25,19 @@ const voice = (path) => audio(`voicelines/${path}`);
 const picture = [
   // cold: the city, wide, with the police line running over it; the chase it announces follows on the beat at 3 s
   ['martini', 2.0, 3.0, -18],
-  ['chase', 1.0, 4.8, -5],
+  ['chase', 1.0, 4.2, -5],
   // act one, the city: wide, closer, wide, closer
   ['grotemarkt', 1.0, 1.8, -16],
-  ['fietsers', 1.5, 1.2, -12],
+  ['fietsers', 1.5, 1.8, -12],
   ['forum', 1.5, 1.8, -16],
   ['vismarkt', 1.5, 1.8, -16],
-  // act two, the story, with the films' own voices
-  ['aankomst', 0.4, 4.2, 2],
-  ['krentenbol', 0.2, 4.8, 2],
-  ['nulbanen', 0.0, 7.8, 2],
+  // act two, the story: only the arrival and the one joke, eight seconds with the films' own voices
+  ['aankomst', 0.4, 3.0, 3],
+  ['krentenbol', 0.3, 4.8, 3],
   // act three, on the chorus. Road and land: head-on first, then travelling to the right
   ['auto', 1.0, 2.4, -7],
   ['bus', 2.0, 1.2, -7],
-  ['motor', 3.2, 1.2, -8],
+  ['motor', 2.0, 1.2, -8],
   ['oogst', 1.5, 2.4, -10],
   // water: the place first (the museum on its canal), then the boats on it, both travelling to the left
   ['museum', 1.5, 1.8, -16],
@@ -49,31 +48,29 @@ const picture = [
   // weather
   ['nachtrit', 1.5, 2.4, -7],
   ['onweer', 1.0, 2.4, -7],
-  // together, ending on the square of act one
+  // together, then the police again, ending on the square of act one
   ['scooters', 1.0, 2.4, -9],
-  ['plein', 3.2, 2.4, -12],
-  // the province, into the break of the song
+  ['chase', 5.0, 1.2, -4, 'weer-chase'],
+  ['plein', 2.6, 3.0, -12],
+  // the province: one place from the air and the harbour, no run of aerials
   ['bourtange', 1.0, 2.4, -18],
-  ['winsum', 1.0, 1.2, -18],
-  ['appingedam', 1.0, 1.2, -18],
-  ['zoutkamp', 1.0, 1.2, -18],
-  ['lauwersoog', 1.0, 1.2, -18],
+  ['lauwersoog', 1.0, 2.4, -18],
   // the end card, on the return of the chorus: back to the city of the first shot
-  ['avond', 2.0, 7.2, -24],
+  ['avond', 2.0, 4.8, -24],
 ];
 // [card, from shot (its index in the picture), seconds after its start, seconds, moved down by pixels, pops in]
 const titles = [
   ['grunn', 'martini', 0.6, 2.4, 0],
   ['hook', 'chase', 0.6, 2.4, 0, true],
-  ['vrienden', 'nulbanen', 3.6, 3.6, 0],
+  ['vrienden', 'krentenbol', 3.6, 1.2, -640],
   ['rijd', 'auto', 0.0, 2.4, 0, true],
   ['boer', 'oogst', 0.0, 2.4, 0, true],
-  ['vaar', 'rondvaart', 0.0, 2.4, 0, true],
+  ['vaar', 'rondvaart', 0.0, 2.4, -620, true],
   ['vlieg', 'heli', 0.0, 2.4, 0, true],
   ['weer', 'nachtrit', 0.6, 3.6, 0],
-  ['samen', 'scooters', 0.6, 4.2, 0, true],
+  ['samen', 'scooters', 0.6, 1.8, -620, true],
   ['provincie', 'bourtange', 0.6, 4.2, 0],
-  ['einde', 'end', 0.0, 7.2, 0],
+  ['einde', 'end', 0.0, 4.8, 0],
 ];
 // [file, shot it belongs to, seconds after its start, gain dB, part of the file {from, seconds}]
 // Voices go on A3 and effects on A4; checkLines refuses an edit in which anything cuts or covers a spoken line.
@@ -81,20 +78,21 @@ const sounds = [
   [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'martini', 0.15, 3],
   // on the cut to the chase, just after the police line: its last word is "Instappen"
   [audio('sfx/cutscene_hit_0.ogg'), 'chase', 0.0, -2],
-  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'grotemarkt', 0.3, 3],
+  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'grotemarkt', 0.3, -1],
   [voice('banter/si-storm_0_t_2b4a77.mp3'), 'nachtrit', 0.3, 2],
   [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.1, 3],
   [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 1.8, -4, { from: 0.48, seconds: 2.4 }],
+  [audio('sfx/cutscene_hit_0.ogg'), 'weer-chase', 0.0, -3],
   [audio('sfx/ui_endcard_whoosh_0.ogg'), 'end', -0.2, -4],
-  [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 5.0, 4],
+  [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 2.4, 4],
 ];
 // the level of the music, and under a voice
 const MUSIC = -4,
   UNDER = -11;
 
 let at = 0;
-const shots = picture.map(([shot, from, seconds, gain], i) => {
-  const entry = { shot, from, seconds, gain, at, key: i === picture.length - 1 ? 'end' : shot };
+const shots = picture.map(([shot, from, seconds, gain, key], i) => {
+  const entry = { shot, from, seconds, gain, at, key: key ?? (i === picture.length - 1 ? 'end' : shot) };
   at += seconds;
   return entry;
 });
@@ -174,7 +172,8 @@ places.push(
     item: item(music),
     track: 'A2',
     seconds: 0,
-    sourceIn: { seconds: 9.58 },
+    // the end card stays on the return of the chorus: 74.38 s into the song, and a whole number of bars earlier in
+    sourceIn: { seconds: 74.38 - startOf('end') },
     duration: { seconds: length },
   }),
 );
@@ -299,7 +298,7 @@ sounds.forEach(([, , , db], i) => {
 });
 // a little warmer and richer: the picture of the game is soft
 shots.forEach((s, i) => {
-  if (['aankomst', 'krentenbol', 'nulbanen'].includes(s.shot)) return;
+  if (['aankomst', 'krentenbol'].includes(s.shot)) return;
   edit.push(cmd('effects.apply', { clips: [videoId[i]], effect: 'lumetri' }));
   for (const [param, value] of [
     ['contrast', 14],
@@ -307,6 +306,10 @@ shots.forEach((s, i) => {
     ['temperature', 4],
   ])
     edit.push(cmd('effects.setParam', { clip: videoId[i], effect: 'lumetri', param, value }));
+});
+shots.forEach((s, i) => {
+  if (groups.films.some((f) => f.id === s.shot))
+    edit.push(cmd('effects.setParam', { clip: videoId[i], effect: 'motion', param: 'scale', value: 112.5 }));
 });
 titles.forEach(([, shot, after, seconds, down, pops], i) => {
   const start = startOf(shot) + after;
@@ -376,9 +379,7 @@ edit.push(
 );
 
 // the music: full, a step back under voices, out at the end
-// the last line falls in the breakdown, where the song fades out anyway
 const merged = spoken
-  .filter(([from]) => from < length - 2.6)
   .sort((a, b) => a[0] - b[0])
   .reduce((all, s) => {
     const last = all.at(-1);
@@ -391,7 +392,8 @@ for (const [from, to] of merged) {
   if (from >= 0.5) keys.push([from - 0.3, MUSIC], [from, UNDER]);
   keys.push([to, UNDER], [to + 0.4, MUSIC]);
 }
-keys.push([length - 2.6, MUSIC], [length - 2.4, UNDER], [length - 0.05, -60]);
+// the song sounds to the last frame: only a short fade
+keys.push([length - 0.6, merged.at(-1)?.[1] > length - 1 ? UNDER : MUSIC], [length - 0.02, -30]);
 for (const [t, value] of keys)
   edit.push(cmd('mixer.setKeyframe', { strip: 'A2', lane: 'volume', time: Math.round(t * TICKS), value }));
 edit.push(cmd('mixer.setStrip', { strip: 'A2', mode: 'Read' }));

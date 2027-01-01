@@ -76,16 +76,16 @@ function title(name, big, tag, size = 118) {
   const y = 1080 - 120 - size;
   render(name, [
     ...plate(big, { size, color: GREEN, fill: CREAM, x: 132, y, pad: 26, shadow: [RED, 6] }),
-    ...(tag ? plate(tag, { size: 46, color: INK, fill: YELLOW, x: 150, y: y - 92, pad: 14, edge: 5 }) : []),
+    ...(tag ? plate(tag, { size: 62, color: INK, fill: YELLOW, x: 150, y: y - 108, pad: 14, edge: 5 }) : []),
   ]);
 }
 
 title('hook', 'ZOMER VOL MISDAAD', null, 150);
 title('grunn', 'GRONINGEN.', 'AUGUSTUS', 150);
 title('vrienden', 'TWEE VRIENDEN. NUL BANEN.', 'TAMMO EN TESSA');
-title('rijd', 'RIJD.', 'AUTO · BUS · BROMMER · FIETS', 150);
+title('rijd', 'RIJD.', 'AUTO · BUS · MOTOR', 150);
 title('boer', 'BOER.', 'HET OMMELAND', 150);
-title('vaar', 'VAAR.', 'GRACHTEN EN WAD', 150);
+title('vaar', 'VAAR.', 'GRACHTEN EN MEREN', 150);
 title('vlieg', 'VLIEG.', 'BOVEN DE STAD', 150);
 title('weer', 'WEER OF GEEN WEER.', 'ALTIJD ZOMER');
 title('samen', 'SAMEN SPELEN.', 'TOT 16 SPELERS', 132);
@@ -105,8 +105,9 @@ const words = [
     pad: 18,
     edge: 5,
   }),
-  text('GRATIS · NEDERLANDS GESPROKEN', { size: 40, color: CREAM, x: center, y: 892 }),
-  text('Een game van NatusPella', { size: 34, color: `${CREAM}@0.8`, x: center, y: 956 }),
+  text('GRATIS · NEDERLANDS GESPROKEN', { size: 52, color: CREAM, x: center, y: 872 }),
+  ...plate('natuspella.github.io/GDE-Groningen', { size: 52, color: GREEN, fill: CREAM, x: center, y: 950, pad: 12, edge: 4 }),
+  text('Een game van NatusPella', { size: 40, color: `${CREAM}@0.8`, x: 'w-text_w-96', y: 1000 }),
   text('18+', { size: 40, color: CREAM, x: 96, y: 980, box: RED, pad: 12 }),
 ];
 const end = spawnSync(

@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Boerenland: het werk op de velden is nu echt te zien. Achter de maaidorser blijven stoppels en stro liggen en achter de maaier hooi, achter de ploeg voren en achter de zaaimachine gezaaide rijen; de grens loopt met de machine mee en blijft liggen. Een volle maaidorser zwaait zijn losbuis uit boven een kar die naast hem rijdt, wielen en stuur draaien mee en de boer kijkt af en toe achterom. Samen spelen: iedereen ziet hetzelfde veld, want het volgt uit de klok.
+- Verkeer: de letters op het taxibord lezen ook van voren goed, de buschauffeur heeft zijn handen aan het stuur, fietsers dragen geen tas meer dwars door hun been en de regen is in het donker minder fel. Samen spelen: iedereen ziet hetzelfde.
 - In de rondvaartboot zitten nu passagiers op de banken, en hij heeft veertien plaatsen. Samen spelen: iedereen ziet dezelfde mensen aan boord, er gaat niets extra over de lijn.
 - De voorruit van de bussen is beter te zien, en je eigen bus heeft “Stadsdienst” in de bak in plaats van een leeg zwart vlak. Samen spelen: voor iedereen hetzelfde.
 - Op de 30-borden stond 03; nu staat er 30. Het schuim achter een boot is verder in kleine vlokken gebroken. Samen spelen: voor iedereen hetzelfde.
