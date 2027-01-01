@@ -24,7 +24,7 @@ internal sealed partial class TileBaker
         return NeighbourTile is { } beside && ((x != 0 && beside(x, 0)) || (y != 0 && beside(0, y)));
     }
 
-    private void BorderEnds()
+    internal void BorderEnds()
     {
         if (Border is not { } border) return;
         foreach (var road in _roads)
