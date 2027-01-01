@@ -45,53 +45,6 @@ public static class PropShapes
 
     private static Part[] Mug(float d, float h, int rgb) => [P(d, h, h / 2, rgb), B(0.02f, h * 0.6f, 0.04f, h / 2, rgb, x: d / 2 + 0.015f)];
 
-    private static Part[] Mudflat()
-    {
-        const int Sand = 0x77746a, Bank = 0x8f8b7e, Wet = 0x5c5a52, Sheen = 0xa3b4ba, Gully = 0x4d6a74, Sea = 0x4f7284;
-        // the flats with the open sea along the north side, so that the horizon is not one more stretch of sand
-        var parts = new List<Part> { B(9000, 0.4f, 8000, -0.2f, Sand), B(9000, 0.1f, 1900, 0.04f, Sea, z: -3000) };
-        var seed = 7u;
-        float Next(float from, float to)
-        {
-            seed = seed * 1103515245 + 12345;
-            return from + (to - from) * ((seed >> 8 & 0xffff) / 65535f);
-        }
-        // round, so that nothing out here has a corner
-        void Disc(float d, float y, int colour, float x, float z) => parts.Add(new(Solid.Ball, d, 0.04f, d, x, y, z, colour));
-        // banks, wet hollows and the pools that mirror the sky; thickest where the plane flies
-        for (var i = 0; i < 520; i++)
-        {
-            var near = i < 380;
-            var colour = i % 3 == 0 ? Bank : i % 3 == 1 ? Wet : Sheen;
-            float x = near ? Next(-700, 700) : Next(-4300, 4300), z = near ? Next(2100, 3900) : Next(-2100, 3900);
-            var size = colour == Sheen ? Next(8, 34) : Next(25, 90);
-            var y = 0.02f + i % 7 * 0.004f;
-            Disc(size, y, colour, x, z);
-            Disc(size * 0.7f, y + 0.002f, colour, x + size * 0.34f, z + size * 0.22f);
-            Disc(size * 0.45f, y + 0.003f, colour, x - size * 0.36f, z - size * 0.3f);
-        }
-        // gullies that wind to the sea, wider on the way, with side arms: a wet rim, the water and its shine
-        for (var g = 0; g < 9; g++)
-        {
-            float x = g < 5 ? -500 + g * 260 + Next(-60, 60) : Next(-3500, 3500), z = 3950, width = Next(9, 20), drift = 0;
-            for (var k = 0; k < 260 && z > -2100; k++)
-            {
-                drift = Math.Clamp(drift + Next(-2.6f, 2.6f), -8, 8);
-                var dz = width * 0.4f;
-                Disc(width * 2.1f, 0.05f, Wet, x, z);
-                Disc(width, 0.07f, Gully, x, z);
-                if (k % 3 == 0) Disc(width * 0.35f, 0.09f, Sheen, x + width * 0.2f, z);
-                if (k % 14 == 7)
-                    for (var arm = 1; arm < 12; arm++)
-                        Disc(width * (0.6f - arm * 0.035f), 0.072f, Gully, x + (k % 28 == 7 ? 1 : -1) * arm * width * 0.3f, z - arm * width * 0.22f);
-                x += drift * dz / 9;
-                z -= dz;
-                width = Math.Min(width * 1.007f, 40);
-            }
-        }
-        return [.. parts];
-    }
-
     // what stands before the two in the cab, in the taxi's own metres (x to the driver's side, z ahead): the dashboard with its
     // meter and vents, the wheel before the driver, and his forearms and hands on it
     private static Part[] Cockpit()
@@ -117,6 +70,50 @@ public static class PropShapes
             var x = Wheel + side * 0.155f;
             parts.Add(O(0.075f, Height + 0.075f, Skin, x, Ahead - 0.015f));
             parts.Add(B(0.065f, 0.065f, 0.3f, Height + 0.055f, Sleeve, x + side * 0.02f, Ahead - 0.19f));
+        }
+        return [.. parts];
+    }
+
+    // the road past the rank runs on until the haze takes it, with lamp posts along it; pavement, a zebra and the bays
+    private static Part[] Forecourt() =>
+    [
+        B(4.4f, 0.04f, 1400f, 0.005f, 0x3a3c40, z: 200f), .. Enumerable.Range(0, 233).Select(i => B(0.14f, 0.005f, 2.5f, 0.028f, White, z: -498f + i * 6f)),
+        B(0.25f, 0.12f, 1400f, 0.05f, 0xc9c6bc, -2.3f, 200f), B(0.25f, 0.12f, 1400f, 0.05f, 0xc9c6bc, 2.3f, 200f),
+        B(1.6f, 0.03f, 1400f, 0.0f, 0x6f8f3e, -3.3f, 200f), B(1.2f, 0.03f, 1400f, -0.002f, 0x4d6a74, 7.4f, 200f),
+        // none before the terminal: a post would stand in front of every face
+        .. Enumerable.Range(-16, 45).Select(i => i * 24f + 7).Where(z => z is < -60 or > 70).SelectMany(z => new[]
+        {
+            P(0.16f, 6f, 3f, Steel, -3.2f, z), B(1.3f, 0.08f, 0.14f, 6f, Steel, -2.65f, z), B(0.45f, 0.14f, 0.26f, 5.92f, Cream, -2.0f, z),
+        }),
+        B(14f, 0.04f, 40f, 0.01f, 0xaaa69c, -9.2f, -7f), B(6f, 0.04f, 44f, 0.01f, 0xaaa69c, 5.4f, 0f),
+        .. Enumerable.Range(0, 18).Select(i => B(13.9f, 0.004f, 0.05f, 0.032f, 0x8f8b82, -9.2f, -26f + i * 2.2f)),
+        .. Enumerable.Range(0, 5).Select(i => B(0.55f, 0.006f, 3.2f, 0.035f, White, -1.8f + i * 0.9f, -9f)),
+        B(12f, 0.042f, 28f, 0.014f, 0x45474b, -11f, 25f), .. Enumerable.Range(0, 10).Select(i => B(5f, 0.006f, 0.12f, 0.04f, White, -12.5f, 11.5f + i * 3f)),
+        // a clipped hedge behind the bays, flags at the entrance
+        B(0.7f, 0.85f, 28f, 0.42f, 0x3f6b34, -17.4f, 25f),
+        .. Enumerable.Range(0, 3).SelectMany(i => new[] { P(0.09f, 7f, 3.5f, White, -15.4f, -20f + i * 2.2f), B(0.03f, 0.8f, 1.3f, 6.4f, i == 1 ? Yellow : Blue, -15.4f, -19.3f + i * 2.2f) }),
+    ];
+
+    private static Part[] Potatoes()
+    {
+        List<Part> parts = [B(26f, 0.04f, 7.6f, 0.02f, 0x6b5a48)];
+        for (var i = -17; i < 18; i++)
+        {
+            var x = i * 0.75f;
+            parts.Add(B(0.34f, 0.16f, 7.4f, 0.1f, 0x7a6650, x));
+            for (var k = 0; k < 15; k++)
+            {
+                var roll = (uint)((i * 7919 + k * 104729) ^ (k << 5));
+                var z = -3.4f + k * 0.48f + (roll % 7) * 0.02f;
+                var green = (roll % 3) switch { 0 => 0x4f7a30, 1 => 0x3f6a2a, _ => 0x5d8a38 };
+                for (var leaf = 0; leaf < 5; leaf++)
+                {
+                    var turn = leaf * 1.257f + roll % 11;
+                    var d = 0.13f + (roll >> leaf & 3) * 0.018f;
+                    parts.Add(new(Solid.Ball, d, d * 0.55f, d, x + MathF.Cos(turn) * 0.1f, 0.24f + (leaf & 1) * 0.05f, z + MathF.Sin(turn) * 0.1f, green));
+                }
+                if (roll % 4 == 0) parts.Add(O(0.05f, 0.37f, roll % 8 == 0 ? 0xd9c8e6 : White, x, z));
+            }
         }
         return [.. parts];
     }
@@ -153,7 +150,7 @@ public static class PropShapes
         "lift" => [B(2.0f, 0.08f, 2.0f, -0.04f, 0x8a6a4c), B(0.08f, 2.6f, 2.0f, 1.3f, 0xe8d9b4, -1.04f), B(0.08f, 2.6f, 2.0f, 1.3f, 0xe8d9b4, 1.04f), B(2.16f, 2.6f, 0.08f, 1.3f, 0xe8d9b4, z: -1.04f),
             // wooden panels to hip height with a red stripe above them: a lift of an old flat
             B(0.02f, 0.95f, 1.98f, 0.48f, Oak, -0.99f), B(0.02f, 0.95f, 1.98f, 0.48f, Oak, 0.99f), B(1.98f, 0.95f, 0.02f, 0.48f, Oak, z: -0.99f),
-            B(0.025f, 0.08f, 1.98f, 0.99f, Red, -0.985f), B(0.025f, 0.08f, 1.98f, 0.99f, Red, 0.985f), B(1.98f, 0.08f, 0.025f, 0.99f, Red, z: -0.985f), B(2.16f, 2.6f, 0.08f, 1.3f, Steel, z: 1.04f), B(0.03f, 2.2f, 0.02f, 1.1f, Dark, z: 0.99f), B(1.9f, 0.3f, 0.02f, 1.9f, Black, z: -0.99f), B(1.9f, 0.06f, 0.06f, 1.0f, Steel, z: -0.97f),
+            B(0.025f, 0.08f, 1.98f, 0.99f, Red, -0.985f), B(0.025f, 0.08f, 1.98f, 0.99f, Red, 0.985f), B(1.98f, 0.08f, 0.025f, 0.99f, Red, z: -0.985f), B(2.16f, 2.6f, 0.08f, 1.3f, Steel, z: 1.04f), B(0.03f, 2.2f, 0.02f, 1.1f, Dark, z: 0.99f), B(1.9f, 0.06f, 0.06f, 1.0f, Steel, z: -0.97f),
             // the mirror at the back, rails, the buttons, a notice nobody reads, floor tiles, a lamp rim and the doors
             B(1.5f, 1.1f, 0.01f, 1.62f, Glass, z: -0.995f), B(1.56f, 0.04f, 0.02f, 2.19f, Steel, z: -0.99f), B(1.56f, 0.04f, 0.02f, 1.05f, Steel, z: -0.99f),
             B(0.05f, 0.05f, 1.7f, 1.0f, Steel, -0.96f), B(0.05f, 0.05f, 1.7f, 1.0f, Steel, 0.96f),
@@ -164,11 +161,7 @@ public static class PropShapes
             B(0.04f, 2.1f, 0.03f, 1.05f, Dark, 0.62f, 0.985f), B(0.04f, 2.1f, 0.03f, 1.05f, Dark, -0.62f, 0.985f), B(1.28f, 0.05f, 0.03f, 2.12f, Dark, z: 0.985f),
             B(0.5f, 0.2f, 0.02f, 2.33f, Black, z: 0.985f), B(0.07f, 0.11f, 0.01f, 2.33f, Red, -0.05f, 0.972f), B(0.07f, 0.11f, 0.01f, 2.33f, Red, 0.06f, 0.972f)],
         // Eelde under foot: the road past the rank, pavement on both sides of it, a zebra and the parking bays
-        "eeldeplein" => [B(4.4f, 0.04f, 185f, 0.005f, 0x3a3c40, z: 27.5f), .. Enumerable.Range(0, 30).Select(i => B(0.14f, 0.005f, 2.5f, 0.028f, White, z: -62f + i * 6f)),
-            B(14f, 0.04f, 40f, 0.0f, 0xaaa69c, -9.2f, -7f), B(0.25f, 0.12f, 185f, 0.05f, 0xc9c6bc, -2.3f, 27.5f), B(0.25f, 0.12f, 185f, 0.05f, 0xc9c6bc, 2.3f, 27.5f),
-            B(6f, 0.04f, 44f, 0.0f, 0xaaa69c, 5.4f, 0f), .. Enumerable.Range(0, 18).Select(i => B(13.9f, 0.004f, 0.05f, 0.022f, 0x8f8b82, -9.2f, -26f + i * 2.2f)),
-            .. Enumerable.Range(0, 5).Select(i => B(0.55f, 0.006f, 3.2f, 0.03f, White, -1.8f + i * 0.9f, -9f)),
-            B(12f, 0.042f, 16f, 0.004f, 0x45474b, -11f, 19f), .. Enumerable.Range(0, 6).Select(i => B(5f, 0.006f, 0.12f, 0.03f, White, -12.5f, 11.5f + i * 3f))],
+        "eeldeplein" => Forecourt(),
         "kaartje" => [B(0.02f, 0.2f, 0.28f, 0, Yellow), B(0.025f, 0.07f, 0.22f, 0.04f, Blue), B(0.025f, 0.015f, 0.18f, -0.04f, Dark)],
         "lampje" => [B(0.1f, 0.14f, 0.03f, 0, 0xffc23a)],
         "matrasstaand" => [B(0.24f, 2.0f, 0.9f, 1.0f, Cream), B(0.1f, 0.35f, 0.6f, 1.75f, White, 0.13f)],
@@ -250,7 +243,6 @@ public static class PropShapes
         "wielklem" => [B(0.5f, 0.12f, 0.3f, 0.06f, Yellow), B(0.08f, 0.4f, 0.3f, 0.26f, Yellow, -0.2f), B(0.5f, 0.06f, 0.08f, 0.45f, Red)],
         "ladder" => [B(0.05f, 2.4f, 0.05f, 1.2f, Oak, -0.22f), B(0.05f, 2.4f, 0.05f, 1.2f, Oak, 0.22f), .. Enumerable.Range(1, 7).Select(i => B(0.44f, 0.04f, 0.05f, i * 0.31f, Wood))],
         // the Wad at low water: wet sand, banks, gullies and the shine of the last of the sea
-        "wadplaat" => Mudflat(),
         // potato country seen from the air: blocks of brown earth with green ridges
         "akkers" => Fields(),
         "zeilboot" => [B(1.6f, 0.6f, 5.5f, 0.3f, White), B(1.5f, 0.12f, 5.3f, 0.66f, Oak), B(0.14f, 7f, 0.14f, 4f, Wood, z: 0.5f), .. Enumerable.Range(0, 8).Select(i => B(0.05f, 0.7f, 2.8f - i * 0.33f, 1.5f + i * 0.7f, White, z: -0.9f + i * 0.16f))],
@@ -258,14 +250,13 @@ public static class PropShapes
         // a young tree in a bed of flowers, as they stand before every station
         "boompje" => [P(0.22f, 2.2f, 1.1f, Wood), O(2.0f, 3.0f, 0x3b7f40), O(1.3f, 3.8f, 0x4c9446, 0.35f, 0.2f), B(1.5f, 0.3f, 1.5f, 0.15f, 0x8a857c), B(1.3f, 0.05f, 1.3f, 0.32f, 0x45702f), .. Enumerable.Range(0, 10).Select(i => O(0.16f, 0.4f, i % 2 == 0 ? Yellow : Red, -0.55f + i % 5 * 0.27f, i < 5 ? 0.5f : -0.5f))],
         // potatoes as they stand: ridges of clay 75 cm apart with a plant every step
-        "aardappels" => [B(26f, 0.04f, 7.6f, 0.02f, 0x6b5a48), .. Enumerable.Range(-17, 35).SelectMany(i => new[] { B(0.34f, 0.16f, 7.4f, 0.1f, 0x7a6650, i * 0.75f) }
-            .Concat(Enumerable.Range(0, 11).Select(k => O(0.24f + (i * 3 + k * 5 & 3) * 0.03f, 0.25f, (i + k) % 3 == 0 ? 0x557a34 : 0x46682c, i * 0.75f, -3.4f + k * 0.68f))))],
+        "aardappels" => Potatoes(),
         // grass behind them with a ditch along the far side: where the cows belong
         "weiland" => [B(34f, 0.14f, 20f, 0.07f, 0x6c8c40), B(34f, 0.03f, 1.6f, 0.15f, 0x4d6a74, z: 9f)],
         // the platform beside the runway and the way from it onto the runway, with its yellow line
         "platform" => [B(22f, 0.05f, 90f, 0.02f, 0x55575b), B(36f, 0.05f, 14f, 0.03f, 0x45474b, -27f, 20f), B(0.3f, 0.01f, 90f, 0.055f, Yellow), B(36f, 0.01f, 0.3f, 0.065f, Yellow, -18f, 20f)],
-        // the paved way from the road to the door of the flat
-        "tegelpad" => [B(2.4f, 0.16f, 8.4f, 0.02f, 0xa9a49a), .. Enumerable.Range(0, 14).Select(i => B(2.4f, 0.004f, 0.03f, 0.102f, 0x8a857c, z: -3.9f + i * 0.6f))],
+        // its extent only: the picture of it is wad.gdshader (Shapes)
+        "wadplaat" => [B(30000f, 0.1f, 19000f, -0.05f, 0x8f8b7e, z: -5500f)],
         "cockpit" => Cockpit(),
         "wachtbank" => [B(2.0f, 0.07f, 0.45f, 0.44f, Oak), B(2.0f, 0.4f, 0.06f, 0.78f, Oak, z: -0.24f), B(0.08f, 0.44f, 0.4f, 0.22f, Steel, -0.85f), B(0.08f, 0.44f, 0.4f, 0.22f, Steel, 0.85f)],
         "zwemmer" => [O(0.28f, 0.14f, Skin), O(0.3f, 0.22f, 0x4a2f1a, z: -0.03f), B(0.09f, 0.06f, 0.5f, 0.03f, Skin, -0.28f, 0.2f), B(0.09f, 0.06f, 0.5f, 0.03f, Skin, 0.28f, 0.1f), B(1.1f, 0.01f, 1.3f, 0.01f, 0xcfe0e4)],

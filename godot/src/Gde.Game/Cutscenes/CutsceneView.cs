@@ -459,6 +459,8 @@ public partial class CutsceneView : Node3D
         if (seat is null && !_def.Interactive) (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
+        // from high up one sees far: the land must run on into the haze, not end at the far plane
+        Camera.Far = (float)Math.Clamp(camera.At.H * 40, 3000, 25000);
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_set is not null)
         {

@@ -407,11 +407,12 @@ public partial class AtmosphereDirector : Node3D
         var lowSun = (float)Looks.LowSun(elevation, night);
         var haze = 0.00035f * HazeShare * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
         // on a hot day the distance bleaches to a warm white, so that the heat is seen and not only felt
-        var bleach = heat * day;
+        // not over a film: a bleached distance reads there as a washed out picture
+        var bleach = heat * day * (Filming ? 0.3f : 1);
         fog = fog.Lerp(SummerFog, clear * 0.6f).Lerp(Bleached, bleach * 0.7f);
         // heat haze: the far streets and fields fade into a warm white
         haze *= 1 + 2.8f * bleach;
-        if (Filming) haze *= 0.3f;
+        if (Filming) haze *= high > 0.5f ? 0.18f : 0.3f;
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);

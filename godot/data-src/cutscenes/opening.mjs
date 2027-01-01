@@ -200,8 +200,8 @@ function flight() {
       [-5080, -8180, FIELDS - 12],
     ],
     [
-      [362, 275, CITY],
-      [430, 224, CITY - 5],
+      [760, 520, CITY],
+      [828, 469, CITY - 5],
     ],
     [along(-420, 22.6), along(-20, 1.6), along(120, 0.2), along(420, 0.2)],
   ];
@@ -227,7 +227,7 @@ function flight() {
     prop('piepers', 'aardappels', [-5139, -8360, 0.5], -127),
     prop('wei', 'weiland', [-5147.4, -8371.2, 0.5], -127),
     ...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => prop(`draad${i}`, 'weidehek', [round(-5140.8 + 2.08 * i), round(-8362.4 - 1.56 * i), 0.55], -127)),
-    ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0.5], 225 + i * 18)),
+    ...[0, 1, 2, 3].map((i) => prop(`koe${i}`, 'koe', [-5146 + i * 3.4, -8368 + (i % 2) * 4, 0.5], 38 + i * 11)),
   );
   props.push(
     ground('plein', 'eeldeplein', 520, 68),
@@ -251,7 +251,7 @@ function flight() {
     ground('kar', 'bagagekar', 468, 30, 20),
     ground('kar2', 'bagagekar', 471, 32, 35),
     ...[500, 502.6, 505.2, 536, 538.8, 541].map((d, i) => ground(`paal${i}`, 'paaltje', d, 70.7)),
-    ...['auto', 'bestelbus', 'bakkie'].map((kind, i) => ground(`park${i}`, kind, 533 + i * 3, 57, -90, { foot: [4.6, 1.9, 1.7] })),
+    ...['auto', 'bestelbus', 'bakkie', 'auto', 'kantoorwagen', 'auto'].map((kind, i) => ground(`park${i}`, kind, 533 + i * 3 + (i > 2 ? 6 : 0), 57, -90, { foot: [4.6, 1.9, 1.7] })),
     ground('vertrek', 'lijnvliegtuig', 420, 0, 0, { hidden: true }),
     // where an aircraft stands and taxies: a platform beside the runway, with its way onto it
     ground('platformeelde', 'platform', 470, 34),
@@ -265,6 +265,16 @@ function flight() {
       [541, 74],
       [556, 61],
       [556, 86],
+      [430, 58],
+      [418, 76],
+      [448, 82],
+      [462, 74],
+      [575, 74],
+      [590, 60],
+      [604, 82],
+      [626, 75],
+      [660, 60],
+      [690, 78],
     ].map(([d, side], i) => ground(`boompje${i}`, 'boompje', d, side, i * 50)),
   );
   cues.push(
@@ -295,6 +305,8 @@ function flight() {
     { t: round(next + 9), actor: 'tammo', hide: true },
     walk(down + 0.2, 'reiziger1', [[506, 73], [496, 72]]),
     walk(down + 1.5, 'reiziger2', [[528, 74], [540, 73]], 1.5),
+    walk(down + 0.5, 'reiziger4', [[560, 72]], 1.2),
+    walk(down + 3, 'reiziger5', [[508, 72], [490, 72]], 1.1),
     { t: down, actor: 'zwaaier1', anim: 'wave' },
     { t: round(down + 0.7), actor: 'zwaaier2', anim: 'wave' },
   );
@@ -307,6 +319,8 @@ function flight() {
     person('reiziger1', 515, 76.8, 180, { shirt: '#b8433a', female: true }),
     person('reiziger2', 518.5, 73.2, 0, { shirt: '#3f6b4a' }),
     person('reiziger3', 510.5, 76.8, -90, { shirt: '#c9a23a', female: true }),
+    person('reiziger4', 538, 73, 0, { shirt: '#2f6f8a', female: true }),
+    person('reiziger5', 524, 74.5, 180, { shirt: '#8a4a2f' }),
     person('zwaaier1', 483, 63.5, -90, { shirt: '#e4e0d4' }),
     person('zwaaier2', 489, 63.5, -90, { shirt: '#6a5a8a', female: true }),
   ];
@@ -328,9 +342,9 @@ function flight() {
       dolly(starts[0] + 4.6, [760, -23700, WAD + 50], [760, -23500, WAD + 36], [740, -24060, 0], 52),
       dolly(starts[1], [-5240, -8616, FIELDS + 14], [-5020, -8196, FIELDS], 'prop:kist1', 50),
       // ...and somewhere a cow that looks up at you
-      dolly(fields.at + 3.8, [-5136, -8356, 2.1], [-5137, -8357, 1.9], [-5145, -8368, 1.6], 52),
-      dolly(starts[2], [430, 300, CITY + 9], [414, 300, CITY + 7], [213.81, 9.9, 62], 46),
-      cut(starts[3], [...beside(150, -52), 3.5], 'prop:kist3', 36),
+      dolly(fields.at + 3.8, [-5135, -8354, 2.6], [-5137.5, -8357.5, 2.2], [-5144, -8367, 1.1], 46),
+      dolly(starts[2], [470, 330, 190], [445, 326, 176], [213.81, 9.9, 62], 48),
+      cut(starts[3], [...beside(95, -44), 3], 'prop:kist3', 30),
       // the belt, going round with one thing left on it
       dolly(down, view(505, 67, 2.2), view(509, 67.5, 1.9), view(513, 77, 0.9), 46),
       cut(thursday.at - 0.2, view(512.6, 70.2, 1.65), 'tammo', 34),
@@ -341,7 +355,7 @@ function flight() {
       // he gets in, the door shuts and the taxi is gone with him
       cut(inCab - 0.1, view(521, 62, 2.2), 'prop:taxi2', 44),
       // a breath on his face after the car is gone
-      { t: round(home.at - 1.2), shot: 'reaction', target: 'tammo', dist: 1.8, fov: 36 },
+      cut(home.at - 1.2, view(525.6, 74, 1.6), 'tammo', 32),
       dolly(home.at - 0.1, view(530.5, 70.5, 1.7), view(533, 72, 2.4), 'tammo', 40),
       // the wait: the empty rank, him on the bench, a plane leaving, and at last a taxi
       dolly(waiting + 1.6, view(512, 58, 5), view(515, 60, 3.6), view(526, 70, 0.8), 50),
@@ -462,13 +476,13 @@ function taxi() {
     // three ways to sit in the cab, in turn: ahead of the two heads with the road to itself, from the back with both
     // of them small in the frame, and past one shoulder by the side window
     const [eye, fov] = [
-      [[0.2, 0.02, 1.34], 68],
+      [[1.3, 0.02, 1.52], 64],
       [[-0.6, 0.04, 1.3], 62],
-      [[0.2, 0.02, 1.34], 68],
+      [[1.3, 0.02, 1.52], 64],
       [[-0.5, 0.4, 1.28], 60],
     ][i % 4];
     shots.push(
-      seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), 0.7], fov),
+      seat(starts[i], 'taxi', eye, [round(eye[0] + 6 * Math.cos(yaw)), round(eye[1] + 6 * Math.sin(yaw)), eye[0] > 1 ? 1.3 : 0.7], fov),
     );
   });
   // he names the tower: up over the roof of the cab, where it stands clear of the houses
@@ -589,7 +603,7 @@ function tellingShots(lines, cues, seats, light, duration) {
   show(0, end(0) - 0.4, travel(near(0, -13, 4, 7), near(end(0), -13, 3, 4), 'prop:taxi', 46));
   // no suitcase, and there goes the airline
   const planeAt = lines[2].at + 0.6;
-  show(planeAt, end(3) + 0.2, outside(near(end(3), 6, 6.5, 1.3), 'prop:toestel', 16));
+  show(planeAt, end(3) + 0.2, outside(near(end(3), 6, 6.5, 1.3), near(planeAt, 500, -160, 100), 34));
   look(lines[3].at, end(4));
   show(end(3) + 0.2, end(4) + 0.1, atEvert());
   // the radio is for the passenger: the two of them listening, as the mirror has them
@@ -613,12 +627,12 @@ function tellingShots(lines, cues, seats, light, duration) {
   show(
     liftFrom,
     end(20) + 0.2,
-    lift([0.96, 0.62, 1.72], [-0.6, -0.3, 0.95], 74),
-    lift([0.96, -0.5, 1.66], [-0.6, 0.15, 0.85], 70, lines[20].at + 0.8),
+    lift([0.96, -0.35, 1.5], [-0.5, 0.2, 1.25], 66),
+    lift([0.92, 0.6, 1.45], [-0.5, -0.1, 1.1], 66, lines[20].at + 0.8),
   );
   // "the bank said no": a bank by the road, shutter half down
   const bankAt = lines[21].at - 0.1;
-  const front = near(bankAt + 1.5, 22, 13, 0);
+  const front = near(bankAt + 1.5, 25, 10, 0);
   const eye = near(bankAt + 1.5, 10, 5, 2.2);
   const facing = Math.round((Math.atan2(eye[1] - front[1], eye[0] - front[0]) * 180) / Math.PI);
   show(bankAt, end(21) + 0.5, travel(eye, near(bankAt + 1.5, 13, 7, 2.2), [front[0], front[1], 2.6], 44));
@@ -674,7 +688,7 @@ function tellingShots(lines, cues, seats, light, duration) {
   ];
   const props = [
     prop('schelp', 'schelp', near(lines[30].at, 0.04, 0.4, 0.8), 0, { hidden: true }),
-    prop('toestel', 'lijnvliegtuig_vlucht', near(planeAt, 60, -260, 230), 0, { hidden: true }),
+    prop('toestel', 'lijnvliegtuig_vlucht', near(planeAt, 500, -190, 200), 0, { hidden: true }),
     ...water.map(([x, y], i) => prop(`boot${i}`, 'zeilboot', [x, y, 0.2], 40 + i * 70)),
     ...[0, 1, 2, 3].map((i) => prop(`zwem${i}`, 'zwemmer', [588 + i * 8, 6443 - i * 6, 0.15], 100 * i)),
     prop('liftje', 'lift', shaft, 0, { hidden: true }),
@@ -691,7 +705,7 @@ function tellingShots(lines, cues, seats, light, duration) {
     { t: round(lines[30].at - 0.1), prop: 'schelp', show: true },
     { ...aboard(lines[30].at - 0.1, 0.04, 0.4, 0.8), prop: 'schelp' },
     { t: round(lines[30].at + lines[30].dur * 0.7), prop: 'schelp', hide: true },
-    { t: round(planeAt), prop: 'toestel', path: [near(planeAt, 60, -260, 230), near(end(3), 380, -260, 300)], dur: round(end(3) - planeAt) },
+    { t: round(planeAt), prop: 'toestel', path: [near(planeAt, 500, -190, 200), near(end(3), 600, -80, 215)], dur: round(end(3) - planeAt) },
   );
   on('toestel', planeAt, end(3) + 0.3);
   moves.push({ t: round(liftFrom - 0.1), actor: 'tessa-lift', show: true }, { t: round(end(20) + 0.3), actor: 'tessa-lift', hide: true });
@@ -834,10 +848,7 @@ function arrival() {
     ],
     props: [
       prop('taxi', 'taxi', [...kerb(-30), 0], 96, { foot: [4.7, 1.95, 1.75] }),
-      prop('matras', 'matras', [2.6, -0.6, 0.4], 30),
-      // it lies across a box, she under its overhang
-      prop('doos4', 'doos', [2.9, -0.2, 0], 40, { low: true }),
-      prop('tegelpad', 'tegelpad', [4.2, 0.4, 0], 0),
+      prop('matras', 'matras', [2.6, -0.6, 0.12], 30),
       prop('doos1', 'doos', [...pile, 0], 0, { low: true }),
       prop('doos2', 'doos', [pile[0] + 0.3, pile[1] - 0.6, 0], 25, { low: true }),
       prop('doos3', 'doos', [...pile, 0.42], 10, { low: true }),
@@ -855,7 +866,7 @@ function arrival() {
         t: lift,
         prop: 'matras',
         path: [
-          [2.6, -0.6, 0.4],
+          [2.6, -0.6, 0.12],
           [2.4, -1.7, 1.1],
           [0.9, -4.4, 0],
         ],
