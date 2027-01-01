@@ -240,7 +240,7 @@ public sealed partial class TerrainWorld
     // trees, street furniture and the road network are not part of the ground
     private static readonly long TileSections = Gdt.RasterSection | Gdt.Section(TerrainTile.Buildings) | Gdt.Section(TerrainTile.Roads)
         | Gdt.Section(TerrainTile.Water) | Gdt.Section(TerrainTile.Green) | Gdt.Section(TerrainTile.Passages)
-        | Gdt.Section(TerrainTile.Heights) | Gdt.Section(TerrainTile.Pois) | Gdt.Section(TerrainTile.Parcels)
+        | Gdt.Section(TerrainTile.Heights) | Gdt.Section(TerrainTile.Railways) | Gdt.Section(TerrainTile.Pois) | Gdt.Section(TerrainTile.Parcels)
         | Gdt.Section(TerrainTile.Furniture);
 
     private static Dictionary<int, Table> ReadTables(Source source, long sections, out TerrainRaster? raster)

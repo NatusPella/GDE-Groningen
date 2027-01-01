@@ -115,6 +115,7 @@ public sealed partial class VehicleSystem
                     break;
             }
             Obstacles(v, fromX, fromY, context);
+            StayOutOfBank(v, fromX, fromY);
             Booms(v, fromX, fromY, context);
             Others(v, context);
             if (spec.Family != VehicleFamily.Boat && !spec.Flies) KerbTyre(v, fromX, fromY, fromHeading, context);
@@ -270,6 +271,16 @@ public sealed partial class VehicleSystem
             var damage = v.Spec.Flies && !v.OnGround ? Math.Max(0, (closing - 2.5) * 2.6) : Collision.WallDamage(closing);
             Damage(v, damage, context);
         }
+    }
+
+    // a bank too steep to drive up from here (beside a lower road): it stops as a wall does
+    private void StayOutOfBank(Vehicle v, double fromX, double fromY)
+    {
+        if (v.Spec.Flies || v.Spec.Family == VehicleFamily.Boat || !world.InBank(v.X, v.Y, v.Z) || world.InBank(fromX, fromY, v.Z)) return;
+        (v.X, v.Y) = (fromX, fromY);
+        v.Speed *= -0.2;
+        if (Math.Abs(v.Speed) < 0.3) v.Speed = 0;
+        v.DriftX = v.DriftY = 0;
     }
 
     private void Others(Vehicle a, SimContext context)

@@ -38,7 +38,7 @@ internal static class LoadClock
         for (var i = 0; i < made.Length; i++) made[i] = (int)Performance.GetMonitor(Performance.Monitor.PipelineCompilationsCanvas + i);
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         Steps.Append(System.Globalization.CultureInfo.InvariantCulture,
-            $"\n  {name}: {now / 1000.0:0.0} s (+{(now - _last) / 1000.0:0.0}), memory {process.WorkingSet64 >> 20} MB (video {(long)Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) >> 20}), pipelines {string.Join('/', made)}, {_frames} frames, longest {_longest:0} ms");
+            $"\n  {name}: {now / 1000.0:0.0} s (+{(now - _last) / 1000.0:0.0}), memory {process.WorkingSet64 >> 20} MB (private {process.PrivateMemorySize64 >> 20}, video {(long)Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) >> 20}), pipelines {string.Join('/', made)}, {_frames} frames, longest {_longest:0} ms");
         (_last, _frames, _longest) = (now, 0, 0);
         // written at every step: a start that is killed for want of memory has left how far it came
         Write();
@@ -86,7 +86,7 @@ internal static class LoadClock
     private static string Memory()
     {
         var memory = OS.GetMemoryInfo();
-        return $", memory of the computer {memory["physical"].AsInt64() >> 20} MB, free {memory["free"].AsInt64() >> 20} MB, available {memory["available"].AsInt64() >> 20} MB";
+        return $", memory of the computer {memory["physical"].AsInt64() >> 20} MB, free {memory["free"].AsInt64() >> 20} MB, available {memory["available"].AsInt64() >> 20} MB, to commit {MemoryGuard.FreeMb} MB ({MemoryGuard.Room})";
     }
 
     private static void Write()
