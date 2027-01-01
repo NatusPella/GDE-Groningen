@@ -61,12 +61,12 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
   if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
   // the launcher (ADR 0115) is not the game: its own field, only for the download page (the games ignore it)
   const launcher = {};
-  for (const [platform, end] of [['windows', '-windows-setup.exe'], ['windows-zip', '-windows.zip'], ['mac', '-mac.tar.gz'], ['linux', '-linux.tar.gz']]) {
+  for (const [platform, end] of [['windows', '-windows-setup.exe'], ['windows-zip', '-windows.zip'], ['mac', '-mac.tar.gz'], ['linux', '-linux.tar.gz'], ['android', '-android.apk']]) {
     const a = assets.find((n) => /-Launcher-/.test(n) && n.endsWith(end));
     if (a) launcher[platform] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
   // the APK for the download page; downloads.android stays the release page (export the saves of 0.74 first)
-  const apk = assets.find((n) => /-android\.apk$/.test(n));
+  const apk = assets.find((n) => /-android\.apk$/.test(n) && !/-Launcher-/.test(n));
   return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads, ...(Object.keys(launcher).length ? { launcher } : {}), ...(apk ? { apk: `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(apk)}` } : {}) };
 }
 

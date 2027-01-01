@@ -258,6 +258,11 @@ launcher met een hoger nummer, dan werkt hij zichzelf na een klik bij
 (`installer/launcher.iss`) zet het programma in `%LOCALAPPDATA%\Programs\GDE-Groningen-Launcher`; verwijderen haalt ook
 `versions` en `downloads` weg, niet de back-ups van saves.
 
+Android ([ADR 0131](../.specs-fire/standards/adr/0131-een-launcher-voor-android.md)): `scripts/package_launcher.sh
+--preset=Android` maakt de APK (zonder `GODOT_ANDROID_KEYSTORE_RELEASE_*` een debug-APK). Op de computer toont
+`GDE_LAUNCHER_PHONE=1` het telefoonscherm; `GDE_LAUNCHER_WINDOW=BxH` en `GDE_LAUNCHER_SCALE` zetten een venster van die
+maat buiten beeld.
+
 Beelden van elke toestand maak je zonder release met het programma van Godot (niet met de export: die code zit daar niet
 in): `GDE_LAUNCHER_HOME` (wegwerpmap), `GDE_LAUNCHER_ORIGIN` (een releaselijst op 127.0.0.1), `GDE_LAUNCHER_DEMO` (de
 tekstsleutels om aan te klikken, bijvoorbeeld `tab.settings,old.restore`) en `GDE_LAUNCHER_SHOT` (pad van de PNG).

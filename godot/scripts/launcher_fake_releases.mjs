@@ -50,8 +50,12 @@ const sha = (name) =>
     .digest('hex');
 const names = [programName, dataName, 'launcher.json'];
 const newer = args.find((a) => a.startsWith('--launcher='))?.split('=')[1];
+// the APK of the game, for the screen of the Android launcher (GDE_LAUNCHER_PHONE=1); a dummy file
+const apkName = `${stem}-android.apk`;
+names.push(apkName);
+fs.writeFileSync(path.join(served, apkName), crypto.randomBytes(2e6));
 if (newer)
-  for (const end of ['windows-setup.exe', 'linux.tar.gz', 'mac.tar.gz']) {
+  for (const end of ['windows-setup.exe', 'linux.tar.gz', 'mac.tar.gz', 'android.apk']) {
     names.push(`GDE-Groningen-Launcher-${newer}-${end}`);
     fs.writeFileSync(path.join(served, names.at(-1)), 'dummy');
   }
@@ -66,6 +70,12 @@ const old = (args.includes('--old') ? ['0.74.1', '0.0.0'] : []).map((v) => ({
     {
       name: `GDE-Groningen-${v}-windows-portable.exe`,
       size: 1e8,
+      digest: `sha256:${'0'.repeat(64)}`,
+      browser_download_url: `http://127.0.0.1:${port}/old`,
+    },
+    {
+      name: `GDE-Groningen-${v}-android-debug.apk`,
+      size: 5e8,
       digest: `sha256:${'0'.repeat(64)}`,
       browser_download_url: `http://127.0.0.1:${port}/old`,
     },

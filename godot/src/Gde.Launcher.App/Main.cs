@@ -49,14 +49,19 @@ public partial class Main : Control
 
     public override void _Ready()
     {
-        var platform = OS.GetName() switch { "Windows" => Platform.Windows, "macOS" => Platform.MacOS, _ => Platform.Linux };
+        _touch = _phone = OS.GetName() == "Android";
+#if TOOLS
+        _phone |= Demo.Phone;
+#endif
+        var platform = _phone ? Platform.Android
+            : OS.GetName() switch { "Windows" => Platform.Windows, "macOS" => Platform.MacOS, _ => Platform.Linux };
         DisplayServer.WindowSetTitle(T("window"));
-        // an ordinary window of the system; the content scales along with it
-        GetWindow().MinSize = new Vector2I(900, 560);
+        var home = _touch ? ProjectSettings.GlobalizePath("user://launcher") : LauncherCore.DefaultHome(platform);
         Build();
+        SetUpWindow(home);
+        Reflow();
         try
         {
-            var home = LauncherCore.DefaultHome(platform);
             var origin = Origin.GitHub;
             var userData = SaveGuard.UserData(platform);
             string? oldProfile = null;
@@ -75,7 +80,9 @@ public partial class Main : Control
         }
         _check.SetPressedNoSignal(_core.State.CheckOnOpen);
         _old.SetPressedNoSignal(_core.State.ShowOld);
-        Try(() => _updateFailed = Own is { } own && _core.UpdateFailed(own, _program));
+        // Android replaces the launcher itself, and there is nothing of an earlier try to clean up
+        if (!_phone) Try(() => _updateFailed = Own is { } own && _core.UpdateFailed(own, _program));
+        ReadInstalled();
         if (_updateFailed) Say(T("error.update"), "x-circle", true);
         Redraw();
         if (_core.State.CheckOnOpen) Search();
@@ -86,6 +93,7 @@ public partial class Main : Control
 
     public override void _Process(double delta)
     {
+        NotePlace();
         if (_work is not null && _progress.Total > 0) ShowProgress();
         if (_game is not { HasExited: true } game) return;
         var failed = game.ExitCode != 0;
@@ -107,8 +115,20 @@ public partial class Main : Control
         Redraw();
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationResumed) Callable.From(Returned).CallDeferred();
+        else if (what == NotificationWMGoBackRequest)
+        {
+            // the back button of a phone closes what is on top first
+            if (_dialog.Visible) Redraw();
+            else GetTree().Quit();
+        }
+    }
+
     public override void _ExitTree()
     {
+        SavePlace();
         _work?.Cancel();
         _core?.Dispose();
     }
@@ -157,6 +177,12 @@ public partial class Main : Control
     {
         CloseDialog();
         if (_core is null) return;
+        if (_phone)
+        {
+            RedrawPhone();
+            FocusOn();
+            return;
+        }
         var installed = _core.Installer.Installed();
         var all = _core.Releases.Select(r => r.Version).Concat(installed.Select(i => i.Version)).Distinct().OrderDescending().ToList();
         var chosen = ReleaseList.Parse(_core.State.Choice);
@@ -197,6 +223,7 @@ public partial class Main : Control
         _versions.Disabled = busy;
         _cancel.Visible = _work is not null;
         _progressBar.Visible = _work is not null;
+        FitBar();
         _unpackBar.Visible = _work is not null && _progress.Total > 0;
 
         // one line about the chosen version, unless something else is going on
@@ -206,17 +233,28 @@ public partial class Main : Control
         if (!old && plan.Target is not null && latest is not null && plan.Target < latest) note += " " + T("older");
         _note.Text = plan.Target is null ? "" : note;
         _noteCard.Visible = plan.Target is not null;
-        var offer = _core.Update(Own);
-        var byHand = SelfUpdate.Kind(_core.Platform, _program) == UpdateKind.Manual;
-        _updateCard.Visible = offer is not null || _updateFailed;
-        _updateNote.Text = offer is null ? T("update.failed") : T("update.available", offer.Version.ToString(3));
-        _update.Visible = offer is not null && !byHand && !busy;
-        _byHand.Visible = byHand || _updateFailed;
+        ShowUpdate(busy, SelfUpdate.Kind(_core.Platform, _program) == UpdateKind.Manual);
         if (!_play.Visible && !busy && !_offline && !_searching && _message.Length == 0) Say(T("none"));
         else if (_message.Length == 0 && !busy && plan.Target is not null)
             Say(plan.Installed ? T("installed.yes", target) : T("installed.none"), plan.Installed ? "check" : "info");
         ShowNews(plan.Target);
         ShowMessage();
+        FocusOn();
+    }
+
+    private void ShowUpdate(bool busy, bool byHand)
+    {
+        var offer = _core!.Update(Own);
+        _updateCard.Visible = offer is not null || _updateFailed;
+        _updateNote.Text = offer is null ? T("update.failed") : T("update.available", offer.Version.ToString(3));
+        _update.Visible = offer is not null && !byHand && !busy;
+        _byHand.Visible = byHand || _updateFailed;
+    }
+
+    private void FocusOn()
+    {
+        // a phone is touched; a focus ring would only confuse
+        if (_touch) return;
         if (GetViewport().GuiGetFocusOwner() is not { } focus || !focus.IsVisibleInTree() || focus is BaseButton { Disabled: true })
             if (_cancel.Visible) _cancel.GrabFocus();
             else if (_play.Visible && !_play.Disabled) _play.GrabFocus();
@@ -250,10 +288,17 @@ public partial class Main : Control
         _playPage.Visible = index == 0;
         _newsPage.Visible = index == 1;
         _settingsPage.Visible = index == 2;
+        TabIcons();
+        FitBar();
     }
 
     private void Play()
     {
+        if (_phone)
+        {
+            PlayPhone();
+            return;
+        }
         var plan = _core!.Plan();
         if (!plan.Installed && plan.Release is null) Search();
         else if (plan.Target is null) return;
@@ -270,8 +315,11 @@ public partial class Main : Control
             return;
         }
         var (body, buttons) = OpenDialog(T("unsigned.title"), "info");
-        Look.Text(body, T("unsigned.text"));
-        Look.Text(body, T("unsigned." + _core.Platform switch { Platform.Windows => "windows", Platform.MacOS => "mac", _ => "linux" }));
+        Look.Text(body, T(_phone ? "phone.unsigned" : "unsigned.text"));
+        Look.Text(body, T("unsigned." + _core.Platform switch
+        {
+            Platform.Windows => "windows", Platform.MacOS => "mac", Platform.Android => "android", _ => "linux",
+        }));
         Look.Button(buttons, T("no"), Redraw);
         var accept = Look.Button(buttons, T("unsigned.accept"), () =>
         {
@@ -395,6 +443,11 @@ public partial class Main : Control
 
     private async void UpdateLauncher()
     {
+        if (_phone)
+        {
+            UpdatePhoneLauncher();
+            return;
+        }
         if (_work is not null || _game is not null || _core?.Update(Own) is not { } offer) return;
         _work = new CancellationTokenSource();
         _progress = default;
@@ -451,9 +504,10 @@ public partial class Main : Control
     {
         var p = _progress;
         // the upper bar is what has arrived, the lower one what is unpacked; both run at the same time
-        _progressBar.Value = 100.0 * p.Done / p.Total;
-        _unpackBar.Visible = true;
-        _unpackBar.Value = 100.0 * p.Unpacked / p.Total;
+        // whole percents: on the Android emulator a Range turns any fraction into its maximum
+        _progressBar.Value = 100 * p.Done / p.Total;
+        _unpackBar.Visible = !_phone;
+        _unpackBar.Value = 100 * p.Unpacked / p.Total;
         var text = p.Step switch { "download" => T("download", Readable(p.Done), Readable(p.Total)), "check" => T("check.step"), _ => T("unpack") };
         if (p.Meanwhile is { } beside) text += " · " + T(beside == "check" ? "check.step" : "unpack");
         Say(text, "clock");
@@ -463,37 +517,49 @@ public partial class Main : Control
         ? (bytes / 1e9).ToString("0.0", Dutch) + " GB"
         : (bytes / 1_000_000) + " MB";
 
-    private (VBoxContainer Body, HBoxContainer Buttons) OpenDialog(string title, string icon)
+    private PanelContainer? _card;
+    private BoxContainer _cardButtons = null!;
+
+    private (VBoxContainer Body, BoxContainer Buttons) OpenDialog(string title, string icon)
     {
         CloseDialog();
         // the dialog takes the place of the screen, so nothing behind it has the focus or a second yellow button
-        _pages.Visible = _bar.Visible = _header.Visible = false;
+        _safe.Visible = false;
         _dialog.Visible = true;
-        var center = new CenterContainer();
-        center.SetAnchorsPreset(LayoutPreset.FullRect);
-        _dialog.AddChild(center);
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(640, 0) };
-        card.AddThemeStyleboxOverride("panel", Look.Box(Look.Paper, 6, 3, 22));
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        _dialogSafe.AddChild(scroll);
+        var center = new CenterContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        scroll.AddChild(center);
+        var card = new PanelContainer();
+        _card = card;
+        card.AddThemeStyleboxOverride("panel", Look.Box(Look.Paper, 6, 3, 18));
         center.AddChild(card);
         var column = Look.Column(card, 16);
         var head = Look.Row(column);
         head.AddChild(Look.Picture(icon, 30, Look.Green));
-        head.AddChild(Look.Title(title, 34));
+        var heading = Look.Title(title, 32);
+        heading.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        heading.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        head.AddChild(heading);
         var body = Look.Column(column);
-        var buttons = Look.Row(column, 16);
-        buttons.Alignment = BoxContainer.AlignmentMode.End;
+        var buttons = new BoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+        buttons.AddThemeConstantOverride("separation", 16);
+        column.AddChild(buttons);
+        _cardButtons = buttons;
+        FitDialog();
         return (body, buttons);
     }
 
     private void CloseDialog()
     {
         _dialog.Visible = false;
-        foreach (var child in _dialog.GetChildren())
+        _card = null;
+        foreach (var child in _dialogSafe.GetChildren())
         {
-            _dialog.RemoveChild(child);
+            _dialogSafe.RemoveChild(child);
             child.QueueFree();
         }
-        _pages.Visible = _bar.Visible = _header.Visible = true;
+        _safe.Visible = true;
     }
 
     private static PanelContainer Band(Color fill, Side edge, int margin)
@@ -505,6 +571,22 @@ public partial class Main : Control
         box.ContentMarginLeft = box.ContentMarginRight = margin + 10;
         band.AddThemeStyleboxOverride("panel", box);
         return band;
+    }
+
+    /// <summary>Up and down only: what does not fit scrolls, nothing goes sideways.</summary>
+    /// <returns>The scrolling box, and inside it room for the shadows of the cards.</returns>
+    private static (ScrollContainer Scroll, MarginContainer Inside) Scroll(Container into)
+    {
+        var scroll = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true,
+        };
+        into.AddChild(scroll);
+        var inside = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var side in new[] { "margin_right", "margin_bottom" }) inside.AddThemeConstantOverride(side, 8);
+        scroll.AddChild(inside);
+        return (scroll, inside);
     }
 
     private static PanelContainer Card()
@@ -533,10 +615,12 @@ public partial class Main : Control
             AddChild(picture);
         }
 
+        _safe = new MarginContainer();
+        _safe.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_safe);
         var screen = new VBoxContainer();
-        screen.SetAnchorsPreset(LayoutPreset.FullRect);
         screen.AddThemeConstantOverride("separation", 0);
-        AddChild(screen);
+        _safe.AddChild(screen);
         BuildHeader(screen);
         BuildPages(screen);
         BuildBar(screen);
@@ -544,6 +628,9 @@ public partial class Main : Control
         _dialog = new ColorRect { Color = new Color(Look.Ink, 0.6f), Visible = false };
         _dialog.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(_dialog);
+        _dialogSafe = new MarginContainer();
+        _dialogSafe.SetAnchorsPreset(LayoutPreset.FullRect);
+        _dialog.AddChild(_dialogSafe);
         ShowTab(0);
     }
 
@@ -552,25 +639,31 @@ public partial class Main : Control
         var band = Band(Look.Paper, Side.Bottom, 10);
         _header = band;
         screen.AddChild(band);
-        var row = Look.Row(band, 14);
+        _headerRow = new BoxContainer();
+        _headerRow.AddThemeConstantOverride("separation", 10);
+        band.AddChild(_headerRow);
+        var brand = Look.Row(_headerRow, 12);
+        _brand = brand;
         if (ResourceLoader.Exists("res://branding/splash.png"))
-            row.AddChild(new TextureRect
+            brand.AddChild(_logo = new TextureRect
             {
                 Texture = GD.Load<Texture2D>("res://branding/splash.png"),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                CustomMinimumSize = new Vector2(68, 68),
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
                 AccessibilityName = T("title"),
             });
-        var words = Look.Column(row, -4);
+        var words = Look.Column(brand, -4);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        words.AddChild(Look.Title(T("title"), 36, Look.Green));
-        words.AddChild(Look.Title($"{T("subtitle")} · {T("name")}", 21));
-        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        words.AddChild(_titleLabel = Look.Title(T("title"), 36, Look.Green));
+        words.AddChild(_subtitle = Look.Title($"{T("subtitle")} · {T("name")}", 21));
+        _titleLabel.ClipText = _subtitle.ClipText = true;
+        _tabRow = Look.Row(_headerRow, 10);
         foreach (var (key, icon) in new[] { ("tab.play", "play"), ("tab.news", "newspaper"), ("tab.settings", "sliders-horizontal") })
         {
             var index = _tabs.Count;
-            var tab = Look.Button(row, T(key), () => ShowTab(index), icon);
+            var tab = Look.Button(_tabRow, T(key), () => ShowTab(index), icon);
             tab.ToggleMode = true;
             tab.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             // green is where you are, with a pressed look next to the colour
@@ -578,7 +671,7 @@ public partial class Main : Control
             tab.AddThemeStyleboxOverride("pressed", here);
             tab.AddThemeStyleboxOverride("hover_pressed", here);
             foreach (var name in new[] { "font_pressed_color", "font_hover_pressed_color" }) tab.AddThemeColorOverride(name, Look.Paper);
-            tab.Toggled += on => tab.Icon = Gde.Game.Ui.Icons.Get(icon, 22, on ? Look.Paper : Look.Ink);
+            tab.Toggled += _ => TabIcons();
             _tabs.Add(tab);
         }
     }
@@ -586,34 +679,38 @@ public partial class Main : Control
     private void BuildPages(Container screen)
     {
         var margin = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 24);
+        _margin = margin;
         _pages = margin;
         screen.AddChild(margin);
 
         // Spelen: the picture, with one note about the chosen version
-        var play = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-        _playPage = play;
-        margin.AddChild(play);
+        var (playScroll, playInside) = Scroll(margin);
+        _playPage = playScroll;
+        var play = new VBoxContainer
+        {
+            Alignment = BoxContainer.AlignmentMode.End, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
+        playInside.AddChild(play);
         var update = Card();
-        update.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         _updateCard = update;
         update.Visible = false;
         play.AddChild(update);
-        var updateRow = Look.Row(update, 16);
+        var updateColumn = Look.Column(update, 10);
+        var updateRow = Look.Row(updateColumn);
         updateRow.AddChild(Look.Picture("info", 24, Look.Green));
         _updateNote = Look.Text(updateRow);
-        _updateNote.CustomMinimumSize = new Vector2(360, 0);
-        _updateNote.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        _update = Look.Button(updateRow, T("update.now"), UpdateLauncher, null, 44);
-        _byHand = Look.Button(updateRow, T("update.byhand"), () => OS.ShellOpen(SelfUpdate.Page), null, 44);
+        _updateNote.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var updateButtons = new HFlowContainer();
+        updateColumn.AddChild(updateButtons);
+        _update = Look.Button(updateButtons, T("update.now"), UpdateLauncher, null, 48);
+        _byHand = Look.Button(updateButtons, T("update.byhand"), () => OS.ShellOpen(SelfUpdate.Page), null, 48);
         var note = Card();
-        note.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         _noteCard = note;
         play.AddChild(note);
         var noteRow = Look.Row(note);
         noteRow.AddChild(Look.Picture("users", 24, Look.Green));
         _note = Look.Text(noteRow);
-        _note.CustomMinimumSize = new Vector2(520, 0);
+        _note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         var news = Card();
         _newsPage = news;
@@ -621,23 +718,23 @@ public partial class Main : Control
         var newsColumn = Look.Column(news);
         _newsTitle = Look.Title("", 32);
         newsColumn.AddChild(_newsTitle);
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.All };
-        newsColumn.AddChild(scroll);
-        _news = Look.Column(scroll, 10);
+        var (scroll, newsInside) = Scroll(newsColumn);
+        scroll.FocusMode = FocusModeEnum.All;
+        _news = Look.Column(newsInside, 10);
         _news.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
+        var (settingsScroll, settingsInside) = Scroll(margin);
+        _settingsPage = settingsScroll;
         var settings = Card();
-        settings.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        settings.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        settings.CustomMinimumSize = new Vector2(600, 0);
-        _settingsPage = settings;
-        margin.AddChild(settings);
+        settings.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        settings.SizeFlagsVertical = SizeFlags.ShrinkCenter | SizeFlags.Expand;
+        settingsInside.AddChild(settings);
         var column = Look.Column(settings, 14);
         column.AddChild(Look.Title(T("tab.settings"), 32));
-        _check = new CheckBox { Text = T("check"), ButtonPressed = true, CustomMinimumSize = new Vector2(0, 44) };
+        _check = new CheckBox { Text = T("check"), ButtonPressed = true, CustomMinimumSize = new Vector2(0, 48), AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _check.Toggled += on => Try(() => _core?.CheckOnOpen(on));
         column.AddChild(_check);
-        _old = new CheckBox { Text = T("old.show"), CustomMinimumSize = new Vector2(0, 44) };
+        _old = new CheckBox { Text = T("old.show"), CustomMinimumSize = new Vector2(0, 48), AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _old.Toggled += on =>
         {
             Try(() => _core?.ShowOld(on));
@@ -646,8 +743,9 @@ public partial class Main : Control
         column.AddChild(_old);
         _refresh = Look.Button(column, T("refresh"), () => { ShowTab(0); Search(); }, "magnifying-glass");
         _restore = Look.Button(column, T("old.restore"), ShowBackups, "floppy-disk");
-        _remove = Look.Button(column, "", AskRemove, "x-circle");
+        _remove = Look.Button(column, "", () => { if (_phone) AskUninstall(); else AskRemove(); }, "x-circle");
         foreach (var button in new[] { _refresh, _restore, _remove }) button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        _remove.Visible = _restore.Visible = false;
         Look.Text(column, T("privacy"), Look.SoftInk).AddThemeFontSizeOverride("font_size", 16);
         var own = ProjectSettings.GetSetting("application/config/version").AsString();
         Look.Text(column, T("own.version", own), Look.SoftInk).AddThemeFontSizeOverride("font_size", 16);
@@ -658,12 +756,21 @@ public partial class Main : Control
         var band = Band(Look.Paper, Side.Top, 16);
         _bar = band;
         screen.AddChild(band);
-        var row = Look.Row(band, 24);
+        var row = _barRow = new BoxContainer();
+        row.AddThemeConstantOverride("separation", 16);
+        band.AddChild(row);
 
         var version = Look.Column(row, 4);
+        _versionBox = version;
         version.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         version.AddChild(new Label { Text = T("version") });
-        _versions = new OptionButton { CustomMinimumSize = new Vector2(320, 48), AccessibilityName = T("version"), FitToLongestItem = false };
+        _versions = new OptionButton
+        {
+            CustomMinimumSize = new Vector2(0, 48), AccessibilityName = T("version"), FitToLongestItem = false, ClipText = true, Visible = !_phone,
+        };
+        _versionButton = new Button { CustomMinimumSize = new Vector2(0, 52), ClipText = true, Visible = _phone };
+        _versionButton.Pressed += ShowVersions;
+        version.AddChild(_versionButton);
         _versions.ItemSelected += index =>
         {
             Try(() => _core!.Choose(_items[(int)index]));
@@ -685,15 +792,19 @@ public partial class Main : Control
         middle.AddChild(_progressBar);
         _unpackBar = new ProgressBar { Visible = false, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 8), AccessibilityName = T("unpack") };
         middle.AddChild(_unpackBar);
-        _cancel = Look.Button(middle, T("cancel"), () => _work?.Cancel(), "x", 38);
+        _cancel = Look.Button(middle, T("cancel"), () => _work?.Cancel(), "x", _phone ? 48 : 38);
         _cancel.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 
         var actions = Look.Column(row, 10);
         actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _actions = actions;
         _play = Look.Button(actions, "", Play, null, 76);
-        _play.CustomMinimumSize = new Vector2(280, 76);
         Look.Primary(_play);
-        _other = Look.Button(actions, "", () => { if (_core!.Plan().Fallback is { } v) AfterWarning(v, () => Start(v)); }, null, 38);
+        _other = Look.Button(actions, "", () =>
+        {
+            if (_phone) AndroidDevice.Open();
+            else if (_core!.Plan().Fallback is { } v) AfterWarning(v, () => Start(v));
+        }, null, _phone ? 48 : 38);
         _logs = Look.Button(actions, T("logs"), () => OS.ShellOpen(_core!.GameFolder), "newspaper", 38);
         _logs.Visible = false;
     }

@@ -53,6 +53,11 @@ on:
         required: false
         default: false
         type: boolean
+      android_launcher:
+        description: 'Ook de APK van de launcher maken (ADR 0131), met dezelfde sleutel'
+        required: false
+        default: false
+        type: boolean
       android_x86_64:
         description: 'APK ook voor x86_64 (alleen voor de emulator van godot-rook.yml)'
         required: false
@@ -544,6 +549,14 @@ jobs:
           bash godot/scripts/package.sh --preset=Android "$RUNNER_TEMP/pakket"
           # de wereldzips levert de Linux-taak al
           rm -f "${RUNNER_TEMP:?}"/pakket/*-data-*.zip
+          ls -l "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # the launcher has its own number (godot/LAUNCHER_VERSION) and is signed like the game
+      - name: Launcher maken
+        if: ${{ inputs.android_launcher }}
+        run: |
+          bash godot/scripts/package_launcher.sh --preset=Android "$RUNNER_TEMP/launcher"
+          cp "$RUNNER_TEMP"/launcher/*.apk "$RUNNER_TEMP/pakket/"
           ls -l "$RUNNER_TEMP/pakket" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Sleutel opruimen

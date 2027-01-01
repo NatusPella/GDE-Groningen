@@ -21,6 +21,24 @@ internal static class Demo
         return (local, Path.Combine(home, "demo-saves"), Path.Combine(home, "demo-profile"));
     }
 
+    /// <summary>GDE_LAUNCHER_PHONE=1: the screen of the Android launcher, without a phone.</summary>
+    public static bool Phone => System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_PHONE") == "1";
+
+    /// <summary>GDE_LAUNCHER_SCALE: the scale of a screen, as high DPI or a phone gives it.</summary>
+    public static float? Scale => float.TryParse(System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_SCALE"),
+        System.Globalization.CultureInfo.InvariantCulture, out var scale) ? scale : null;
+
+    /// <summary>GDE_LAUNCHER_WINDOW=WxH in units: a window of that size, off the screen and without the focus.</summary>
+    public static bool Window(Godot.Window window, float scale)
+    {
+        if (System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_WINDOW")?.Split('x') is not [var w, var h]) return false;
+        window.SetFlag(Godot.Window.Flags.NoFocus, true);
+        window.Borderless = true;
+        window.Position = new Vector2I(-6000, 0);
+        window.Size = new Vector2I((int)(int.Parse(w) * scale), (int)(int.Parse(h) * scale));
+        return true;
+    }
+
     /// <summary>Where the launcher thinks it is installed (GDE_LAUNCHER_PROGRAM), to show the button that updates it.</summary>
     public static string Program(string program) =>
         System.Environment.GetEnvironmentVariable("GDE_LAUNCHER_PROGRAM") is { Length: > 0 } set ? set : program;
