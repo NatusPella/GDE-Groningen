@@ -149,6 +149,7 @@ var source = new Source(input);
 // the exporters run the rules of the JavaScript game, so they read its own build of the world
 var jsWorld = options.GetValueOrDefault("--js-world") ?? input;
 var tiles = source.Tiles.ToList();
+var present = source.Tiles.Select(t => (t.I, t.J)).ToHashSet();
 // --only is a test area for a developer: the same code and output, only fewer tiles, and the manifest says so
 if (options.TryGetValue("--only", out var only)) tiles = tiles.Where(t => only.Split(',').Contains(t.Key)).ToList();
 var (heights, rasters) = source.Heights(source.Tiles);
@@ -214,7 +215,7 @@ Parallel.ForEach(tiles, tile =>
     if (colour is not null) photos[(tile.I, tile.J)] = photo!;
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
-    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldBorder,
+    var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldBorder, NeighbourTile = (i, j) => present.Contains((tile.I + i, tile.J + j)),
         Fuel = fuelStations.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100)
             .Select(f => new System.Numerics.Vector2((float)(f.X - originX), (float)(f.Y - originY))).ToList(),
         Sites = forecourts.Made.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100).ToList(),

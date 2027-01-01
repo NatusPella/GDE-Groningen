@@ -237,9 +237,9 @@ internal sealed partial class TileBaker
 
     /// <summary>Which way the shores that meet at a corner face, over all waters of the tile. A cut to an islet and an edge
     /// where another water goes on are no shore: a bank that turned towards one of those left a hole beside its neighbour.</summary>
-    private Dictionary<(int, int), List<Vector2>> ShoreCorners()
+    private Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> ShoreCorners()
     {
-        var corners = new Dictionary<(int, int), List<Vector2>>();
+        var corners = new Dictionary<(int, int), List<(Vector2 Out, bool Quay)>>();
         foreach (var w in _waters)
         {
             var ring = Spaced(w.Ring);
@@ -255,25 +255,39 @@ internal sealed partial class TileBaker
                     // looked at near the corner itself: further on another water may begin
                     if (_water.Contains(end + along / along.Length() * MathF.Min(1, along.Length() / 2) + outward * 0.4f)) continue;
                     if (!corners.TryGetValue(Corner(end), out var facing)) corners[Corner(end)] = facing = [];
-                    facing.Add(outward);
+                    facing.Add((outward, w.Quay));
                 }
             }
         }
         return corners;
     }
 
-    // the corner between this shore and the one it meets there; square to the shore where it meets none
-    private static Vector2 Turn(Dictionary<(int, int), List<Vector2>> corners, Vector2 at, Vector2 outward)
+    // the shores that end at a corner; where there is only the one, also those of a water drawn up to 0.4 m beside it
+    private static List<(Vector2 Out, bool Quay)> Meeting(Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> corners, Vector2 at)
     {
-        if (!corners.TryGetValue(Corner(at), out var facing) || facing.Count != 2) return outward;
-        return Miter(Vector2.DistanceSquared(facing[0], outward) < 1e-6f ? facing[1] : facing[0], outward);
+        var (x, y) = Corner(at);
+        var found = corners.TryGetValue((x, y), out var here) ? here : [];
+        if (found.Count > 1) return found;
+        var near = new List<(Vector2 Out, bool Quay)>(found);
+        for (var dx = -8; dx <= 8; dx++)
+            for (var dy = -8; dy <= 8; dy++)
+                if ((dx, dy) != (0, 0) && dx * dx + dy * dy <= 64 && corners.TryGetValue((x + dx, y + dy), out var beside)) near.AddRange(beside);
+        return near;
+    }
+
+    // the corner between this shore and the one it meets there; square to the shore where it meets none
+    private static Vector2 Turn(Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> corners, Vector2 at, Vector2 outward)
+    {
+        var facing = Meeting(corners, at);
+        if (facing.Count != 2) return outward;
+        return Miter(Vector2.DistanceSquared(facing[0].Out, outward) < 1e-6f ? facing[1].Out : facing[0].Out, outward);
     }
 
     // where the shores of other waters cross this edge, and which way they face: two waters may overlap, and their banks
     // then meet halfway an edge. In order along the edge, with its own ends.
-    private static List<(float T, Vector2? Facing)> Crossings(int own, Vector2 from, Vector2 to, List<(List<Vector2> Ring, Vector2 Min, Vector2 Max)> rings)
+    private List<(float T, (Vector2 Out, bool Quay)? Facing)> Crossings(int own, Vector2 from, Vector2 to, List<(List<Vector2> Ring, Vector2 Min, Vector2 Max)> rings)
     {
-        var cuts = new List<(float T, Vector2? Facing)> { (0, null), (1, null) };
+        var cuts = new List<(float T, (Vector2 Out, bool Quay)? Facing)> { (0, null), (1, null) };
         Vector2 min = Vector2.Min(from, to), max = Vector2.Max(from, to), d = to - from;
         var margin = 0.05f / d.Length();
         for (var n = 0; n < rings.Count; n++)
@@ -286,14 +300,17 @@ internal sealed partial class TileBaker
                 var cross = Polygons.Cross(d, e);
                 if (MathF.Abs(cross) < 1e-3f) continue;
                 float t = Polygons.Cross(c - from, e) / cross, u = Polygons.Cross(c - from, d) / cross;
-                if (t > margin && t < 1 - margin && u is >= 0 and <= 1) cuts.Add((t, Outward(c, c + e)));
+                if (t > margin && t < 1 - margin && u is >= 0 and <= 1) cuts.Add((t, (Outward(c, c + e), _waters[n].Quay)));
             }
         }
         cuts.Sort((a, b) => a.T.CompareTo(b.T));
         return cuts;
     }
 
-    private void Banks(int own, List<(List<Vector2> Ring, Vector2 Min, Vector2 Max)> rings, Dictionary<(int, int), List<Vector2>> corners)
+    private static void Cap(BakedMesh mesh, Vector2 foot, Vector2 head, float top, float bottom, Vector2 facing) =>
+        Geometry.Triangle(mesh, Geometry.At(foot, bottom), Geometry.At(head, bottom), Geometry.At(head, top), Geometry.At(facing, 0), Bank);
+
+    private void Banks(int own, List<(List<Vector2> Ring, Vector2 Min, Vector2 Max)> rings, Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> corners)
     {
         var (ring, level, quay) = (rings[own].Ring, _waters[own].Level, _waters[own].Quay);
         if (ring.Count < 3) return;
@@ -311,8 +328,12 @@ internal sealed partial class TileBaker
                 Vector2 from = Vector2.Lerp(start, end, cuts[s].T), to = Vector2.Lerp(start, end, cuts[s + 1].T);
                 var length = Vector2.Distance(from, to);
                 if (length < 0.02f) continue;
-                var atFrom = cuts[s].Facing is { } before ? Miter(before, outward) : Turn(corners, from, outward);
-                var atTo = cuts[s + 1].Facing is { } after ? Miter(after, outward) : Turn(corners, to, outward);
+                // where a sloping bank ends against an upright quay, the side of the slope is open to the sky
+                bool MeetsQuay(Vector2 at, (Vector2 Out, bool Quay)? crossing) => !quay && (crossing is { } met ? met.Quay
+                    : Meeting(corners, at).Exists(f => f.Quay));
+                var (capFrom, capTo) = (MeetsQuay(from, cuts[s].Facing), MeetsQuay(to, cuts[s + 1].Facing));
+                var atFrom = cuts[s].Facing is { } before ? Miter(before.Out, outward) : Turn(corners, from, outward);
+                var atTo = cuts[s + 1].Facing is { } after ? Miter(after.Out, outward) : Turn(corners, to, outward);
                 // short pieces, so that the top edge follows the land and does not zigzag
                 var pieces = (int)MathF.Ceiling(length / 3);
                 for (var k = 0; k < pieces; k++)
@@ -335,6 +356,9 @@ internal sealed partial class TileBaker
                         Vector2 topA = a + na * 0.15f, topB = b + nb * 0.15f;
                         Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(inB, level - 0.25f), Geometry.At(topB, tb), Bank, inA, inB, topB);
                         Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(topB, tb), Geometry.At(topA, ta), Bank, inA, topB, topA);
+                        var along = (to - from) / length;
+                        if (capFrom && k == 0) Cap(mesh, inA, topA, ta, level - 0.25f, -along);
+                        if (capTo && k == pieces - 1) Cap(mesh, inB, topB, tb, level - 0.25f, along);
                         continue;
                     }
                     Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, Stone, 0, Vector2.Distance(a, b), level - 0.6f, ta);
