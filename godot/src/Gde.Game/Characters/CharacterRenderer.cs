@@ -257,7 +257,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         foreach (var pick in StreetOutfits.All())
         {
             var outfit = Street(rigs, pick);
-            for (var level = 0; level < CharacterRig.Levels; level++)
+            // short of memory the near level, the largest, is made when somebody is first seen close by
+            for (var level = MemoryGuard.Less ? 1 : 0; level < CharacterRig.Levels; level++)
                 Prepared.TryAdd((outfit.Key, level), Assemble(rigs, outfit, level));
         }
     });

@@ -16,7 +16,8 @@ varying vec3 face_normal;
 varying flat float trim_value;
 
 void vertex() {
-    trim_value = UV2.x;
+    // one float: UV2 would keep a second, empty one with every vertex of the city (#2035)
+    trim_value = CUSTOM0.x;
     local_position = VERTEX;
     render_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     face_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;

@@ -121,7 +121,8 @@ public partial class Main : Node3D
             // The scale of the settings before the first picture: a change while setting up throws away the letters of
             // what stands on screen, and nothing draws them again while the thread is busy (black and white blocks).
             Settings.SettingsApplier.Apply(new Gde.Settings.SettingsStore(ProjectSettings.GlobalizePath("user://settings.json")).Current, GetTree().Root);
-            AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit()) { Boot = true });
+            AddChild(_loading = new Ui.LoadingScreen(Ui.Texts.Load(), () => GetTree().Quit())
+                { Boot = true, Warning = MemoryGuard.Room == MemoryRoom.Scarce ? "ui.load.low_memory" : null });
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GD.Print($"first own picture after {Time.GetTicksMsec() / 1000.0:0.00} s");
             LoadClock.Step("first picture");
@@ -215,6 +216,8 @@ public partial class Main : Node3D
         _auditData = data;
         SetupAudit(args);
         SetupPlayBot(args);
+        // before the tiles come in, the peak of a start
+        Compact();
         _started = true;
         LoadClock.Step("set up");
     }
@@ -317,6 +320,7 @@ public partial class Main : Node3D
             LoadClock.Frame();
             if (!_streamer.Settled(focusX, focusY) || !_session.TerrainReady(focusX, focusY)) return;
             _ready = true;
+            if (!_warmed) Compact();
             if (_land) Land();
             _land = false;
             _loadSeconds = Time.GetTicksMsec() / 1000.0;

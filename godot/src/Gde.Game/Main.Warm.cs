@@ -35,7 +35,8 @@ public partial class Main
     private bool Warming()
     {
         if (_warm <= 0) return false;
-        if (_previews is null && !_warmed && _warm > SettleFrames) StartWarmup();
+        // short of memory none of this is made ahead: it costs a few frames when it is first seen instead
+        if (_previews is null && !_warmed && _warm > SettleFrames && !MemoryGuard.Less) StartWarmup();
         LoadClock.Frame();
         if (MakePictures()) return true;
         if (--_warm == WarmFrames - CollectAt) CollectAfterLoad();
@@ -67,6 +68,13 @@ public partial class Main
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false);
             return;
         }
+        Compact();
+    }
+
+    // Lets go of the garbage of loading and gives the memory back to the system. At every step that builds much, as
+    // the peak of a start is what does not fit on a computer with little memory (#2035).
+    private static void Compact()
+    {
         // not on a phone: its runtime does not have these GC settings (see Main._Ready)
         if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);

@@ -216,6 +216,19 @@ public static class BakedTileFile
 
     private static ushort Quantise(float offset, float step) => step > 0 ? (ushort)Math.Clamp(MathF.Round(offset / step), 0, 65535) : (ushort)0;
 
+    /// <summary>
+    /// The most bytes of lists that are kept for the next read. Without a bound the spares of the start, when every
+    /// tile round the player and all buildings are read at once, stayed as some 400 MB for as long as the game ran (#2035).
+    /// </summary>
+    public static long SpareBudget { get; set; } = 96L << 20;
+    private static long _spareBytes;
+
+    /// <summary>What the spare lists hold now.</summary>
+    public static long SpareBytes => Interlocked.Read(ref _spareBytes);
+
+    private static long BytesOf(BakedMesh m) => 12L * m.Positions.Capacity + 12L * m.Normals.Capacity + 4L * m.Colors.Capacity
+        + 8L * m.Uvs.Capacity + 4L * m.Indices.Capacity + 2L * m.Trims.Capacity;
+
     // meshes given back by a reader that has copied what it needs: their lists are megabytes, which would otherwise
     // be garbage on the large object heap for every tile streamed. Kept by size, in powers of two, so that a list
     // that is taken again does not have to grow.
@@ -242,6 +255,12 @@ public static class BakedTileFile
         var size = ClassOf(m.Positions.Capacity);
         // the count is a little loose between threads, which only keeps a list too many
         if (Spare[size].Count >= Math.Max(AtLeast, VerticesPerClass >> size)) return;
+        var bytes = BytesOf(m);
+        if (Interlocked.Add(ref _spareBytes, bytes) > SpareBudget)
+        {
+            Interlocked.Add(ref _spareBytes, -bytes);
+            return;
+        }
         m.Positions.Clear();
         m.Normals.Clear();
         m.Colors.Clear();
@@ -256,7 +275,9 @@ public static class BakedTileFile
     {
         var size = ClassOf(vertices);
         // one class larger is still a good fit
-        if (!Spare[size].TryPop(out var mesh) && (size + 1 >= Classes || !Spare[size + 1].TryPop(out mesh)))
+        if (Spare[size].TryPop(out var mesh) || size + 1 < Classes && Spare[size + 1].TryPop(out mesh))
+            Interlocked.Add(ref _spareBytes, -BytesOf(mesh));
+        else
             mesh = new BakedMesh { Kind = kind, Positions = new(1 << size) };
         mesh.Kind = kind;
         mesh.Positions.EnsureCapacity(vertices);
