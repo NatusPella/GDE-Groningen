@@ -237,6 +237,7 @@
   "ui.load.incomplete_world": "De wereld is niet compleet. Bak haar opnieuw of installeer het spel opnieuw.",
   "ui.load.broken": "De wereld kon niet worden gelezen: beschadigd of van een andere versie.",
   "ui.load.searched": "Gezocht in: {0}",
+  "ui.load.low_memory": "Weinig vrij geheugen: het spel laadt minder ver vooruit.\nSluit andere programma's; anders kan het spel vanzelf stoppen.",
   "ui.load.stalled": "Het laden komt niet verder. Start het spel opnieuw.",
   "ui.tile.unknown": "Onbekend",
   "ui.spelen.unknown_near": "Nog niet ontdekt",
