@@ -307,6 +307,17 @@ public static class LauncherTests
         Check.That(plan.Installed && plan.Target == new Version(0, 75, 0), "offline the newest installed version");
     }
 
+    // after a crash the player is asked for the files in the game folder (#2047)
+    [Test]
+    public static void ACrashLeavesSomethingToSend()
+    {
+        using var rig = new Rig();
+        Check.Equal(rig.UserData, rig.Core.GameFolder);
+        var settings = File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "project.godot"));
+        Check.That(settings.Contains("run/flush_stdout_on_print=true"), "without this a crash loses the end of godot.log");
+        Check.That(settings.Contains("worker_pool/max_threads.windows=1"), "more threads crash at the start on Windows (#1993)");
+    }
+
     [Test]
     public static void OnlyOneLauncherPerFolder()
     {

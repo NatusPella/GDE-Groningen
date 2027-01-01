@@ -21,6 +21,8 @@ public sealed class LauncherCore : IDisposable
     private readonly string _stateFile, _runFile, _userData;
 
     public Platform Platform { get; }
+    /// <summary>The user folder of the game: laadtijden.log, fouten.log and logs/godot.log are there.</summary>
+    public string GameFolder => _userData;
     public Installer Installer { get; }
     public OldProfile OldProfile { get; }
     /// <summary>How a program is started; tests look at what would be started.</summary>
