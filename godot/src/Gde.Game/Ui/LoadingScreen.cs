@@ -48,6 +48,9 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
 
     public MissionBand? Mission { get; init; }
 
+    /// <summary>The key of a warning shown while the game starts.</summary>
+    public string? Warning { get; init; }
+
     /// <summary>The way to the main menu; without it the game starts over, which ends on the title screen.</summary>
     public Action? ToTitle { get; init; }
 
@@ -118,6 +121,17 @@ public sealed partial class LoadingScreen(Texts texts, Action quit) : CanvasLaye
         plate.Resized += () => plate.PivotOffset = plate.Size / 2;
         plate.RotationDegrees = -2;
         _back.AddChild(plate);
+
+        if (Warning is not null)
+        {
+            var words = TitleArt.Label(T(Warning), (int)(20 * _s), false);
+            words.HorizontalAlignment = HorizontalAlignment.Center;
+            var note = TitleArt.Plate(words, (int)(20 * _s), (int)(12 * _s), (int)(4 * _s));
+            note.AnchorLeft = note.AnchorRight = 0.5f;
+            note.OffsetTop = 330 * _s;
+            note.GrowHorizontal = Control.GrowDirection.Both;
+            _back.AddChild(note);
+        }
 
         _stamps = new Stamps(_s);
         Strip(_back, _stamps, _s);

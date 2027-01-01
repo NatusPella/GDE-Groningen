@@ -35,7 +35,8 @@ public partial class Main
     private bool Warming()
     {
         if (_warm <= 0) return false;
-        if (_previews is null && !_warmed && _warm > SettleFrames) StartWarmup();
+        // short of memory none of this is made ahead: it costs a few frames when it is first seen instead
+        if (_previews is null && !_warmed && _warm > SettleFrames && !MemoryGuard.Less) StartWarmup();
         LoadClock.Frame();
         if (MakePictures()) return true;
         if (--_warm == WarmFrames - CollectAt) CollectAfterLoad();
@@ -67,6 +68,13 @@ public partial class Main
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false);
             return;
         }
+        Compact();
+    }
+
+    // Lets go of the garbage of loading and gives the memory back to the system. At every step that builds much, as
+    // the peak of a start is what does not fit on a computer with little memory (#2035).
+    private static void Compact()
+    {
         // not on a phone: its runtime does not have these GC settings (see Main._Ready)
         if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
@@ -86,7 +94,8 @@ public partial class Main
         var jobs = _session.SideJobs.Data.Vehicles;
         var views = Warmup.Views(_session.VehicleCatalog, jobs, _session.CombatCatalog.Weapons.Where(w => w.Id != "fists").Select(w => w.Id), Device.Phone).ToList();
         // the journal is a page of plain rows: built once here, its first opening during play only lays them out
-        views.Add(() => JournalView(() => { }));
+        // without a screen (a benchmark, a demo) there is no journal
+        if (_journal is not null) views.Add(() => JournalView(() => { }));
         _toMake = new Queue<Func<Control>>(views);
         _toMakeAtStart = views.Count;
         _pictureHost = aside;
