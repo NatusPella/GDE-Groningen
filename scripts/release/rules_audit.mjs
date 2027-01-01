@@ -70,8 +70,6 @@ const TODO_RE = /(?:\/\/|\/\*|^\s*\*|#|<!--)\s*(?:TODO|FIXME|HACK|XXX)\b/;
 // Een bestand staat hier alleen met zijn host en de reden; een URL op een andere host, of een fetch-aanroep, blijft blokkerend.
 export const NETWERK_GOEDGEKEURD = {
   'godot/src/Gde.Launcher/Telemetry/PostHog.cs': { host: 'eu.i.posthog.com', reden: 'speelgegevens naar PostHog (EU), alleen na toestemming van de speler (besluit eigenaar 01-01-2027, constitution 4k, ADR 0130, docs/TELEMETRIE.md); standaard uit, niet in tests, editor, headless, server of speelbot' },
-  'godot/src/Gde.Launcher/Telemetry/TelemetryClient.cs': { host: ['o4512701195550720.ingest.de.sentry.io', '{dsn.host}'], reden: 'foutmeldingen, logs, metingen en tracing naar Sentry (EU) met de openbare DSN, alleen na toestemming van de speler (constitution 4k, ADR 0130); {dsn.host} is de host uit die DSN' },
-  'godot/tests/Gde.Tests/TelemetryTests.cs': { host: ['eu.i.posthog.com', 'o4512701195550720.ingest.de.sentry.io'], reden: 'de tests vergelijken de adressen; de verzender is daar een lijst, er gaat niets over de lijn (ADR 0130)' },
   'game/js/roadsigns/draw.js': { host: 'www.w3.org', reden: 'alleen de XML-naamruimte van SVG (xmlns) in de verkeersbord-SVG; geen verbinding' },
   'game/js/updatecheck.js': { host: ['raw.githubusercontent.com', 'github.com'], reden: 'nieuwe versie melden (besluit eigenaar 01-12, ADR 0058): één leesopvraag naar update/latest.json op GitHub (alleen GET, zonder cookies en zonder gegevens van de speler), links alleen naar de releases van het project; uitzetter updateControle, niet in de webversie en de testruns' },
   // alleen links in de credits (CC BY vraagt bron- en licentielink bij de naamsvermelding); het spel haalt hier niets mee op (review 22-11)
@@ -114,8 +112,7 @@ export const NETWERK_LOKAAL = {
   'game/js/voicebank.js': { reden: 'de lokale spraakmanifesten en -shards (game/audio/voicelines/*/*.json) lui laden uit de eigen spelmap; geen webadres, geen spelergegevens' },
 };
 const THREE_CDN = /from\s+(['"])https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\w.]+\/build\/three\.module\.js\1/;
-// what stands before an @ is the user (such as the key in a Sentry DSN), not the host
-const urlHosts = (tekst) => [...String(tekst).matchAll(/\bhttps?:\/\/(?:[^\s'"`)/@]*@)?([^\s'"`)/:]+)/gi)].map((m) => m[1].toLowerCase());
+const urlHosts = (tekst) => [...String(tekst).matchAll(/\bhttps?:\/\/([^\s'"`)/:]+)/gi)].map((m) => m[1].toLowerCase());
 const NEW_JS = /^game\/js\/.+\.(?:m?js|cjs)$/;
 
 const normalize = (file) => String(file || '').replaceAll('\\', '/');

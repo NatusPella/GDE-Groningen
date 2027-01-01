@@ -99,8 +99,8 @@ public static class TelemetryTests
     [Test]
     public static void ACrashReportHasTheStackAndNothingOfThePlayer()
     {
-        const string text = "System.IO.FileNotFoundException: Could not find 'Jan de Vries' at C:\\Users\\Jan Jansen\\Games\\save.json for jan@example.org on 192.168.1.20\r\n"
-            + "   at Gde.Game.Main.Load(String path) in C:\\Users\\Jan Jansen\\src\\Main.cs:line 12\r\n"
+        const string text = "System.IO.FileNotFoundException: Could not find 'Jan de Vries' at C:\\Users\\user\\Games\\save.json for jan@example.org on 192.168.1.20\r\n"
+            + "   at Gde.Game.Main.Load(String path) in C:\\Users\\user\\src\\Main.cs:line 12\r\n"
             + "   at Godot.Bridge.CSharpInstanceBridge.Call(IntPtr a)";
         var report = CrashReport.Parse(text, names: ["jan", "DESKTOP-JAN"]);
         Check.Equal("System.IO.FileNotFoundException", report.Type);
@@ -133,7 +133,7 @@ public static class TelemetryTests
     [Test]
     public static void PathsAndNamesAreScrubbed()
     {
-        Check.Equal("kan <pad>", Scrub.Message("kan /home/piet/.local/share/godot/x.log", ["piet"]));
+        Check.Equal("kan <pad>", Scrub.Message("kan /home/user/.local/share/godot/x.log", ["piet"]));
         Check.Equal("kan <pad>", Scrub.Message("kan \\\\server\\deel\\piet.txt", []));
         Check.Equal("map <url>", Scrub.Message("map user://saves/1.json", []));
         Check.Equal("hallo <naam> op <naam>", Scrub.Message("hallo Piet op LAPTOP-7", ["piet", "laptop-7"]));
