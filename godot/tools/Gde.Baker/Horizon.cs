@@ -74,7 +74,7 @@ internal sealed partial class TileBaker
             for (var row = 0; row < rail.Rows; row++)
             {
                 var source = rail.Points("pts", row);
-                if (source.Length < 2 || !Inside(source[0]) || rail.Text("service", row).Length > 0) continue;
+                if (source.Length < 2 || !Owns(source) || rail.Text("service", row).Length > 0) continue;
                 Vector2 a = Local(source[0]), b = Local(source[^1]);
                 for (var i = 1; i < source.Length; i++)
                 {

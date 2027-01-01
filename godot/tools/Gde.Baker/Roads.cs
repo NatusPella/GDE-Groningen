@@ -33,7 +33,7 @@ internal sealed partial class TileBaker
     private readonly List<Road> _roads = [];
     private readonly Dictionary<(int, int), List<(int Road, int Segment)>> _roadGrid = [];
 
-    private void ReadRoads(Table t)
+    internal void ReadRoads(Table t)
     {
         Profile? HeightsOf(int row) =>
             heights.TryGetValue((long)t.Number("gid", row, -1), out var p) && !BridgeFixes.Flattens((long)t.Number("gid", row, -1), t.Points("pts", row)) ? p : null;
@@ -56,7 +56,7 @@ internal sealed partial class TileBaker
                 RoadHeights.Reach(half, t.Number("kom", row, 0), t.Text("cat", row), t.Number("sw", row, 0)), ground);
             var points = Array.ConvertAll(line.Points, Local);
             var road = new Road(points, line.Height, line.Structure, half, t.Text("cat", row), t.Text("type", row), t.Text("surf", row),
-                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Inside(source[0]) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row), Elsewhere = onLeaf[row] || MuseumDeck.Carries(bridge, source) };
+                bridge, tunnel, t.Get("oneway", row) is true, (int)t.Number("lanes", row, 2), t.Number("kom", row, 0) > 0, Owns(source) && !onLeaf[row] && !MuseumDeck.Carries(bridge, source)) { Name = t.Text("name", row), Elsewhere = onLeaf[row] || MuseumDeck.Carries(bridge, source) };
             var bus = t.Get("busLane", row) as System.Text.Json.JsonElement?;
             bool Lane(string name) => bus is { ValueKind: System.Text.Json.JsonValueKind.Object } b && b.TryGetProperty(name, out var v)
                 && v.ValueKind is not (System.Text.Json.JsonValueKind.False or System.Text.Json.JsonValueKind.Null);
@@ -176,7 +176,7 @@ internal sealed partial class TileBaker
         return n.LengthSquared() < 1e-8f ? Vector3.UnitY : Vector3.Normalize(n);
     }
 
-    private void Roads()
+    internal void Roads()
     {
         static bool Square(Road road) => !road.Elsewhere && road.Type == "pedestrian" && road.Points.Length > 3 && road.Points[0] == road.Points[^1];
         var squares = _roads.Where(Square).Select(r => (Road: r, Ring: Ring(r.Points))).ToList();
