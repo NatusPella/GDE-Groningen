@@ -16,7 +16,7 @@ public sealed record PlayEvent(string Name, DateTime At, IReadOnlyList<(string K
 public static class PostHog
 {
     public const string Url = "https://eu.i.posthog.com/batch/";
-    public const string Token = ""; // not filled in yet: nothing goes to PostHog until it is (docs/TELEMETRIE.md)
+    public const string Token = "phc_yVUkTRUwr5hgm6EEaHuq6Y4TW2VA8DBte6JkPHVtnhvx"; // public, write-only (docs/TELEMETRIE.md)
 
     /// <param name="session">A random number of this start of the program; nothing keeps it.</param>
     public static byte[] Batch(TelemetryApp app, Guid session, IEnumerable<PlayEvent> events)

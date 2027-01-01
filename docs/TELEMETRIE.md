@@ -33,10 +33,6 @@ Projecten: spel `gde-groningen`, launcher `gde-launcher` (`gde-game` is ongebrui
 
 Grenzen per start staan in `TelemetryLimits`. Getimede handelingen gaan bij 1 op de 5 starts mee.
 
-## Nog niet actief: PostHog
-
-Het projecttoken staat nog niet in `PostHog.Token`, dus er gaat niets naar PostHog. Het is een openbaar token dat alleen kan schrijven, maar de geheimenscan (`scripts/publish_check.mjs`) ziet het als geheim. Invullen kan pas nadat de eigenaar daar een uitzondering voor precies deze waarde goedkeurt.
-
 ## In te stellen door de eigenaar (dit kan de code niet)
 
 - PostHog: project, Settings, "IP data capture configuration": **Discard client IP data** aanzetten. Zonder dit bewaart PostHog het IP-adres bij de gebeurtenis (`$geoip_disable` houdt alleen de plaatsbepaling tegen).
