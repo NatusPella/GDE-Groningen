@@ -53,6 +53,8 @@ public sealed partial class TrafficSystem : ISystem
         /// <summary>The reaction to a shot: from when, until when, and whether the driver speeds off or stops.</summary>
         public double ShotFrom, ShotUntil;
         public bool ShotGas;
+        /// <summary>Height of its road a moment ago, null before it is known.</summary>
+        public double? Height;
     }
 
     private TrafficNetwork _network;
@@ -252,6 +254,12 @@ public sealed partial class TrafficSystem : ISystem
 
     /// <summary>The neighbourhood profile at a spot; null takes it from <see cref="Fleet"/>. What appears depends on it.</summary>
     public Func<double, double, int>? ProfileAt { get; set; }
+
+    /// <summary>
+    /// Height of the road under a car or a bike: place, heading and its height a moment ago, null where that is not known yet.
+    /// Without it all traffic drives at 0.
+    /// </summary>
+    public Func<double, double, double, double?, double?>? Surface { get; set; }
 
     // metres per second from which a road counts as a main road (70 km/h), and the share of 256 that carries freight there
     private const double MainRoadSpeed = 19;
@@ -463,8 +471,20 @@ public sealed partial class TrafficSystem : ISystem
             ref var vehicle = ref _vehicles[v];
             if (!vehicle.Alive) continue;
             Locate(v, out var x, out var y, out var dx, out var dy);
-            _views[_viewCount++] = new VehicleView(vehicle.Id, vehicle.Kind, new WorldPos(x, y), Math.Atan2(dy, dx) + vehicle.Swing, vehicle.Speed, vehicle.Braking, vehicle.Variant);
+            if (Surface is not null) vehicle.Height = HeightOf(v, x, y) ?? vehicle.Height;
+            _views[_viewCount++] = new VehicleView(vehicle.Id, vehicle.Kind, new WorldPos(x, y, vehicle.Height ?? 0), Math.Atan2(dy, dx) + vehicle.Swing, vehicle.Speed, vehicle.Braking, vehicle.Variant);
         }
+    }
+
+    // asked on the middle of its own road: a lane may lie over the cycle path under the edge of a viaduct
+    private double? HeightOf(int v, double x, double y)
+    {
+        ref var me = ref _vehicles[v];
+        var edge = _routes[v * RouteLength];
+        var node = _network.Nodes[_network.Edges[edge].From];
+        double dx = _network.DirX[edge], dy = _network.DirY[edge], s = (x - node.X) * dx + (y - node.Y) * dy;
+        s = Math.Clamp(s, 0, _network.Edges[edge].Length);
+        return Surface!(node.X + dx * s, node.Y + dy * s, Math.Atan2(dy, dx), me.Height);
     }
 
     private double Bend(in Vehicle v) => v.Kind == VehicleKind.Bike ? BikeBend : v.Rear > 3.5f ? LongBend : CarBend;

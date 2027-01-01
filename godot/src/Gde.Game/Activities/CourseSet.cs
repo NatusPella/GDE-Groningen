@@ -1,5 +1,6 @@
 using Gde.Activities;
 using Gde.Core;
+using Gde.Game.Characters;
 using Gde.Game.Activities.Stage;
 using Godot;
 
@@ -19,11 +20,11 @@ internal sealed partial class CourseSet : Node3D
     private static readonly Color Wood = new("c89356"), Dark = new("6d4526"), Puck = new("3b2a1c"), Felt = new("3f8f4a"),
         Edge = new("e8dfc6"), Block = new("8a5a32"), Sail = new("d5382c"), White = new("f7f5ee"), Hole = new("14110e"), Arrow = new("ffd23a");
 
-    private static readonly Color Wall = new("b9a98c"), Shirt = new("2f6fb0"), Trousers = new("2b3550"), Skin = new("e0b08a");
+    private static readonly Color Wall = new("b9a98c");
+    private const long ClimberId = 9_000_001;
 
     private readonly StageKit _kit = new();
-    private Node3D _body = null!;
-    private readonly MeshInstance3D[] _arms = new MeshInstance3D[2], _hands = new MeshInstance3D[2];
+    private CharacterRenderer? _climber;
     private readonly Camera3D _camera = new() { Fov = 55, Near = 0.1f, Far = 1200 };
     private Camera3D? _before;
     private Node3D? _set;
@@ -62,6 +63,7 @@ internal sealed partial class CourseSet : Node3D
         _set!.Position = new Vector3((float)(at.X - originX), (float)((Ground?.Invoke(at.X, at.Y) ?? 0) + lift), (float)(at.Y - originY));
         _moving = Math.Max(0, _moving - delta);
         var (eye, look) = run switch { SjoelRun s => Sjoel(s, aim), MidgetRun m => Midget(m, aim), ClimbRun c => Climb(c), _ => default };
+        if (run is ClimbRun climbing) Climber(climbing, originX, originY, delta);
         if (!_camera.Current)
         {
             _before = GetViewport().GetCamera3D();
@@ -74,6 +76,8 @@ internal sealed partial class CourseSet : Node3D
     {
         _built = null;
         Spot = null;
+        _climber?.Begin();
+        _climber?.Draw(1, 0, 0, _camera, 0);
         if (_set is null) return;
         _set.QueueFree();
         _set = null;
@@ -165,7 +169,7 @@ internal sealed partial class CourseSet : Node3D
         return (new Vector3(0, 2.05f, 0.85f), new Vector3(0, Board, -1.45f));
     }
 
-    // the climbing tower: a wall of 12 m with its holds, the big ones in another colour, and the climber on it
+    // the climbing tower: a wall of 12 m with its holds, the big ones in another colour
     private const float WallZ = -0.3f;
 
     private void BuildWall(ClimbRun run)
@@ -186,44 +190,23 @@ internal sealed partial class CourseSet : Node3D
             _kit.Box(_set!, at, hold.Big ? new Vector3(0.28f, 0.14f, 0.14f) : new Vector3(0.13f, 0.09f, 0.1f),
                 hold.Big ? Arrow : i % 2 == 0 ? Sail : White);
         }
-        _body = new Node3D();
-        _set!.AddChild(_body);
-        _kit.Box(_body, new Vector3(0, 0.98f, 0), new Vector3(0.42f, 0.58f, 0.24f), Shirt);
-        _kit.Ball(_body, new Vector3(0, 1.45f, 0), 0.27f, Skin);
-        _kit.Ball(_body, new Vector3(0, 1.54f, 0), 0.29f, Arrow);
-        for (var k = 0; k < 2; k++)
-        {
-            var side = k == 0 ? -1 : 1;
-            _arms[k] = _kit.Post(_body, Vector3.Zero, 0.1f, 1, Shirt);
-            _hands[k] = _kit.Ball(_body, Vector3.Zero, 0.12f, Skin);
-            Limb(_kit.Post(_body, Vector3.Zero, 0.14f, 1, Trousers), new Vector3(side * 0.12f, 0.72f, 0), new Vector3(side * 0.34f, 0.4f, -0.08f), 0.14f);
-            Limb(_kit.Post(_body, Vector3.Zero, 0.12f, 1, Trousers), new Vector3(side * 0.34f, 0.4f, -0.08f), new Vector3(side * 0.28f, 0.02f, -0.12f), 0.12f);
-        }
     }
 
-    private static void Limb(MeshInstance3D bar, Vector3 from, Vector3 to, float thick)
+    // the player as they are dressed, facing the wall with the arms up: the feet at the height of the climb
+    private void Climber(ClimbRun run, double originX, double originY, double delta)
     {
-        var along = to - from;
-        var y = along.Normalized();
-        var x = y.Cross(Mathf.Abs(y.Y) > 0.99f ? Vector3.Right : Vector3.Forward).Normalized();
-        bar.Transform = new Transform3D(new Basis(x * thick, y * along.Length(), x.Cross(y) * thick), (from + to) / 2);
+        if (_climber is null) AddChild(_climber = CharacterRenderer.Create());
+        var (x, y) = Spot!.Value;
+        var height = _set!.Position.Y + (float)run.Body + 0.24f;
+        _climber.Begin();
+        _climber.Set(ClimberId, new WorldPos(x, y + WallZ + 0.3, height), -Math.PI / 2, 0, CharacterRenderer.OwnSeed ?? 1,
+            action: CharacterAction.HandsUp);
+        _climber.Draw(1, originX, originY, _camera, delta);
     }
 
-    private (Vector3 Eye, Vector3 Look) Climb(ClimbRun run)
+    private static (Vector3 Eye, Vector3 Look) Climb(ClimbRun run)
     {
         var height = (float)run.Body + 0.24f;
-        _body.Position = new Vector3(0, height, WallZ + 0.3f);
-        for (var k = 0; k < 2; k++)
-        {
-            var side = k == 0 ? -1 : 1;
-            var shoulder = new Vector3(side * 0.22f, 1.2f, 0);
-            // the hand on its hold, or hanging by the side
-            var hand = run.HandHold(k) is { } hold
-                ? new Vector3((float)hold.X, (float)hold.H - height, -0.18f)
-                : new Vector3(side * 0.38f, 0.72f, 0);
-            Limb(_arms[k], shoulder, hand, 0.1f);
-            _hands[k].Position = hand;
-        }
         return (new Vector3(0.6f, height + 1.6f, 4.6f), new Vector3(0, height + 1.3f, WallZ));
     }
 

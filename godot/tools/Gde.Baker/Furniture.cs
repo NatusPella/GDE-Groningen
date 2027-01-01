@@ -74,7 +74,7 @@ internal sealed partial class TileBaker
         {
             var source = t.Points("pts", row);
             var k = t.Text("k", row);
-            if (source.Length == 0 || !Inside(source[0])) continue;
+            if (!Owns(source)) continue;
             var variant = t.Text("v", row);
             if (source.Length > 1)
             {

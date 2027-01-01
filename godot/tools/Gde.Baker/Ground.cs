@@ -57,8 +57,10 @@ internal sealed partial class TileBaker
         return fallback;
     }
 
-    private void ReadWater(Table t)
+    private void ReadWater(Table t, Table? roads)
     {
+        var quays = Enumerable.Range(0, t.Rows).Where(r => t.Text("bank", r) == "kade").Select(r => t.Points("pts", r)).Where(p => p.Length > 2).ToList();
+        var squares = Enumerable.Range(0, roads?.Rows ?? 0).Where(r => roads!.Text("type", r) == "pedestrian").Select(r => roads!.Points("pts", r)).ToList();
         for (var row = 0; row < t.Rows; row++)
         {
             var ring = Ring(t.Points("pts", row));
@@ -73,7 +75,7 @@ internal sealed partial class TileBaker
             var ditch = t.Text("kind", row) == "sloot";
             if (ditch) _ditches.Add(ring);
             if (t.Text("kind", row) == "zee") _seas.Add(ring);
-            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade", ditch, triangles));
+            _waters.Add((ring, (float)t.Number("lv", row, WaterDefault), t.Text("bank", row) == "kade" || StoneEdges.Has(t.Text("kind", row), t.Points("pts", row), quays, squares), ditch, triangles));
         }
     }
 
@@ -194,8 +196,15 @@ internal sealed partial class TileBaker
                 // alpha 4: open deep sea, which the tide lifts
                 Coarse(_farWater, a, b, c, -0.2f, sea ? Style.WithSurface(Wet, 4) : Wet);
             }
-            Banks(w.Ring, w.Level, w.Quay);
         }
+        var corners = ShoreCorners();
+        var rings = _waters.ConvertAll(w =>
+        {
+            var ring = Spaced(w.Ring);
+            var (min, max) = ring.Count < 3 ? (Vector2.Zero, Vector2.Zero) : Bounds(ring);
+            return (ring, min, max);
+        });
+        for (var i = 0; i < _waters.Count; i++) Banks(i, rings, corners);
     }
 
     /// <summary>An edge along the border of the tile: where the sea was cut, not a shore (waterindex.js onTileCut).</summary>
@@ -214,49 +223,149 @@ internal sealed partial class TileBaker
         return sum / MathF.Max(0.5f, Vector2.Dot(sum, second));
     }
 
-    private void Banks(List<Vector2> full, float level, bool quay)
+    // points on top of each other would give a corner without a direction
+    private static List<Vector2> Spaced(List<Vector2> full)
     {
-        // points on top of each other would give a corner without a direction
         var ring = new List<Vector2>(full.Count);
         foreach (var p in full)
             if (ring.Count == 0 || Vector2.Distance(ring[^1], p) >= 0.2f) ring.Add(p);
         if (ring.Count > 1 && Vector2.Distance(ring[^1], ring[0]) < 0.2f) ring.RemoveAt(ring.Count - 1);
+        return ring;
+    }
+
+    private static (int, int) Corner(Vector2 p) => ((int)MathF.Round(p.X * 20), (int)MathF.Round(p.Y * 20));
+
+    /// <summary>Which way the shores that meet at a corner face, over all waters of the tile. A cut to an islet and an edge
+    /// where another water goes on are no shore: a bank that turned towards one of those left a hole beside its neighbour.</summary>
+    private Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> ShoreCorners()
+    {
+        var corners = new Dictionary<(int, int), List<(Vector2 Out, bool Quay)>>();
+        foreach (var w in _waters)
+        {
+            var ring = Spaced(w.Ring);
+            if (ring.Count < 3) continue;
+            var edges = new HashSet<(Vector2, Vector2)>(ring.Count);
+            for (var i = 0; i < ring.Count; i++) edges.Add((ring[i], ring[(i + 1) % ring.Count]));
+            foreach (var (from, to) in edges)
+            {
+                var outward = Outward(from, to);
+                if (edges.Contains((to, from)) || OnTileCut(from, to)) continue;
+                foreach (var (end, along) in new[] { (from, to - from), (to, from - to) })
+                {
+                    // looked at near the corner itself: further on another water may begin
+                    if (_water.Contains(end + along / along.Length() * MathF.Min(1, along.Length() / 2) + outward * 0.4f)) continue;
+                    if (!corners.TryGetValue(Corner(end), out var facing)) corners[Corner(end)] = facing = [];
+                    facing.Add((outward, w.Quay));
+                }
+            }
+        }
+        return corners;
+    }
+
+    // the shores that end at a corner; where there is only the one, also those of a water drawn up to 0.4 m beside it
+    private static List<(Vector2 Out, bool Quay)> Meeting(Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> corners, Vector2 at)
+    {
+        var (x, y) = Corner(at);
+        var found = corners.TryGetValue((x, y), out var here) ? here : [];
+        if (found.Count > 1) return found;
+        var near = new List<(Vector2 Out, bool Quay)>(found);
+        for (var dx = -8; dx <= 8; dx++)
+            for (var dy = -8; dy <= 8; dy++)
+                if ((dx, dy) != (0, 0) && dx * dx + dy * dy <= 64 && corners.TryGetValue((x + dx, y + dy), out var beside)) near.AddRange(beside);
+        return near;
+    }
+
+    // the corner between this shore and the one it meets there; square to the shore where it meets none
+    private static Vector2 Turn(Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> corners, Vector2 at, Vector2 outward)
+    {
+        var facing = Meeting(corners, at);
+        if (facing.Count != 2) return outward;
+        return Miter(Vector2.DistanceSquared(facing[0].Out, outward) < 1e-6f ? facing[1].Out : facing[0].Out, outward);
+    }
+
+    // where the shores of other waters cross this edge, and which way they face: two waters may overlap, and their banks
+    // then meet halfway an edge. In order along the edge, with its own ends.
+    private List<(float T, (Vector2 Out, bool Quay)? Facing)> Crossings(int own, Vector2 from, Vector2 to, List<(List<Vector2> Ring, Vector2 Min, Vector2 Max)> rings)
+    {
+        var cuts = new List<(float T, (Vector2 Out, bool Quay)? Facing)> { (0, null), (1, null) };
+        Vector2 min = Vector2.Min(from, to), max = Vector2.Max(from, to), d = to - from;
+        var margin = 0.05f / d.Length();
+        for (var n = 0; n < rings.Count; n++)
+        {
+            var other = rings[n];
+            if (n == own || other.Ring.Count < 3 || other.Min.X > max.X || other.Max.X < min.X || other.Min.Y > max.Y || other.Max.Y < min.Y) continue;
+            for (var i = 0; i < other.Ring.Count; i++)
+            {
+                Vector2 c = other.Ring[i], e = other.Ring[(i + 1) % other.Ring.Count] - c;
+                var cross = Polygons.Cross(d, e);
+                if (MathF.Abs(cross) < 1e-3f) continue;
+                float t = Polygons.Cross(c - from, e) / cross, u = Polygons.Cross(c - from, d) / cross;
+                if (t > margin && t < 1 - margin && u is >= 0 and <= 1) cuts.Add((t, (Outward(c, c + e), _waters[n].Quay)));
+            }
+        }
+        cuts.Sort((a, b) => a.T.CompareTo(b.T));
+        return cuts;
+    }
+
+    private static void Cap(BakedMesh mesh, Vector2 foot, Vector2 head, float top, float bottom, Vector2 facing) =>
+        Geometry.Triangle(mesh, Geometry.At(foot, bottom), Geometry.At(head, bottom), Geometry.At(head, top), Geometry.At(facing, 0), Bank);
+
+    private void Banks(int own, List<(List<Vector2> Ring, Vector2 Min, Vector2 Max)> rings, Dictionary<(int, int), List<(Vector2 Out, bool Quay)>> corners)
+    {
+        var (ring, level, quay) = (rings[own].Ring, _waters[own].Level, _waters[own].Quay);
         if (ring.Count < 3) return;
+        // a water with islets is one ring cut open to them: what is walked both ways is that cut and no shore
+        var edges = new HashSet<(Vector2, Vector2)>(ring.Count);
+        for (var i = 0; i < ring.Count; i++) edges.Add((ring[i], ring[(i + 1) % ring.Count]));
         for (var i = 0; i < ring.Count; i++)
         {
-            var (from, to) = (ring[i], ring[(i + 1) % ring.Count]);
-            var length = Vector2.Distance(from, to);
-            var outward = Outward(from, to);
-            var atFrom = Miter(Outward(ring[(i + ring.Count - 1) % ring.Count], from), outward);
-            var atTo = Miter(Outward(to, ring[(i + 2) % ring.Count]), outward);
-            // short pieces, so that the top edge follows the land and does not zigzag
-            var pieces = (int)MathF.Ceiling(length / 3);
-            for (var k = 0; k < pieces; k++)
+            var (start, end) = (ring[i], ring[(i + 1) % ring.Count]);
+            if (edges.Contains((end, start))) continue;
+            var outward = Outward(start, end);
+            var cuts = Crossings(own, start, end, rings);
+            for (var s = 0; s + 1 < cuts.Count; s++)
             {
-                var a = Vector2.Lerp(from, to, (float)k / pieces);
-                var b = Vector2.Lerp(from, to, (float)(k + 1) / pieces);
-                var middle = (a + b) / 2;
-                if (OnTileCut(a, b)) continue;
-                if (middle.X < 0 || middle.Y < 0 || middle.X >= 1000 || middle.Y >= 1000) continue;
-                // no wall where the water goes on in another polygon
-                if (_water.Contains(middle + outward * 0.4f)) continue;
-                var mesh = Mesh(Cell(middle), MeshKind.Ground);
-                float ta = Terrain(a) - 0.04f, tb = Terrain(b) - 0.04f;
-                if (!quay)
+                Vector2 from = Vector2.Lerp(start, end, cuts[s].T), to = Vector2.Lerp(start, end, cuts[s + 1].T);
+                var length = Vector2.Distance(from, to);
+                if (length < 0.02f) continue;
+                // where a sloping bank ends against an upright quay, the side of the slope is open to the sky
+                bool MeetsQuay(Vector2 at, (Vector2 Out, bool Quay)? crossing) => !quay && (crossing is { } met ? met.Quay
+                    : Meeting(corners, at).Exists(f => f.Quay));
+                var (capFrom, capTo) = (MeetsQuay(from, cuts[s].Facing), MeetsQuay(to, cuts[s + 1].Facing));
+                var atFrom = cuts[s].Facing is { } before ? Miter(before.Out, outward) : Turn(corners, from, outward);
+                var atTo = cuts[s + 1].Facing is { } after ? Miter(after.Out, outward) : Turn(corners, to, outward);
+                // short pieces, so that the top edge follows the land and does not zigzag
+                var pieces = (int)MathF.Ceiling(length / 3);
+                for (var k = 0; k < pieces; k++)
                 {
-                    // a natural bank slopes into the water; only a quay stands upright
-                    Vector2 na = k == 0 ? atFrom : outward, nb = k == pieces - 1 ? atTo : outward;
-                    Vector2 inA = a - na * 0.9f, inB = b - nb * 0.9f;
-                    // the top runs a little under the land, so that no slit shows between bank and ground
-                    Vector2 topA = a + na * 0.15f, topB = b + nb * 0.15f;
-                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(inB, level - 0.25f), Geometry.At(topB, tb), Bank, inA, inB, topB);
-                    Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(topB, tb), Geometry.At(topA, ta), Bank, inA, topB, topA);
-                    continue;
+                    var a = Vector2.Lerp(from, to, (float)k / pieces);
+                    var b = Vector2.Lerp(from, to, (float)(k + 1) / pieces);
+                    var middle = (a + b) / 2;
+                    if (OnTileCut(a, b)) continue;
+                    if (middle.X < 0 || middle.Y < 0 || middle.X >= 1000 || middle.Y >= 1000) continue;
+                    // no wall where the water goes on in another polygon
+                    if (_water.Contains(middle + outward * 0.4f)) continue;
+                    var mesh = Mesh(Cell(middle), MeshKind.Ground);
+                    float ta = Terrain(a) - 0.04f, tb = Terrain(b) - 0.04f;
+                    if (!quay)
+                    {
+                        // a natural bank slopes into the water; only a quay stands upright
+                        Vector2 na = k == 0 ? atFrom : outward, nb = k == pieces - 1 ? atTo : outward;
+                        Vector2 inA = a - na * 0.9f, inB = b - nb * 0.9f;
+                        // the top runs a little under the land, so that no slit shows between bank and ground
+                        Vector2 topA = a + na * 0.15f, topB = b + nb * 0.15f;
+                        Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(inB, level - 0.25f), Geometry.At(topB, tb), Bank, inA, inB, topB);
+                        Geometry.Slope(mesh, Geometry.At(inA, level - 0.25f), Geometry.At(topB, tb), Geometry.At(topA, ta), Bank, inA, topB, topA);
+                        var along = (to - from) / length;
+                        if (capFrom && k == 0) Cap(mesh, inA, topA, ta, level - 0.25f, -along);
+                        if (capTo && k == pieces - 1) Cap(mesh, inB, topB, tb, level - 0.25f, along);
+                        continue;
+                    }
+                    Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, Stone, 0, Vector2.Distance(a, b), level - 0.6f, ta);
+                    var edge = Mesh(Cell(middle), MeshKind.Detail);
+                    Geometry.Wall(edge, a, b, ta, tb, ta + 0.14f, tb + 0.14f, -outward, Coping);
+                    Geometry.Quad(edge, Geometry.At(a, ta + 0.14f), Geometry.At(b, tb + 0.14f), Geometry.At(b + outward * 0.35f, tb + 0.14f), Geometry.At(a + outward * 0.35f, ta + 0.14f), Vector3.UnitY, Coping);
                 }
-                Geometry.Wall(mesh, a, b, level - 0.6f, level - 0.6f, ta, tb, -outward, Stone, 0, Vector2.Distance(a, b), level - 0.6f, ta);
-                var edge = Mesh(Cell(middle), MeshKind.Detail);
-                Geometry.Wall(edge, a, b, ta, tb, ta + 0.14f, tb + 0.14f, -outward, Coping);
-                Geometry.Quad(edge, Geometry.At(a, ta + 0.14f), Geometry.At(b, tb + 0.14f), Geometry.At(b + outward * 0.35f, tb + 0.14f), Geometry.At(a + outward * 0.35f, ta + 0.14f), Vector3.UnitY, Coping);
             }
         }
     }

@@ -216,7 +216,20 @@ internal sealed partial class DetailParts
         }
     }
 
-    private void FarProps(string jsWorld)
+    // the map can have a small turbine a few metres off, through the roof of the barn beside it: move it to free ground
+    private static (double X, double Y) Clear(DetailMap map, double x, double y, double room)
+    {
+        map.Block((int)Math.Floor((x - GridX0) / TileM), (int)Math.Floor((y - GridY0) / TileM), 1);
+        for (var reach = 0.0; reach <= 40; reach += 2)
+            for (var k = 0; k < (reach == 0 ? 1 : 12); k++)
+            {
+                double px = x + Math.Cos(k * Math.PI / 6) * reach, py = y + Math.Sin(k * Math.PI / 6) * reach;
+                if (!map.InBuilding(px, py, room) && !map.InWater(px, py)) return (px, py);
+            }
+        return (x, y);
+    }
+
+    private void FarProps(DetailMap map, string jsWorld)
     {
         using var index = Json(Path.Combine(jsWorld, "index-provincie.json"));
         if (!index.RootElement.GetProperty("global").TryGetProperty("landFile", out var name)) return;
@@ -238,6 +251,7 @@ internal sealed partial class DetailParts
         foreach (var t in turbines)
         {
             double x = t[0], y = t[1], s = t[2] / TurbineHub;
+            (x, y) = Clear(map, x, y, 2.3 * s + 1.5);
             towers.Add(Matrix.Place(x, -0.05, y, -WindYaw, s, s, s));
             var (ax, ay) = Turned(-3.4 * s, 0, WindYaw);
             rotors.Add(Matrix.Place(x + ax, (TurbineHub + 0.4) * s, y + ay, -WindYaw, s, s, s));

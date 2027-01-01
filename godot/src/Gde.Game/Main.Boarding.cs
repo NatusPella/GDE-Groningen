@@ -31,7 +31,7 @@ public partial class Main
             if (_session.Police.TryGetUnit(i, out var unit) && !unit.Down
                 && unit.Kind is PoliceUnitKind.Patrol or PoliceUnitKind.Interceptor or PoliceUnitKind.Roadblock)
                 Crew.Car(PoliceFleet + unit.Id, _session.VehicleCatalog[Models.PoliceModel(unit.Id)],
-                    Grounded(new WorldPos(unit.Position.X, unit.Position.Y)), unit.Heading, PolicePaint);
+                    OnRoad(unit.Position, unit.Heading), unit.Heading, PolicePaint);
         foreach (var rage in _session.Rage.Rages)
             foreach (var v in _session.Traffic.Vehicles)
                 if (v.Id == rage.Car)

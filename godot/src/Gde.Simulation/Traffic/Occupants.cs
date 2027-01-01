@@ -84,7 +84,10 @@ public static class Occupants
                     places[i] = new(half - 3.1 - (i - 1) / 2 * 1.35 - (i % 2 == 0 ? 0 : 0.2), i % 2 == 0 ? -0.65 : 0.65, 1.55);
                 return places;
             }
-            case VehicleFamily.Tractor when spec.Id is "maaidorser" or "bietenrooier":
+            // on the chair of the cab, not in the grain tank behind it
+            case VehicleFamily.Tractor when spec.Id == "maaidorser":
+                return [new(half - 1.95, 0, 2.5)];
+            case VehicleFamily.Tractor when spec.Id == "bietenrooier":
                 return [new(half - 2.6, 0, 2.3)];
             case VehicleFamily.Tractor when spec.Id == "laadmachine":
                 return [new(-0.5, 0, 1.15)];
@@ -103,7 +106,9 @@ public static class Occupants
                 return [new(-len * 0.18, -0.33, 0.62)];
             // somebody at the helm; a ship's wheelhouse is too high up and too closed to show anybody
             case VehicleFamily.Boat:
-                return len < 20 ? [new(-len * 0.22, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];
+                // behind the wheelhouse of a boat that has one, not inside its wall
+                var aft = spec.Id switch { "sloep" or "politieboot" or "boot-sloepGrijs" => 0.34, "kajuitboot" => 0.36, _ => 0.22 };
+                return len < 20 ? [new(-len * aft, 0, len < 4.5 || spec.Width < 1 ? 0.28 : 0.5)] : [];
             // in the cockpit that is open above the belly of the plane, one behind the other
             case VehicleFamily.Plane:
                 return [new(0.15, 0, 1.76), new(-0.65, 0, 1.76)];

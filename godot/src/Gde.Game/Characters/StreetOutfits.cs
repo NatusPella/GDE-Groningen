@@ -94,7 +94,7 @@ public static class StreetOutfits
             "wielershirt.rood wielershort.zwart hardloopschoen.oranje fietshelm.rood sportbril.zwart",
             "technisch_shirt.zwart bikeshort.antraciet hardloopschoen.oranje sportsokken.wit heupgordel.zwart polsbandje.geel",
             "voetbalshirt_streep.groen voetbalbroekje.zwart voetbalsokken.groen noppen_semi.zwart scheenbeschermers.wit",
-            "trainingsjack.marine trainingsbroek.marine retro_sneakers.wit sporttas.zwart",
+            "technisch_shirt.blauw trainingsbroek.marine retro_sneakers.wit sporttas.zwart",
         ],
         [ // evening
             "overhemd.wit jeans.diepzwart loafers.schoenzwart",
@@ -201,7 +201,7 @@ public static class StreetOutfits
             "wielershirt.blauw wielerbroek.zwart hardloopschoen.mint fietshelm.geel fietshandschoen.blauw bidon.wit",
             "sportbh_racerback.zwart sportlegging.zwart hardloopschoen.blauw heupgordel.oranje polsbandje.groen",
             "voetbalshirt_hoepels.blauw voetbalbroekje.zwart voetbalsokken.blauw noppen_pro.wit scheenbeschermers.zwart",
-            "trainingsjack.felrood legging_hoog.zwart retro_sneakers.wit yogamat.mint",
+            "technisch_shirt.mint legging_hoog.zwart retro_sneakers.wit yogamat.mint",
         ],
         [ // evening
             "crop_cami.zwart rok.zwart pumps_h4.schoenzwart schoudertas.zwart",
@@ -286,11 +286,27 @@ public static class StreetOutfits
         var styles = kind == Kind.Elderly ? female ? OldWomanHair : OldManHair : female ? WomanHair : ManHair;
         // another step per pool, so that the same hair does not go with the same place in every list
         var hair = styles[(variant + (int)kind * 3) % styles.Length];
-        var pieces = line.Split(' ').Where(p => !(Big.Contains(hair) && Hats.Contains(p[..p.IndexOf('.')]))).ToArray();
+        var pieces = line.Split(' ').Select(Summer).OfType<string>().Where(p => !(Big.Contains(hair) && Hats.Contains(p[..p.IndexOf('.')]))).ToArray();
         // as the wardrobe has it: a few men have a beard or stubble
         if (!female && variant % 3 == 1)
             pieces = [.. pieces, (variant % 4) switch { 0 => "volbaard.natuur", 1 => "stoppels.natuur", 2 => "snor.natuur", _ => "sik.natuur" }];
         return new PersonStyle(female, hair, 0, 0, hair == "buzz" && !female ? HairCover.Buzz : HairCover.Full, 1, 1, pieces);
+    }
+
+    // it is always summer: no coats, scarves or boots in the street, whatever a line of the pool says
+    private static readonly string[] Warm =
+    [
+        "jack", "korte_jas", "lange_jas", "zomerjas", "trench", "regenjas", "leren_jack", "denim_jasje", "olijf_jasje", "werkjack",
+        "schipperjas", "colbert", "trackjacket", "trackjacket_dun", "trainingsjack", "cardigan", "vest_gebreid",
+        "gebreid_vest_kort", "vest_marine", "sjaal", "sjaaltje", "nekdoek", "mutsje", "zuidwester",
+    ];
+
+    private static readonly string[] Boots = ["laarzen", "enkellaars_blok_h4", "enkellaars_blok_h6", "chelsea_h0", "chelsea_h2", "chelsea_h4", "western_h4"];
+
+    private static string? Summer(string piece)
+    {
+        var item = piece[..piece.IndexOf('.')];
+        return Warm.Contains(item) ? null : Boots.Contains(item) ? "gympen.donkerbruin" : piece;
     }
 
     public static IEnumerable<Pick> All()

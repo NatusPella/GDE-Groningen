@@ -31,7 +31,7 @@ public sealed class Appearance
         foreach (var (field, value) in values ?? [])
             if (catalog.Appearance.Fields.FirstOrDefault(f => f.Id == field) is { } f && f.Options.Any(o => o.Id == value)) result._values[field] = value;
         foreach (var (slot, color) in startColors ?? [])
-            if (catalog.Appearance.StartColorSlots.Contains(slot) && catalog.Data.DefaultWorn[hero.Id()].TryGetValue(slot, out var piece)
+            if (catalog.Appearance.StartColorSlots.Contains(slot) && StartPiece(catalog, hero, slot) is { } piece
                 && catalog.Parse(piece)!.Value.Item.Colors.Contains(color))
                 result._startColors[slot] = color;
         return result;
@@ -64,9 +64,13 @@ public sealed class Appearance
     public Dictionary<string, string> StartClothes(WardrobeCatalog catalog, Hero hero)
     {
         var worn = new Dictionary<string, string>(catalog.Data.DefaultWorn[hero.Id()], StringComparer.Ordinal);
-        foreach (var (slot, color) in _startColors) worn[slot] = $"{catalog.Parse(worn[slot])!.Value.Item.Id}.{color}";
+        // a colour chosen for something that hangs at home means it is put on
+        foreach (var (slot, color) in _startColors) worn[slot] = $"{catalog.Parse(StartPiece(catalog, hero, slot))!.Value.Item.Id}.{color}";
         return worn;
     }
+
+    private static string? StartPiece(WardrobeCatalog catalog, Hero hero, string slot) =>
+        catalog.Data.DefaultWorn[hero.Id()].GetValueOrDefault(slot) ?? catalog.AtHome(hero).FirstOrDefault(p => catalog.SlotOf(p) == slot);
 
     internal JsonObject Write()
     {

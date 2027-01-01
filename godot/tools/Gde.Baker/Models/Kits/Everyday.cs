@@ -267,7 +267,7 @@ internal sealed partial class RegionKits
         var type = p.Str("type");
         var flat = p.Str("roof") == "flat";
         var wall = Brick(p.Str("brick"));
-        var roof = flat ? 0x6e6a66 : Roof(p.Str("roof"));
+        var roof = flat ? 0x6e6a66 : Roof(p.Str("roof"), b.Full);
         b.Box(0, he / 2, 0, length, he, w, wall);
         if (flat) b.Box(0, he + 0.2, 0, length + 0.4, 0.4, w + 0.4, 0xb8b4aa);
         else

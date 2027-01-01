@@ -255,7 +255,8 @@ internal sealed class Station : Landmark
 
     public override IEnumerable<Sign> Signs()
     {
-        yield return new(Kit.V(0, 5.85, -10.65 - 0.2), Mathf.Pi, "STATION GRONINGEN", 0.85f);
+        // clear of the stonework and posts that stuck through the letters (#1973)
+        yield return new(Kit.V(0, 5.85, -10.65 - 0.65), Mathf.Pi, "STATION GRONINGEN", 0.85f);
         yield return new(Kit.V(0, 5.85, Back + 0.2), 0, "GRONINGEN", 0.85f);
     }
 

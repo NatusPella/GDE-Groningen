@@ -151,11 +151,25 @@ public static class Models
             var data = Unpack(lod == VehicleLod.Far ? entry.Far : entry.Near, entry.Wheel, rail);
             if (rail) TurnRailWheels(data);
             if (rail && lod == VehicleLod.Near) MarkRailDoors(data);
+            if (BusDisplay.Is(key)) BusDisplay.Finish(data, key, lod == VehicleLod.Far);
             LampRig.Demote(data);
             Meshes[(key, lod, false)] = mesh = Upload(data);
             Audit.AuditProbe.Loads?.Add("model " + key);
         }
         return mesh;
+    }
+
+    private static readonly Dictionary<string, BusDisplay.Spot[]> BusSpots = [];
+
+    /// <summary>Where the displays of a bus model are, for the text on them.</summary>
+    internal static BusDisplay.Spot[] Displays(string key)
+    {
+        if (!BusSpots.TryGetValue(key, out var spots))
+        {
+            var entry = Pack3D.Models[key];
+            spots = BusSpots[key] = BusDisplay.Finish(Unpack(entry.Near, entry.Wheel), key);
+        }
+        return spots;
     }
 
     /// <summary>A model of the pack with one of its colours exchanged, for a shot that sees only that part.</summary>
@@ -290,6 +304,9 @@ public static class Models
                 MarkGear(mesh);
                 if (!far) mesh.Add(CraftShapes.PlaneCockpit());
             }
+            if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id, far);
+            if (spec.Id == "maaidorser") WidenHeader(mesh);
+            if (spec.Family == VehicleFamily.Boat && !far) mesh.Add(CraftShapes.Gear(spec));
             Lamped(mesh, spec, far);
             return mesh;
         }
@@ -317,6 +334,20 @@ public static class Models
         }
         Lamped(b.Data, spec, lod == VehicleLod.Far);
         return b.Data;
+    }
+
+    // the header of the pack is no wider than the wheels; a real one cuts well beyond them, or the wheels flatten the grain
+    private const float HeaderFrom = 2.6f, HeaderTop = 2.0f, HeaderWider = 1.5f;
+
+    private static void WidenHeader(MeshData mesh)
+    {
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+        {
+            // the painted parts are the feeder house, which stays as it is
+            if ((int)(mesh.Uv[i].X + 0.5f) % 32 == (int)VehicleModels.Surface.Paint) continue;
+            if (Enumerable.Range(i, 3).Any(k => mesh.Vertices[k].Z < HeaderFrom || mesh.Vertices[k].Y > HeaderTop)) continue;
+            for (var k = i; k < i + 3; k++) mesh.Vertices[k] *= new Vector3(HeaderWider, 1, 1);
+        }
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, LampLayout> Layouts = new();

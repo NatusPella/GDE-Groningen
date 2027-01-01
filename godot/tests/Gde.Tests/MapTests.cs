@@ -51,6 +51,34 @@ public static class MapTests
     }
 
     [Test]
+    public static void NoPavingLiesOnThePondOfTheGroteMarkt()
+    {
+        // one ring cut open to its three islets: clipping along it leaves corners on one spot
+        System.Numerics.Vector2[] ring =
+        [
+            new(862.8f, 964.2f), new(838.7f, 973.8f), new(840.7f, 978.7f), new(849.7f, 974.1f), new(848.7f, 971.6f), new(852.5f, 970.1f), new(853.5f, 972.6f),
+            new(855.9f, 972.3f), new(855, 969.9f), new(856.9f, 969.2f), new(858.7f, 967.6f), new(860, 967.2f), new(860.8f, 969.3f), new(859.6f, 969.7f),
+            new(858.7f, 967.6f), new(856.9f, 969.2f), new(857.8f, 971.4f), new(855.9f, 972.3f), new(853.5f, 972.6f), new(849.7f, 974.1f), new(840.7f, 978.7f),
+            new(864.8f, 969.2f),
+        ];
+        var water = new Gde.World.TriangleSet();
+        var area = 0f;
+        foreach (var (a, b, c) in Gde.World.Polygons.Triangulate(ring))
+        {
+            water.Add(a, b, c);
+            area += Gde.World.Polygons.Cross(b - a, c - a) / 2;
+        }
+        for (var step = 0; step < 20; step++)
+        {
+            System.Numerics.Vector2 o = new(820 + step * 0.7f, 945 + step * 0.3f);
+            const float size = 60;
+            var left = water.Carve([o, o + new System.Numerics.Vector2(size, 0), o + new System.Numerics.Vector2(size), o + new System.Numerics.Vector2(0, size)]);
+            var paved = left.Sum(Gde.World.Polygons.Area);
+            Check.That(Math.Abs(paved - (size * size - area)) < 1.5f, $"step {step}: {paved} of {size * size - area} m2 is left");
+        }
+    }
+
+    [Test]
     public static void FogSurvivesEncoding()
     {
         var mask = new FogMask();

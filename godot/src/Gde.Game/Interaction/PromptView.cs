@@ -34,6 +34,8 @@ public sealed partial class PromptView : CanvasLayer
         _rows.MouseFilter = Control.MouseFilterEnum.Ignore;
         _card = HudStyle.Plate(_rows, 14, 8);
         _canvas.AddChild(_card);
+        // it steps aside for the plates by itself; where there is no room it waits like one of them
+        UiZones.Rank(_card, HudRank.Prompt, UiZones.Yields);
         _bar = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _bar.Draw += () => _bar.DrawRect(new Rect2(0, 0, _bar.Size.X * (float)_held, _bar.Size.Y), UiTheme.Green);
         _canvas.AddChild(_bar);

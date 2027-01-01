@@ -26,7 +26,9 @@ public partial class Main : Control
     private readonly List<Button> _tabs = [];
     private int _tab;
     private OptionButton _versions = null!;
-    private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!, _restore = null!;
+    private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!, _restore = null!, _logs = null!;
+    // the game of this version stopped with an error: offer where it wrote what happened
+    private bool _crashed, _logged;
     private CheckBox _check = null!;
     private Label _status = null!, _note = null!, _newsTitle = null!;
     private TextureRect _statusIcon = null!;
@@ -79,7 +81,8 @@ public partial class Main : Control
         if (failed)
         {
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
-            Say(T("failed", game.ExitCode), "x-circle", true);
+            _crashed = _logged;
+            Say(T("failed", game.ExitCode) + (_logged ? " " + T("failed.report") : ""), "x-circle", true);
             Redraw();
         }
         else GetTree().Quit();
@@ -177,6 +180,7 @@ public partial class Main : Control
         _remove.Visible = plan.Installed && !busy;
         _remove.Text = T("remove", target);
         _restore.Visible = !busy && _core.OldProfile.List().Count > 0;
+        _logs.Visible = _crashed && !busy;
         _versions.Disabled = busy;
         _cancel.Visible = _work is not null;
         _progressBar.Visible = _work is not null;
@@ -356,6 +360,8 @@ public partial class Main : Control
         try
         {
             _game = _core!.Start(version);
+            // the JavaScript game keeps no such files
+            (_logged, _crashed) = (!ReleaseList.IsOld(version), false);
             Say(T("started"), "check");
             // stays around, out of the way, to tell when the game stops at once
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Minimized);
@@ -613,5 +619,7 @@ public partial class Main : Control
         _play.CustomMinimumSize = new Vector2(280, 76);
         Look.Primary(_play);
         _other = Look.Button(actions, "", () => { if (_core!.Plan().Fallback is { } v) AfterWarning(v, () => Start(v)); }, null, 38);
+        _logs = Look.Button(actions, T("logs"), () => OS.ShellOpen(_core!.GameFolder), "newspaper", 38);
+        _logs.Visible = false;
     }
 }

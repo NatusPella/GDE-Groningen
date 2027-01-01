@@ -70,6 +70,25 @@ public sealed class BusSystem : ISystem
         ? live.Of(line, _scratch)
         : _lines[line].Active(_clock.DaySeconds, _scratch);
 
+    /// <summary>
+    /// Height of the road under a bus: place, heading and its height a moment ago, null where that is not known yet. Without
+    /// it every bus drives at 0.
+    /// </summary>
+    public Func<double, double, double, double?, double?>? Surface { get; set; }
+
+    private const int Remembered = 512;
+    private readonly Dictionary<BusId, double> _heights = [];
+
+    private WorldPos OnRoad(BusId id, in ServiceVehicle v)
+    {
+        if (Surface is null) return v.Position;
+        var known = _heights.TryGetValue(id, out var last);
+        if (Surface(v.Position.X, v.Position.Y, v.Heading, known ? last : null) is not { } height) return v.Position;
+        if (!known && _heights.Count >= Remembered) _heights.Clear();
+        _heights[id] = height;
+        return v.Position with { Height = height };
+    }
+
     public string Key => "transit.buses";
 
     // runs a player has taken over: not on the road and not to be boarded
@@ -116,8 +135,9 @@ public sealed class BusSystem : ISystem
             for (var i = 0; i < active && count < buses.Length; i++)
             {
                 var v = _scratch[i];
-                if (v.Position.DistanceTo(centre) <= radius && !_hidden.Contains(new BusId(l, v.Run, v.Direction)))
-                    buses[count++] = new BusView(new BusId(l, v.Run, v.Direction), _lines[l], v.Position, v.Heading, v.AtStop, v.Stop);
+                var id = new BusId(l, v.Run, v.Direction);
+                if (v.Position.DistanceTo(centre) <= radius && !_hidden.Contains(id))
+                    buses[count++] = new BusView(id, _lines[l], OnRoad(id, v), v.Heading, v.AtStop, v.Stop);
             }
         }
         return count;
@@ -131,7 +151,7 @@ public sealed class BusSystem : ISystem
         for (var i = 0; i < active; i++)
         {
             var v = _scratch[i];
-            if (v.Run == id.Run && v.Direction == id.Direction) return new BusView(id, _lines[id.Line], v.Position, v.Heading, v.AtStop, v.Stop);
+            if (v.Run == id.Run && v.Direction == id.Direction) return new BusView(id, _lines[id.Line], OnRoad(id, v), v.Heading, v.AtStop, v.Stop);
         }
         return null;
     }
@@ -170,7 +190,7 @@ public sealed class BusSystem : ISystem
         var passenger = _aboard[index];
         _aboard.RemoveAt(index);
         if (context.Find(passenger.Player) is { } player && bus is { } v)
-            player.Position = new WorldPos(v.Position.X - Math.Sin(v.Heading) * 3, v.Position.Y + Math.Cos(v.Heading) * 3);
+            player.Position = new WorldPos(v.Position.X - Math.Sin(v.Heading) * 3, v.Position.Y + Math.Cos(v.Heading) * 3, v.Position.Height);
         context.Publish(new BusAlighted(passenger.Player, passenger.Bus));
     }
 

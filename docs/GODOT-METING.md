@@ -104,6 +104,9 @@ Stand 31-12-2026, zelfde pc, Release-export. De pc was niet stil (andere agents 
   geometrie van een automodel die opnieuw gebouwd werd bij de eerste kentekenplaat en bij elke opgevoerde auto.
 - Het eerste dagboek van een spel gaf nog een beeld van 53 tot 78 ms (met een GC). De eerste keer dat een automodel in
   beeld komt kost het klaarzetten in de videokaart soms nog tot ongeveer 35 ms.
+- Sinds 1-1-2027 wordt het dagboek achter het laadscherm al een keer opgebouwd. Debug-build, niet stil, een run voor
+  en een run na met `--audit=<map> --audit-hitches`: het openen gaf eerst een beeld van 99 ms (+93 nodes), daarna geen
+  beeld boven 50 ms. Niet opnieuw gemeten in een Release-export.
 - **Niet opgelost:** de GC-pauzes van ongeveer 40 ms tijdens bijbanen; niet opnieuw gemeten.
 
 ## Beeldregressie (issue #1301)

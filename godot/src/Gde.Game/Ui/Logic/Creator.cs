@@ -108,8 +108,7 @@ public sealed class Creator(WardrobeCatalog catalog)
     /// <summary>The garments for a slot: what the own clothes and the start looks of both hold; "" is nothing.</summary>
     public IReadOnlyList<string> Items(string slot)
     {
-        var worn = catalog.Data.DefaultWorn.Values.Concat(catalog.Appearance.StartOutfits.Values.SelectMany(l => l).Select(l => l.Worn));
-        var items = worn.Select(w => catalog.Parse(w.GetValueOrDefault(slot))?.Item.Id).OfType<string>().Distinct();
+        var items = catalog.StartWardrobe().Select(w => catalog.Parse(w.GetValueOrDefault(slot))?.Item.Id).OfType<string>().Distinct();
         return MayBeEmpty.Contains(slot) ? ["", .. items] : [.. items];
     }
 

@@ -87,7 +87,9 @@ public static class CollisionCoverageTests
         // indoors, aboard, a film, a preview or an activity on its own ground; players have the combat rules
         string[] offRoad = ["ActivityScene", "PortraitPreview", "Catalogue", "CraftView", "CutsceneDirector", "CareerFilms", "InteriorController", "LineUp",
             "Main.Figures", "Main.Riders", "Main.World", "RemotePlayers", "FlatScene", "HomeRoomView", "TowerHallScene", "TrainRideView", "VehicleSheet", "FigurePreview", "Portraits",
-            "CharacterRenderer"];
+            "CharacterRenderer",
+            // the climber is the player's own figure on the wall, drawn for that player alone: a player is no bystander
+            "CourseSet"];
         var game = new DirectoryInfo(AppContext.BaseDirectory);
         while (game is not null && !Directory.Exists(Path.Combine(game.FullName, "src", "Gde.Game"))) game = game.Parent;
         Check.That(game is not null, "the sources of the game were not found");

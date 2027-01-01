@@ -339,19 +339,23 @@ internal static class HeritageLib
         if (s.Lean is { } lean) b.MoveSince(mark, v => new(v.X + lean.X * v.Y / top, v.Y, v.Z + lean.Y * v.Y / top));
     }
 
+    /// <summary>The colour of a wall seen from far: the bare silhouette has no joints, windows or shade under the eaves, which take a
+    /// third of the light, or the church stands out as a pink block among the houses.</summary>
+    public static int FarWall(int wall) => ((wall >> 16 & 255) * 7 / 10 << 16) | ((wall >> 8 & 255) * 7 / 10 << 8) | (wall & 255) * 7 / 10;
+
     /// <summary>A far silhouette from the rectangles: blocks, roofs and the tallest thing as a spike.</summary>
-    public static void FarRects(HeroBuilder b, IEnumerable<double[]> rects, double eave, double rise, (double X, double Z, double W)? towerAt, double top)
+    public static void FarRects(HeroBuilder b, IEnumerable<double[]> rects, double eave, double rise, (double X, double Z, double W)? towerAt, double top, int wall = HeroKit.BrickColour)
     {
         var first = true;
         foreach (var r in rects.Take(6))
         {
             var h = first ? eave : eave * 0.8;
-            b.Blk((r[0] + r[1]) / 2, 0, (r[2] + r[3]) / 2, r[1] - r[0], h, r[3] - r[2], 0, HeroKit.BrickColour, BrickG);
+            b.Blk((r[0] + r[1]) / 2, 0, (r[2] + r[3]) / 2, r[1] - r[0], h, r[3] - r[2], 0, FarWall(wall), BrickG);
             b.Gable(r[0], r[1], r[2], r[3], h, first ? rise : rise * 0.8, HeroKit.Slate, alongZ: r[3] - r[2] > r[1] - r[0], over: 0.1, ribs: false);
             first = false;
         }
         if (towerAt is not var (x, z, w)) return;
-        b.Blk(x, 0, z, w, top * 0.72, w, 0, HeroKit.BrickColour, BrickG);
+        b.Blk(x, 0, z, w, top * 0.72, w, 0, FarWall(wall), BrickG);
         b.Frus(x, top * 0.72, z, w * 0.72, 0, top * 0.28, 4, HeroKit.Slate, PlainG, Jm.Pi / 4);
     }
 

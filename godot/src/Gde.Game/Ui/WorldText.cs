@@ -30,5 +30,13 @@ public sealed partial class WorldMarker(float pixel) : Label3D
 /// <summary>A word on a thing in the world (sign, call, board), in the face of the design.</summary>
 public partial class WorldSign : Label3D
 {
+    /// <summary>A name that turns to the camera is read from close by; farther off it floats as loose white text (#1973).</summary>
+    private const float NameRange = 45;
+
     public WorldSign() => Font = UiTheme.Condensed;
+
+    public override void _Ready()
+    {
+        if (Billboard == BaseMaterial3D.BillboardModeEnum.Enabled && VisibilityRangeEnd == 0) VisibilityRangeEnd = NameRange;
+    }
 }

@@ -205,13 +205,15 @@ internal sealed partial class TileBaker
             if (road.Category is not ("major" or "normal") || b - a <= 10) continue;
             var lanes = Math.Max(1, layout.Lanes.Length);
             var k = 0;
+            // no sewer runs under a motorway or a ring road: porous asphalt drains into the verge, and a grating would lie on the edge line
+            var sewer = road.Type is not ("motorway" or "motorway_link" or "trunk" or "trunk_link");
             for (var s = a + 6 + Random() * 20; s < b - 3; s += 35 + Random() * 30, k++)
-                Manhole(path, s, lanes > 1 ? -hw + 2 * hw / lanes * (k % lanes + 0.5f) : 0);
+                if (sewer) Manhole(path, s, lanes > 1 ? -hw + 2 * hw / lanes * (k % lanes + 0.5f) : 0);
             foreach (var side in (ReadOnlySpan<int>)[1, -1])
                 for (var s = a + 4 + Random() * 10; s < b - 2; s += 16 + Random() * 8)
                 {
                     var (at, height, _) = path.Point(s, side * (hw - 0.2f));
-                    if (!Crossed(road, at, height - surface)) Grate(path, s, side * (hw - 0.2f));
+                    if (sewer && !Crossed(road, at, height - surface)) Grate(path, s, side * (hw - 0.2f));
                 }
         }
     }
