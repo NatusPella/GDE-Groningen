@@ -189,7 +189,7 @@ en lees je in bij Opgeslagen spellen. Systeemeisen en installatiehulp staan in d
 
 ## Saves en privacy
 
-Saves, instellingen en prestaties staan alleen lokaal op je apparaat; er is geen account en geen telemetrie. Alleen Samen spelen en de openbare live bussen en treinen gebruiken het netwerk, en alleen als je dat toestaat (zie [docs/PRIVACY-EN-CREDITS.md](docs/PRIVACY-EN-CREDITS.md)). Eén uitzondering voor alleen de webversie op GitHub Pages: een anonieme paginatelling die alleen telt dat de pagina is geopend (geen cookies, geen naam, geen IP-adres opgeslagen, niet bij Do-Not-Track). Je zet haar uit onder Instellingen, Spelregels, Privacy; in de desktop-app en op Android bestaat ze niet. Zie [docs/TELLING-29-11.md](docs/TELLING-29-11.md).
+Saves, instellingen en prestaties staan alleen lokaal op je apparaat; er is geen account. Alleen als je er ja op zegt sturen spel en launcher foutmeldingen (Sentry) en speelgegevens (PostHog) naar servers in de EU, zonder je naam; zie [docs/TELEMETRIE.md](docs/TELEMETRIE.md). Alleen Samen spelen en de openbare live bussen en treinen gebruiken het netwerk, en alleen als je dat toestaat (zie [docs/PRIVACY-EN-CREDITS.md](docs/PRIVACY-EN-CREDITS.md)). Eén uitzondering voor alleen de webversie op GitHub Pages: een anonieme paginatelling die alleen telt dat de pagina is geopend (geen cookies, geen naam, geen IP-adres opgeslagen, niet bij Do-Not-Track). Je zet haar uit onder Instellingen, Spelregels, Privacy; in de desktop-app en op Android bestaat ze niet. Zie [docs/TELLING-29-11.md](docs/TELLING-29-11.md).
 
 ## Licenties
 

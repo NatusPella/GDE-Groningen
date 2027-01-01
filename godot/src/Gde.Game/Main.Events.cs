@@ -125,6 +125,7 @@ public partial class Main
         LookOn(happened);
         if (happened is ActivityStarted started && started.Player == Me) _explain?.Explain("m-" + started.Activity);
         _audio?.Handle(happened);
+        ReportPlay(happened);
         if (happened is GameImported taken && taken.Player == Me)
         {
             WelcomeImported();

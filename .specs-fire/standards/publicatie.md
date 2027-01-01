@@ -177,12 +177,6 @@ Uit de docs:
    `scripts/`; de build en de service worker worden alleen met de hand
    gecontroleerd.
 
+## Foutmeldingen en speelgegevens
 
-
-
-
-
-
-
-
-
+Spel en launcher sturen na toestemming naar Sentry en PostHog (EU): eigen verzender uit `godot/src/Gde.Launcher/Telemetry`, en op de desktop de officiële Sentry-SDK voor native crashes (`Privacy/NativeCrashes.cs`, vastgepind opgehaald door `godot/scripts/fetch_sentry.mjs`, niet in git). Regels: constitution 4k; besluit: [ADR 0132](adr/0132-foutmeldingen-en-speelgegevens-met-toestemming.md); lijst en velden: [docs/TELEMETRIE.md](../../docs/TELEMETRIE.md). Een nieuwe gebeurtenis draagt alleen getallen, inhouds-id's en geschoonde namen van onderdelen (`DeviceText`), en komt in die lijst.

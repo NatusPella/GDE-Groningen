@@ -9,6 +9,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+### Nieuw
+
+- Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen, crashmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Bij speelgegevens horen ook je speeltijd, de beeldsnelheid, alleen of samen spelen en grove gegevens over je apparaat (zoals videokaart, processor en geheugen). Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
+
+### Overig
+
 - Deuken aan alle vier de kanten van een voertuig blijven nu bewaard na opslaan en laden. Samen spelen: de deuken horen bij de wereld en zijn voor iedereen dezelfde.
 - Nieuw: in je eigen voertuig hoor je de ruitenwissers heen en weer gaan. Samen spelen: elke speler hoort alleen de wissers van het eigen voertuig.
 - Het portier van de bestelbus en de ambulance is niet meer rafelig als het openstaat: alleen de buitenkant van de deur zwaait nog mee. Samen spelen: iedereen ziet dezelfde deur.

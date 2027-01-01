@@ -70,6 +70,7 @@ public partial class Main : Control
             _program = Demo.Program(_program);
 #endif
             _core = new LauncherCore(home, userData, platform, origin, oldProfile);
+            SetupPrivacy(userData);
         }
         catch (Exception e)
         {
@@ -85,6 +86,7 @@ public partial class Main : Control
         ReadInstalled();
         if (_updateFailed) Say(T("error.update"), "x-circle", true);
         Redraw();
+        AskPrivacy();
         if (_core.State.CheckOnOpen) Search();
 #if TOOLS
         Demo.Act(this);
@@ -131,6 +133,7 @@ public partial class Main : Control
         SavePlace();
         _work?.Cancel();
         _core?.Dispose();
+        _telemetry?.Flush(TimeSpan.FromSeconds(1.5));
     }
 
     private void Say(string message, string icon = "info", bool bad = false)
@@ -402,10 +405,12 @@ public partial class Main : Control
         Say("");
         ShowTab(0);
         Redraw();
+        var timer = InstallStarted(release.Version);
         try
         {
             var token = _work.Token;
-            await Task.Run(() => _core!.Installer.Install(release, p => _progress = p, token), token);
+            await Task.Run(() => _core!.Installer.Install(release, p => { _progress = p; timer.Step(p.Step); }, token), token);
+            InstallDone(timer);
             _work = null;
             Redraw();
             Start(release.Version);
@@ -417,6 +422,7 @@ public partial class Main : Control
         }
         catch (Exception e)
         {
+            InstallFailed(timer, e);
             Report(e);
         }
         _work = null;
@@ -431,6 +437,7 @@ public partial class Main : Control
             // the JavaScript game keeps no such files
             (_logged, _crashed) = (!ReleaseList.IsOld(version), false);
             Say(T("started"), "check");
+            GameStarted(version);
             // stays around, out of the way, to tell when the game stops at once
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Minimized);
         }
@@ -745,6 +752,7 @@ public partial class Main : Control
         _restore = Look.Button(column, T("old.restore"), ShowBackups, "floppy-disk");
         _remove = Look.Button(column, "", () => { if (_phone) AskUninstall(); else AskRemove(); }, "x-circle");
         foreach (var button in new[] { _refresh, _restore, _remove }) button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        PrivacySwitches(column);
         _remove.Visible = _restore.Visible = false;
         Look.Text(column, T("privacy"), Look.SoftInk).AddThemeFontSizeOverride("font_size", 16);
         var own = ProjectSettings.GetSetting("application/config/version").AsString();
