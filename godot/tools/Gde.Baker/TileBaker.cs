@@ -88,6 +88,18 @@ internal sealed partial class TileBaker(double originX, double originY, TerrainR
 
     private Vector2 Local(Point p) => new((float)(p.X - originX), (float)(p.Y - originY));
     private bool Inside(Point p) => p.X >= originX && p.X < originX + 1000 && p.Y >= originY && p.Y < originY + 1000;
+
+    /// <summary>A line belongs to the tile it sets off into. By its first point alone, a piece that was cut at the far border
+    /// of its tile belonged to the next tile, which does not hold it, and nobody drew it.</summary>
+    private bool Owns(Point[] line)
+    {
+        if (line.Length < 2) return line.Length == 1 && Inside(line[0]);
+        double dx = line[1].X - line[0].X, dy = line[1].Y - line[0].Y, length = Math.Sqrt(dx * dx + dy * dy);
+        if (length < 1e-6) return Inside(line[0]);
+        var step = Math.Min(0.02 / length, 0.5);
+        return Inside(new Point(line[0].X + dx * step, line[0].Y + dy * step));
+    }
+
     private static bool Inside(Vector2 p) => p.X >= 0 && p.X < 1000 && p.Y >= 0 && p.Y < 1000;
 
     private BakedCell Cell(Vector2 p)

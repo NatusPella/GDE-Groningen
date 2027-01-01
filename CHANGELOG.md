@@ -21,6 +21,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Een boot trekt geen witte plank meer achter zich aan, maar schuim in een V dat uitwaaiert. Samen spelen: voor iedereen hetzelfde.
 - De hittetrilling zie je alleen nog heel zacht, ver weg en vlak boven de grond; dichtbij vervormt er niets meer. Samen spelen: per speler.
 - Bomen in een rij verschillen meer in grootte, losse namen boven dingen zie je alleen nog van dichtbij, een helm gaat niet meer over de pet heen en regen vlak voor de camera is geen dikke witte balk meer. Samen spelen: voor iedereen hetzelfde.
+- Wegen, fietspaden en sporen in de hele provincie lopen door waar ze eerst ineens ophielden in het gras, en er staat geen rood-wit hek meer dwars op een weg die gewoon verdergaat. Zichtbaar na een nieuwe bake. Samen spelen: de wereld is voor iedereen dezelfde.
 - De N372 bij Hoogkerk hield op de provinciegrens op in een wei. De strook Drenthe in de wereld loopt nu verder, zodat de weg doorgaat. Zichtbaar na een nieuwe wereldbouw. Samen spelen: de wereld is voor iedereen dezelfde.
 - Poppen: een ronde hals op de schouders, geen vleugeltjes meer aan de mouwen, een rechtere taille, nette rugzakbanden en geen ondergoed meer door de broek. Samen spelen: alleen beeld, ieder ziet het op elke speler hetzelfde.
 - Op de klimtoren klimt je eigen personage in plaats van een blokpop, en onder een pet zie je van achteren haar in plaats van een kale achterkant. Samen spelen: per speler, ieder ziet de eigen klim.

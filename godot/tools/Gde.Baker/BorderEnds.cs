@@ -14,7 +14,17 @@ internal sealed partial class TileBaker
 
     public IReadOnlyList<EdgeLine>? Border { get; init; }
 
-    private void BorderEnds()
+    /// <summary>Whether the world has a tile beside this one: a road cut at that side goes on there.</summary>
+    public Func<int, int, bool>? NeighbourTile { get; init; }
+
+    private bool CutAtNeighbour(Vector2 p)
+    {
+        static int Side(float v) => v < 0.05f ? -1 : v > 999.95f ? 1 : 0;
+        var (x, y) = (Side(p.X), Side(p.Y));
+        return NeighbourTile is { } beside && ((x != 0 && beside(x, 0)) || (y != 0 && beside(0, y)));
+    }
+
+    internal void BorderEnds()
     {
         if (Border is not { } border) return;
         foreach (var road in _roads)
@@ -27,7 +37,7 @@ internal sealed partial class TileBaker
             {
                 var p = road.Points[end];
                 if (p.X < 0 || p.Y < 0 || p.X >= 1000 || p.Y >= 1000) continue;
-                if (BorderLines.PastLandBorder(border, originX + p.X, originY + p.Y) < PastBorder || GoesOn(road, p)) continue;
+                if (BorderLines.PastLandBorder(border, originX + p.X, originY + p.Y) < PastBorder || CutAtNeighbour(p) || GoesOn(road, p)) continue;
                 var back = road.Points[before] - p;
                 if (back.LengthSquared() < 0.01f) continue;
                 back = Vector2.Normalize(back);
