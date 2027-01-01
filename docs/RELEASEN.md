@@ -36,7 +36,9 @@ launcher. De rest van dit document hierna beschrijft het JavaScript-spel (alleen
 [ADR 0127](../.specs-fire/standards/adr/0127-een-windows-installer-die-van-de-launcher.md)) en probeert installeren,
 eroverheen installeren (ook zoals de launcher zichzelf bijwerkt,
 [ADR 0130](../.specs-fire/standards/adr/0130-de-launcher-werkt-zichzelf-bij.md)) en verwijderen. De taak `notities` maakt `launcher.json` (protocol van samen spelen) vóór
-`SHA256SUMS.txt`. Zonder launcher geen release.
+`SHA256SUMS.txt`. Zonder launcher geen release. De launcher voor Android
+(`GDE-Groningen-Launcher-L.M.N-android.apk`, [ADR 0131](../.specs-fire/standards/adr/0131-een-launcher-voor-android.md))
+komt uit de Android-taak, met dezelfde sleutel als de APK van het spel.
 
 **Eigen versienummer van de launcher** ([ADR 0129](../.specs-fire/standards/adr/0129-de-launcher-heeft-een-eigen-versie.md)).
 `L.M.N` staat in `godot/LAUNCHER_VERSION` en heeft niets met het spelnummer te maken. Verander je de launcher, verhoog

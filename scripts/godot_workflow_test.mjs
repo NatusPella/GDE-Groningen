@@ -79,6 +79,23 @@ const releases = read('godot/src/Gde.Launcher/Releases.cs');
 for (const end of ['-windows.zip', '-mac.tar.gz', '-linux.tar.gz', '-data-', 'SHA256SUMS.txt', 'launcher.json']) {
   assert.ok(releases.includes(end), `de launcher vraagt ${end}`);
 }
+// the Android launcher (ADR 0131): built and signed in the Android job, and never taken for the APK of the game
+const apkTaak = workflow('godot-pakket');
+assert.ok(release.includes('android_launcher: true'), 'de release vraagt de Android-launcher');
+const launcherStep = apkTaak.indexOf('package_launcher.sh --preset=Android');
+assert.ok(launcherStep > apkTaak.indexOf('Release-sleutel klaarzetten') && launcherStep < apkTaak.indexOf('Sleutel opruimen'), 'dezelfde sleutel');
+const beide = ['GDE-Groningen-Launcher-1.0.0-android.apk', 'GDE-Groningen-1.2.3-android.apk'];
+const telefoon = bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: beide });
+assert.ok(telefoon.apk.endsWith('/GDE-Groningen-1.2.3-android.apk'), 'de APK van het spel');
+assert.ok(telefoon.launcher.android.endsWith('-Launcher-1.0.0-android.apk'));
+const notitie = buildNotes({
+  godot: true,
+  tag: 'v1.2.3',
+  version: '1.2.3',
+  section: '- Iets.',
+  assets: beide.map((naam) => ({ naam, bytes: 1, sha256: 'x' })),
+}).notes;
+assert.ok(notitie.includes('Android zonder launcher:** installeer `GDE-Groningen-1.2.3-android.apk`'), 'launcher eerst');
 const launcherZips = ['windows.zip', 'mac.tar.gz', 'linux.tar.gz'].map((n) => `GDE-Groningen-Launcher-1.2.3-${n}`);
 assert.deepEqual(
   bouwManifest({ tag: 'v1.2.3', datum: '2026-01-01', assets: launcherZips }).downloads,
@@ -124,7 +141,7 @@ assert.ok(!/secrets[.:]/.test(code(rook)), 'de rooktest heeft geen geheimen nodi
 assert.ok(rook.includes('uses: ./.github/workflows/godot-pakket.yml'), 'dezelfde pakketten als de release');
 assert.ok(!release.includes('android_x86_64'), 'de release-APK blijft arm64');
 // Godot 4.8 kent geen permissions/request_install_packages: zo'n regel doet niets, dus het recht staat bij de eigen rechten
-for (const preset of ['godot/src/Gde.Game/export_presets.cfg']) {
+for (const preset of ['godot/src/Gde.Game/export_presets.cfg', 'godot/src/Gde.Launcher.App/export_presets.cfg']) {
   assert.match(read(preset), /custom_permissions=PackedStringArray\("android\.permission\.REQUEST_INSTALL_PACKAGES"/, preset);
 }
 assert.match(read('godot/src/Gde.Game/export_presets.cfg'), /architectures\/x86_64=false/);

@@ -13,14 +13,19 @@ public sealed record DataFile(string Name, Uri Url, long Size, string Sha, bool 
 
 public enum DataStep { Download, Check, Unpack }
 
-/// <summary>Where the work is: which zip of how many, and how much of all the zips has arrived.</summary>
-public sealed record DataProgress(DataStep Step, int Part, int Parts, long Done, long Total, double Share = 0);
+/// <summary>
+/// Where the work is: which zip of how many, how much of all the zips has arrived and how much is unpacked. While a
+/// download runs, Meanwhile is what happens beside it, with MeanwhilePart the zip it happens to.
+/// </summary>
+public sealed record DataProgress(DataStep Step, int Part, int Parts, long Done, long Total, long Unpacked = 0,
+    DataStep? Meanwhile = null, int MeanwhilePart = 0);
 
 /// <summary>
 /// Fetches the data zips the game misses, checks them, unpacks them and throws them away (ADR 0126). Which zips those
 /// are says data.json of the release of this version, else its SHA256SUMS.txt; a zip that was installed already (same
 /// SHA-256) is not fetched again. Plain GET requests only, to the releases of this game. A stopped download goes on
-/// where it was, also after the app was closed. Engine free, so the tests run it.
+/// where it was, also after the app was closed. The next zip comes in while the one before it is unpacked
+/// (<see cref="Pipeline"/>). Engine free, so the tests run it.
 /// </summary>
 /// <param name="release">The folder of the release, ending in a slash; the releases folder is the one above it.</param>
 /// <param name="folder">Where the zips are while they arrive; not inside <paramref name="root"/>.</param>
@@ -142,10 +147,10 @@ public sealed partial class DataDownload(Downloads downloads, Uri release, strin
 
     /// <summary>
     /// The free space that is needed: the unpacked files (the zips hardly compress, a quarter on top is ample), the
-    /// largest zip that stands next to them, less what has arrived already and what older data gives back.
+    /// two largest zips that can stand next to them, less what has arrived already and what older data gives back.
     /// </summary>
     public long Space(IReadOnlyList<DataFile> files) => files.Count == 0 ? 0 : Math.Max(Margin,
-        files.Sum(f => f.Size) * 5 / 4 + files.Max(f => f.Size) + Margin - files.Sum(f => Math.Min(f.Size, Have(f)))
+        files.Sum(f => f.Size) * 5 / 4 + files.Select(f => f.Size).OrderDescending().Take(2).Sum() + Margin - files.Sum(f => Math.Min(f.Size, Have(f)))
         - Old(files).Sum(Size));
 
     private static bool NewWorld(IReadOnlyList<DataFile> files) => files.Any(f => !f.Audio && f.Fresh);
@@ -164,7 +169,7 @@ public sealed partial class DataDownload(Downloads downloads, Uri release, strin
 
     private long Have(DataFile file) => File.Exists(Part(file)) ? new FileInfo(Part(file)).Length : 0;
 
-    /// <summary>One zip after the other: download, check, unpack, delete.</summary>
+    /// <summary>Download, check, unpack, delete; the next zip is fetched meanwhile.</summary>
     /// <param name="free">The free bytes of the storage; negative when unknown.</param>
     public async Task Run(IReadOnlyList<DataFile> files, Func<long> free, Action<DataProgress>? progress = null, CancellationToken cancel = default)
     {
@@ -175,23 +180,47 @@ public sealed partial class DataDownload(Downloads downloads, Uri release, strin
         Require(Space(files), free);
         DataInstall.Clear(root, NewWorld(files), NewAudio(files));
         var total = files.Sum(f => f.Size);
-        long before = 0;
-        for (var i = 0; i < files.Count; i++)
+        // the download and the unpacking report from two threads
+        var gate = new object();
+        long arrived = 0, unpacked = 0, current = 0;
+        int fetching = 0, working = 0;
+        var work = DataStep.Check;
+        void Now(Action change)
+        {
+            lock (gate)
+            {
+                change();
+                var done = unpacked + current;
+                if (fetching > 0)
+                    progress?.Invoke(new(DataStep.Download, fetching, files.Count, arrived, total, done, working > 0 ? work : null, working));
+                else if (working > 0) progress?.Invoke(new(work, working, files.Count, arrived, total, done));
+            }
+        }
+        long Before(int i) => files.Take(i).Sum(f => f.Size);
+
+        async Task Get(int i, CancellationToken token)
+        {
+            var (file, part, before) = (files[i], Part(files[i]), Before(i));
+            Now(() => (fetching, arrived) = (i + 1, before + Math.Min(file.Size, Have(file))));
+            await Fetch(file, part, n => Now(() => arrived = before + n), token).ConfigureAwait(false);
+            Now(() => arrived = before + file.Size);
+            lock (gate) fetching = 0;
+        }
+
+        async Task Use(int i, CancellationToken token)
         {
             var file = files[i];
             var part = Part(file);
-            var now = new DataProgress(DataStep.Download, i + 1, files.Count, before + Math.Min(file.Size, Have(file)), total);
-            progress?.Invoke(now);
-            await Fetch(file, part, n => progress?.Invoke(now = now with { Done = before + n }), cancel).ConfigureAwait(false);
-            before += file.Size;
-            progress?.Invoke(now = now with { Step = DataStep.Check, Done = before });
-            await Check(file, part, cancel).ConfigureAwait(false);
-            progress?.Invoke(now = now with { Step = DataStep.Unpack });
+            Now(() => (working, work) = (i + 1, DataStep.Check));
+            await Check(file, part, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            Now(() => work = DataStep.Unpack);
             try
             {
                 await using var zip = File.OpenRead(part);
-                Require(DataInstall.Size(zip), free);
-                DataInstall.Unpack(zip, root, share => progress?.Invoke(now with { Share = share }));
+                // the download beside this one needs its room too
+                Require(DataInstall.Size(zip) + (i + 1 < files.Count ? files[i + 1].Size - Math.Min(files[i + 1].Size, Have(files[i + 1])) : 0), free);
+                DataInstall.Unpack(zip, root, share => Now(() => current = (long)(share * file.Size)));
             }
             catch (InvalidDataException e)
             {
@@ -204,7 +233,11 @@ public sealed partial class DataDownload(Downloads downloads, Uri release, strin
             }
             DataInstall.Record(root, file.Sha, file.Audio);
             File.Delete(part);
+            Now(() => (unpacked, current) = (unpacked + file.Size, 0));
+            lock (gate) working = 0;
         }
+
+        await Pipeline.Run(files.Count, _ => true, Get, Use, cancel).ConfigureAwait(false);
         var incomplete = Missing().Count > 0;
         Directory.Delete(folder, recursive: true);
         if (!incomplete) return;
