@@ -15,13 +15,31 @@ public partial class LoosePartsView : Node3D
 
     private sealed class Piece
     {
-        public required MeshInstance3D Node;
+        public required Node3D Node;
         public double X, Y, Z, Vx, Vy, Vz, Ground, Age;
         // a flat panel comes down flat, whatever way it tumbled
         public bool Flat;
     }
 
     private readonly Dictionary<long, (int Code, long Seen)> _panels = [];
+
+    /// <summary>A door by itself, lying flat around the node: what a crash throws off.</summary>
+    public static Node3D LooseDoor(VehicleSpec spec, int door, Color paint)
+    {
+        var plan = VehicleModels.Models.Doors(spec)[door];
+        var leaf = new MeshInstance3D
+        {
+            Mesh = VehicleModels.Models.Leaf(spec, door),
+            Position = new Vector3(-plan.Side * plan.Skin, -(plan.Sill + plan.Top) / 2, -(plan.Back + plan.Front) / 2),
+        };
+        VehicleModels.Models.Apply(leaf, paint, VehicleModels.VehicleLights.None);
+        // its outside up, level from sill to roof although the window leans in
+        var flat = new Node3D { Position = new Vector3(0, 0.12f, 0), Rotation = new Vector3(0, 0, plan.Side * (Mathf.Pi / 2 - 0.3f)) };
+        flat.AddChild(leaf);
+        var node = new Node3D();
+        node.AddChild(flat);
+        return node;
+    }
 
     /// <summary>The bonnet and boot of every vehicle in view: one that is torn off flies and lies in the road.</summary>
     public void Panels(long id, int code, WorldPos at, double heading, VehicleSpec spec, Color paint)
@@ -33,6 +51,24 @@ public partial class LoosePartsView : Node3D
         var (hadBonnet, hadBoot) = VehiclePanels.Of(was.Code);
         if (bonnet == PanelState.Off && hadBonnet != PanelState.Off) Throw(VehicleModels.PanelKind.Bonnet, spec.Length / 3);
         if (boot == PanelState.Off && hadBoot != PanelState.Off) Throw(VehicleModels.PanelKind.Boot, -spec.Length / 3);
+        for (var door = 0; door < VehiclePanels.Doors; door++)
+            if (VehiclePanels.DoorState(code, door) == PanelState.Off && VehiclePanels.DoorState(was.Code, door) != PanelState.Off
+                && door < VehicleModels.Models.Doors(spec).Length)
+                ThrowDoor(door);
+
+        void ThrowDoor(int door)
+        {
+            var node = LooseDoor(spec, door, paint);
+            AddChild(node);
+            var plan = VehicleModels.Models.Doors(spec)[door];
+            double c = Math.Cos(heading), s = Math.Sin(heading), along = (plan.Front + plan.Back) / 2, out1 = plan.Side;
+            // the left of the vehicle is (sin, -cos)
+            _pieces.Add(new Piece
+            {
+                Node = node, Flat = true, X = at.X + c * along + s * out1, Y = at.Y + s * along - c * out1, Z = at.Height + 0.8, Ground = at.Height + 0.08,
+                Vx = s * out1 * 4 + _random.RandfRange(-1.5f, 1.5f), Vy = -c * out1 * 4 + _random.RandfRange(-1.5f, 1.5f), Vz = _random.RandfRange(2, 4),
+            });
+        }
 
         void Throw(VehicleModels.PanelKind kind, double along)
         {

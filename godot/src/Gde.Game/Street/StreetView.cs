@@ -70,7 +70,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
         var paint = look.Paint;
         var car = new BoardVehicle(0, spec, new WorldPos(taken.Where.X, taken.Where.Y, session.World.Terrain!.GroundHeight(taken.Where.X, taken.Where.Y, taken.Where.Height)), taken.Heading, 0);
         var door = Boarding.Door(spec, 0);
-        var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(at) / Boarding.WalkSpeed);
+        var walk = Math.Min(Boarding.LongestWalk, Boarding.Length(Boarding.Way(car, door, at)) / Boarding.WalkSpeed);
         _victims.Add(new Victim { X = at.X, Y = at.Y, Height = at.Height, Heading = side + Math.PI, Seed = taken.Variant, Since = Time(), Last = Time(), Id = Leavers + _next++, Thief = taken.Player,
             // pulled out: the door is that of whoever takes the car (Main.Street), who opens it and takes hold first
             Out = new BoardChain(true, walk, false, door.Tall), Wait = taken.Bike ? 0 : PulledAfter, Car = car, Paint = paint > 0 ? Models.PaintColor(paint) : Models.DefaultPaint(spec) });
@@ -86,7 +86,7 @@ public sealed partial class StreetView(GameSession session) : Node3D
             var seat = car.ToWorld((place.Along - 0.3 * i, side2 * (spec.Width / 2 + 0.9)));
             var doorSeat = place.Right > 0 ? (place.Along < places[0].Along - 0.4 ? 3 : 1) : 2;
             var theirs = Boarding.Door(spec, doorSeat);
-            var out1 = new BoardChain(true, Math.Min(Boarding.MostWalk, car.ToWorld(theirs.Approach).DistanceTo(seat) / Boarding.WalkSpeed), theirs.HasLeaf, theirs.Tall);
+            var out1 = new BoardChain(true, Math.Min(Boarding.LongestWalk, Boarding.Length(Boarding.Way(car, theirs, seat)) / Boarding.WalkSpeed), theirs.HasLeaf, theirs.Tall);
             _leaving.Add((new WorldPos(seat.X, seat.Y, car.Position.Height), beside, Occupants.Seed(taken.Variant, i), Time(), Leavers + _next++, out1, car, doorSeat, _victims[^1].Paint));
         }
     }

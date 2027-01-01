@@ -59,13 +59,10 @@ public static class BurglaryHintTests
         var rig = new Rig((r, s) => r.NewResident(s, 13).State == ResidentState.Awake);
         rig.KickOpen();
         rig.Enter();
-        // a coin only fools somebody who has not seen you: step out of sight first
-        var door = rig.Home.Door;
-        for (var step = 0; step < 144 && Seeing(rig) > 0; step++)
-        {
-            rig.Put(rig.Me, new WorldPos(door.X + step % 12 - 6, door.Y + step / 12 - 6));
-            rig.Step(8);
-        }
+        // a coin only fools somebody who has not seen you: out of the house until forgotten, then in and toss at once
+        rig.Do(new LeaveBuilding(rig.Me));
+        for (var step = 0; step < 20 && Seeing(rig) > 0; step++) rig.Step(8);
+        rig.Sim.Enqueue(new EnterBuilding(rig.Me, rig.Home.Building));
         rig.Do(new TossCoin(rig.Me));
         Check.That(rig.Noticed(InteriorText.Tossed), "tossed");
         Check.That(rig.System.TryGetResident(rig.Home.Building, out var resident, out _) && resident.Distracted > 0, "looks away");
