@@ -123,7 +123,7 @@ public sealed class CrewBoarding
         var right = -(foot.X - car.Position.X) * Math.Sin(car.Heading) + (foot.Y - car.Position.Y) * Math.Cos(car.Heading);
         var seat = right > 0 ? 1 : 0;
         var door = Boarding.Door(car.Spec, seat);
-        var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(foot) / Boarding.WalkSpeed);
+        var walk = Math.Min(Boarding.LongestWalk, Boarding.Length(Boarding.Way(car, door, foot)) / Boarding.WalkSpeed);
         (p.Car, p.Seat, p.Other, p.Since) = (car.Id, seat, foot, now);
         p.Chain = new BoardChain(!getsIn, walk, door.HasLeaf, door.Tall) { Astep = door.Kind is BoardKind.Step or BoardKind.Edge };
     }

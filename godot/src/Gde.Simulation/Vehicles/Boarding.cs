@@ -27,14 +27,18 @@ public readonly record struct DoorSpec(BoardKind Kind, int Side, double Along, d
 
 public static class Boarding
 {
-    public const double MostAround = 1.6, Outside = 0.6, DoorStep = 0.42;
+    public const double Outside = 0.6, DoorStep = 0.42;
     /// <summary>Seconds of the parts of a chain: long enough to see the hand on the handle, short enough to stay fun.</summary>
     public const double OpenSeconds = 0.4, PushSeconds = 0.3, SitSeconds = 0.8, StepSeconds = 0.75, ClimbSeconds = 1.3, ShutSeconds = 0.4, GrabSeconds = 0.65;
     /// <summary>How long a door takes without anybody's hand on it.</summary>
     public const double SwingSeconds = 0.22;
     /// <summary>How much faster a chain runs for somebody who is in a hurry.</summary>
     public const double HurryRate = 3;
-    public const double SaddleLift = 0.45, SittingHip = 0.46, GrabSpeed = 0.8, WalkSpeed = 2.2, MostWalk = 1.2, FarthestWalk = 6;
+    public const double SaddleLift = 0.45, SittingHip = 0.46, GrabSpeed = 0.8, WalkSpeed = 2.2, FarthestWalk = 6;
+    /// <summary>The longest a player is left walking to a door: the whole way round a bus.</summary>
+    public const double LongestWalk = 9;
+    /// <summary>How near the handle of a rear door one stands to mean that door and not the wheel.</summary>
+    public const double RearDoorReach = 1.0;
     /// <summary>Out of the seat and back on the feet around a leap; higher above the ground than this is a fall.</summary>
     public const double LeapOutSeconds = 0.2, LeapSeconds = 0.42, LandSeconds = 0.4, FallHeight = 1.5;
 
@@ -111,17 +115,107 @@ public static class Boarding
         return middle with { Height = middle.Height + (KindOf(vehicle.Spec) == BoardKind.Step ? SaddleLift : 0) };
     }
 
-    /// <summary>The way on foot between a spot and the door: round the nose or the tail when it is on the other side.</summary>
+    /// <summary>The way on foot between a spot and the door: the shortest that goes round the body, never through it.</summary>
     public static IReadOnlyList<WorldPos> Way(BoardVehicle vehicle, DoorSpec door, WorldPos foot)
     {
         var approach = vehicle.ToWorld(door.Approach);
-        double c = Math.Cos(vehicle.Heading), s = Math.Sin(vehicle.Heading), dx = foot.X - vehicle.Position.X, dy = foot.Y - vehicle.Position.Y;
-        double along = c * dx + s * dy, right = -s * dx + c * dy;
         // astride and over a gunwale nothing is in the way
-        if (!door.HasLeaf || right * door.Side > -door.Half * 0.5) return [foot, approach];
-        var end = (along < 0 ? -1 : 1) * (vehicle.Spec.Length / 2 + 0.55);
-        var wide = door.Half + Outside;
-        return [foot, vehicle.ToWorld((end, -door.Side * wide)), vehicle.ToWorld((end, door.Side * wide)), approach];
+        if (!door.HasLeaf) return [foot, approach];
+        var from = Local(vehicle, foot);
+        var to = door.Approach;
+        double length = vehicle.Spec.Length / 2, half = door.Half;
+        bool Clear((double Along, double Right) a, (double Along, double Right) b) => !Crosses(a, b, length - 0.02, half - 0.02);
+        if (Clear(from, to)) return [foot, approach];
+        double end = length + 0.55, wide = half + Outside;
+        ReadOnlySpan<(double Along, double Right)> corners = [(end, -wide), (end, wide), (-end, -wide), (-end, wide)];
+        static double Far((double Along, double Right) a, (double Along, double Right) b) => Math.Sqrt((a.Along - b.Along) * (a.Along - b.Along) + (a.Right - b.Right) * (a.Right - b.Right));
+        var best = double.MaxValue;
+        (int First, int Second) via = (-1, -1);
+        for (var i = 0; i < corners.Length; i++)
+        {
+            if (!Clear(from, corners[i])) continue;
+            if (Clear(corners[i], to) && Far(from, corners[i]) + Far(corners[i], to) is var one && one < best) (best, via) = (one, (i, -1));
+            for (var j = 0; j < corners.Length; j++)
+                if (i != j && Clear(corners[i], corners[j]) && Clear(corners[j], to)
+                    && Far(from, corners[i]) + Far(corners[i], corners[j]) + Far(corners[j], to) is var two && two < best) (best, via) = (two, (i, j));
+        }
+        // standing inside the body already: straight out
+        if (via.First < 0) return [foot, approach];
+        return via.Second < 0 ? [foot, vehicle.ToWorld(corners[via.First]), approach]
+            : [foot, vehicle.ToWorld(corners[via.First]), vehicle.ToWorld(corners[via.Second]), approach];
+    }
+
+    internal static (double Along, double Right) Local(BoardVehicle vehicle, WorldPos p)
+    {
+        double c = Math.Cos(vehicle.Heading), s = Math.Sin(vehicle.Heading), dx = p.X - vehicle.Position.X, dy = p.Y - vehicle.Position.Y;
+        return (c * dx + s * dy, -s * dx + c * dy);
+    }
+
+    // whether the straight line between two spots passes through the box of the body
+    private static bool Crosses((double Along, double Right) a, (double Along, double Right) b, double length, double half)
+    {
+        double enter = 0, leave = 1;
+        bool Slab(double from, double to, double size)
+        {
+            if (Math.Abs(to - from) < 1e-9) return Math.Abs(from) < size;
+            double one = (-size - from) / (to - from), other = (size - from) / (to - from);
+            (enter, leave) = (Math.Max(enter, Math.Min(one, other)), Math.Min(leave, Math.Max(one, other)));
+            return leave > enter;
+        }
+        return Slab(a.Along, b.Along, length) && Slab(a.Right, b.Right, half);
+    }
+
+    /// <summary>
+    /// The seats of a vehicle that somebody can take. A road vehicle has as many as there are places to be seen in it:
+    /// nobody rides unseen behind the bench of a van. A boat or an aircraft takes along all it has room for.
+    /// </summary>
+    public static int SeatsOf(VehicleSpec spec) =>
+        spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus && Gde.Traffic.Occupants.Places(spec).Length is > 0 and var seen
+            ? Math.Min(seen, spec.Seats) : spec.Seats;
+
+    /// <summary>
+    /// The seat somebody takes who did not name one, from where they stand in the frame of the vehicle, or -1 when it is
+    /// full. The wheel when nobody sits there, unless they stand at a rear door; else the free seat with the nearest door.
+    /// </summary>
+    public static int SeatFor(BoardVehicle vehicle, WorldPos foot, Func<int, bool> free)
+    {
+        var spec = vehicle.Spec;
+        var places = Gde.Traffic.Occupants.Places(spec);
+        double Walk(int seat) => Length(Way(vehicle, Door(spec, seat), foot));
+        var seats = SeatsOf(spec);
+        if (seats > 0 && free(0))
+        {
+            if (KindOf(spec) != BoardKind.Door || places.Length < 3) return 0;
+            var (_, right) = Local(vehicle, foot);
+            var nearest = (Seat: 0, Far: vehicle.ToWorld(Door(spec, 0).Approach).DistanceTo(foot) - 0.2);
+            for (var seat = 1; seat < places.Length; seat++)
+            {
+                var door = Door(spec, seat);
+                var far = vehicle.ToWorld(door.Approach).DistanceTo(foot);
+                // a rear door, from beside the body on its side
+                if (free(seat) && places[seat].Along < places[0].Along - 0.3 && Math.Abs(places[seat].Right) > 0.1 && right * door.Side > door.Half - 0.1
+                    && far <= RearDoorReach && far < nearest.Far && far < vehicle.ToWorld(Door(spec, Across(spec, 0)).Approach).DistanceTo(foot) - 0.2) nearest = (seat, far);
+            }
+            return nearest.Seat;
+        }
+        var (best, walk) = (-1, double.MaxValue);
+        for (var seat = 1; seat < seats; seat++)
+        {
+            if (!free(seat)) continue;
+            // the middle of a bench is the last to fill
+            var far = Walk(seat) + (seat < places.Length && Math.Abs(places[seat].Right) < 0.1 && places.Length > 3 ? 20 : 0);
+            if (far < walk) (best, walk) = (seat, far);
+        }
+        return best;
+    }
+
+    /// <summary>The seat beside this one, by the door on the other side; the seat itself when there is none.</summary>
+    public static int Across(VehicleSpec spec, int seat)
+    {
+        var places = Gde.Traffic.Occupants.Places(spec);
+        for (var other = 0; seat < places.Length && other < places.Length; other++)
+            if (other != seat && Math.Abs(places[other].Along - places[seat].Along) < 0.1 && places[other].Right * places[seat].Right < -0.01) return other;
+        return seat;
     }
 
     /// <summary>The metres of a way.</summary>
@@ -460,17 +554,19 @@ public sealed class BoardingWatch
         // got out on the other side (their own was up against something): by the door on that side
         if (exit && Boarding.Door(vehicle.Spec, seat) is { HasLeaf: true, Kind: not BoardKind.Slide } own
             && (-(foot.X - vehicle.Position.X) * Math.Sin(vehicle.Heading) + (foot.Y - vehicle.Position.Y) * Math.Cos(vehicle.Heading)) * own.Side < -own.Half)
-            by = seat ^ 1;
+            by = Boarding.Across(vehicle.Spec, seat);
         // their own side is up against something: in by the door across and over to their seat
         if (!exit && Blocked is { } taken && Boarding.Door(vehicle.Spec, seat) is { HasLeaf: true, Kind: not BoardKind.Slide } near
-            && taken(vehicle, vehicle.ToWorld(near.Approach)) && !taken(vehicle, vehicle.ToWorld(Boarding.Door(vehicle.Spec, seat ^ 1).Approach)))
-            by = seat ^ 1;
+            && taken(vehicle, vehicle.ToWorld(near.Approach)) && !taken(vehicle, vehicle.ToWorld(Boarding.Door(vehicle.Spec, Boarding.Across(vehicle.Spec, seat)).Approach)))
+            by = Boarding.Across(vehicle.Spec, seat);
         var door = Boarding.Door(vehicle.Spec, by);
         // put somewhere else (hospital, journey, load): no walk
-        if (Distance(vehicle.ToWorld(door.Approach), foot) > Boarding.FarthestWalk) return;
-        var far = Boarding.Length(Boarding.Way(vehicle, door, foot));
-        var around = far > Distance(vehicle.ToWorld(door.Approach), foot) + 0.1;
-        var walk = Math.Min(around ? Boarding.MostAround : Boarding.MostWalk, far / (around ? 2 * Boarding.WalkSpeed : Boarding.WalkSpeed));
+        // measured from the body: the door of a bus lies far from its tail
+        var (along, across) = Boarding.Local(vehicle, foot);
+        double beyond = Math.Max(0, Math.Abs(along) - vehicle.Spec.Length / 2), beside = Math.Max(0, Math.Abs(across) - door.Half);
+        if (Math.Sqrt(beyond * beyond + beside * beside) > Boarding.FarthestWalk) return;
+        // at walking speed all the way: nobody slides to a door
+        var walk = Math.Min(Boarding.LongestWalk, Boarding.Length(Boarding.Way(vehicle, door, foot)) / Boarding.WalkSpeed);
         // out of a moving or flying vehicle is a jump: no door to stand still by
         var drop = vehicle.Position.Height - foot.Height;
         var jump = exit && (Math.Abs(vehicle.Speed) > Boarding.GrabSpeed || drop > Boarding.FallHeight);

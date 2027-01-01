@@ -231,10 +231,10 @@ public partial class VehicleSheet(string output, string only) : Node3D
             Columns = 14;
             var ids = wanted.Length > 1 ? wanted[1..] : ["escapade", "klusbus", "bakwagen", "trekker", "stadsbus", "stormvogel", "brommer", "stadsfiets", "quad", "roeiboot", "kist", "wiekenwubbo"];
             foreach (var id in ids)
-                Page("reeks-" + id, new[] { (Look: "deur", Seat: 0), (Look: "uit", Seat: 0), (Look: "deur", Seat: 1), (Look: "uit", Seat: 1) }
-                    .Where(r => r.Seat < catalog[id].Seats)
+                Page("reeks-" + id, new[] { (Look: "deur", Seat: 0), (Look: "uit", Seat: 0), (Look: "deur", Seat: 1), (Look: "uit", Seat: 1), (Look: "deur", Seat: 3), (Look: "uit", Seat: 3) }
+                    .Where(r => r.Seat < Gde.Vehicles.Boarding.SeatsOf(catalog[id]))
                     .SelectMany(r => Enumerable.Range(0, Columns).Select(n =>
-                        ($"{id} {(r.Look == "uit" ? "uit" : "in")} {(r.Seat == 0 ? "bestuurder" : "bij")} {n * Span(catalog[id], r.Look == "uit", r.Seat) / Columns:0.00}", catalog[id], $"{r.Look}{r.Seat}", TuningParts.None,
+                        ($"{id} {(r.Look == "uit" ? "uit" : "in")} {(r.Seat == 0 ? "bestuurder" : r.Seat == 1 ? "bij" : "achter")} {n * Span(catalog[id], r.Look == "uit", r.Seat) / Columns:0.00}", catalog[id], $"{r.Look}{r.Seat}", TuningParts.None,
                             Boarding.Door(catalog[id], r.Seat).Side < 0 ? 62f : -62f))));
             return;
         }
@@ -273,12 +273,12 @@ public partial class VehicleSheet(string output, string only) : Node3D
                 .Select(p => ($"{id} {(p.Item1 == "uit" ? "uit" : "in")} {p.Item2:0.00} s", catalog[id], p.Item1, TuningParts.None, 70f))));
             return;
         }
-        if (wanted is ["klim"])
+        if (wanted is ["klim", ..])
         {
-            // the tall cabs from close by: up the step, in, and down again
-            foreach (var id in (string[])["bakwagen", "trekker", "stadsbus"])
-                Page("klim-" + id, new[] { "deur0", "uit0" }.SelectMany(look => Enumerable.Range(0, 8)
-                    .Select(n => ($"{id} {(look == "uit0" ? "uit" : "in")} {(look == "uit0" ? 0.2 : 0.7) + n * 0.16:0.00}", catalog[id], look, TuningParts.None, 55f))));
+            // the tall ones and the aircraft from close by: the whole chain in and out, by the door of the driver or the named seat
+            foreach (var id in wanted.Length > 1 ? wanted[1..] : ["bakwagen", "trekker", "stadsbus", "lijnvliegtuig", "kist", "wiekenwubbo"])
+                Page("klim-" + id, new[] { "deur0", "uit0" }.SelectMany(look => Enumerable.Range(0, 10)
+                    .Select(n => ($"{id} {(look == "uit0" ? "uit" : "in")} {(n + 0.5) * Span(catalog[id], look == "uit0", 0) / 10:0.00}", catalog[id], look, TuningParts.None, 55f))));
             return;
         }
         if (wanted is ["muur"])

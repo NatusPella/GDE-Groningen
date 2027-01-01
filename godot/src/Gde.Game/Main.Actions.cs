@@ -80,9 +80,9 @@ public partial class Main
                 Send(new ToggleTrailer(Me));
                 return true;
             }
-            if (Online && Is("vehicle_seat") && mine.Occupants.Length > 1)
+            if (Online && Is("vehicle_seat") && Gde.Vehicles.Boarding.SeatsOf(mine.Spec) > 1)
             {
-                Send(new SwitchSeat(Me, (mine.SeatOf(Me) + 1) % mine.Occupants.Length));
+                Send(new SwitchSeat(Me, (mine.SeatOf(Me) + 1) % Gde.Vehicles.Boarding.SeatsOf(mine.Spec)));
                 return true;
             }
             // the horn still sounds: a bridge opens for a boat that asks
