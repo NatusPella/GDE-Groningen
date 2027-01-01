@@ -60,7 +60,7 @@ public static class BoardingTests
         var out1 = new WorldPos(100, 98.5);
         watch.Observe(1, null, 0, out1, 5);
         Check.That(watch.TryPose(1, 5, out var leaving) && leaving.Phase == BoardPhase.DoorOpen, "the door first");
-        Check.That(watch.TryPose(1, 5 + Boarding.OpenSeconds + Boarding.SitSeconds, out var walking) && walking.Phase == BoardPhase.GetOut, "then out");
+        Check.That(watch.TryPose(1, 5 + Boarding.PushSeconds + 0.1, out var walking) && walking.Phase == BoardPhase.GetOut, "then out");
     }
 
     [Test]
@@ -94,8 +94,8 @@ public static class BoardingTests
         place = new WorldPos(100, 100);
         watch.Observe(1, Car(), 1, default, 5);
         watch.Observe(1, null, 1, new WorldPos(100, 104), 10);
-        var walking = 10 + Boarding.OpenSeconds + Boarding.SitSeconds + 0.1;
-        Check.That(watch.TryPose(1, walking, out var on) && on.Phase == BoardPhase.GetOut, "walking away");
+        var walking = 10 + Boarding.PushSeconds + Boarding.SitSeconds + Boarding.ShutSeconds + 0.05;
+        Check.That(watch.TryPose(1, walking, out var on) && on.Phase == BoardPhase.Away, "walking away");
         place = new WorldPos(103, 100);
         Check.That(watch.TryPose(1, walking, out var gone) && gone.Swing == 0, "no door left behind");
         place = new WorldPos(100, 100);

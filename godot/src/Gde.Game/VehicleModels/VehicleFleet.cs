@@ -42,7 +42,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     // farther behind the camera than the longest vehicle with trailer reaches
     private const float Behind = 20;
 
-    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, string? Look = null, string? Plate = null, bool? Crewed = null, PlayerId?[]? Aboard = null, bool DriverOut = false);
+    private record struct State(string Model, bool Rider, WorldPos Position, double Heading, double Speed, float? Steer, Color Paint, VehicleLights Lights, TuningParts Kit, int Arm, int Wear, float Size, RiderWho Who, float Tilt, int Loose, bool Doors, string? Look = null, string? Plate = null, bool? Crewed = null, PlayerId?[]? Aboard = null, bool DriverOut = false, int Panels = 0);
 
     private sealed class Batch
     {
@@ -67,6 +67,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     public double Wind;
     private readonly Dictionary<(string, bool Rider, VehicleLod), Batch> _batches = [];
     private readonly Dictionary<(string, TuningParts), Batch> _kits = [];
+    // vehicles with a door open, and the doors themselves
+    private readonly Dictionary<(string, int), Batch> _opened = [], _leaves = [];
+    private readonly float[] swings = new float[4];
     private readonly Dictionary<(string, string), Batch> _looks = [];
     private readonly Dictionary<(string, Cargo), Batch> _loads = [];
 
@@ -90,8 +93,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     /// <param name="steer">Steering as the simulation has it, -1..1, positive to the right; null takes it from how the vehicle turns.</param>
     public void Set(long id, string model, WorldPos position, double heading, Color paint, double speed = 0, float? steer = null,
         VehicleLights lights = VehicleLights.None, bool rider = false, TuningParts kit = TuningParts.None, int arm = 0, int wear = 0, float size = 1,
-        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, string? look = null, string? plate = null, bool? crewed = null, PlayerId?[]? aboard = null, bool driverOut = false) =>
-        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, look, plate, crewed, aboard, driverOut);
+        RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, string? look = null, string? plate = null, bool? crewed = null, PlayerId?[]? aboard = null, bool driverOut = false, int panels = 0) =>
+        _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, look, plate, crewed, aboard, driverOut, panels);
 
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
@@ -147,6 +150,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _kits.Values) batch.Count = 0;
         foreach (var batch in _looks.Values) batch.Count = 0;
         foreach (var batch in _loads.Values) batch.Count = 0;
+        foreach (var batch in _opened.Values) batch.Count = 0;
+        foreach (var batch in _leaves.Values) batch.Count = 0;
         (_insides ??= new TrafficInsides(parent)).Begin();
         _plates?.Begin();
         _quirks?.Begin();
@@ -206,10 +211,15 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 movers.Add(new(("fleet" + GetHashCode(), id), spec.Id, now.Position.X, now.Position.Y, now.Position.Height,
                     [turned], Angle: 2 * MathF.Tau, Animated: Models.HasWheels(spec),
                     Working: spec.Family == VehicleFamily.Helicopter && now.Speed != 0));
+            // whoever gets in or out by a door of this vehicle: it is drawn with that opening and the leaf on its hinge
+            var open = DoorStates.For(spec, now.Position.X, now.Position.Y, swings, out var sliding);
+            // a bonnet or hatch that is not shut is part of the same variant of the mesh
+            if (DoorShapes.Hinged(spec)) open |= now.Panels << 4;
+            if (open != 0 && !coarse) batch = OpenedFor(spec, open);
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away
-            var opening = spec.Family == VehicleFamily.Plane ? (now.Lights & VehicleLights.Coupled) != 0 : now.Doors;
+            var opening = spec.Family == VehicleFamily.Plane ? (now.Lights & VehicleLights.Coupled) != 0 : now.Doors || sliding;
             var ajar = Math.Clamp(_ajar.GetValueOrDefault(id) + (opening ? step : -step), 0, 1);
             if (ajar > 0) _ajarNext[id] = ajar;
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
@@ -249,6 +259,15 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 : WheelAngle.FromPath(Math.IEEERemainder(now.Heading - was.Heading, Math.Tau),
                     (now.Position.X - was.Position.X) * Math.Cos(now.Heading) + (now.Position.Y - was.Position.Y) * Math.Sin(now.Heading), spec.Length), now.Arm, now.Wear, now.Loose + 16 * (int)MathF.Round(ajar * 15)));
             batch.Count++;
+            for (var door = 0; open != 0 && !coarse && door < swings.Length; door++)
+            {
+                if ((open >> door & 1) == 0) continue;
+                var leaf = LeafFor(spec, door);
+                if (leaf.Count == leaf.Mesh.InstanceCount) Grow(leaf.Mesh);
+                leaf.Mesh.SetInstanceTransform(leaf.Count, pose * DoorShapes.Swung(Models.Doors(spec)[door], swings[door]));
+                leaf.Mesh.SetInstanceCustomData(leaf.Count, multimesh.GetInstanceCustomData(batch.Count - 1));
+                leaf.Count++;
+            }
             if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose, now.Plate);
             if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
             // two wheelers carry their rider, everything else has its people on chairs (and a quad on its saddle)
@@ -299,6 +318,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _kits.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
         foreach (var batch in _looks.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
         foreach (var batch in _loads.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
+        foreach (var batch in _opened.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
+        foreach (var batch in _leaves.Values) batch.Mesh.VisibleInstanceCount = batch.Count;
     }
 
     // resizing a multimesh empties it, so the drawn instances are carried over
@@ -315,6 +336,12 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         if (_batches.TryGetValue((spec.Id, rider, lod), out var batch)) return batch;
         return _batches[(spec.Id, rider, lod)] = Add(Models.Mesh(spec, lod, rider), lod == VehicleLod.Near);
     }
+
+    private Batch OpenedFor(VehicleSpec spec, int open) =>
+        _opened.TryGetValue((spec.Id, open), out var batch) ? batch : _opened[(spec.Id, open)] = Add(Models.Opened(spec, open), true);
+
+    private Batch LeafFor(VehicleSpec spec, int door) =>
+        _leaves.TryGetValue((spec.Id, door), out var batch) ? batch : _leaves[(spec.Id, door)] = Add(Models.Leaf(spec, door), true);
 
     private Batch KitFor(VehicleSpec spec, TuningParts parts) =>
         _kits.TryGetValue((spec.Id, parts), out var batch) ? batch : _kits[(spec.Id, parts)] = Add(Models.Kit(spec, parts), true);
