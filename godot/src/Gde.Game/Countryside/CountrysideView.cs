@@ -81,7 +81,7 @@ public partial class CountrysideView : Node3D
         var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
         _machines = new VehicleFleet(this, ModelRegister.Vehicles) { MaxDistance = (float)MachineSight };
         // a field is watched from further off than a yard: no plough or farmer that pops in
-        AddChild(_gear = new TractorGearView { Reach = 300 });
+        AddChild(_gear = new TractorGearView { Reach = 300, Pouring = PourAt });
         _decor = new FieldDecor(this, _height) { Bought = p => Bought?.Invoke(p) == true };
         AddChild(_people = CharacterRenderer.CreateStreet(Characters.StreetChannel.Countryside));
         _machines.Riders = _people;
@@ -115,7 +115,8 @@ public partial class CountrysideView : Node3D
         DrawAnimals(focusX, focusY, delta);
         DrawFarmers(focusX, focusY, delta);
         _decor.Update(_system, originX, originY, focusX, focusY, _day, Hour, Wetness);
-        _cropTimer -= delta;
+        // with a machine close by the strip behind it has to keep up
+        _cropTimer = Math.Min(_cropTimer - delta, _working ? 0.3 : 1);
         if (_cropTimer <= 0 || moved)
         {
             _cropTimer = 1;
@@ -280,25 +281,14 @@ public partial class CountrysideView : Node3D
         var n = _system.CopyFarmers(focusX, focusY, _farmers);
         _machines.Begin();
         _people.Begin();
+        _pouring.Clear();
         for (var i = 0; i < n; i++)
         {
             var f = _farmers[i];
             if (f.Machine)
             {
-                // a real vehicle draws itself and a stolen one is gone
-                if (f.State != MachineState.Clock) continue;
-                // the same model and work as the vehicle it becomes when somebody comes near
-                var setup = FarmRigs.InField(f.Parcel, f.Task, f.Rig, f.Progress);
-                var spec = ModelRegister.Spec(setup.Spec);
-                var at = new WorldPos(f.X, f.Y, _height(f.X, f.Y));
-                _machines.Set(f.Parcel, setup.Spec, at, f.Heading, Models.DefaultPaint(spec), crewed: true);
-                _gear.See(f.Parcel, spec.Length, at, f.Heading, setup.Lowered, setup.Pto, VehicleWear.ImplementCode(setup.Work, setup.Load, false),
-                    FarmDriveSystem.IsHarvester(setup.Spec), true);
-                if (MachineMoved(f))
-                {
-                    Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task is FieldTask.Harvest or FieldTask.Mow);
-                    if (f.Task == FieldTask.Plough) Ploughing?.Invoke(f.X, f.Y);
-                }
+                // a stolen machine is gone; a real vehicle draws itself, but the cart and the chaff belong to the field work
+                if (f.State != MachineState.Gone) Work(f, delta);
                 continue;
             }
             var speed = delta > 0 && _stood.TryGetValue(i, out var was)
@@ -313,7 +303,85 @@ public partial class CountrysideView : Node3D
         _people.Draw(1, _originX, _originY, camera, delta);
     }
 
+    // a farmer at work on their machine: drawn from the clock until it becomes a real vehicle
+    private void Work(in FarmerView f, double delta)
+    {
+        var setup = FarmRigs.InField(f.Parcel, f.Task, f.Rig, f.Progress);
+        var going = f.Progress < 1 && f.Task != FieldTask.None ? MachinePace : 0;
+        if (f.State == MachineState.Clock)
+        {
+            var spec = ModelRegister.Spec(setup.Spec);
+            var at = new WorldPos(f.X, f.Y, _height(f.X, f.Y));
+            // the front wheels and the wheel in the cab turn through the bend of the headland
+            var steer = _headings.TryGetValue(f.Parcel, out var turned) && going > 0 && delta > 0
+                ? Vehicle.SteerOfPath(Math.IEEERemainder(f.Heading - turned, Math.Tau), going * delta, spec.Length) : 0;
+            _headings[f.Parcel] = f.Heading;
+            _machines.Set(f.Parcel, setup.Spec, at, f.Heading, Models.DefaultPaint(spec), speed: going, steer: (float)steer, crewed: true);
+            _gear.See(f.Parcel, spec.Length, at, f.Heading, setup.Lowered, setup.Pto, VehicleWear.ImplementCode(setup.Work, setup.Load, false),
+                FarmDriveSystem.IsHarvester(setup.Spec), true);
+        }
+        // a full combine swings its pipe out over the cart that drives along on the done side
+        if (f.Task == FieldTask.Harvest && f.Rig == FarmRig.Combine && going > 0 && setup.Load > Unload && _farmParcels.TryGetValue(f.Parcel, out var parcel))
+        {
+            var side = Math.Cos(f.Heading - Fields.RowAngle(parcel)) > 0 ? -1 : 1;
+            _pouring.Add((f.X, f.Y, side));
+            Cart(f, side, going);
+        }
+        // chaff only comes out of a combine
+        if (MachineMoved(f))
+        {
+            Dust?.Invoke(f.X, f.Y, _height(f.X, f.Y), f.Heading, f.Task == FieldTask.Harvest && f.Rig == FarmRig.Combine);
+            if (f.Task == FieldTask.Plough) Ploughing?.Invoke(f.X, f.Y);
+        }
+    }
+
+    /// <summary>Which side the combine near this spot unloads to (for the gear view), 0 when it does not.</summary>
+    public int PourAt(double x, double y)
+    {
+        foreach (var (px, py, side) in _pouring)
+            if (Math.Abs(px - x) < 2 && Math.Abs(py - y) < 2) return side;
+        return 0;
+    }
+
+    private readonly List<(double X, double Y, int Side)> _pouring = [];
     private const int FarmerSeed = 5200;
+    private const double MachinePace = 2;
+    private const float Unload = 0.8f;
+    private readonly Dictionary<long, double> _headings = [];
+    private readonly Dictionary<long, Parcel> _farmParcels = [];
+    // how far the machine got while it was here: a stolen one leaves its strip as it was
+    private readonly Dictionary<long, (int Day, double Progress)> _cut = [];
+    private readonly List<(double X, double Y)> _swaths = [];
+    private bool _working;
+
+    // the tractor with its trailer under the pipe of the combine
+    private void Cart(in FarmerView f, int side, double speed)
+    {
+        double fx = Math.Cos(f.Heading), fy = Math.Sin(f.Heading);
+        foreach (var (key, model, ahead) in (ReadOnlySpan<(long, string, double)>)[(1L << 60, "trekker-groot", 4.5), (1L << 61, "kipper", -2.6)])
+        {
+            // the local +Z of the gear view is (-sin, cos) on the map
+            double x = f.X + fx * ahead - fy * side * CartSide, y = f.Y + fy * ahead + fx * side * CartSide;
+            var spec = ModelRegister.Spec(model);
+            _machines.Set(key | f.Parcel, model, new WorldPos(x, y, _height(x, y)), f.Heading, Models.DefaultPaint(spec), speed: speed, crewed: key == 1L << 60);
+        }
+    }
+
+    private const double CartSide = 5.2;
+
+    private double? CutOf(Parcel parcel, int farmers)
+    {
+        for (var i = 0; i < farmers; i++)
+        {
+            if (_farmers[i] is not { Machine: true } f || f.Parcel != parcel.Id || !Fields.Marks(f.Task)) continue;
+            // taken by a player: nobody goes on with the work
+            if (f.State == MachineState.Gone) return _cut.TryGetValue(parcel.Id, out var left) && left.Day == _day ? left.Progress : null;
+            _cut[parcel.Id] = (_day, f.Progress);
+            if (f.Progress < 1) _working = true;
+            return f.Progress;
+        }
+        return _system.Fields.Done(parcel, _day, Hour);
+    }
 
     private void DrawCrops(double focusX, double focusY)
     {
@@ -321,16 +389,21 @@ public partial class CountrysideView : Node3D
         _massCounts.Clear();
         var farmers = _system.CopyFarmers(focusX, focusY, _farmers);
         _cropCounts.Clear();
+        _farmParcels.Clear();
+        _working = false;
         foreach (var parcel in _parcels)
         {
-            // pasture grows its grass with the rest of the green
-            if (parcel.Use == ParcelUse.Meadow) continue;
             var crop = _system.Fields.CropOf(parcel);
-            var stage = StageOf(parcel, crop);
-            var cutter = -1;
-            // behind the harvester the field is already bare
-            for (var i = 0; i < farmers; i++)
-                if (_farmers[i] is { Machine: true, State: not MachineState.Gone, Task: FieldTask.Harvest or FieldTask.Mow } f && f.Parcel == parcel.Id) cutter = i;
+            var task = _system.Fields.TaskOf(parcel, _day);
+            var cut = parcel.Area >= CountrysideSystem.MinWorkedArea && Fields.Marks(task) ? CutOf(parcel, farmers) : null;
+            var due = cut is not null || parcel.Area >= CountrysideSystem.MinWorkedArea && _system.Fields.Due(parcel, _day) && !_system.Grazed(parcel);
+            // pasture grows its grass with the rest of the green, except where it stands to be mown
+            if (parcel.Use == ParcelUse.Meadow && (!due || task != FieldTask.Mow)) continue;
+            if (due) _farmParcels[parcel.Id] = parcel;
+            var stage = parcel.Use == ParcelUse.Meadow ? 3 : StageOf(parcel, crop);
+            var sows = FarmRigs.Sows(parcel.Id, task);
+            // in front of the seeder lies ploughed soil, and grain stands ripe in front of the combine
+            if (due && sows) stage = CropMeshes.PloughedStage;
             var angle = Fields.RowAngle(parcel);
             double cos = Math.Cos(angle), sin = Math.Sin(angle);
             var (across, along, size) = CropMeshes.Layout(crop, stage);
@@ -362,13 +435,16 @@ public partial class CountrysideView : Node3D
                 double x = pu * cos - pv * sin, y = pu * sin + pv * cos;
                 if (!parcel.Contains(x, y)) continue;
                 var at = stage;
-                if (cutter >= 0 && Behind(parcel, _farmers[cutter], x, y)) at = CropMeshes.StubbleStage;
-                var high = size * (at == CropMeshes.PloughedStage ? 1 : 0.85f + (jitter >> 16) % 30 / 100f);
-                var wide = far && at != CropMeshes.PloughedStage ? high * 1.5f : high;
-                var turn = at == CropMeshes.PloughedStage ? (float)-angle : (jitter >> 24) % 628 / 100f;
+                // what is done is laid below, row by row
+                if (cut is { } got && _system.Fields.Passed(parcel, got, x, y)) continue;
+                var flat = at is CropMeshes.PloughedStage;
+                var high = size * (flat ? 1 : 0.85f + (jitter >> 16) % 30 / 100f);
+                var wide = far && !flat ? high * 1.5f : high;
+                var turn = flat ? (float)-angle : (jitter >> 24) % 628 / 100f;
                 Plant(crop, at, new Transform3D(new Basis(Vector3.Up, turn) * Basis.FromScale(new Vector3(wide, high, wide)), Place(x, y)));
             }
-            Masses(parcel, crop, stage, cos, sin, focusX, focusY);
+            Masses(parcel, crop, stage, cos, sin, focusX, focusY, cut);
+            if (cut is { } strip) Behind(parcel, crop, task, strip, angle, focusX, focusY);
         }
         foreach (var (key, multi) in _crops) multi.VisibleInstanceCount = _cropCounts.GetValueOrDefault(key);
         foreach (var (key, multi) in _mass)
@@ -376,7 +452,7 @@ public partial class CountrysideView : Node3D
     }
 
     // the part of a field beyond the single plants, on a grid along its rows that is fixed to the world
-    private void Masses(Parcel parcel, string crop, int stage, double cos, double sin, double focusX, double focusY)
+    private void Masses(Parcel parcel, string crop, int stage, double cos, double sin, double focusX, double focusY, double? cut)
     {
         var key = (crop, stage);
         if (!_mass.TryGetValue(key, out var multi))
@@ -401,7 +477,7 @@ public partial class CountrysideView : Node3D
             var d = (pu - u) * (pu - u) + (pv - v) * (pv - v);
             if (d > MassReach * MassReach || d <= CropReach * CropReach || count >= MaxMass) continue;
             double x = pu * cos - pv * sin, y = pu * sin + pv * cos;
-            if (!parcel.Contains(x, y)) continue;
+            if (!parcel.Contains(x, y) || cut is { } got && _system.Fields.Passed(parcel, got, x, y)) continue;
             var jitter = Gde.Countryside.Parcel.Hash((ulong)j, (ulong)k);
             var high = 0.85f + (jitter >> 16) % 30 / 100f;
             multi.SetInstanceTransform(count++, new Transform3D(new Basis(Vector3.Up, jitter % 628 / 100f) * Basis.FromScale(new Vector3(1, high, 1)), Place(x, y)));
@@ -448,14 +524,32 @@ public partial class CountrysideView : Node3D
         }
     }
 
-    // the same square of rows as Fields.Pose drives
-    private static bool Behind(Parcel parcel, in FarmerView farmer, double x, double y)
+    // what lies behind the machine: bare ground in stubble, furrows or drilled rows, and straw or hay in its track
+    private void Behind(Parcel parcel, string crop, FieldTask task, double progress, double angle, double focusX, double focusY)
     {
-        var angle = Fields.RowAngle(parcel);
-        var side = Math.Min(Math.Sqrt(parcel.Area) * 0.8, 300);
-        var rows = Math.Max(1, (int)(side / Fields.RowSpacing));
-        var v = -(x - parcel.CentreX) * Math.Sin(angle) + (y - parcel.CentreY) * Math.Cos(angle);
-        var row = v / Fields.RowSpacing + (rows - 1) / 2.0;
-        return row < farmer.Progress * rows - 0.5;
+        const double length = 3.9, width = 1.2, far = 200;
+        var turn = new Basis(Vector3.Up, (float)-angle);
+        double cos = Math.Cos(angle), sin = Math.Sin(angle), u = focusX * cos + focusY * sin, v = -focusX * sin + focusY * cos;
+        // a mown meadow keeps its own green: only the hay lies on it
+        if (task != FieldTask.Mow)
+        {
+            var ground = task == FieldTask.Harvest ? CropMeshes.CutStage : FarmRigs.Sows(parcel.Id, task) ? CropMeshes.SownStage : CropMeshes.FurrowStage;
+            for (var k = (long)((v - far) / width); k * width <= v + far; k++)
+            for (var j = (long)((u - far) / length); j * length <= u + far; j++)
+            {
+                double x = j * length * cos - k * width * sin, y = j * length * sin + k * width * cos;
+                if (parcel.Contains(x, y) && _system.Fields.Passed(parcel, progress, x, y, -Gde.Countryside.Fields.Reach))
+                    Plant(crop, ground, new Transform3D(turn, Place(x, y)));
+            }
+        }
+        if (task == FieldTask.Plough || crop is not ("graan" or "koolzaad" or "gras")) return;
+        _system.Fields.Swaths(parcel, progress, 1.9, _swaths);
+        foreach (var (x, y) in _swaths)
+        {
+            if (Math.Abs(x - focusX) > far || Math.Abs(y - focusY) > far) continue;
+            var jitter = Gde.Countryside.Parcel.Hash((ulong)(long)(x * 8), (ulong)(long)(y * 8));
+            var skew = new Basis(Vector3.Up, (float)-angle + (jitter % 41 - 20f) / 100);
+            Plant(crop, CropMeshes.SwathStage, new Transform3D(skew, Place(x, y)));
+        }
     }
 }

@@ -30,7 +30,7 @@ public partial class Main
     {
         AddChild(_cockpit = new CockpitView());
         AddChild(_parts = new LoosePartsView());
-        AddChild(_gear = new TractorGearView());
+        AddChild(_gear = new TractorGearView { Pouring = (x, y) => _countrysideView?.PourAt(x, y) ?? 0 });
         AddChild(_windows = new Gde.Game.Interiors.BrokenWindowsView());
         AddChild(_cyclists = CyclistView.Create(_session.VehicleCatalog, at => _session.World.Terrain!.TerrainHeight(at.X, at.Y), _people));
     }

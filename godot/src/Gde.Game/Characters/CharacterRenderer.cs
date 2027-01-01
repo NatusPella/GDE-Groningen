@@ -940,8 +940,16 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2) - ride.Heading);
         var level = distance < Near ? 0 : distance < Middle ? 1 : 2;
         var look = person.Look;
-        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + 32 * 2048 + (int)look.Face * 2097152);
+        Emit(person, level, ride.At, sin, cos, size, size, row * 4096f, 0, 0, look.Skin * 128 + (int)look.Cover * 32 + look.Hair + (32 + (cab ? OverTheShoulder(ride) : 0)) * 2048 + (int)look.Face * 2097152);
         if (level < 2 && RideSeats.Helmet(seat)) Helmet(rig, row, new Transform3D(new Basis(new Vector3(cos * size, 0, -sin * size), new Vector3(0, size, 0), new Vector3(sin * size, 0, cos * size)), ride.At), who.Police);
+    }
+
+    // somebody driving a farm machine looks back at the implement now and then; in steps of the head turn of Look
+    private static int OverTheShoulder(in Rider ride)
+    {
+        if (!ride.Model.StartsWith("trekker", StringComparison.Ordinal) && ride.Model is not ("maaidorser" or "bietenrooier")) return 0;
+        var swing = Math.Sin(Engine.GetProcessFrames() / 60.0 * 0.7 + (uint)ride.Who.Seed % 63 / 10.0);
+        return (int)Math.Round(Math.Clamp((swing - 0.65) * 4, 0, 1) * 31);
     }
 
     private static PersonStyle Helmeted(PersonStyle style, int seat) => RideSeats.Helmet(seat) ? style.UnderHelmet() : style;

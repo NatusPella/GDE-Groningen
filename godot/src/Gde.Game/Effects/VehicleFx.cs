@@ -103,9 +103,9 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     public void FieldDust(double x, double y, double up, double heading, bool chaff)
     {
         if (_wet > 0.25f || Math.Abs(x - _cameraX) > Range * 2 || Math.Abs(y - _cameraY) > Range * 2) return;
-        double bx = x - Math.Cos(heading) * 2, by = y - Math.Sin(heading) * 2;
+        double bx = x - Math.Cos(heading) * 4.5, by = y - Math.Sin(heading) * 4.5;
         _smoke.Emit(bx + Rnd(-1f, 1f), by + Rnd(-1f, 1f), up + 0.3, Spread(0.7f, 0.4f, 1.3f), Rnd(2f, 3.6f), 0.7f, 3.8f, Dust(0.24f), 1f, 0.3f);
-        if (chaff)
+        for (var i = 0; chaff && i < 5; i++)
             _smoke.Emit(bx + Rnd(-0.5f, 0.5f), by + Rnd(-0.5f, 0.5f), up + 1.6, Spread(1.4f, 0.8f, 2), Rnd(0.7f, 1.4f), 0.09f, 0.09f,
                 new Color(0.86f, 0.72f, 0.32f, 0.9f), 0.8f, 0, 4, floor: up + 0.05);
     }

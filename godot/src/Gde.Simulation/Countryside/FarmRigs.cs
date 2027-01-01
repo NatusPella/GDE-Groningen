@@ -28,6 +28,9 @@ public static class FarmRigs
         _ => Tractors[(int)(Parcel.Hash((ulong)key, 11) % (ulong)Tractors.Length)],
     };
 
+    /// <summary>Half of the fields that are due for the plough get the seeder: ploughed soil in front, sown rows behind.</summary>
+    public static bool Sows(long parcel, FieldTask task) => task == FieldTask.Plough && Parcel.Hash((ulong)parcel, 13) % 2 == 0;
+
     private static byte Code(FarmTask task) => (byte)(1 + (int)task);
 
     /// <summary>A machine at work on a field. On a hay meadow one in three spreads muck instead of mowing.</summary>
@@ -35,7 +38,7 @@ public static class FarmRigs
     {
         var job = task switch
         {
-            FieldTask.Plough => FarmTask.Plough,
+            FieldTask.Plough => Sows(parcel, task) ? FarmTask.Sow : FarmTask.Plough,
             FieldTask.Spray => FarmTask.Spray,
             FieldTask.Mow when Parcel.Hash((ulong)parcel, 12) % 3 == 0 => FarmTask.Fertilise,
             _ => FarmTask.Harvest,
@@ -49,7 +52,7 @@ public static class FarmRigs
             FieldTask.Harvest => part,
             FieldTask.Deliver => 1,
             FieldTask.Spray => 1 - part,
-            _ => job == FarmTask.Fertilise ? 1 - part : 0,
+            _ => job is FarmTask.Fertilise or FarmTask.Sow ? 1 - part : 0,
         };
         return new FarmSetup(SpecOf(rig, parcel), work, (float)load, lift, pto);
     }
