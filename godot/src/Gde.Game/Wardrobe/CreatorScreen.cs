@@ -303,7 +303,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         }
         button.IconAlignment = HorizontalAlignment.Center;
         button.VerticalIconAlignment = VerticalAlignment.Top;
-        button.AddThemeFontSizeOverride("font_size", Low ? SmallWord : UiTheme.HelpSize);
+        UiTheme.SetSize(button, Low ? SmallWord : UiTheme.HelpSize);
         button.TooltipText = T($"wardrobeui.creator.{what}");
         button.CustomMinimumSize = new Vector2(Low ? 80 : 110, Low ? 48 : 60);
         Keep(button, what);
@@ -396,7 +396,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             button.IconAlignment = HorizontalAlignment.Center;
             button.VerticalIconAlignment = VerticalAlignment.Top;
             button.AddThemeConstantOverride("icon_max_width", 44);
-            button.AddThemeFontSizeOverride("font_size", IconRail ? SmallWord : UiTheme.HelpSize);
+            UiTheme.SetSize(button, IconRail ? SmallWord : UiTheme.HelpSize);
             button.CustomMinimumSize = IconRail ? new Vector2(88, 72) : new Vector2(164, 96);
             button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             button.TooltipText = word;
@@ -413,7 +413,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
                 var name = Creator.Slots.Contains(part) ? T($"wardrobe.slot.{part}.name") : T($"wardrobeui.creator.part.{part}");
                 var chip = Marked(name, part, "part:" + part, _part == part, () => { _part = part; Rebuild(); });
                 chip.AddThemeConstantOverride("icon_max_width", 28);
-                chip.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+                UiTheme.SetSize(chip, UiTheme.HelpSize);
                 chip.CustomMinimumSize = new Vector2(0, 48);
                 chips.AddChild(chip);
             }
@@ -457,7 +457,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
         foreach (var style in Creator.Styles)
         {
             var button = Small(T($"wardrobeui.creator.style.{style}"), "style:" + style, creator.Style == style, () => { creator.Style = style; Rebuild(); });
-            button.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+            UiTheme.SetSize(button, UiTheme.HelpSize);
             button.CustomMinimumSize = new Vector2(0, 52);
             styles.AddChild(button);
         }
@@ -650,7 +650,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             {
                 var count = creator.Shown(slot).Count(i => i != "" && creator.In(catalog.Item(i)!, category));
                 var filter = Small(string.Format(T("wardrobeui.creator.filter"), T(CategoryName(category)).ToLowerInvariant(), count), "filter", _filtering, () => { _filtering = !_filtering; Rebuild(); });
-                filter.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+                UiTheme.SetSize(filter, UiTheme.HelpSize);
                 filter.CustomMinimumSize = new Vector2(0, 52);
                 bar.AddChild(filter);
             }
@@ -684,7 +684,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
             foreach (var item in kin)
             {
                 var chip = Small(Variant(T(catalog.Item(item)!.Name)), $"kind:{item}", item == on_, () => Change(() => creator.PickItem(slot, item)));
-                chip.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+                UiTheme.SetSize(chip, UiTheme.HelpSize);
                 chip.CustomMinimumSize = new Vector2(0, 44);
                 kinds.AddChild(chip);
             }
@@ -717,7 +717,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     private Button Filter(string name, string list, string id, bool on)
     {
         var button = Small(name, "cat:" + id, on, () => { _category[list] = id; _filtering = false; _focus = list == Outfit ? "cat:" + id : "filter"; Rebuild(); });
-        button.AddThemeFontSizeOverride("font_size", UiTheme.HelpSize);
+        UiTheme.SetSize(button, UiTheme.HelpSize);
         button.CustomMinimumSize = new Vector2(0, 44);
         return button;
     }
