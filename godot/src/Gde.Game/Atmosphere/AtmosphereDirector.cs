@@ -156,7 +156,8 @@ public partial class AtmosphereDirector : Node3D
             Sky = new Sky { SkyMaterial = _skyMaterial, ProcessMode = Sky.ProcessModeEnum.Realtime, RadianceSize = Sky.RadianceSizeEnum.Size256 },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Aces,
+            // ACES crushes the shade on the desktop OpenGL path
+            TonemapMode = _openGl && !GameSettings.Phone ? Godot.Environment.ToneMapper.Filmic : Godot.Environment.ToneMapper.Aces,
             TonemapWhite = 6,
             FogEnabled = true,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
@@ -274,9 +275,11 @@ public partial class AtmosphereDirector : Node3D
         RenderEffects.MistGrid = rich && _picture.Mist ? q.MistGrid : 0;
         RenderEffects.Reflections = rich && q.Probe && _picture.Reflections;
         RenderingServer.GlobalShaderParameterSet("gde_gloss", RenderEffects.Reflections ? 1f : 0f);
-        EdgeSmoothing.Temporal = (rich ? _picture.Upscaling : Upscaler.Off, rich && _picture.Taa);
+        _machine = Machine(rich && !viewport.UseXR);
+        _upscaling.Update(_picture.Upscaling, _machine, DrawScale);
+        EdgeSmoothing.Temporal = (_upscaling.Method, rich && _picture.Taa);
         EdgeSmoothing.Apply(viewport);
-        viewport.Scaling3DScale = q.Resolution * _picture.Resolution * _autoScale;
+        viewport.Scaling3DScale = DrawScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
         // window frames and bars drawn by the shader are out of reach of the smoothing of the edges (MSAA)
         RenderingServer.GlobalShaderParameterSet("gde_smooth_edges", rich && quality >= QualityName.Hoog ? 1f : 0f);
@@ -320,8 +323,32 @@ public partial class AtmosphereDirector : Node3D
         {
             if (value == _autoScale) return;
             _autoScale = value;
-            if (IsNodeReady()) GetViewport().Scaling3DScale = _level.Resolution * _picture.Resolution * _autoScale;
+            if (!IsNodeReady()) return;
+            var viewport = GetViewport();
+            var before = _upscaling.Method;
+            if (_upscaling.Update(_picture.Upscaling, _machine, DrawScale) != before)
+            {
+                EdgeSmoothing.Temporal = EdgeSmoothing.Temporal with { Upscaling = _upscaling.Method };
+                EdgeSmoothing.Apply(viewport);
+            }
+            viewport.Scaling3DScale = DrawScale;
         }
+    }
+
+    private readonly Upscaling _upscaling = new();
+    private UpscaleMachine _machine;
+
+    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale;
+
+    /// <summary>How the picture is upscaled now and the share of the screen it is drawn at; for reports and statistics.</summary>
+    public (UpscaleMethod Method, double Scale) Upscaled => (_upscaling.Method, IsNodeReady() ? GetViewport().Scaling3DScale : 1);
+
+    private static UpscaleMachine Machine(bool rich)
+    {
+        // none with OpenGL; MetalFX only with the system's own driver on macOS
+        var device = rich ? RenderingServer.GetRenderingDevice() : null;
+        return new(rich, device?.HasFeature(RenderingDevice.Features.MetalfxSpatial) ?? false,
+            device?.HasFeature(RenderingDevice.Features.MetalfxTemporal) ?? false);
     }
 
     /// <summary>Protects colour differences: no extra desaturation and no raster.</summary>
@@ -392,6 +419,9 @@ public partial class AtmosphereDirector : Node3D
         // the sky there, morning and evening. Nothing with the sun high, and nothing once the night has its own
         var lowShade = (1 - dark) * (float)Sun.SmoothStep(38, 18, elevation);
         _environment.AmbientLightEnergy *= 1 + (_openGl ? 1 : 0.7f) * lowShade;
+        // a desktop that falls back to OpenGL (#2047) draws the shade almost black with the values of the phone;
+        // measured against the Vulkan picture at noon. At night the lift above is enough
+        if (_openGl && !GameSettings.Phone) _environment.AmbientLightEnergy *= Mathf.Lerp(4, 1, dark);
 
         if (Film is { } film) Grade(film, camera, elevation);
 

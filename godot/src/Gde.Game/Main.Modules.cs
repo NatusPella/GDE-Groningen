@@ -120,6 +120,7 @@ public partial class Main
         _dialogue.Held = () => _sheetPages is Town.BeppePages && _sheet is not null && Godot.GodotObject.IsInstanceValid(_sheet) && _sheet.IsInsideTree();
         AddChild(_dialogue);
         AddChild(_release = new Release.ReleaseNode(_texts, _hud.SayText));
+        SetupPlayReport();
         SetupCutscenes();
 
         _combat = new CombatView(_session.Combat, _session.CombatCatalog, _session.CombatSurroundings, _texts, Me, _walker, _camera) { Watching = () => Guest };
@@ -384,6 +385,7 @@ public partial class Main
         _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.WaitsForKey = () => _hud!.Untimed;
+        _director.Skipped += scene => Privacy.GameTelemetry.Track("cutscene_skipped", ("scene", scene));
         _director.Finished += scene =>
         {
             if (!scene.StartsWith("return.", StringComparison.Ordinal)) Choose(new SceneFinished(Me, scene));

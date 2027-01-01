@@ -11,6 +11,9 @@ boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
 boot_splash/image="res://branding/splash.png"
 boot_splash/stretch_mode=0
 run/main_scene="res://Main.tscn"
+; read by the engine before the first shader: a computer whose video driver is too old for Vulkan starts with OpenGL
+; (#2047). Written only after an OpenGL run that worked (Rendering/RendererSwitch.cs); not there is no problem.
+config/project_settings_override="user://renderer.cfg"
 ; the log file is written line by line: after a crash (#2047) it shows how far the game came
 run/flush_stdout_on_print=true
 config/quit_on_go_back=false
@@ -18,6 +21,10 @@ config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
 [audio]
 general/text_to_speech=true
+
+[debug]
+
+settings/gdscript/always_track_call_stacks=true
 
 [display]
 window/size/viewport_width=1920
@@ -53,6 +60,19 @@ limits/opengl/max_renderable_lights.android=16
 limits/opengl/max_lights_per_object.android=4
 ; asked for by the universal export for macOS
 textures/vram_compression/import_etc2_astc=true
+
+[sentry]
+
+; the Sentry SDK (fetched by scripts/fetch_sentry.mjs, ADR 0132): only native crashes, only after a yes. It starts from
+; code, sends a stack and no memory dump, and collects no logs, breadcrumbs or sessions.
+schema_version=5
+options/auto_init=false
+options/max_breadcrumbs=0
+options/auto_session_tracking=false
+options/attach_log=false
+options/app_hang/tracking=false
+godot_logger/enabled=false
+native/native_crash_backend/crash_reporting_mode=1
 
 [threading]
 

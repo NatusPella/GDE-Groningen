@@ -11,4 +11,6 @@
     <ProjectReference Include="../Gde.Simulation/Gde.Simulation.csproj" />
     <ProjectReference Include="../Gde.Net/Gde.Net.csproj" />
   </ItemGroup>
+  <!-- the addon of Sentry writes this line when it finds none; we fetch it without its .NET layer, so it does nothing -->
+  <Import Project="addons/sentry/dotnet/Sentry.Godot.props" Condition="Exists('addons/sentry/dotnet/Sentry.Godot.props')" />
 </Project>

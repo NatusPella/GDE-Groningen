@@ -29,6 +29,18 @@ public partial class Main
         _cabin.Show(_transport?.Journey == Gde.Transit.RideMode.Taxi && !(_director?.Filming ?? false), FocusX, FocusY);
     }
 
+    private long _wiperStroke = -1;
+
+    /// <summary>The wipers of the own vehicle, heard once each time the blades set off again.</summary>
+    private void WiperSound()
+    {
+        var stroke = _atmosphere.WiperStroke;
+        if (stroke == _wiperStroke) return;
+        _wiperStroke = stroke;
+        if (stroke >= 0 && _driving && !(_director?.Filming ?? false) && MySpec() is { } spec && VehicleModels.WiperShapes.Carries(spec))
+            _audio!.PlaySfx("synth_wiper");
+    }
+
     private AdTaxi? _adTaxi;
     private AdTaxiView? _adView;
     private readonly List<(long Id, WorldPos Position, double Heading)> _adCars = [];

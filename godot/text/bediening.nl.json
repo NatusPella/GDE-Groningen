@@ -12,7 +12,7 @@
   "ui.set.density.normal": "Normaal",
   "ui.set.density.busy": "Druk",
   "ui.set.hitchlog": "Haperingen vastleggen",
-  "ui.set.hitchlog.help": "Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd.",
+  "ui.set.hitchlog.help": "Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Dit logboek wordt niet verstuurd.",
   "bediening.news": "Wat is er nieuw in {0}",
   "bediening.preset.right": "Rechterhand",
   "bediening.preset.right.help": "Alles bij de rechterhand: lopen op I J K L, instappen op U, gebruiken op O.",

@@ -28,7 +28,9 @@ public partial class Main : Control
     private OptionButton _versions = null!;
     private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!, _restore = null!, _logs = null!;
     // the game of this version stopped with an error: offer where it wrote what happened
-    private bool _crashed, _logged;
+    private bool _crashed, _logged, _openGl;
+    private Version? _running;
+    private DateTime _startedAt;
     private CheckBox _check = null!, _old = null!;
     // a newer launcher: a card on the first tab with one button
     private Control _updateCard = null!;
@@ -70,6 +72,7 @@ public partial class Main : Control
             _program = Demo.Program(_program);
 #endif
             _core = new LauncherCore(home, userData, platform, origin, oldProfile);
+            SetupPrivacy(userData);
         }
         catch (Exception e)
         {
@@ -85,6 +88,7 @@ public partial class Main : Control
         ReadInstalled();
         if (_updateFailed) Say(T("error.update"), "x-circle", true);
         Redraw();
+        AskPrivacy();
         if (_core.State.CheckOnOpen) Search();
 #if TOOLS
         Demo.Act(this);
@@ -96,14 +100,17 @@ public partial class Main : Control
         NotePlace();
         if (_work is not null && _progress.Total > 0) ShowProgress();
         if (_game is not { HasExited: true } game) return;
-        var failed = game.ExitCode != 0;
+        var code = game.ExitCode;
+        var failed = code != 0;
         _game = null;
         if (failed)
         {
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
             _crashed = _logged;
-            Say(T("failed", game.ExitCode) + (_logged ? " " + T("failed.report") : ""), "x-circle", true);
+            Say(T("failed", code), "x-circle", true);
             Redraw();
+            // the JavaScript game keeps no log to tell from
+            if (_logged && _running is { } version) ShowCrash(version, code);
         }
         else GetTree().Quit();
     }
@@ -131,6 +138,7 @@ public partial class Main : Control
         SavePlace();
         _work?.Cancel();
         _core?.Dispose();
+        _telemetry?.Flush(TimeSpan.FromSeconds(1.5));
     }
 
     private void Say(string message, string icon = "info", bool bad = false)
@@ -402,10 +410,12 @@ public partial class Main : Control
         Say("");
         ShowTab(0);
         Redraw();
+        var timer = InstallStarted(release.Version);
         try
         {
             var token = _work.Token;
-            await Task.Run(() => _core!.Installer.Install(release, p => _progress = p, token), token);
+            await Task.Run(() => _core!.Installer.Install(release, p => { _progress = p; timer.Step(p.Step); }, token), token);
+            InstallDone(timer);
             _work = null;
             Redraw();
             Start(release.Version);
@@ -417,26 +427,34 @@ public partial class Main : Control
         }
         catch (Exception e)
         {
+            InstallFailed(timer, e);
             Report(e);
         }
         _work = null;
         Redraw();
     }
 
-    private void Start(Version version)
+    private void Start(Version version, bool openGl = false)
     {
         try
         {
-            _game = _core!.Start(version);
+            (_running, _openGl, _startedAt) = (version, openGl, DateTime.UtcNow);
+            _game = _core!.Start(version, openGl);
             // the JavaScript game keeps no such files
             (_logged, _crashed) = (!ReleaseList.IsOld(version), false);
             Say(T("started"), "check");
+            GameStarted(version);
             // stays around, out of the way, to tell when the game stops at once
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Minimized);
         }
         catch (Exception e)
         {
             Report(e);
+            Redraw();
+            // the system refused the program, or part of it is gone
+            if (e is LauncherException { Reason: "start" or "incomplete" } && !ReleaseList.IsOld(version))
+                ShowCrash(version, null, (e.InnerException as System.ComponentModel.Win32Exception)?.NativeErrorCode);
+            return;
         }
         Redraw();
     }
@@ -745,6 +763,7 @@ public partial class Main : Control
         _restore = Look.Button(column, T("old.restore"), ShowBackups, "floppy-disk");
         _remove = Look.Button(column, "", () => { if (_phone) AskUninstall(); else AskRemove(); }, "x-circle");
         foreach (var button in new[] { _refresh, _restore, _remove }) button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        PrivacySwitches(column);
         _remove.Visible = _restore.Visible = false;
         Look.Text(column, T("privacy"), Look.SoftInk).AddThemeFontSizeOverride("font_size", 16);
         var own = ProjectSettings.GetSetting("application/config/version").AsString();

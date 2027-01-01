@@ -47,7 +47,7 @@ public static class JsonCodecs
     private static readonly HashSet<string> Excluded = ["ImportGameCommand", "MoveCommand"];
 
     /// <summary>Sent every tick: only the newest one matters.</summary>
-    private static readonly HashSet<string> Latest = ["BalloonControl", "GliderControl", "PigeonControl", "HomeStand"];
+    private static readonly HashSet<string> Latest = ["BalloonControl", "GliderControl", "PigeonControl", "HomeStand", "BusWalkCommand"];
 
     /// <summary>The command types with a player and all event types, without the ones in <paramref name="handWritten"/>.</summary>
     public static IEnumerable<Type> Types(Type contract, IReadOnlySet<Type> handWritten) =>

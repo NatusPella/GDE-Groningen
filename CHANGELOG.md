@@ -10,6 +10,18 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Opgelost: op Hoog en Ultra flikkeren de geschilderde kozijnen en roeden in de gevels minder als je beweegt, op Ultra zijn de schaduwen dichtbij iets scherper, en regen staat 's nachts niet meer als witte strepen in de donkere straat. Samen spelen: geen gevolgen.
+### Nieuw
+
+- Nieuw: op de Mac download je de launcher en het spel als schijfkopie: open haar en sleep het programma naar Programma's. De downloadpagina wijst vanzelf naar de nieuwste versie, en op een telefoon installeert de knop voor een nieuwe versie haar weer zelf. Samen spelen: geen gevolgen.
+- Nieuw: Opschalen staat voor nieuwe spelers op Automatisch: zodra de resolutie omlaag gaat, brengt het spel het beeld scherp naar schermgrootte. Zelf kies je uit Automatisch, Uit, Snel en Scherp; op een Mac gebruiken Snel en Scherp waar dat kan de technieken van het systeem. Wie al een keuze had, houdt die. Samen spelen: per speler op de eigen computer.
+- Nieuw: het spel en de launcher vragen één keer of ze foutmeldingen, crashmeldingen en speelgegevens mogen versturen (Sentry en PostHog, servers in de EU). Zonder ja gaat er niets weg; in Instellingen zet je beide los aan of uit. Bij speelgegevens horen ook je speeltijd, de beeldsnelheid, alleen of samen spelen en grove gegevens over je apparaat (zoals videokaart, processor en geheugen). Er gaat geen naam, account, bericht of bestand mee. Samen spelen: elke speler kiest zelf en stuurt alleen over zichzelf.
+
+### Overig
+
+- Deuken aan alle vier de kanten van een voertuig blijven nu bewaard na opslaan en laden. Samen spelen: de deuken horen bij de wereld en zijn voor iedereen dezelfde.
+- Nieuw: in je eigen voertuig hoor je de ruitenwissers heen en weer gaan. Samen spelen: elke speler hoort alleen de wissers van het eigen voertuig.
+- Het portier van de bestelbus en de ambulance is niet meer rafelig als het openstaat: alleen de buitenkant van de deur zwaait nog mee. Samen spelen: iedereen ziet dezelfde deur.
+- Nieuw: rondlopen in de bus. Als passagier kun je opstaan, door het gangpad lopen terwijl de bus rijdt en op een vrije stoel gaan zitten, ook in de lijnbus; met C kijk je van binnen of weer van buiten. De bussen hebben nu veel meer stoelen, precies op de plaatsen die je ziet, en wie instapt loopt na elkaar door de deur en het gangpad naar zijn stoel. Samen spelen: iedereen ziet elkaar zitten, staan en lopen; een bezette stoel is niet te krijgen en niemand heeft voorrang.
 - Opgelost: op je telefoon kon het spel een nieuwe versie wel downloaden, maar het installatiescherm niet openen. Vanaf deze versie lukt dat; heb je een oudere, installeer de nieuwe dan nog een keer zelf of met de launcher. Samen spelen: geen gevolgen.
 - Nieuw: een losse launcher-app voor je telefoon. Hij toont het nieuws en de versies, downloadt en controleert het spel, laat je telefoon het installeren, en kan het op verzoek weer verwijderen. Een oudere versie kan alleen na verwijderen; daarbij verdwijnen je savegames, dus de launcher waarschuwt eerst. Staand en liggend. Samen spelen: alleen met wie dezelfde versie speelt.
 - De launcher is te vergroten en verkleinen, schikt zich naar elke maat en onthoudt waar zijn venster stond. Samen spelen: geen gevolgen.
@@ -27,6 +39,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - De launcher heeft een eigen versienummer (nu 1.0.0), los van dat van het spel: het verandert alleen als de launcher zelf anders is. Samen spelen: geen gevolgen; dat hangt aan de versie van het spel.
 ### Opgelost
 
+- Oudere en zwakkere videokaarten beginnen op de stand Laag en laden minder vooraf. Loopt het spel een halve minuut lang traag, dan gaat een zelf niet gekozen beeldkwaliteit een stap omlaag, of krijg je het advies dat te doen; Zelf bijstellen zakt dan ook verder.
+- Op een computer met een oude videodriver crasht het spel niet meer bij het starten: het schakelt zelf over op OpenGL en onthoudt dat tot de videodriver nieuwer is. Bij Instellingen kies je de tekenwijze (Automatisch, Modern of Eenvoudig). Samen spelen: per speler op de eigen computer.
+- Onder OpenGL (ook op de telefoon) bewegen personages, deeltjes en bandensporen weer goed; iedereen stond in dezelfde houding. Samen spelen: per speler.
+- Stopt het spel met een fout, dan toont de launcher wat er mis is en wat je kunt doen, met een knop (bijvoorbeeld Start met OpenGL of Opnieuw installeren). Alleen wat je niet zelf kunt oplossen kun je melden, nadat je hebt gezien wat er gaat. Samen spelen: per speler.
 - Achter in een diepe winkel, zoals de elektronicazaak bij station Noord, of in een ander diep gebouw kon je vastzitten: de ruimte werd weggehaald terwijl je er nog in stond. "Zit vast" zette je wel op straat, maar de camera en de besturing bleven binnen. Allebei gerepareerd, en een spel dat zo is opgeslagen komt bij het laden vanzelf los. Binnen schuif je nu ook langs muren en rekken in plaats van stil te staan. Samen spelen: per speler, in het eigen spel.
 
 - De anonieme telling per start kwam niet aan: de teller zag het verzoek als een robot. Nu telt hij op computer en telefoon (alleen het soort systeem; uit te zetten in Instellingen). Samen spelen: elke speler telt voor zichzelf.

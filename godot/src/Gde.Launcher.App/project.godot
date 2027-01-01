@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="GDE Groningen Launcher"
-config/version="1.1.0"
+config/version="1.2.0"
 run/main_scene="res://Main.tscn"
 ; the back button of Android first closes a dialog
 config/quit_on_go_back=false
@@ -15,6 +15,10 @@ config/macos_native_icon="res://branding/icon.icns"
 boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
 boot_splash/image="res://branding/splash.png"
 boot_splash/stretch_mode=0
+
+[debug]
+
+settings/gdscript/always_track_call_stacks=true
 
 [display]
 
@@ -36,3 +40,16 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 ; the macOS export (universal) needs this
 textures/vram_compression/import_etc2_astc=true
+
+[sentry]
+
+; the Sentry SDK (fetched by scripts/fetch_sentry.mjs, ADR 0132): only native crashes, only after a yes. It starts from
+; code, sends a stack and no memory dump, and collects no logs, breadcrumbs or sessions.
+schema_version=5
+options/auto_init=false
+options/max_breadcrumbs=0
+options/auto_session_tracking=false
+options/attach_log=false
+options/app_hang/tracking=false
+godot_logger/enabled=false
+native/native_crash_backend/crash_reporting_mode=1

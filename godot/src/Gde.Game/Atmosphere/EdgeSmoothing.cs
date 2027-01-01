@@ -18,7 +18,7 @@ public static class EdgeSmoothing
         Device.Phone ? EdgeMode.Sharp : RenderingServer.GetVideoAdapterType() == RenderingDevice.DeviceType.DiscreteGpu ? EdgeMode.Extra : EdgeMode.Soft;
 
     /// <summary>Upscaling and temporal smoothing, for the main view only.</summary>
-    public static (Upscaler Upscaling, bool Taa) Temporal { get; set; }
+    public static (UpscaleMethod Upscaling, bool Taa) Temporal { get; set; }
 
     public static void Use(EdgeMode mode, Viewport main)
     {
@@ -40,14 +40,17 @@ public static class EdgeSmoothing
         var (upscaling, taa) = Temporal;
         viewport.Scaling3DMode = upscaling switch
         {
-            Upscaler.Fsr1 => Viewport.Scaling3DModeEnum.Fsr,
-            Upscaler.Fsr2 => Viewport.Scaling3DModeEnum.Fsr2,
+            UpscaleMethod.Fsr1 => Viewport.Scaling3DModeEnum.Fsr,
+            UpscaleMethod.Fsr2 => Viewport.Scaling3DModeEnum.Fsr2,
+            UpscaleMethod.MetalFxSpatial => Viewport.Scaling3DModeEnum.MetalfxSpatial,
+            UpscaleMethod.MetalFxTemporal => Viewport.Scaling3DModeEnum.MetalfxTemporal,
             _ => Viewport.Scaling3DModeEnum.Bilinear,
         };
-        // FSR 2 smooths over time itself; with that or TAA the other smoothing only blurs and costs
-        viewport.UseTaa = taa && upscaling != Upscaler.Fsr2;
-        if (upscaling == Upscaler.Fsr2) viewport.Msaa3D = Viewport.Msaa.Disabled;
-        if (upscaling == Upscaler.Fsr2 || taa) viewport.ScreenSpaceAA = Viewport.ScreenSpaceAAEnum.Disabled;
+        // temporal upscaling smooths over time itself; with that or TAA the other smoothing only blurs and costs
+        var temporal = Upscaling.Temporal(upscaling);
+        viewport.UseTaa = taa && !temporal;
+        if (temporal) viewport.Msaa3D = Viewport.Msaa.Disabled;
+        if (temporal || taa) viewport.ScreenSpaceAA = Viewport.ScreenSpaceAAEnum.Disabled;
     }
 
     /// <summary>For every node that enters the tree: signs and names seen at a slant stay readable.</summary>
