@@ -144,6 +144,8 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_menu);
         SetupAids();
         _settings.Changed += Apply;
+        var renderer = _settings.Current.Renderer;
+        _settings.Changed += now => { if (now.Renderer != renderer) Rendering.RendererSwitch.Chosen(renderer = now.Renderer); };
         Fit();
         GetTree().Root.SizeChanged += Fit;
         // another device or other bindings: what names a key changes

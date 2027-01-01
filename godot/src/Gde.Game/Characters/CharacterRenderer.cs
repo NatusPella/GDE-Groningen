@@ -867,6 +867,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     {
         _draws++;
         foreach (var batch in _outfits.Values) batch.Count = 0;
+        _data?.Begin();
         _items.Begin();
         _umbrellas.Begin();
         _near.Begin();
@@ -919,6 +920,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
             if (batch.Count > 0) batch.Mesh.Buffer = batch.Buffer;
             batch.Mesh.VisibleInstanceCount = batch.Count;
         }
+        _data?.Upload(_materials);
         if (_outfits.Count > OutfitCache) Prune();
     }
 
@@ -1415,9 +1417,21 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         b[8] = -sin * up * wide; b[9] = sin * tip * high; b[10] = cos * wide; b[11] = at.Z;
         // the colours are in the mesh; only a shirt pattern travels with the instance
         var shirt = _dressed.Count > 0 && _dressed.TryGetValue(person.Id, out var kit) && kit.Shirt.A > 1.5f ? kit.Shirt : new Color(0, 0, 0, 0);
+        if (_data is not null)
+        {
+            var slot = _data.Add(rows0, rows1, shares, extra, shirt);
+            // whole numbers a half float still holds exactly
+            b[12] = b[13] = b[14] = b[15] = 1;
+            (b[16], b[17], b[18], b[19]) = (slot % 2048, slot / 2048, 0, 0);
+            return;
+        }
         b[12] = shirt.R; b[13] = shirt.G; b[14] = shirt.B; b[15] = shirt.A;
         b[16] = rows0; b[17] = rows1; b[18] = shares; b[19] = extra;
     }
+
+    // OpenGL keeps the colour and the custom data of a multimesh as half floats, which cannot hold the pose rows: there
+    // they travel in a texture and the instance only says which two texels are its own (character.gdshader)
+    private readonly InstanceTexture? _data = Instancing.Colours ? new InstanceTexture() : null;
 
     private Batch Dressed(Outfit outfit, int level)
     {

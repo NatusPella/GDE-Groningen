@@ -34,6 +34,7 @@ public sealed partial class ErrorLog : Logger
         Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
     {
         if ((ErrorType)errorType == ErrorType.Warning) return;
+        if (Gde.Launcher.RendererFallback.PipelinesFailed(rationale.Length > 0 ? rationale : code)) Rendering.RendererSwitch.NoteFailure();
         var trace = string.Concat(scriptBacktraces.Select(b => "\n" + b.Format()));
         Write($"{(rationale.Length > 0 ? rationale : code)} ({Path.GetFileName(file)}:{line}){trace}");
     }

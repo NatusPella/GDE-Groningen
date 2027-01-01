@@ -55,6 +55,15 @@ public partial class Main : Node3D
             return;
         }
         MouseGrab.Install(this);
+        // a video driver too old for the shaders: another run, on OpenGL, takes over (#2047)
+        if (Rendering.RendererSwitch.HandOver(this, args))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            return;
+        }
         // before the first picture: the whole screen, and a phone that does not lock itself while it waits
         HoldScreen();
         if (!GameData(args))

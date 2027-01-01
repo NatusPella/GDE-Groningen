@@ -93,9 +93,9 @@ public partial class ParticlePool : Node3D
                     | GpuParticles3D.EmitFlags.Color | GpuParticles3D.EmitFlags.Custom));
         else
         {
-            _mesh!.SetInstanceTransform(_next, new Transform3D(new Basis(new Vector3(life, drag, rise), new Vector3(size0, size1, gravity), new Vector3(stretch, 0, 0)), at));
+            _mesh!.SetInstanceTransform(_next, new Transform3D(new Basis(new Vector3(life, drag, rise), new Vector3(size0, size1, gravity), new Vector3(stretch, (float)born, 0)), at));
             _mesh.SetInstanceColor(_next, color);
-            _mesh.SetInstanceCustomData(_next, new Color(velocity.X, velocity.Y, velocity.Z, (float)born));
+            _mesh.SetInstanceCustomData(_next, new Color(velocity.X, velocity.Y, velocity.Z, 0));
             _next = (_next + 1) % _max;
         }
         _until = Math.Max(_until, born + life);

@@ -11,6 +11,9 @@ boot_splash/bg_color=Color(0.952941, 0.917647, 0.827451, 1)
 boot_splash/image="res://branding/splash.png"
 boot_splash/stretch_mode=0
 run/main_scene="res://Main.tscn"
+; read by the engine before the first shader: a computer whose video driver is too old for Vulkan starts with OpenGL
+; (#2047). Written only after an OpenGL run that worked (Rendering/RendererSwitch.cs); not there is no problem.
+config/project_settings_override="user://renderer.cfg"
 ; the log file is written line by line: after a crash (#2047) it shows how far the game came
 run/flush_stdout_on_print=true
 config/quit_on_go_back=false

@@ -582,6 +582,25 @@ public static class LauncherTests
     }
 
     [Test]
+    public static void StartsAgainOnOpenGlAfterAShaderCrash()
+    {
+        using var rig = new Rig();
+        rig.Server.Publish("0.76.0");
+        rig.Install("0.76.0");
+        Check.That(!rig.Core.OpenGlWouldHelp(), "no log");
+        Write(rig.UserData, "logs/godot.log", "Couldn't create Vulkan compute pipelines (VkResult error -1000012000).");
+        Check.That(rig.Core.OpenGlWouldHelp(), "the driver refused the shaders");
+        System.Diagnostics.ProcessStartInfo? started = null;
+        rig.Core.Launch = start =>
+        {
+            started = start;
+            return Ended();
+        };
+        rig.Core.Start(new(0, 76, 0), openGl: true);
+        Check.Equal("--rendering-driver opengl3 -- --renderer-trial", string.Join(' ', started!.ArgumentList));
+    }
+
+    [Test]
     public static void RefusesAReleaseThatIsStillUploading()
     {
         using var rig = new Rig();

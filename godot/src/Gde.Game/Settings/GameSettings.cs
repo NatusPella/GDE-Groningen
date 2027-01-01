@@ -42,6 +42,8 @@ public sealed record GameSettings
     /// </summary>
     public bool Windowed { get; init; }
     public bool VSync { get; init; } = true;
+    /// <summary>A computer only: Vulkan or OpenGL, from the next start (#2047).</summary>
+    public Gde.Launcher.RendererChoice Renderer { get; init; }
     /// <summary>The master volume; the others are on top of it.</summary>
     public double Volume { get; init; } = 1;
     public double Music { get; init; } = 1;

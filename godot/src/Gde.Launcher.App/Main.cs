@@ -28,7 +28,8 @@ public partial class Main : Control
     private OptionButton _versions = null!;
     private Button _play = null!, _other = null!, _remove = null!, _cancel = null!, _refresh = null!, _restore = null!, _logs = null!;
     // the game of this version stopped with an error: offer where it wrote what happened
-    private bool _crashed, _logged;
+    private bool _crashed, _logged, _openGl;
+    private Version? _running;
     private CheckBox _check = null!;
     private Label _status = null!, _note = null!, _newsTitle = null!;
     private TextureRect _statusIcon = null!;
@@ -78,11 +79,18 @@ public partial class Main : Control
         if (_game is not { HasExited: true } game) return;
         var failed = game.ExitCode != 0;
         _game = null;
+        // a video driver too old for the shaders: once more, on OpenGL
+        if (failed && _logged && !_openGl && _running is { } version && _core!.OpenGlWouldHelp())
+        {
+            Start(version, openGl: true);
+            if (_game is not null) Say(T("started.opengl"), "info");
+            return;
+        }
         if (failed)
         {
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
             _crashed = _logged;
-            Say(T("failed", game.ExitCode) + (_logged ? " " + T("failed.report") : ""), "x-circle", true);
+            Say((_openGl ? T("failed.renderer") : T("failed", game.ExitCode)) + (_logged ? " " + T("failed.report") : ""), "x-circle", true);
             Redraw();
         }
         else GetTree().Quit();
@@ -355,11 +363,12 @@ public partial class Main : Control
         Redraw();
     }
 
-    private void Start(Version version)
+    private void Start(Version version, bool openGl = false)
     {
         try
         {
-            _game = _core!.Start(version);
+            (_running, _openGl) = (version, openGl);
+            _game = _core!.Start(version, openGl);
             // the JavaScript game keeps no such files
             (_logged, _crashed) = (!ReleaseList.IsOld(version), false);
             Say(T("started"), "check");

@@ -45,6 +45,8 @@
   "launcher.unpack": "Uitpakken…",
   "launcher.stopped": "Gestopt. De volgende keer gaat het downloaden verder waar het was.",
   "launcher.started": "Het spel start. Veel plezier.",
+  "launcher.started.opengl": "Je videodriver is te oud voor Vulkan. Het spel start nu opnieuw met OpenGL. Werk de videodriver van je videokaart bij.",
+  "launcher.failed.renderer": "Het spel kan niet starten: Vulkan en OpenGL werken allebei niet. Werk de videodriver van je videokaart bij.",
   "launcher.protocol": "Samen spelen: alleen met wie dezelfde versie speelt.",
   "launcher.protocol.unknown": "Samen spelen: alleen met wie dezelfde versie speelt.",
   "launcher.older": "Oudere versie: ze speelt op een eigen kopie van je savegames. Wat je daar speelt komt niet in de nieuwste versie terecht.",

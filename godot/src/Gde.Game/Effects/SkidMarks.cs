@@ -56,6 +56,8 @@ public partial class SkidMarks : Node3D
         _mesh.SetInstanceTransform(_next, new Transform3D(new Basis(along, Vector3.Up, side),
             new Vector3((float)((ax + bx) / 2 - _anchorX), (float)(aUp + bUp) / 2 + 0.06f, (float)((ay + by) / 2 - _anchorY))));
         _mesh.SetInstanceCustomData(_next, new Color((float)_now, strength, drift, width));
+        // OpenGL keeps the custom data as half floats, too coarse for a clock: the birth there in two whole numbers
+        if (Instancing.Colours) _mesh.SetInstanceColor(_next, new Color((int)_now / 1024, (int)_now % 1024, 0));
         _next = (_next + 1) % Max;
     }
 
