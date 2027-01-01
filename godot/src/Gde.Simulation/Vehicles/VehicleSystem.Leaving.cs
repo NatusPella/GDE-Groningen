@@ -20,7 +20,7 @@ public sealed partial class VehicleSystem
         // out of a car in the water there is only the water to step into
         if (v.Sink != SinkPhase.None) { IntoTheWater(v, seat, player, context); return; }
         double c = Math.Cos(v.Heading), s = Math.Sin(v.Heading), side = v.Spec.Radius + 0.7, end = v.Spec.Length / 2 + 0.7;
-        var near = v.Spec.Heavy || seat % 2 == 0 ? -1 : 1;
+        var near = v.Spec.Heavy || Boarding.KindOf(v.Spec) == BoardKind.Slide ? -1 : Boarding.Door(v.Spec, seat).Side;
         // beside one's own door
         var door = Boarding.Door(v.Spec, seat).Along;
         for (var attempt = 0; attempt < 4; attempt++)

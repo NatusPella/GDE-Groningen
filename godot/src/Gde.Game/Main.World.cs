@@ -202,6 +202,7 @@ public partial class Main
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
             // whatever is parked there is not in the room of a step
             if (v.Driver is null && (_storyRoom?.Blocks(v.Position) ?? false)) continue;
+            var panels = Gde.Vehicles.VehiclePanels.Code(v, _session.Simulation.Players);
             _parts.See(v.Id.Value, v.Dents.Loose(v.Spec), v.Position, v.Heading, v.Spec, Models.PaintOf(v));
             // parked bikes rattle on their stands in a quake
             var rattle = quake.Active && v.Driver is null && v.Spec.Family == Gde.Vehicles.VehicleFamily.Bicycle
@@ -211,12 +212,13 @@ public partial class Main
             var dress = v.StolenBy is null && !v.Passing ? _session.Looks.Of(v.Driver ?? Me, v.Spec.Id) : null;
             var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v);
             if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
+            _parts.Panels(v.Id.Value, panels, v.Position, v.Heading, v.Spec, paint);
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed != 0 ? v.Speed : v.Rolling,
                 (float)v.Steer, (v.Driver is null && !v.Passing ? VehicleLights.Off : VehicleLights.None) | Models.With(Models.Damage(v) | LampsOf(v), v.FlatWheel) | (v.TowedBy is null && !GearUp(v) ? VehicleLights.None : VehicleLights.Coupled),
                 two && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
-                loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
+                panels: panels, loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
                 look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"),
                 // somebody drives a passing car and a ridden one; one that rolls on by itself is empty
                 crewed: v.Passing || v.Driver is not null, aboard: v.Occupants);
@@ -357,6 +359,7 @@ public partial class Main
         {
             var (act, pace) = VehicleDoorView.ActionOf(pose);
             _people.Show(Me, pose.At, pose.Heading, pace, OwnStyle(), act);
+            _people.Limbs(Me, pose.Body);
         }
         // behind the wheel the vehicle draws who sits in it
         else if (_driving || _trailer is not null || FirstPerson || (_lookout?.Active ?? false) || (_director?.Filming ?? false) || (_activities?.HidesPlayer ?? false) || (_transport?.Carries ?? false)) _people.Hide(Me);

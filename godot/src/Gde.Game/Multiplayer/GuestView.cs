@@ -15,6 +15,9 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
 {
     /// <summary>Told the loose parts of every vehicle it draws.</summary>
     public Action<long, Gde.Vehicles.LooseParts, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Parts;
+
+    /// <summary>The bonnet and boot of a vehicle, for the ones torn off.</summary>
+    public Action<long, int, WorldPos, double, Gde.Vehicles.VehicleSpec, Color>? Panels;
     /// <summary>Every tractor drawn, with its lift and PTO.</summary>
     public Action<long, double, WorldPos, double, bool, bool, int, bool, bool>? Gear { get; set; }
 
@@ -50,6 +53,10 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         }
         return null;
     }
+
+    /// <summary>The code of <see cref="Gde.Vehicles.VehiclePanels"/> of one vehicle.</summary>
+    public int PanelsOf(long id) => client.View.TrySample(SectionKeys.Vehicles, (int)id, out _, out var to, out _)
+        ? Gde.Vehicles.VehiclePanels.Unpack(VehicleRecord.Read(to).Arm) : 0;
 
     /// <summary>The wrecks and the crawling cars of the host, for the matrix signs.</summary>
     public void RoadState(List<(double X, double Y)> wrecks, List<(double X, double Y)> slow)
@@ -414,9 +421,11 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             if (spec.HasImplements) Gear?.Invoke(id, spec.Length, grounded(pose.Position), pose.Heading, (b.Lamps & 1024) != 0, (b.Lamps & 2048) != 0, b.Arm, Gde.Economy.FarmDriveSystem.IsHarvester(b.Spec), (b.Lamps & 4096) != 0);
             Parts?.Invoke(id, (Gde.Vehicles.LooseParts)(b.Looks >> 4), grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
+            var panels = Gde.Vehicles.VehiclePanels.Unpack(b.Arm);
+            Panels?.Invoke(id, panels, grounded(pose.Position), pose.Heading, spec, b.Paint > 0 ? Models.PaintColor(b.Paint) : Models.DefaultPaint(spec));
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, panels: panels, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
                 crewed: driven || (b.Lamps & 8192) != 0, aboard: b.Occupants,
                 tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
@@ -438,6 +447,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
     {
         var (action, speed) = VehicleDoorView.ActionOf(pose);
         people.Set(person, grounded(pose.At), pose.Heading, speed, seed, action: action);
+        people.Limbs(person, pose.Body);
     }
 
     private void CrewCars(CrewDoors crew, VehicleCatalog catalog, Func<WorldPos, WorldPos> grounded, double now, double originX, double originY)

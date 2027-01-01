@@ -1657,3 +1657,7 @@ Van de wereld: er staat er één naast de grote baan van Eelde. Wie als eerste i
 - "Klaar" stuurt de eigen opdrachten van de speler (`CreateCharacterCommand`, en bij een andere hoofdpersoon de wissel). Het uiterlijk en de voortgang zijn per speler.
 - De uitlegkaarten, het uitblijven van "Missie geslaagd" na de opening en het bericht over de wagen (nu na de eerste missie) zijn per speler, op het eigen scherm.
 - Tests: `godot/tests/Gde.Tests/OpeningMenuTests.cs` (de wachtregel van de creator en een gast wiens personage bij de host aankomt).
+
+## Motorkap, achterklep en portieren (Godot, 1-1)
+
+Kap, klep en portieren horen bij de wereld: hun stand volgt uit de deuken van het voertuig (portieren per zijkant die geraakt is) en voor de klep uit of een speler te voet achter de geparkeerde auto staat, dus niets wordt apart opgeslagen en repareren zet alles terug. Een gast krijgt de stand in de vrije bits (20 tot en met 31) van het armgetal in het voertuigrecord (geen nieuw protocol; een oudere versie negeert ze). Het weggeslagen portier, de kap of de klep die op de weg ligt is beeld in ieders eigen spel, zonder botsing; wie het voertuig pas later ziet, ziet alleen dat hij eraf is.

@@ -80,6 +80,7 @@ public partial class RemotePlayers : Node3D
                     half.Name.Visible = false;
                     var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
                     Show(people, p.Id, pose.At, pose.Heading, pace, action);
+                    people.Limbs(p.Id, pose.Body);
                     boarding.Draw(p.Id.Value, pose, Gde.Game.VehicleModels.Models.DefaultPaint(pose.Vehicle.Spec), originX, originY);
                     continue;
                 }

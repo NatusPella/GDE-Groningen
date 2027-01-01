@@ -62,8 +62,8 @@ public static class Occupants
             case VehicleFamily.Car:
             {
                 var x = len * 0.06 - 0.45;
-                // low enough that no head comes through the roof
-                var hip = spec.Id is "wervelwind" or "raket" ? 0.34 : spec.Id is "landjonker" or "borgheer" ? 0.66 : 0.46;
+                // the sports cars sit a little lower, but not so low that the feet come through the floor
+                var hip = spec.Id is "wervelwind" or "raket" ? 0.44 : spec.Id is "landjonker" or "borgheer" ? 0.66 : 0.46;
                 // a pickup has no back seat: the bed starts there
                 if (spec.Id is "laadbak" or "akkerbaas") return [new(x, -0.4, 0.62), new(x, 0.4, 0.62), new(x, 0, 0.62)];
                 CabSeat driver = new(x, -0.38, hip), front = new(x, 0.38, hip),
