@@ -20,7 +20,7 @@ internal static class Airliner
         Glass = new("141a24"), Seam = new("8d929b"), Metal = new("a9aeb6"), Dark = new("23262d"), Rubber = new("121316"),
         Wall = new("e4e2da"), Trim = new("cfccc3"), Cover = new("f1ead8"), Cloth = new("2f5570"), Carpet = new("3d4250");
 
-    private static ArrayMesh? _body, _gear, _lamps, _cabin, _glow;
+    private static ArrayMesh? _body, _gear, _lamps, _cabin, _glow, _stairs;
     private static StandardMaterial3D? _shine;
 
     // the lamps give their own light
@@ -35,6 +35,8 @@ internal static class Airliner
         plane.AddChild(new MeshInstance3D { Mesh = _body ??= Body().Mesh(ModelRegister.Material) });
         if (gearDown) plane.AddChild(new MeshInstance3D { Name = "Onderstel", Mesh = _gear ??= Gear().Mesh(ModelRegister.Material) });
         plane.AddChild(new MeshInstance3D { Mesh = _lamps ??= Lamps().Mesh(Shine) });
+        // shown by whoever draws a parked plane
+        plane.AddChild(new MeshInstance3D { Name = "Trap", Mesh = _stairs ??= Steps().Mesh(ModelRegister.Material), Visible = false });
         // the name along both sides, leaning with the skin
         foreach (var side in new[] { -1f, 1f })
         {
@@ -46,6 +48,52 @@ internal static class Airliner
             plane.AddChild(name);
         }
         return plane;
+    }
+
+    /// <summary>How far the leaf of the front door moves to stand open: out, and forward along the skin.</summary>
+    public static readonly Vector3 HatchOpen = new(0.5f, 0, 1.15f);
+
+    /// <summary>The front door in use: the doorway, and the leaf ("Blad") that the caller moves.</summary>
+    public static Node3D Hatch()
+    {
+        var hatch = new Node3D();
+        var hole = new B();
+        Sheet(hole, (7.9f, 58), (9.0f, 58), (9.0f, 128), (7.9f, 128), Dark, 1.016f);
+        var leaf = new B();
+        Sheet(leaf, (7.9f, 58), (9.0f, 58), (9.0f, 112), (7.9f, 112), White, 1.022f);
+        Sheet(leaf, (7.9f, 112), (9.0f, 112), (9.0f, 118), (7.9f, 118), Teal, 1.022f);
+        Sheet(leaf, (7.9f, 118), (9.0f, 118), (9.0f, 128), (7.9f, 128), White, 1.022f);
+        Window(leaf, 8.45f, 72, 0.1f, 4.5f);
+        hatch.AddChild(new MeshInstance3D { Mesh = hole.Mesh(ModelRegister.Material) });
+        hatch.AddChild(new MeshInstance3D { Name = "Blad", Mesh = leaf.Mesh(ModelRegister.Material) });
+        return hatch;
+    }
+
+    // the stairs at the front left door, as they stand while the plane is parked: the foot where one walks up
+    private static B Steps()
+    {
+        var b = new B();
+        const int Treads = 9;
+        const float Foot = 4.05f, Top = 1.55f;
+        for (var i = 0; i < Treads; i++)
+        {
+            var f = (i + 0.5f) / Treads;
+            b.Box(new(Mathf.Lerp(Foot, Top, f), Door.Y * (i + 1f) / Treads - 0.04f, Door.Z), new Vector3((Foot - Top) / Treads + 0.04f, 0.08f, 0.95f), Metal);
+        }
+        var slope = MathF.Atan2(Door.Y, Foot - Top);
+        var length = new Vector2(Foot - Top, Door.Y).Length();
+        foreach (var side in new[] { -0.52f, 0.52f })
+        {
+            var turn = new Basis(Vector3.Back, -slope);
+            var middle = new Vector3((Foot + Top) / 2, Door.Y / 2, Door.Z + side);
+            b.Box(middle, new Vector3(length, 0.14f, 0.06f), Seam, turn: turn);
+            b.Box(middle + new Vector3(0, 0.95f, 0), new Vector3(length, 0.06f, 0.06f), Orange, turn: turn);
+            foreach (var f in new[] { 0.05f, 0.5f, 0.95f })
+                b.Box(new(Mathf.Lerp(Foot, Top, f), Door.Y * f + 0.48f, Door.Z + side), new Vector3(0.05f, 0.96f, 0.05f), Seam);
+            Wheel(b, new(2.0f, 0.22f, Door.Z + side), 0.22f, 0.12f);
+        }
+        b.Box(new(2.0f, 0.7f, Door.Z), new Vector3(0.12f, 0.95f, 0.9f), Seam);
+        return b;
     }
 
     public static Node3D Cabin()

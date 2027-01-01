@@ -13,6 +13,7 @@ internal sealed class AirlinerView(Node parent)
     {
         public required Node3D Root;
         public required Node3D Gear;
+        public required Node3D Stairs;
         public float Pitch, Roll;
         public bool Seen;
     }
@@ -33,7 +34,7 @@ internal sealed class AirlinerView(Node parent)
         {
             var root = Airliner.Plane(true);
             parent.AddChild(root);
-            _jets[id] = jet = new Jet { Root = root, Gear = root.GetNode<Node3D>("Onderstel") };
+            _jets[id] = jet = new Jet { Root = root, Gear = root.GetNode<Node3D>("Onderstel"), Stairs = root.GetNode<Node3D>("Trap") };
         }
         jet.Seen = true;
         var step = Gde.Core.Simulation.TickSeconds;
@@ -48,6 +49,8 @@ internal sealed class AirlinerView(Node parent)
         jet.Root.Transform = new Transform3D(basis, at);
         jet.Root.Visible = true;
         jet.Gear.Visible = gear;
+        // standing still on its wheels the stairs are at the door
+        jet.Stairs.Visible = gear && Math.Abs(speed) < 0.5;
     }
 
     public void End()

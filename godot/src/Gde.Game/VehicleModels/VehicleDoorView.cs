@@ -32,6 +32,11 @@ public sealed partial class VehicleDoorView : Node3D
     {
         if (posed is { } any) Latest = (any, Engine.GetProcessFrames());
         DoorStates.Set((GetInstanceId(), id), posed);
+        if (posed is { Door.Kind: BoardKind.Stairs } plane)
+        {
+            Hatch(id, plane, originX, originY);
+            return;
+        }
         // a model with doors built in has them drawn by its fleet
         if (posed is not { Swing: > 0, Door.HasLeaf: true } pose || DoorShapes.Hinged(pose.Vehicle.Spec))
         {
@@ -59,6 +64,19 @@ public sealed partial class VehicleDoorView : Node3D
         node.Turn.Transform = new Transform3D(new Basis(Vector3.Up, slide ? 0 : side * DoorShapes.Ajar * swing), hinge + moved);
         // the cut is in the frame of the model (+Z nose, +X left), a quarter turn from this one
         node.Leaf.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), -hinge);
+    }
+
+    private readonly Dictionary<long, Node3D> _hatches = [];
+
+    // the door of the airliner: a dark doorway, and the leaf out and forward from it
+    private void Hatch(long id, in BoardPose pose, double originX, double originY)
+    {
+        if (!_hatches.TryGetValue(id, out var node)) AddChild(_hatches[id] = node = Airliner.Hatch());
+        node.Visible = pose.Swing > 0;
+        var at = pose.Vehicle.Position;
+        node.Transform = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - pose.Vehicle.Heading)),
+            new Vector3((float)(at.X - originX), (float)at.Height, (float)(at.Y - originY)));
+        node.GetNode<Node3D>("Blad").Position = Airliner.HatchOpen * (float)pose.Swing;
     }
 
     private void Dress(Node node, DoorCut.Leaf cut)
@@ -119,7 +137,11 @@ public sealed partial class VehicleDoorView : Node3D
         BoardPhase.Land => pose.Progress < 0.55 ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, 1.1),
         BoardPhase.Approach or BoardPhase.Away => (CharacterAction.Move, Boarding.WalkSpeed),
         BoardPhase.Grab => (CharacterAction.Interact, 0),
-        BoardPhase.DoorOpen when pose.Seated => (CharacterAction.Sit, 0),
+        BoardPhase.DoorOpen or BoardPhase.DoorShut when pose.Seated => (CharacterAction.Sit, 0),
+        // the airliner: up the stairs, the door, and in; or the other way round
+        BoardPhase.GetIn when pose.Door.Kind == BoardKind.Stairs => pose.Progress < 0.5 ? (CharacterAction.Move, 1.6)
+            : pose.Progress < 0.72 ? (CharacterAction.Interact, 0) : pose.Progress < 0.94 ? (CharacterAction.Move, 1.1) : (CharacterAction.Sit, 0),
+        BoardPhase.GetOut when pose.Door.Kind == BoardKind.Stairs => pose.Progress < 0.18 ? (CharacterAction.Sit, 0) : (CharacterAction.Move, 1.6),
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),
         // astride: stand beside it and swing on, without ducking
         BoardPhase.GetIn or BoardPhase.GetOut when pose.Door.Kind == BoardKind.Step =>

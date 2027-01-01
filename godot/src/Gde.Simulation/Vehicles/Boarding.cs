@@ -7,7 +7,7 @@ namespace Gde.Vehicles;
 // Pure. Points are local to the vehicle: Along towards the nose, Right to the right (as SeatPosition has it).
 
 /// <summary>How somebody gets into this kind of vehicle.</summary>
-public enum BoardKind { None, Door, Slide, Climb, Step, Edge, Cabin }
+public enum BoardKind { None, Door, Slide, Climb, Step, Edge, Cabin, Stairs }
 
 /// <summary>
 /// Leap and Land are leaving something that moves: out of the seat and through the air, then back on the feet. Grab is
@@ -18,16 +18,18 @@ public enum BoardPhase { Approach, DoorOpen, GetIn, DoorShut, GetOut, Leap, Land
 /// <summary>The door of one seat. Side -1 is left, +1 right. Sill is the bottom of the leaf, above the ground.</summary>
 public readonly record struct DoorSpec(BoardKind Kind, int Side, double Along, double Width, double Sill, double Height, double Half)
 {
-    public bool HasLeaf => Kind is BoardKind.Door or BoardKind.Slide or BoardKind.Climb or BoardKind.Cabin;
+    public bool HasLeaf => Kind is BoardKind.Door or BoardKind.Slide or BoardKind.Climb or BoardKind.Cabin or BoardKind.Stairs;
     /// <summary>A floor well above the street: up the step first, then in.</summary>
     public bool Tall => Kind is BoardKind.Slide or BoardKind.Climb;
-    public (double Along, double Right) Approach => (Along, Side * (Half + Boarding.Outside));
+    public (double Along, double Right) Approach => (Along, Side * (Half + (Kind == BoardKind.Stairs ? Boarding.StairRun : Boarding.Outside)));
     public (double Along, double Right) Threshold => (Along, Side * (Half + (HasLeaf ? Boarding.DoorStep : 0.35)));
 }
 
 public static class Boarding
 {
     public const double Outside = 0.6, DoorStep = 0.42;
+    /// <summary>How far the stairs of the airliner reach out from its door, and how long they take with the door.</summary>
+    public const double StairRun = 2.8, StairSeconds = 3.4;
     /// <summary>Seconds of the parts of a chain: long enough to see the hand on the handle, short enough to stay fun.</summary>
     public const double OpenSeconds = 0.4, PushSeconds = 0.3, SitSeconds = 0.8, StepSeconds = 0.75, ClimbSeconds = 1.3, ShutSeconds = 0.4, GrabSeconds = 0.65;
     /// <summary>How long a door takes without anybody's hand on it.</summary>
@@ -57,7 +59,7 @@ public static class Boarding
     /// <summary>Metres ahead of the main wheels of the front door of the airliner.</summary>
     public const double AirlinerDoorAlong = 8.45;
 
-    public static BoardKind KindOf(VehicleSpec spec) => spec.Heavy ? BoardKind.Climb : spec.Family switch
+    public static BoardKind KindOf(VehicleSpec spec) => spec.Heavy ? BoardKind.Stairs : spec.Family switch
     {
         VehicleFamily.Trailer => BoardKind.None,
         VehicleFamily.Boat => BoardKind.Edge,
@@ -76,7 +78,7 @@ public static class Boarding
     {
         var kind = KindOf(spec);
         // one door for everybody, ahead of the left wing, up its airstair (game: Register/Airliner.cs)
-        if (spec.Heavy) return new(BoardKind.Climb, -1, AirlinerDoorAlong, 1.1, 1.9, 1.85, 1.45);
+        if (spec.Heavy) return new(BoardKind.Stairs, -1, AirlinerDoorAlong, 1.1, 1.9, 1.85, 1.45);
         double half = spec.Width / 2, len = spec.Length;
         // the door belongs to the seat: its middle a little ahead of the hip
         var places = Gde.Traffic.Occupants.Places(spec);
@@ -328,6 +330,23 @@ public static class Boarding
                 break;
             case BoardPhase.DoorOpen when !chain.Exit: at = Lerp(approach, threshold, k / 2); break;
             case BoardPhase.DoorOpen: (at, heading) = (sits, vehicle.Heading); break;
+            case BoardPhase.GetIn when door.Kind == BoardKind.Stairs:
+            {
+                var top = vehicle.ToWorld((door.Along, door.Side * (door.Half + 0.3))) with { Height = vehicle.Position.Height + door.Sill };
+                var inside = vehicle.ToWorld((door.Along, door.Side * 0.6)) with { Height = top.Height };
+                // up the stairs, a moment at the door and in through it; the seat is out of sight from there
+                at = k < 0.5 ? Lerp(approach, top, k / 0.5) : k < 0.72 ? top : k < 0.93 ? Lerp(top, inside, (k - 0.72) / 0.21) : sits;
+                heading = k < 0.93 ? facing : vehicle.Heading;
+                break;
+            }
+            case BoardPhase.GetOut when door.Kind == BoardKind.Stairs:
+            {
+                var top = vehicle.ToWorld((door.Along, door.Side * (door.Half + 0.3))) with { Height = vehicle.Position.Height + door.Sill };
+                var inside = vehicle.ToWorld((door.Along, door.Side * 0.6)) with { Height = top.Height };
+                at = k < 0.18 ? sits : k < 0.45 ? Lerp(inside, top, (k - 0.18) / 0.27) : Lerp(top, approach, (k - 0.45) / 0.55);
+                heading = k < 0.18 ? vehicle.Heading : vehicle.Heading + door.Side * Math.PI / 2;
+                break;
+            }
             case BoardPhase.GetIn when door.Tall:
                 // up two steps beside the body, and only then inside
                 at = k < 0.65 ? Climb(Lerp(approach, threshold, 0.5), floor, k / 0.65) : Lerp(floor, sits, (k - 0.65) / 0.35);
@@ -358,13 +377,14 @@ public static class Boarding
             case BoardPhase.Away:
                 var way1 = new List<WorldPos>(Way(vehicle, door, other));
                 way1.Reverse();
-                way1[0] = door.Kind == BoardKind.Door ? vehicle.ToWorld(BoardRig.AtHandle(vehicle.Spec, by < 0 ? seat : by, door)) : threshold;
+                way1[0] = door.Kind == BoardKind.Door ? vehicle.ToWorld(BoardRig.AtHandle(vehicle.Spec, by < 0 ? seat : by, door))
+                    : door.Kind == BoardKind.Stairs ? approach : threshold;
                 (at, var away) = Along(way1, k);
                 heading = away ?? vehicle.Heading + door.Side * Math.PI / 2;
                 break;
             default: (at, heading) = chain.Exit ? (other, facing) : (sits, vehicle.Heading); break;
         }
-        pose = Rigged(new BoardPose(at, heading, phase, k, vehicle, door, chain.Swing(t)) { Seated = chain.Exit && phase == BoardPhase.DoorOpen, Astride = astride });
+        pose = Rigged(new BoardPose(at, heading, phase, k, vehicle, door, chain.Swing(t)) { Seated = chain.Exit && phase == BoardPhase.DoorOpen || chain.Stairs && !chain.Exit && phase == BoardPhase.DoorShut, Astride = astride });
         return true;
     }
 
@@ -391,8 +411,11 @@ public readonly record struct BoardChain(bool Exit, double Walk, bool Leaf, bool
     public bool Astep { get; init; }
     private double InAir => Math.Max(Boarding.LeapSeconds, Math.Sqrt(2 * Fall / 9.81));
 
-    public double Sit => Tall ? Boarding.ClimbSeconds : Astep ? Boarding.StepSeconds : Boarding.SitSeconds;
-    private double Open => Leaf ? Exit ? Boarding.PushSeconds : Boarding.OpenSeconds : 0;
+    /// <summary>Up a flight of stairs with the door at the top of it (the airliner).</summary>
+    public bool Stairs { get; init; }
+
+    public double Sit => Stairs ? Boarding.StairSeconds : Tall ? Boarding.ClimbSeconds : Astep ? Boarding.StepSeconds : Boarding.SitSeconds;
+    private double Open => Leaf && !Stairs ? Exit ? Boarding.PushSeconds : Boarding.OpenSeconds : 0;
     private double Shut => Leaf ? Boarding.ShutSeconds : 0;
     private double Grab => Takes && !Exit ? Boarding.GrabSeconds : 0;
     public double Duration => Jump ? Boarding.LeapOutSeconds + InAir + Boarding.LandSeconds : Walk + Open + Grab + Sit + Shut;
@@ -434,6 +457,8 @@ public readonly record struct BoardChain(bool Exit, double Walk, bool Leaf, bool
             var f = Math.Clamp((k - from) / (to - from), 0, 1);
             return f * f * (3 - 2 * f);
         }
+        // at the top of the stairs: open once there, or first of all on the way out
+        if (Stairs && phase is BoardPhase.GetIn or BoardPhase.GetOut) return Exit ? Ease(0, 0.18, k) : Ease(0.52, 0.72, k);
         return phase switch
         {
             BoardPhase.Approach or BoardPhase.Away => 0,
@@ -573,7 +598,7 @@ public sealed class BoardingWatch
         var chain = new BoardChain(exit, walk, door.HasLeaf && !VehiclePanels.DoorGone(vehicle.Panels, by, door.Side < 0) && !jump && !vehicle.Sunk && Math.Abs(vehicle.Speed) <= Boarding.GrabSpeed, door.Tall && !vehicle.Sunk)
         {
             Jump = jump, Fall = jump && drop > Boarding.FallHeight ? drop : 0, Astep = door.Kind is BoardKind.Step or BoardKind.Edge,
-            Takes = !exit && now - p.Takes < 0.5,
+            Takes = !exit && now - p.Takes < 0.5, Stairs = door.Kind == BoardKind.Stairs && !vehicle.Sunk,
         };
         p.Seen = now;
         (p.Door, p.Left) = (by, false);
