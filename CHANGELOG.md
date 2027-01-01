@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+### Opgelost
+
+- De anonieme telling per start kwam niet aan: de teller zag het verzoek als een robot. Nu telt hij Windows, macOS, Linux en Android (alleen het platform; uit te zetten in Instellingen). Samen spelen: ieder telt zijn eigen start.
+
 - Bussen, auto's, fietsers, politie, ambulance en brandweer rijden nu op de weg zelf, ook waar die hoog ligt. Eerst reden ze onder een viaduct of dijkweg door het talud: bussen overal op vaste hoogte, het andere verkeer op de kale grond. Wie meerijdt met een bus zit nu ook op de goede hoogte. Op een viaduct bots je weer op het verkeer dat daar rijdt, en eronder niet meer op wat boven je rijdt. Samen spelen: het verkeer krijgt zijn hoogte van de wereld en staat voor iedereen op dezelfde plek; bussen rekent elk spel zelf uit dezelfde wereld.
 - Onder een viaduct kijk je niet meer in een hol talud: waar het brugdek begint staat nu een stenen landhoofd, en het gras langs een dijkweg heeft geen gat meer waar een afrit aansluit of de weg smaller wordt. Zichtbaar na een nieuwe bake. Samen spelen: de wereld is voor iedereen dezelfde.
 - Stopt het spel met een fout, dan zegt de launcher welke bestanden je bij een melding meestuurt en opent de knop Spelmap openen die map. Het logboek wordt nu regel voor regel geschreven, zodat het ook na een crash bijgewerkt is. Dit repareert de crash zelf nog niet. Samen spelen: per speler, in de eigen launcher en het eigen spel.
