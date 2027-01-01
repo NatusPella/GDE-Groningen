@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { groups } from './shots.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
@@ -31,9 +32,9 @@ const picture = [
   ['museum', 1.5, 1.2, -16],
   ['vismarkt', 1.5, 1.2, -16],
   // the story, with the films' own voices
-  ['aankomst', 0.4, 3.6, 2],
+  ['aankomst', 0.4, 4.2, 2],
   ['krentenbol', 0.2, 4.8, 2],
-  ['nulbanen', 0.0, 8.4, 2],
+  ['nulbanen', 0.0, 7.8, 2],
   // the chorus: on the road, on the land, on the water, in the air
   ['auto', 1.0, 2.4, -7],
   ['bus', 2.0, 1.2, -7],
@@ -61,7 +62,7 @@ const picture = [
 ];
 // [card, from shot (its index in the picture), seconds after its start, seconds, moved down by pixels, pops in]
 const titles = [
-  ['hook', 'chase', 2.4, 2.4, 0, true],
+  ['hook', 'chase', 3.0, 1.8, 0, true],
   ['grunn', 'martini', 1.2, 3.6, 0],
   ['vrienden', 'nulbanen', 3.6, 3.6, 0],
   ['rijd', 'auto', 0.0, 2.4, 0, true],
@@ -73,18 +74,20 @@ const titles = [
   ['provincie', 'bourtange', 0.6, 4.2, 0],
   ['einde', 'end', 0.0, 7.2, 0],
 ];
-// [file, shot it belongs to, seconds after its start, gain dB]
+// [file, shot it belongs to, seconds after its start, gain dB, part of the file {from, seconds}]
+// Voices go on A3 and effects on A4; checkLines refuses an edit in which anything cuts or covers a spoken line.
 const sounds = [
   [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'chase', 0.15, 3],
-  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 2.4, -2],
+  // a beat later than the police line ends: its last word is "Instappen"
+  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 3.0, -2],
   [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'martini', 0.6, 3],
   [voice('banter/si-storm_0_t_2b4a77.mp3'), 'nachtrit', 0.3, 2],
-  [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.2, 3],
-  [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 0.0, -4],
+  [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.1, 3],
+  [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 1.8, -4, { from: 0.48, seconds: 2.4 }],
   [audio('sfx/ui_endcard_whoosh_0.ogg'), 'end', -0.2, -4],
   [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 5.0, 4],
 ];
-// where the music steps back for a voice, in seconds of the trailer: filled from the sounds and the films
+// the level of the music, and under a voice
 const MUSIC = -4,
   UNDER = -11;
 
@@ -129,7 +132,7 @@ const files = [];
 const item = (file) => {
   if (!existsSync(file)) throw new Error(`missing ${file}`);
   if (!files.includes(file)) files.push(file);
-  return 8 + files.indexOf(file); // ids follow the sequence (7) in import order
+  return 9 + files.indexOf(file); // ids follow the sequence (8, every track takes one) in import order
 };
 // --music takes the original of the same song (the owner's download), with the same timing
 const music = slash(opt('music', audio('trailer/trailer_gameplay.mp3')));
@@ -174,19 +177,86 @@ places.push(
     duration: { seconds: length },
   }),
 );
-const spoken = [];
-for (const [file, shot, after] of sounds) {
+// from the first to the last audible sample of a file, in seconds
+const speech = (file) => {
+  const pcm = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], {
+    maxBuffer: 1 << 26,
+  }).stdout;
+  let first = -1;
+  let last = -1;
+  for (let i = 0; i + 1 < pcm.length; i += 2)
+    if (Math.abs(pcm.readInt16LE(i)) > 400) {
+      if (first < 0) first = i / 2;
+      last = i / 2 + 1;
+    }
+  if (first < 0) throw new Error(`silent voice file ${file}`);
+  return [first / 8000, last / 8000];
+};
+// the lines the films speak themselves (they are in the sound of the film shots), mapped to trailer time
+const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+const cutscenes = json('godot/data-src/cutscenes/cutscenes.act0.json').cutscenes;
+const texts = json('godot/text/story.nl.json');
+const plain = (text) => text.replace(/["“”]/g, '');
+const recorded = Object.entries(json('game/audio/voicelines/lines/manifest.json'));
+const filmLines = () => {
+  const found = [];
+  for (const s of shots) {
+    const film = groups.films.find((f) => f.id === s.shot)?.film;
+    if (!film) continue;
+    const first = film.from + s.from; // film time of the first frame of the shot
+    const last = first + s.seconds;
+    for (const line of cutscenes.find((c) => c.id === film.id).lines) {
+      const text = plain(texts[`story.scene.${line.scene}.${line.line}`]);
+      const entry = recorded.find(([key]) => plain(key.slice(key.indexOf('|') + 1)) === text);
+      if (!entry) throw new Error(`no voice for ${line.scene} line ${line.line}`);
+      const [from, to] = speech(voice(`lines/${entry[1].src}`)).map((t) => line.at + t);
+      if (to <= first || from >= last) continue;
+      // the game sound fades over 8 frames at both ends of a shot
+      if (from < first + 8 / 60 || to > last - 8 / 60)
+        throw new Error(`${s.shot} cuts a film line (${text}): film ${from.toFixed(2)}-${to.toFixed(2)}, shot ${first}-${last}`);
+      const file = voice(`lines/${entry[1].src}`);
+      const fileStart = s.at + line.at - first;
+      found.push({ name: text, file, fileStart, voice: true, track: 'A1', start: s.at + from - first, end: s.at + to - first });
+    }
+  }
+  return found;
+};
+
+const heard = sounds.map(([file, shot, after, , part]) => {
   const start = startOf(shot) + after;
-  const seconds = probe(file);
-  places.push(cmd('timeline.place', { item: item(file), track: 'A3', seconds: start }));
-  if (file.includes('voicelines')) spoken.push([start, start + seconds]);
-}
-// the lines inside the films
-spoken.push([startOf('krentenbol') + 0.2, startOf('krentenbol') + 3.7], [startOf('nulbanen') + 0.3, startOf('nulbanen') + 7.8]);
+  const isVoice = file.includes('voicelines');
+  const seconds = part?.seconds ?? probe(file);
+  places.push(
+    cmd('timeline.place', {
+      item: item(file),
+      track: isVoice ? 'A3' : 'A4',
+      seconds: start,
+      ...(part && { sourceIn: { seconds: part.from }, duration: { seconds: part.seconds } }),
+    }),
+  );
+  return { name: file.split('/').at(-1), file, fileStart: start, voice: isVoice, track: isVoice ? 'A3' : 'A4', start, end: start + seconds };
+});
+// a later item on a track overwrites what is there, and an effect on another track can still mask a word
+const checkLines = (all) => {
+  for (const a of all)
+    for (const b of all) {
+      if (a === b || a.start >= b.end - 1e-6 || b.start >= a.end - 1e-6) continue;
+      if (a.voice) throw new Error(`voice line ${a.name} is overlapped by ${b.name}`);
+      if (a.track === b.track) throw new Error(`${a.name} and ${b.name} overlap on track ${a.track}`);
+    }
+  for (const a of all)
+    if (a.voice && a.end > length) throw new Error(`voice line ${a.name} runs past the end of the trailer`);
+};
+const lines = [...heard, ...filmLines()];
+checkLines(lines);
+// where the music steps back for a voice
+const spoken = lines.filter((l) => l.voice).map((l) => [l.start, l.end]);
+if (process.argv.includes('--print-lines'))
+  console.log(JSON.stringify(lines.filter((l) => l.voice)));
 
 const head = [
   cmd('file.newProject', { name: 'GDE trailer' }),
-  cmd('file.newSequence', { name: 'trailer', width: 1920, height: 1080, fps: 60, video: 3, audio: 3 }),
+  cmd('file.newSequence', { name: 'trailer', width: 1920, height: 1080, fps: 60, video: 3, audio: 4 }),
 ];
 const script = `${out}.jsonl`;
 const run = (commands) => {

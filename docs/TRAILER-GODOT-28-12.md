@@ -23,11 +23,11 @@ gedownload.
 
 | Tijd (s) | Beeld | Titel | Geluid |
 |---|---|---|---|
-| 0-4,8 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op 2,4) | Tessa: er komt een politieauto aan |
+| 0-4,8 | Achtervolging op de ring bij laag licht | ZOMER VOL MISDAAD (op 3,0) | Tessa: er komt een politieauto aan |
 | 4,8-14,4 | Martinitoren, Grote Markt, Forum, Groninger Museum, Vismarkt | GRONINGEN. | Rikus over Grunn |
 | 14,4-31,2 | De aankomst in Paddepoel en twee zinnen van Tessa (`opening-4`) | TWEE VRIENDEN. NUL BANEN. | De film zelf |
 | 31,2-48 | Auto, bus, fietsers, brommer, trekker, maaidorser, rondvaartboot, speedboot, helikopter | RIJD. BOER. VAAR. VLIEG. | Refrein, spelgeluid |
-| 48-52,8 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder |
+| 48-52,8 | Nachtrit in een bui, ambulance in onweer | WEER OF GEEN WEER. | Tammo en Tessa: code rood; donder vanaf 52,2, na hun zinnen |
 | 52,8-57,6 | Vier spelers op brommers en op een plein, met naamlabels | SAMEN SPELEN. | Spelgeluid |
 | 57,6-64,8 | Bourtange, Winsum, Appingedam, Zoutkamp, Lauwersoog | HEEL GRONINGEN. | Muziek, de stilte voor het slot |
 | 64,8-72 | De stad in de avond, eindkaart | Logo, slogan, 18+, NatusPella | Refrein; op 69,8 Tammo: kon minder |
@@ -67,13 +67,15 @@ Na het mergen van meer werk zijn deze shots het eerst aan de beurt:
 ## Stand op 31-12
 
 Alle shots zijn opgenomen en per shot op beelden bekeken; de trailer (72 s) is gemonteerd en geëxporteerd naar
-`.scr/trailer/GDE-trailer-godot-31-12-v2.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
+`.scr/trailer/GDE-trailer-godot-31-12-v3.mp4` (niet in git). Muziek: het origineel van de 90s Trailer Edit
 (`01-trailer-edit-90s.m4a`, hetzelfde nummer met dezelfde timing als het bestand in de repo), aan `edit.mjs` mee te
 geven met `--music`.
 
 De opname tekent op echt 1920x1080 (venster zonder rand, `--quality=ultra --edges=extra`); eerder rekte Movie
 Maker een venster van 640x360 op. `record.mjs` stopt als de tekenmaat kleiner is en schrijft die naast elke clip,
 en `edit.mjs` weigert materiaal onder 1920x1080.
+Stemmen staan op een eigen geluidsspoor, los van de effecten. `edit.mjs` stopt als een gesproken zin (ook uit de
+films) wordt afgekapt, overschreven of door een andere stem of effect wordt overlapt (`--print-lines` toont ze).
 
 Nog open:
 
