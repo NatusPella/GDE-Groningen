@@ -22,7 +22,7 @@ public sealed partial class VehicleSystem
                 ["speed"] = v.Speed, ["driftX"] = v.DriftX, ["driftY"] = v.DriftY, ["spin"] = v.Spin, ["steer"] = v.Steer,
                 ["vertical"] = v.VerticalSpeed, ["pitch"] = v.Pitch, ["roll"] = v.Roll, ["health"] = v.Health, ["fuel"] = v.Fuel,
                 ["burn"] = v.BurnLeft, ["lever"] = v.Lever, ["rotor"] = v.Rotor, ["disabled"] = v.Disabled, ["wrecked"] = v.Wrecked,
-                ["flat"] = v.FlatTyre, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["lent"] = v.Lent, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
+                ["flat"] = v.FlatTyre, ["flatWheel"] = (int)v.FlatWheel, ["fallen"] = v.Fallen, ["ground"] = v.OnGround, ["foreign"] = v.Foreign, ["lent"] = v.Lent, ["street"] = v.Street, ["stolenBy"] = v.StolenBy?.Value, ["paint"] = v.Paint, ["tuning"] = (int)v.Tuning, ["pedal"] = v.PedalTime, ["hold"] = v.HoldStill, ["holdSign"] = v.HoldSign,
                 ["sliding"] = v.Sliding, ["sink"] = (int)v.Sink, ["sinkTime"] = v.SinkTime, ["sinkDir"] = v.SinkDirection, ["hitCooldown"] = v.HitCooldown, ["climbOut"] = v.ClimbOut,
                 ["arm"] = v.ArmLift, ["bucket"] = v.BucketTilt, ["manual"] = v.Manual, ["gear"] = v.Gear, ["high"] = v.HighBeam, ["hazards"] = v.Hazards, ["low"] = v.Lowered, ["pto"] = v.Pto, ["implementBroken"] = v.ImplementBroken, ["work"] = v.Work, ["load"] = v.Load, ["nitro"] = v.Nitro,
                 ["dents"] = new JsonArray(v.Dents.Front, v.Dents.Rear, v.Dents.Side), ["lamps"] = (int)v.Lamps, ["locked"] = v.Locked, ["alarm"] = v.AlarmLeft, ["clean"] = v.CleanMetres, ["towing"] = v.Towing?.Value, ["towedBy"] = v.TowedBy?.Value, ["seats"] = seats,
@@ -33,6 +33,10 @@ public sealed partial class VehicleSystem
         foreach (var kept in _unknown) list.Add(kept.DeepClone());
         return new JsonObject { ["nextId"] = _nextId, ["list"] = list };
     }
+
+    // a save of before the wheel was kept: the car that hung to a side by its number keeps that side
+    private static FlatWheel LoadedFlat(bool flat, int wheel, long id) =>
+        !flat ? FlatWheel.None : wheel is >= 1 and <= 4 ? (FlatWheel)wheel : Tyres.At(true, id % 2 != 0);
 
     public void Load(JsonNode data)
     {
@@ -58,7 +62,7 @@ public sealed partial class VehicleSystem
                 X = D("x"), Y = D("y"), Z = D("z"), Heading = D("heading"), Speed = D("speed"), DriftX = D("driftX"), DriftY = D("driftY"),
                 Spin = D("spin"), Steer = D("steer"), VerticalSpeed = D("vertical"), Pitch = D("pitch"), Roll = D("roll"),
                 Health = D("health", 100), Fuel = D("fuel", spec.TankLitres), BurnLeft = D("burn"), Lever = D("lever"), Rotor = D("rotor"),
-                Disabled = B("disabled"), Wrecked = B("wrecked"), FlatTyre = B("flat"), Fallen = B("fallen"), OnGround = B("ground", true),
+                Disabled = B("disabled"), Wrecked = B("wrecked"), FlatWheel = LoadedFlat(B("flat"), o["flatWheel"].Int(), id), Fallen = B("fallen"), OnGround = B("ground", true),
                 Foreign = B("foreign"), Lent = B("lent"), Street = o["street"].Flag(B("foreign")), Paint = o["paint"].Int(), Tuning = (TuningParts)o["tuning"].Int(), PedalTime = D("pedal"), HoldStill = D("hold"), HoldSign = D("holdSign"),
                 ArmLift = D("arm"), BucketTilt = D("bucket"), Manual = B("manual"), Gear = o["gear"].Int(1), HighBeam = B("high"),
                 Hazards = B("hazards"), Lowered = B("low"), Pto = B("pto"), ImplementBroken = B("implementBroken"), Work = (byte)o["work"].Int(), Load = (float)D("load"), Nitro = D("nitro"), Locked = B("locked"), AlarmLeft = D("alarm"), CleanMetres = D("clean"),

@@ -6,7 +6,7 @@ using Gde.Ui;
 namespace Gde.Game.Ui;
 
 /// <summary>
-/// Saved games (docs/ui-prototype-21-12). In the menu: the picture of the last save with "Nu opslaan" and the tiles
+/// Saved games (the design prototype of 21-12). In the menu: the picture of the last save with "Nu opslaan" and the tiles
 /// Spellen, Hoofdmenu, Terug naar vorige and Afsluiten. "Spellen" and the title screen show one card per game.
 /// </summary>
 public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer

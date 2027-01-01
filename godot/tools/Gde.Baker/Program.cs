@@ -173,6 +173,9 @@ var details = detailsTask.GetAwaiter().GetResult();
 var streetParking = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
     : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true)
         .Of("streetpark").Where(f => f.Outline is { Length: > 2 }).Select(f => f.Outline!).ToList();
+// the fuel stations: their canopies get a forecourt with pumps (Forecourts.cs)
+var fuelStations = game is null || !File.Exists(DataSrc.Place(game, "facilities.json")) ? []
+    : new Facilities(game, [double.MinValue, double.MinValue, double.MaxValue, double.MaxValue], (_, _) => true).Of("fuel");
 var matrixFile = game is null ? null : DataSrc.Shared(game, "data", "msi_groningen.json");
 var matrixPortals = new List<(double X, double Y)>();
 if (matrixFile is not null && File.Exists(matrixFile))
@@ -210,6 +213,8 @@ Parallel.ForEach(tiles, tile =>
     if (tables.TryGetValue(Gdt.Buildings, out var shading))
         shade[(tile.I, tile.J)] = TileBaker.Shading(shading);
     var baker = new TileBaker(originX, originY, terrain, heights, rules, heroes, scenery, details, rasters) { Photo = colour, Decks = viaducts, Patches = patches, Spots = spots, Features = RoadFeatures.Shipped, MatrixPortals = matrixPortals, Border = worldBorder,
+        Fuel = fuelStations.Where(f => f.X > originX - 100 && f.X < originX + 1100 && f.Y > originY - 100 && f.Y < originY + 1100)
+            .Select(f => new System.Numerics.Vector2((float)(f.X - originX), (float)(f.Y - originY))).ToList(),
         StreetParking = streetParking.Where(o => o[0].X > originX - 100 && o[0].X < originX + 1100 && o[0].Y > originY - 100 && o[0].Y < originY + 1100)
             .Select(o => o.Select(p => new System.Numerics.Vector2((float)(p.X - originX), (float)(p.Y - originY))).ToArray()).ToList() };
     baker.Bake(tables);

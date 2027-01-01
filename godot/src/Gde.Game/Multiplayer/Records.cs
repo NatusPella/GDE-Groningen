@@ -5,7 +5,7 @@ using Gde.Vehicles;
 
 namespace Gde.Game.Multiplayer;
 
-public readonly record struct GuestVehicle(EntityId Id, string Spec, WorldPos Position, double Heading, double Speed, int Seat);
+public readonly record struct GuestVehicle(EntityId Id, string Spec, WorldPos Position, double Heading, double Speed, int Seat, FlatWheel Flat = FlatWheel.None);
 
 /// <summary>What one player needs on screen besides the world. Text fields are TextKey ids, "" when absent.</summary>
 public sealed record GuestStatus(long Money, int Stars, double Hour, double SunElevation, double Night, double Overcast,
@@ -72,6 +72,10 @@ internal readonly record struct VehicleRecord(string Spec, WorldPos Position, do
     }
 
     public int SeatOf(PlayerId player) => Array.IndexOf(Occupants, player);
+
+    // the flat tyre in the lamp bits: 512 says there is one, 16384 and 32768 which corner
+    public static int FlatBits(FlatWheel wheel) => wheel == FlatWheel.None ? 0 : 512 | (((int)wheel - 1) << 14);
+    public FlatWheel Flat => (Lamps & 512) == 0 ? FlatWheel.None : (FlatWheel)(1 + (Lamps >> 14));
 }
 
 /// <summary>A car or bike of the traffic; the speed is in whole m/s, for the matrix signs of a guest.</summary>

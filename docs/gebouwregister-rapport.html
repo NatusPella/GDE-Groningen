@@ -36,7 +36,7 @@ const DATA = {"rijen":[{"k":"bag:0014100010938867","n":"Goudkantoor","t":"yes","
 const KEY = 'gebouwregister-rapport-feedback';
 let FB = {};
 try { FB = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { FB = {}; }
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const telling = () => { document.getElementById('telling').textContent = Object.keys(FB).length + ' oordelen'; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(FB)); } catch (e) { /* geen opslag */ } telling(); };
 const OORDEEL = ['klopt', 'klopt-niet', 'twijfel'];
@@ -49,7 +49,7 @@ function dubbelen() {
     const k = alle.length ? (S - 10) / Math.max(x1 - x0, y1 - y0, 5) : 1, c = [(x0 + x1) / 2, (y0 + y1) / 2];
     const svg = alle.length ? '<svg width="' + S + '" height="' + S + '">' + ring(d.ra, S, '#b33', c, k) + ring(d.rb, S, '#27a', c, k) + '</svg>' : '';
     const id = 'dubbel:' + d.a + '|' + d.b;
-    return '<tr data-f="' + ((FB[id] && FB[id].o) || '') + '"><td>' + svg + '</td><td>' + esc(d.a) + '<br>' + esc(d.b) + '</td><td>' + d.reden + (d.afstand != null ? ', ' + d.afstand + ' m, ' + Math.round((d.overlap || 0) * 100) + '%' : '') + '</td><td class="' + (d.beslist ? 'beslist' : 'bots') + '">' + (d.beslist ? 'beslist' : 'botsing') + '<br>wint: ' + esc(d.winnaar) + '</td><td>' + knoppen(id) + '</td></tr>';
+    return '<tr data-f="' + esc((FB[id] && FB[id].o) || '') + '"><td>' + svg + '</td><td>' + esc(d.a) + '<br>' + esc(d.b) + '</td><td>' + d.reden + (d.afstand != null ? ', ' + d.afstand + ' m, ' + Math.round((d.overlap || 0) * 100) + '%' : '') + '</td><td class="' + (d.beslist ? 'beslist' : 'bots') + '">' + (d.beslist ? 'beslist' : 'botsing') + '<br>wint: ' + esc(d.winnaar) + '</td><td>' + knoppen(id) + '</td></tr>';
   });
   document.getElementById('dubbelen').innerHTML = rijen.length ? '<table><thead><tr><th>Voetafdruk (rood a, blauw b)</th><th>a en b</th><th>Waarom</th><th>Uitkomst</th><th>Oordeel</th></tr></thead><tbody>' + rijen.join('') + '</tbody></table>' : '<p>Geen dubbelen.</p>';
 }
@@ -63,7 +63,7 @@ function teken() {
   const l = lijst(), max = Math.max(0, Math.ceil(l.length / PER) - 1);
   pagina = Math.min(pagina, max);
   document.getElementById('aantal').textContent = l.length + ' gebouwen, pagina ' + (pagina + 1) + ' van ' + (max + 1);
-  document.querySelector('#tab tbody').innerHTML = l.slice(pagina * PER, pagina * PER + PER).map((r) => '<tr data-f="' + ((FB[r.k] && FB[r.k].o) || '') + '"><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.t) + '</td><td class="num">' + r.m2 + '</td><td>' + esc(r.w) + '</td><td>' + r.s + '</td><td>' + r.lod + '</td><td class="klein">' + r.bron.map(esc).join('<br>') + '</td><td class="klein">' + esc(r.reden) + '</td><td>' + knoppen(r.k) + '</td></tr>').join('');
+  document.querySelector('#tab tbody').innerHTML = l.slice(pagina * PER, pagina * PER + PER).map((r) => '<tr data-f="' + esc((FB[r.k] && FB[r.k].o) || '') + '"><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.t) + '</td><td class="num">' + r.m2 + '</td><td>' + esc(r.w) + '</td><td>' + r.s + '</td><td>' + r.lod + '</td><td class="klein">' + r.bron.map(esc).join('<br>') + '</td><td class="klein">' + esc(r.reden) + '</td><td>' + knoppen(r.k) + '</td></tr>').join('');
 }
 document.addEventListener('click', (e) => {
   const t = e.target;

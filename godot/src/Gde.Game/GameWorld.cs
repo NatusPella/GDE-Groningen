@@ -77,9 +77,11 @@ public sealed class GameWorld : IVehicleWorld
 
     public bool Floatable(double x, double y) => Terrain?.Floatable(x, y) ?? false;
     public Surface SurfaceAt(double x, double y) => Terrain?.SurfaceAt(x, y) ?? Surface.Road;
+    public bool Kerb(double fromX, double fromY, double x, double y) => Terrain?.Kerb(fromX, fromY, x, y) ?? false;
     public bool Wades(double x, double y) => Terrain?.Wades(x, y) ?? false;
     public double GroundHeight(double x, double y) => Terrain?.GroundHeight(x, y) ?? 0;
     public double GroundHeight(double x, double y, double from) => Terrain?.GroundHeight(x, y, from) ?? 0;
+    public double LandingHeight(double x, double y, double z) => Terrain?.LandingHeight(x, y, z) ?? 0;
     public (double Dx, double Dy) Carry(double x, double y, double z, double seconds) => Terrain?.Carry(x, y, z, seconds) ?? default;
     public double SpeedCap(double x, double y, double z) => Terrain?.SpeedCap(x, y, z) ?? double.PositiveInfinity;
     public (double X, double Y, double Z, double Heading)? Dock(double x, double y, double z) => Terrain?.Dock(x, y, z);

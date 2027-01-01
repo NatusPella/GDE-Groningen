@@ -68,6 +68,8 @@ public sealed class HudModel(PlayerId player)
     public Func<string, TextKey?>? DoneText { get; set; }
     /// <summary>The result card says the done line: no second message for it.</summary>
     public bool CardSaysDone { get; set; }
+    /// <summary>The words of a key, to see that two keys say the same.</summary>
+    public Func<TextKey, string>? Words { get; set; }
     public HudMode Mode { get; set; } = HudMode.Slim;
     public NoticeQueue Notices { get; } = new() { Rhythm = new NoticeRhythm() };
     public HudInput Input { get; private set; }
@@ -157,7 +159,10 @@ public sealed class HudModel(PlayerId player)
                 case GameImported g when g.Player == Player: Add(new(new("ui.notice.imported")), length); break;
                 case StoryMessage s when s.Player == Player: Add(new(s.Text, From: s.From, Priority: Notice.Mission), length); break;
                 case StepCompleted s when s.Player == Player && s.Step != OpeningStep:
-                    Add(new(new(s.Reward > 0 ? "ui.notice.step_done" : "ui.notice.step_done_free"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission), length);
+                    var passed = new Notice(new(s.Reward > 0 ? "ui.notice.step_done" : "ui.notice.step_done_free"), new TextKey($"story.{s.Step}.title"), s.Reward, Priority: Notice.Mission);
+                    // the card or banner says it; the log keeps it
+                    if (CardSaysDone) Notices.Record(passed);
+                    else Add(passed, length);
                     if (!CardSaysDone && (s.Done ?? DoneText?.Invoke(s.Step)) is { } said) Add(new(said, Priority: Notice.Mission), length);
                     if (s.HandBack is { } back) Add(new(back, Priority: Notice.Mission), length);
                     break;
@@ -167,11 +172,17 @@ public sealed class HudModel(PlayerId player)
                     Add(new(l.Text, From: l.Speaker, Priority: l.Kind == SpokenKind.Instruction ? Notice.Mission : Notice.Info), length);
                     break;
                 case StageStarted s when s.Player == Player:
-                    foreach (var line in (ReadOnlySpan<TextKey?>)[s.Goal, s.Pressure, s.Outcome, s.Say])
+                    // the goal bar shows the label: a goal in the same words is only logged
+                    if (s.Goal is { } goal && s.Label is { } label && Words is { } words && words(goal) == words(label))
+                        Notices.Record(new(goal, Priority: Notice.Mission));
+                    else if (s.Goal is { } other) Add(new(other, Priority: Notice.Mission), length);
+                    foreach (var line in (ReadOnlySpan<TextKey?>)[s.Pressure, s.Outcome, s.Say])
                         if (line is { } key) Add(new(key, Priority: Notice.Mission), length);
                     break;
                 case MissionFailed f when f.Player == Player:
-                    Add(new(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission), length);
+                    var failed = new Notice(new("ui.notice.mission_failed"), new TextKey($"story.{f.Step}.title"), Priority: Notice.Mission);
+                    if (CardSaysDone) Notices.Record(failed);
+                    else Add(failed, length);
                     break;
                 case CareerLevelUp c when c.Player == Player: Add(new(new("ui.notice.level_up"), c.Title, c.Level, Priority: Notice.Tip), length); break;
                 case MissionInvited m when m.Player == Player:

@@ -1,7 +1,7 @@
 # Review UI versie 2: spel naast ontwerp (23-12)
 
 Elk scherm uit het spel (1280x720) is naast hetzelfde scherm van `docs/ui-prototype-21-12` gelegd en getoetst aan de regels in
-`docs/UI-VOORSTEL-21-12.md` en ADR 0096. Ontwerpbeelden maak je zelf met
+`docs/UI-VOORSTEL-21-12.md` en ADR 0096. Het prototype is daarna opgeruimd en staat in de git-geschiedenis (commit `27ee03512`). Ontwerpbeelden maakte je met
 `GDE_UI_PAGINA=route-b.html node docs/ui-prototype-21-12/controle.mjs <map> '<regex op schermnaam>'` (zonder `GDE_UI_PAGINA` de eerste indeling).
 
 **Kern:** de schil, het pauzeblad, het hoofdmenu, Spelen en de winkels volgen het ontwerp. Een groot deel van de bladen daarbinnen

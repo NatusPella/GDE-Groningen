@@ -18,13 +18,15 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         public double X, Y, Up, VelX, VelY, SkidX, SkidY, SkidUp;
         public bool Skidding, Seen, Wake, InWater;
         public double WakeX, WakeY;
-        public float Puff, Exhaust, Wreck, Crash, Drip;
+        public float Puff, Exhaust, Wreck, Crash, Drip, Rim;
+        public bool Scraping;
+        public double RimX, RimY, RimUp;
     }
 
     private readonly Dictionary<long, Track> _tracks = [];
     private readonly List<long> _gone = [];
-    private ParticlePool _smoke = null!, _sparks = null!;
-    private SkidMarks _skids = null!, _foam = null!;
+    private ParticlePool _smoke = null!, _sparks = null!, _grind = null!;
+    private SkidMarks _skids = null!, _foam = null!, _grooves = null!;
     private double _delta, _cameraX, _cameraY;
     private float _wet;
     /// <summary>How full the puddles stand, for the splash of a wheel through one.</summary>
@@ -37,6 +39,9 @@ public partial class VehicleFx : Node3D, IFleetWatcher
     {
         AddChild(_smoke = new ParticlePool(700, false));
         AddChild(_sparks = new ParticlePool(180, true));
+        // sparks of a rim are a pool of their own, so they do not use up those of a crash
+        AddChild(_grind = new ParticlePool(260, true));
+        AddChild(_grooves = new SkidMarks(new Color(0.07f, 0.07f, 0.08f), 40));
         AddChild(_skids = new SkidMarks());
         AddChild(_foam = new SkidMarks(new Color(0.86f, 0.93f, 0.96f), 2.5f, 0.45f));
     }
@@ -52,6 +57,8 @@ public partial class VehicleFx : Node3D, IFleetWatcher
         _sparks.Advance(delta, originX, originY);
         _skids.Advance(delta, originX, originY);
         _foam.Advance(delta, originX, originY);
+        _grind.Advance(delta, originX, originY);
+        _grooves.Advance(delta, originX, originY);
         foreach (var track in _tracks.Values) track.Seen = false;
     }
 
@@ -116,6 +123,44 @@ public partial class VehicleFx : Node3D, IFleetWatcher
 
     private static Vector3 Spread(float side, float up0, float up1) => new(Rnd(-side, side), Rnd(up0, up1), Rnd(-side, side));
 
+    // the rim of a flat tyre on the road: sparks and a groove while it moves, nothing when it stands
+    private void Rim(Track t, VehicleSpec spec, FlatWheel flat, double x, double y, double up, double fx, double fy, double speed, bool onWater)
+    {
+        var along = (flat.Front() ? 0.34 : -0.34) * spec.Length;
+        var side = spec.TwoWheeled ? 0 : (flat.Right() ? 0.45 : -0.45) * spec.Width;
+        double wx = x + fx * along - fy * side, wy = y + fy * along + fx * side;
+        var hard = !onWater && SurfaceAt(wx, wy) is Surface.Road or Surface.Runway;
+        var scraping = speed > 3 && !onWater;
+        if (scraping)
+        {
+            double dx = wx - t.RimX, dy = wy - t.RimY, d = dx * dx + dy * dy;
+            if (t.Scraping && d is > 0.16 and < 16)
+                _grooves.Segment(t.RimX, t.RimY, t.RimUp, wx, wy, up, hard ? 0.11f : 0.22f, hard ? 0.55f : 0.35f);
+            if (!t.Scraping || d > 0.16) (t.RimX, t.RimY, t.RimUp) = (wx, wy, up);
+        }
+        t.Scraping = scraping;
+        t.Rim -= (float)_delta;
+        if (!scraping || t.Rim > 0) return;
+        var rate = (float)Math.Clamp((speed - 3) / 17, 0, 1);
+        var trail = new Vector3((float)(t.VelX * 0.35), 0, (float)(t.VelY * 0.35));
+        // thrown out sideways, so a driver behind the car sees it past the body
+        var outward = new Vector3((float)-fy, 0, (float)fx) * Math.Sign(side);
+        if (!hard)
+        {
+            t.Rim = 0.08f;
+            _smoke.Emit(wx, wy, up + 0.1, trail + Spread(0.5f, 0.3f, 1.1f), Rnd(0.6f, 1.1f), 0.2f, 1.1f, Dust(0.4f));
+            return;
+        }
+        t.Rim = 0.05f - 0.035f * rate;
+        // scraps of the shredded tyre fly off
+        _smoke.Emit(wx, wy, up + 0.12, trail * 1.5f + outward * 2 + Spread(2.2f, 1.2f, 3.4f), Rnd(0.5f, 0.9f), 0.13f, 0.1f, new Color(0.03f, 0.03f, 0.03f, 1), 0.3f, 0, 9.8f, 0.3f, floor: up + 0.03);
+        // and the smoke of hot rubber
+        _smoke.Emit(wx, wy, up + 0.15, trail + outward * 1.2f + Spread(0.4f, 0.4f, 1), Rnd(0.5f, 0.9f), 0.2f, 0.9f, new Color(0.55f, 0.55f, 0.56f, 0.45f), 0.3f, 0, -0.4f, 0.6f);
+        for (var i = 0; i < 3 + (int)(6 * rate); i++)
+            _grind.Emit(wx + Rnd(-0.08f, 0.08f), wy + Rnd(-0.08f, 0.08f), up + 0.06, trail + outward * Rnd(1, 3.5f) + Spread(1.6f, 0.6f, 2.2f + 2 * rate), Rnd(0.2f, 0.55f), 0.11f, 0.045f,
+                new Color(1f, Rnd(0.55f, 0.9f), Rnd(0.15f, 0.45f), 1), 0.6f, 0, 9.8f, 0.45f, floor: up + 0.02);
+    }
+
     public void See(long id, VehicleSpec spec, double x, double y, double up, double heading, VehicleLights lights)
     {
         if (Math.Abs(x - _cameraX) > Range || Math.Abs(y - _cameraY) > Range || _delta <= 0) return;
@@ -163,6 +208,10 @@ public partial class VehicleFx : Node3D, IFleetWatcher
             else (t.SkidX, t.SkidY, t.SkidUp) = (rearX, rearY, up);
         }
         t.Skidding = slide;
+
+        var flat = Models.Flat(lights);
+        if (flat != FlatWheel.None && !spec.Flies) Rim(t, spec, flat, x, y, up, fx, fy, speed, onWater);
+        else t.Scraping = false;
 
         // the foam trail of a boat starts behind the stern, outside the hull, and widens
         if (spec.Family == VehicleFamily.Boat && speed > 1.2)

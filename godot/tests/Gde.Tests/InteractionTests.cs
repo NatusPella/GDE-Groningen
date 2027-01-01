@@ -88,5 +88,6 @@ public static class InteractionTests
         Check.Equal("Ballon", PromptParts.Verb("E - Ballon"));
         Check.Equal("Opstaan", PromptParts.Verb("Opstaan"));
         Check.Equal("de Reep", PromptParts.Verb("E: de Reep"));
+        Check.Equal("niveau Normaal", PromptParts.Verb("D-pad links: niveau Normaal"));
     }
 }

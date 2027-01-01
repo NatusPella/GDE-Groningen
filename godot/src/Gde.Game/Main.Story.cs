@@ -98,7 +98,8 @@ public partial class Main
         TalkTick(seconds);
         RecapTick(seconds);
         ReturnTick(seconds);
-        if (_failWaits && !(_director?.Playing ?? false))
+        // the banner that says what went wrong first, then the question to try again
+        if (_failWaits && !(_director?.Playing ?? false) && !(_hud?.FailurePending ?? false))
         {
             _failWaits = false;
             Open(_failPages);
@@ -178,9 +179,8 @@ public partial class Main
             if (_director is not null && !_noFilms && _session.StoryContent.Scene(scene) is not null && _failTalked.Add(scene))
             {
                 Handle(new SceneCued(Me, scene));
-                _failWaits = true;
             }
-            else Open(_failPages);
+            _failWaits = true;
         }
     }
 }

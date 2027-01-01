@@ -181,6 +181,15 @@ public sealed partial class ActivitySystem
         return all;
     }
 
+    private static void AdoptSets(Dictionary<int, HashSet<string>> sets, int player, JsonNode? share)
+    {
+        foreach (var s in share.Items())
+        {
+            if (!sets.TryGetValue(player, out var set)) sets[player] = set = new(StringComparer.Ordinal);
+            foreach (var i in s["items"].Items()) set.Add(i.Text());
+        }
+    }
+
     private static void LoadSets(Dictionary<int, HashSet<string>> sets, IEnumerable<JsonNode> saved)
     {
         sets.Clear();

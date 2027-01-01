@@ -57,7 +57,11 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         public int Stage = -1;
         public TaskDef? Task;
         public EntityId? Vehicle;
+        /// <summary>The vehicle the step put down itself, not one a chase ended with.</summary>
+        public EntityId? Placed;
         public string? VehicleKey;
+        /// <summary>Seconds an activity has been without the vehicle it needs.</summary>
+        public double Without;
         public bool Boarded, Reported, Seen;
         public double Away, RailSpeed, Near, Far, Along, TargetX, TargetY, PressedAt = -1;
         public Evening? Arena;
@@ -269,7 +273,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         state.Arena = null;
         (state.Shot, state.Blocked, state.CloseFor, state.Misses, state.Landed) = (0, 0, 0, 0, 0);
         (state.Engineer, state.Reached, state.Throttle, state.Braking) = (null, false, 0, false);
-        (state.Swarming, state.Swarmed, state.Drunk) = (0, false, 0);
+        (state.Swarming, state.Swarmed, state.Drunk, state.Without) = (0, false, 0, 0);
         NewStage(state);
         state.Airborne.Clear();
         state.Route = null;
@@ -348,7 +352,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             (x, y) = (member.Position.X + 3, member.Position.Y);
         }
         var heading = spec.Model == "sloep" && Water is { } water ? BoatHeading.Pick(x, y, spec.Heading, water) : spec.Heading;
-        state.Vehicle = vehicles.Spawn(spec.Model, x, y, heading, lent: true).Id;
+        state.Vehicle = state.Placed = vehicles.Spawn(spec.Model, x, y, heading, lent: true).Id;
     }
 
     private static Player? Member(StoryRun run, SimContext context)
@@ -374,12 +378,23 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
     private void Guard(State state, SimContext context)
     {
         var run = state.Run;
-        if (run.Step.Kind != StepKind.Mission || state.Vehicle is not { } id || Member(run, context) is not { } member) return;
+        if (state.Vehicle is not { } id || Member(run, context) is not { } member) return;
         var v = vehicles.Find(id);
+        if (run.Step.Kind != StepKind.Mission)
+        {
+            Replace(state, v, context);
+            return;
+        }
         if (v is not null)
             foreach (var m in run.Members)
                 if (v.SeatOf(m) >= 0) state.Boarded = true;
         if (run.Current.Kind is StageKind.Scene or StageKind.Choice) return;
+        // a step without a rule of its own for this must not wait for ever for a wreck
+        if ((v is null || v.Wrecked || v.Disabled) && id == state.Placed && !Ruled(run, v is null ? "vehicle:gone" : "vehicle:wrecked"))
+        {
+            if (StillNeeded(run)) story.LoseRide(run, context);
+            return;
+        }
         // lost or written off before anybody got in fails as well: there is nothing left to get into
         if (v is null) Report(run, member.Id, "vehicle:gone", context);
         else if (v.Wrecked || v.Disabled) Report(run, member.Id, "vehicle:wrecked", context);
@@ -391,6 +406,36 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
             state.Away = near ? 0 : state.Away + context.Delta;
             if (state.Away > LeftSeconds) Report(run, member.Id, "vehicle:left", context);
         }
+    }
+
+    private const double ReplaceSeconds = 8;
+
+    private static bool Ruled(StoryRun run, string signal) =>
+        run.Step.Fails.Any(f => f.Signal == signal) || run.Current.Fails.Any(f => f.Signal == signal);
+
+    // whether this stage or a later one is still done with the vehicle
+    private bool StillNeeded(StoryRun run)
+    {
+        for (var i = run.Stage; i < run.Step.Stages.Length; i++)
+            if (run.Step.Stages[i].Mode is StageMode.Vehicle or StageMode.Boat
+                || data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}") is { Type: TaskKind.Board or TaskKind.Follow or TaskKind.Land or TaskKind.Flight }
+                || data.Tasks.GetValueOrDefault($"{run.Step.Id}:{i}") is { Type: TaskKind.Touch, Aircraft: true })
+                return true;
+        return false;
+    }
+
+    // an activity cannot fail: its wrecked or sunk vehicle is replaced once nobody sits in it any more
+    private void Replace(State state, Vehicle? v, SimContext context)
+    {
+        if (v is { Wrecked: false, Disabled: false } || !StillNeeded(state.Run)
+            || data.Tasks.GetValueOrDefault(state.VehicleKey ?? "")?.Vehicle is not { } spec)
+        {
+            state.Without = 0;
+            return;
+        }
+        if ((state.Without += context.Delta) < ReplaceSeconds) return;
+        state.Without = 0;
+        Place(state, spec, true, context);
     }
 
     // ---- providers

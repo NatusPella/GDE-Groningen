@@ -29,11 +29,9 @@ public static class InviteLinkTests
     {
         Check.That(InviteLink.DesktopEntry("/opt/spel/GDE Groningen")!.Contains("Exec=\"/opt/spel/GDE Groningen\" ++ %u"), "exec");
         Check.That(InviteLink.DesktopEntry("/tmp/a\"b") is null, "quote");
-        // read as text: no test touches a registry
-        var installer = File.ReadAllText(Path.Combine(RulesSource.Godot, "installer", "gde.iss"));
-        var registry = installer.Split('\n').Where(l => l.StartsWith("Root:", StringComparison.Ordinal)).ToList();
-        Check.That(registry.Count == 3 && registry.All(l => l.StartsWith("Root: HKCU; Subkey: \"Software\\Classes\\gde", StringComparison.Ordinal)), "current user only");
-        Check.That(registry[2].Contains("++ \"\"%1\"\""), "the link comes after the user separator");
+        // the text only: no test touches a registry
+        Check.That(InviteLink.WindowsKey.StartsWith(@"Software\Classes\", StringComparison.Ordinal), "a key of this user");
+        Check.Equal("\"C:\\spel\\GDE Groningen.exe\" ++ \"%1\"", InviteLink.WindowsCommand(@"C:\spel\GDE Groningen.exe"));
         Check.That(File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "export_presets.cfg")).Contains("CFBundleURLSchemes"), "mac");
     }
 }

@@ -39,6 +39,7 @@ public sealed class ParkingBays
     // the right-hand lane lies this far from the middle of a two-way street
     private const double LaneOffset = 1.6;
     private readonly NavGraph? _graph;
+    private readonly Func<double, double, bool>? _closed;
     private readonly HashSet<(NavNode, NavNode)> _forbidden = [];
 
     private ParkingBays() { }
@@ -46,9 +47,10 @@ public sealed class ParkingBays
     public int Count { get; private set; }
 
     /// <param name="profile">The neighbourhood profile of <see cref="TrafficLooks.Profiles"/> at a spot.</param>
-    public ParkingBays(NavGraph graph, IReadOnlyList<TileContent>? tiles = null, Func<double, double, int>? profile = null, ParkingMap? data = null)
+    public ParkingBays(NavGraph graph, IReadOnlyList<TileContent>? tiles = null, Func<double, double, int>? profile = null, ParkingMap? data = null, Func<double, double, bool>? closed = null)
     {
         _graph = graph;
+        _closed = closed;
         foreach (var edge in graph.Edges)
             if (edge.AgainstOneWay) _forbidden.Add((graph.Nodes[edge.From], graph.Nodes[edge.To]));
         var built = new Dictionary<(int, int), int>();
@@ -298,6 +300,7 @@ public sealed class ParkingBays
 
     private void Keep(Bay bay)
     {
+        if (_closed?.Invoke(bay.X, bay.Y) == true) return;
         var key = (Index(bay.X), Index(bay.Y));
         if (!_cells.TryGetValue(key, out var cell)) _cells[key] = cell = [];
         cell.Add(bay);

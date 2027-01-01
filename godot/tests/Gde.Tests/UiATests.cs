@@ -4,7 +4,7 @@ using Gde.Ui;
 
 namespace Gde.Tests;
 
-/// <summary>The sizes of the design and the menu frame (docs/ui-prototype-21-12, one and a half times 1280 by 720).</summary>
+/// <summary>The sizes of the design and the menu frame (the design prototype of 21-12, one and a half times 1280 by 720).</summary>
 public static class UiATests
 {
     private static string Read(string file) => File.ReadAllText(Path.Combine(RulesSource.Godot, "src/Gde.Game/Ui", file));

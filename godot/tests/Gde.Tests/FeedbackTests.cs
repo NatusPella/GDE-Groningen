@@ -98,6 +98,40 @@ public static class FeedbackTests
     }
 
     [Test]
+    public static void Somebody_joining_or_leaving_is_told_in_a_session_only()
+    {
+        var together = true;
+        var lines = new FeedbackLines(k => k.Id == "feedback.player.joined" ? "{0} in" : k.Id == "feedback.player.left" ? "{0} uit" : k.Id)
+        {
+            Me = One, Name = _ => "Sam", InSession = () => together,
+        };
+        Check.Equal("Sam in", lines.For(new PlayerJoined(Two)));
+        Check.Equal("Sam uit", lines.For(new PlayerLeft(Two)));
+        Check.That(lines.For(new PlayerJoined(One)) is null, "told about oneself");
+        together = false;
+        // the others are taken out of the own world when a session ends
+        Check.That(lines.For(new PlayerLeft(Two)) is null, "news after the session");
+    }
+
+    [Test]
+    public static void A_line_stays_as_long_as_it_takes_to_read_and_does_not_repeat()
+    {
+        var notices = new Gde.Linked.Progress.Notices(null!, k => k.Id);
+        notices.Say("kort");
+        notices.Say("ander");
+        notices.Say("kort");
+        Check.Equal(2, notices.Lines.Count());
+        notices.ReadingFactor = () => 3;
+        notices.Say(new string('a', 300));
+        notices.Advance(Gde.Linked.Progress.Notices.Seconds);
+        Check.Equal(1, notices.Lines.Count());
+        notices.Advance(24);
+        Check.Equal(1, notices.Lines.Count());
+        notices.Advance(2);
+        Check.Equal(0, notices.Lines.Count());
+    }
+
+    [Test]
     public static void Reactions_reach_a_guest()
     {
         IEvent[] sent =

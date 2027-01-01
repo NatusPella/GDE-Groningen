@@ -12,7 +12,7 @@ public sealed partial class AudioDirector
     private readonly EngineSynth _engine = new(EngineRate);
     private readonly float[] _block = new float[EngineBlock];
     private AudioStreamPlayer _synth = null!;
-    private Loop _idle = null!, _diesel = null!, _squeal = null!, _drift = null!, _horn = null!;
+    private Loop _idle = null!, _diesel = null!, _squeal = null!, _drift = null!, _horn = null!, _flap = null!, _scrape = null!;
     private readonly AudioStreamPlayer3D[] _traffic = new AudioStreamPlayer3D[TrafficVoices];
     private readonly AudioStreamPlayer3D[] _sirens = new AudioStreamPlayer3D[SirenVoices];
     private readonly (double Distance, TrafficSound Sound)[] _nearest = new (double, TrafficSound)[TrafficVoices];
@@ -53,6 +53,9 @@ public sealed partial class AudioDirector
         _drift = SampleLoop("band_drift", EngineBus);
         // two horn discs, 415 and 498 Hz; one second holds whole periods of both
         _horn = MakeLoop(ClipLibrary.Synthesize(1, t => 0.2 * (Harmonics(t, 415, false) + 0.85 * Harmonics(t, 498, false))), WorldBus);
+        // a flat tyre is made here and costs no file: the rubber that slaps round and the rim that scrapes (RimSound)
+        _flap = MakeLoop(ClipLibrary.Synthesize(RimSound.Seconds, RimSound.Flap()), EngineBus);
+        _scrape = MakeLoop(ClipLibrary.Synthesize(RimSound.Seconds, RimSound.Scrape()), EngineBus);
         var siren = ClipLibrary.Synthesize(1.2, t => 0.6 * Harmonics(t % 0.6, t < 0.6 ? 440 : 587, true) * Math.Min(1, Math.Min(t % 0.6, 0.6 - t % 0.6) * 200));
         var idle = _idle.Player.Stream;
         for (var i = 0; i < TrafficVoices; i++)
@@ -140,6 +143,10 @@ public sealed partial class AudioDirector
         _squeal.Update(squeal, delta, 0.05, 0.88 + 0.3 * slip);
         _drift.Update(drift, delta, 0.06, 0.85 + 0.25 * slip + Math.Min(30, speed) * 0.006);
         _horn.Update(_vehicle is { Horn: true } ? 0.16 : 0, delta, 0.01);
+        var rim = _vehicle is { FlatTyre: true } ? speed : 0;
+        var soft = _vehicle is { Surface: RoadSurface.Grass or RoadSurface.Path };
+        _flap.Update(RimSound.FlapLevel(rim) * Mix.CategoryLevel("voertuig"), delta, 0.05, RimSound.FlapPitch(rim));
+        _scrape.Update(soft ? 0 : RimSound.ScrapeLevel(rim) * Mix.CategoryLevel("voertuig"), delta, 0.08, RimSound.ScrapePitch(rim));
         BusLevel(_engineBus, 1 - 0.55 * _speechLevel);
     }
 

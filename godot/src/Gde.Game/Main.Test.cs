@@ -457,11 +457,24 @@ public partial class Main
                 return;
             // --open=visit:kamer-oma@5 walks into a home of the story
             case "visit": _room!.Visit(Me, name); return;
-            // --open=tower:5@5 opens the lift of the home tower on that floor, apartment:502@5 rides up to that flat
+            // --open=tower:5@5 stands at the lift of the home tower on that floor, tower:lift@6 calls it, stairs:up@7
+            // walks all the stairs from where one is, apartment:502@5 goes into that flat
             case "tower":
-                OpenTower();
-                _towerPages.Floor = int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0;
+                if (name == "lift") _room!.LiftPanel?.Invoke(_room.HallSpot is { } spot ? Gde.Economy.TowerBuilding.Level(spot.H) : 0);
+                else if (name == "lobby") _room!.EnterLobby(Me);
+                else if (name == "roof")
+                {
+                    _room!.Abort();
+                    OutOnRoof();
+                }
+                else if (name.Split('/') is { Length: 4 } xyz)
+                    _room!.EnterHall(Me, new Gde.Economy.TowerSpot(double.Parse(xyz[0], CultureInfo.InvariantCulture), double.Parse(xyz[1], CultureInfo.InvariantCulture),
+                        double.Parse(xyz[2], CultureInfo.InvariantCulture) * Gde.Economy.TowerBuilding.Storey), Mathf.DegToRad(double.Parse(xyz[3], CultureInfo.InvariantCulture)));
+                else _room!.EnterHall(Me, Gde.Economy.TowerBuilding.AtLift(int.TryParse(name, CultureInfo.InvariantCulture, out var floor) ? floor : 0, 0), Math.PI / 2);
                 return;
+            case "stairs": _room!.Climb(name != "down"); return;
+            // --open=flat@5,talk@7 plays the first talk in the flat
+            case "talk": _room!.Stage(_session.StoryContent.Scene(Gde.Rooms.FlatStaging.Scene)!); return;
             case "apartment":
                 _sheet?.Close();
                 _room!.ToApartment(Me, "tower:" + name, false);
@@ -637,6 +650,28 @@ public partial class Main
                 Relocate(new Gde.Core.WorldPos(car.X + Math.Cos(car.Heading) * aside, car.Y - Math.Sin(car.Heading) * aside, car.Z));
                 if (name.Length > 0) GD.Print($"beside: {car.Spec.Id} at {car.X:0.0},{car.Y:0.0} manned {car.Manned}");
                 break;
+            // --open=tyre:FrontRight@5 flattens that tyre of the own (or nearest) vehicle; tyrecam:angle@9 puts the camera
+            // beside it, degrees from its nose
+            case "tyre":
+                if (TestTyreCar() is { } punctured)
+                {
+                    punctured.FlatWheel = Enum.Parse<Gde.Vehicles.FlatWheel>(name);
+                    _session.Simulation.Publish(new Gde.Vehicles.TyrePunctured(punctured.Id));
+                }
+                break;
+            case "tyrecam":
+                if (name == "off")
+                {
+                    _cam = null;
+                    foreach (var layer in GetChildren().OfType<CanvasLayer>()) layer.Visible = true;
+                }
+                else if (TestTyreCar() is { } seen)
+                {
+                    var round = seen.Heading + double.Parse(name, CultureInfo.InvariantCulture) * Math.PI / 180;
+                    double atX = seen.X + Math.Cos(round) * 6, atY = seen.Y + Math.Sin(round) * 6;
+                    _cam = [atX, atY, 1.5, Math.Atan2(seen.X - atX, seen.Y - atY) * 180 / Math.PI, 10];
+                }
+                break;
             // --open=vehicle:model@5 (with --cheats) has one brought to the player
             case "vehicle": Send(new CheatCommand(Me, Cheats.Vehicle, name)); break;
             // --open=eye:x/y/h/lx/ly/lh@5 moves the camera of its own, for several pictures from one run
@@ -668,7 +703,11 @@ public partial class Main
                 HandleMoves(new Gde.Combat.CyclistDown(1, ahead, 0, Math.PI / 2 - _cameraYaw, 5, 9, false, Me, 3));
                 break;
             // --open=moment:passed@5 queues a popup of that kind; --open=overlap@8 prints what on the HUD lies over something
-            case "moment": _hud.Show(Gde.Ui.BigMoment.Of(Enum.Parse<Gde.Ui.MomentKind>(name, true), name is "milestone" or "newarea" ? "Zuidhorn" : null, 250)); break;
+            case "moment":
+                // passed and failed show as the banner of a mission
+                _hud.Show(Gde.Ui.BigMoment.Of(Enum.Parse<Gde.Ui.MomentKind>(name, true), name is "milestone" or "newarea" ? "Zuidhorn" : null, 250)
+                    .AsOutcomeOf(_session.StoryContent.Steps.First(s => s.Kind == Gde.Story.StepKind.Mission)));
+                break;
             case "overlap": GD.Print("overlap: ", _hud.Overlaps()); break;
             case "cheat": Send(new CheatCommand(Me, name)); break;
             case "wanted": _session.Simulation.Publish(new Gde.Story.StoryWanted(Me, int.Parse(name))); break;
@@ -703,6 +742,9 @@ public partial class Main
 
     private readonly HashSet<long> _cleared = [];
     private Gde.Vehicles.Vehicle? _towed;
+
+    private Gde.Vehicles.Vehicle? TestTyreCar() => MyVehicle
+        ?? _session.Vehicles.Vehicles.Where(v => Gde.Vehicles.Tyres.Has(v.Spec)).MinBy(v => Math.Pow(v.X - FocusX, 2) + Math.Pow(v.Y - FocusY, 2));
     private Gde.Interiors.InteriorPlan? _burgled;
 
     private void GoInside(string name)

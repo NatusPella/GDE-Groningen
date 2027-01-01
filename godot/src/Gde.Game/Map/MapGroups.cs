@@ -10,7 +10,7 @@ public sealed record MapGroup(string Id, string Icon, params MapSwitch[] Switche
 }
 
 /// <summary>
-/// The eight buttons of the design (docs/ui-prototype-21-12, LAAG); together they reach every layer of
+/// The eight buttons of the design (the design prototype of 21-12, LAAG); together they reach every layer of
 /// <see cref="Gde.Ui.MapLegend"/> once. What is always drawn (you, the route, the goal, police, others) has no switch.
 /// </summary>
 public static class MapGroups

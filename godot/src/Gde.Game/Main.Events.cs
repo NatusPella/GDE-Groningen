@@ -138,6 +138,7 @@ public partial class Main
         Rumble(happened);
         HandleStreet(happened);
         HandleMoves(happened);
+        TyreEvent(happened);
         StoryEvent(happened);
         HandlePolice(happened);
         LifeEvent(happened);
@@ -195,6 +196,10 @@ public partial class Main
             case SceneCued cued when cued.Player == Me && (_noFilms || JoinedLate(cued.Scene)):
                 if (JoinedLate(cued.Scene)) _recapDue = true;
                 Send(new SceneFinished(Me, cued.Scene));
+                break;
+            // the first talk in the flat is played there, by the two who stand in it
+            case SceneCued cued when cued.Player == Me && cued.Scene == Gde.Rooms.FlatStaging.Scene && _room is { CanStage: true }
+                && _session.StoryContent.Scene(cued.Scene) is { } talk && _room.Stage(talk):
                 break;
             case SceneCued cued when cued.Player == Me && _director is not null:
                 if (_session.StoryContent.Scene(cued.Scene) is not { } scene) break;

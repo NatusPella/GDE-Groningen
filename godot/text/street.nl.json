@@ -1,6 +1,4 @@
 {
-  "street.forecourt.name": "BAKKIE PRUT",
-  "street.forecourt.prices": "BAKKIE PRUT\nEuro 95   2,09\nDiesel    1,84\nBakkie    0,95\nEierbal   2,50",
   "street.take": "{action:foot_interact}: auto overnemen",
   "street.take.bike": "{action:foot_interact}: fiets pakken",
   "street.take.car": "{action:foot_interact}: auto openbreken",
@@ -20,10 +18,11 @@
   "street.flat.bed.not.tammo": "Dat is het bed van Tammo. Daar slaap jij niet.",
   "street.flat.bed.not.tessa": "Dat is het bed van Tessa. Daar slaap jij niet.",
   "street.flat.closet": "{action:foot_interact}: kledingkast",
-  "street.flat.eierbal": "{action:foot_interact}: eierbal pakken",
+  "street.flat.fridge": "{action:foot_interact}: eierbal uit de koelkast (gratis, je gezondheid weer vol)",
+  "street.flat.fryer": "{action:foot_interact}: eierbal uit de frituur (gratis, je gezondheid weer vol)",
+  "street.flat.sofa": "{action:foot_interact}: op de bank gaan zitten",
+  "street.flat.sofa.up": "{action:foot_interact}: opstaan",
   "street.flat.door": "{action:foot_interact}: met de lift naar beneden",
-  "street.flat.roof": "{action:foot_interact}: trap naar het dak",
-  "street.flat.roof.empty": "Het dak is leeg.",
   "street.flat.enter": "{action:foot_interact}: naar binnen",
   "street.flat.wanted": "Met de politie op je hielen ga je niet naar huis. Eerst ze kwijt!",
   "street.flat.desk": "{action:foot_interact}: thuiszaken regelen",
@@ -63,5 +62,14 @@
   "street.visit.radio": "De radio speelt zacht een oud zomerliedje.",
   "street.visit.bench": "Gereedschap op een rij. Tinus weet precies waar alles ligt.",
   "street.visit.desk": "Papieren die niet van jou zijn. Je laat ze liggen.",
-  "street.flat.door.lift": "{action:foot_interact}: met de lift naar beneden · {action:foot_use}: andere verdieping"
+  "street.flat.door.tower": "{action:foot_interact}: naar de gang · {action:foot_use}: met de lift naar beneden",
+  "street.tower.ground": "Begane grond",
+  "street.tower.roof": "Dak",
+  "street.tower.level": "Verdieping {0}",
+  "street.tower.lift": "{action:foot_interact}: lift",
+  "street.tower.street": "{action:foot_interact}: naar buiten",
+  "street.tower.toRoof": "{action:foot_interact}: door het dakluik naar buiten",
+  "street.tower.fromRoof": "{action:foot_interact}: naar binnen, de trap af",
+  "street.tower.home": "{action:foot_interact}: naar huis (nummer {0})",
+  "street.tower.door": "{action:foot_interact}: aanbellen bij nummer {0}"
 }

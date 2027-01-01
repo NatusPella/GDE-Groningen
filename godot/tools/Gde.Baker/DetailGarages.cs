@@ -38,7 +38,7 @@ internal sealed partial class DetailParts
         return false;
     }
 
-    private static (double X, double Y, double Angle)? GarageSite(DetailMap map, Facility place)
+    private static (double X, double Y, double Angle)? GarageSite(DetailMap map, Facility place, bool pump)
     {
         (double X, double Y, double Angle)? best = null;
         var bestScore = 0.0;
@@ -64,6 +64,8 @@ internal sealed partial class DetailParts
                         // the forecourt, where the station's outline is mapped, wins
                         var own = score - (place.Outline is { } poly && DetailMap.Inside(cx, cy, poly) ? 40 : 0);
                         if (best is not null && own >= bestScore) continue;
+                        // the shop of a fuel station stands beside its forecourt, not under the canopy
+                        if (pump && JsMath.Hypot(cx - place.X, cy - place.Y) < 17) continue;
                         var free = true;
                         for (var u = -0.5; u <= 0.5 && free; u += 0.25)
                             for (var v = -0.5; v <= 0.5 && free; v += 0.25)
@@ -83,7 +85,7 @@ internal sealed partial class DetailParts
 
     private void Shed(DetailMap map, Garage garage)
     {
-        if (GarageSite(map, garage.Place) is not { } spot) return;
+        if (GarageSite(map, garage.Place, garage.Pump) is not { } spot) return;
         const int brick = 0x924639, white = 0xeae6dc, roof = 0x333e43, floor = 0x717271, trim = 0xc58c13, lamp = 0xfef2d3;
         var wall = garage.Pump ? white : brick;
         _anchor = (spot.X, spot.Y);

@@ -155,6 +155,7 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
 
         Clear(_rack);
         var rack = pages.Rack(_place);
+        if (rack.Filters.Count > 0) _rack.AddChild(Tabs(rack.Filters));
         _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true, SizeFlagsVertical = SizeFlags.ExpandFill };
         _rack.AddChild(_scroll);
         var room = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -181,6 +182,26 @@ public sealed partial class WardrobeView(FigurePages pages, ShopFrame? frame = n
             if (wanted is not { } || !wanted.IsVisibleInTree()) wanted = _buttons.FirstOrDefault(b => b.Key.StartsWith("card:", StringComparison.Ordinal)).Value;
             wanted?.GrabFocus();
         }).CallDeferred();
+    }
+
+    // Alles, Heren, Dames, Uni over the rack
+    private Control Tabs(IReadOnlyList<Filter> filters)
+    {
+        var row = UiTheme.Row(12);
+        for (var i = 0; i < filters.Count; i++)
+        {
+            var filter = filters[i];
+            var label = UiTheme.Label(filter.Name, UiTheme.TileSize, true);
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            var tab = ShopArt.Tile(label, filter.Chosen ? TileState.Current : TileState.Normal, new Vector2(120, 54), () => Later(() =>
+            {
+                filter.Pick();
+                Rebuild();
+            }), 6);
+            Keep("tab:" + i, tab);
+            row.AddChild(tab);
+        }
+        return row;
     }
 
     // the cards are as high as it takes for whole rows to fill the rack: half a card at the bottom reads as cut off

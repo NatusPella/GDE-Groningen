@@ -44,9 +44,22 @@ public partial class Main
             goal is { } g ? Focus.DistanceTo(g) : double.PositiveInfinity, _session.Story.CanSkip(Me));
         if (action == StallAction.Hint) _hud!.Say("story.stuck.hint");
         if (action is not (StallAction.Bring or StallAction.OfferSkip)) return;
-        _stuckPage ??= new StuckPages(Me, Translate, BringToGoal, _stall.Reset, () => _sheet?.Close()) { Me = Me };
-        _stuckPage.Skip = action == StallAction.OfferSkip;
+        // never a page over the game by itself: the offer waits behind "Zet me vrij" in the menu
+        _stuckOffer = (step, action);
+        _hud!.Say("story.stuck.offer");
+    }
+
+    private (string Step, StallAction Action)? _stuckOffer;
+
+    /// <summary>The offer that waits for this step, shown when the player asks for help.</summary>
+    private bool ShowStuckOffer()
+    {
+        if (_stuckOffer is not { } offer || offer.Step != StoryGoal().Step) return false;
+        _stuckOffer = null;
+        _stuckPage ??= new StuckPages(Me, Translate, BringToGoal, FreeMe, _stall.Reset, () => _sheet?.Close()) { Me = Me };
+        _stuckPage.Skip = offer.Action == StallAction.OfferSkip;
         Open(_stuckPage);
+        return true;
     }
 
     private void BringToGoal()

@@ -115,8 +115,9 @@ public sealed partial class VehicleSystem
                     break;
             }
             Obstacles(v, fromX, fromY, context);
-        Booms(v, fromX, fromY, context);
+            Booms(v, fromX, fromY, context);
             Others(v, context);
+            if (spec.Family != VehicleFamily.Boat && !spec.Flies) KerbTyre(v, fromX, fromY, fromHeading, context);
             if (spec.Family == VehicleFamily.Boat) StayAfloat(v, fromX, fromY, fromHeading, context);
             else if (spec.Heavy && v.OnGround && Water(v.X, v.Y) && !OnStand(v))
             {
@@ -264,6 +265,7 @@ public sealed partial class VehicleSystem
             if (closing > 2) Collision.Twist(v, px, py, ix * 0.5, iy * 0.5);
             Impact(v, closing, context);
             v.Dents.Add(v.Heading, nx, ny, closing);
+            CrashTyre(v, px - nx * v.Spec.Radius - v.X, py - ny * v.Spec.Radius - v.Y, closing, context);
             Strike(v, v.X - nx * v.Spec.Length, v.Y - ny * v.Spec.Length, closing);
             var damage = v.Spec.Flies && !v.OnGround ? Math.Max(0, (closing - 2.5) * 2.6) : Collision.WallDamage(closing);
             Damage(v, damage, context);
@@ -299,6 +301,8 @@ public sealed partial class VehicleSystem
             PoliceCarHit(b, a, closing, context);
             a.Dents.Add(a.Heading, nx, ny, closing);
             b.Dents.Add(b.Heading, -nx, -ny, closing);
+            CrashTyre(a, b.X - a.X, b.Y - a.Y, closing, context);
+            CrashTyre(b, a.X - b.X, a.Y - b.Y, closing, context);
             Strike(a, b.X, b.Y, closing);
             Strike(b, a.X, a.Y, closing);
             Damage(a, Collision.VehicleDamage(closing, Math.Clamp(b.Spec.Mass / ma, 0.25, 1.6)), context);
@@ -329,6 +333,7 @@ public sealed partial class VehicleSystem
         var closing = Math.Clamp(ram.Closing, 0, 14);
         v.DriftX += Math.Cos(ram.Direction) * closing * 0.4;
         v.DriftY += Math.Sin(ram.Direction) * closing * 0.4;
+        CrashTyre(v, -Math.Cos(ram.Direction), -Math.Sin(ram.Direction), closing, context);
         Damage(v, Collision.VehicleDamage(closing, 1), context);
     }
 
@@ -344,12 +349,6 @@ public sealed partial class VehicleSystem
         if (v.Driver is { } driver) raw *= PlayerCrash * (DriverDamage?.Invoke(driver) ?? 1);
         else if (spec.TwoWheeled && raw >= 6) v.Fallen = true;
         v.Health = Math.Max(0, v.Health - raw * CrashScale);
-        var tyred = spec.Family is VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Tractor || spec.TwoWheeled;
-        if (v.Driver is not null && !v.FlatTyre && tyred && raw >= 6 && v.Health > 0 && context.Random.NextDouble() < Math.Min(0.5, raw / 60))
-        {
-            v.FlatTyre = true;
-            context.Publish(new TyrePunctured(v.Id));
-        }
         if (v.Health > 0) return;
         if (spec.TwoWheeled || spec.Family is VehicleFamily.Boat or VehicleFamily.Trailer) { Wreck(v, context); return; }
         v.Disabled = true;

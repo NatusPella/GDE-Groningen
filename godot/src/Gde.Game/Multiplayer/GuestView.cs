@@ -130,7 +130,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
         var record = VehicleRecord.Read(to);
         var seat = Array.IndexOf(record.Occupants, null);
         if (seat < 0) return false;
-        vehicle = new GuestVehicle(id, record.Spec, record.Position, record.Heading, record.Speed, seat);
+        vehicle = new GuestVehicle(id, record.Spec, record.Position, record.Heading, record.Speed, seat, record.Flat);
         return true;
     }
 
@@ -191,6 +191,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             _ride.Stop();
             if (!_own.Active || _ownId != id || tick != _correctedAt)
                 _own.Correct(new EntityId(id), record.Spec, record.Position, record.Heading, record.Speed, record.Flight, record.Stamp);
+            _own.SetFlat(record.Flat);
             (_ownId, _correctedAt) = (id, tick);
             Bodies(id, _own.Position);
             _own.Step(new DriveInput
@@ -415,7 +416,7 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
             var tuning = (Gde.Vehicles.TuningParts)b.Tuning;
             fleet.Set(Own + id, b.Spec, grounded(pose.Position), pose.Heading,
                 b.Paint > 0 ? Models.PaintColor(b.Paint) : b.Spec == "mug" ? OwnPaint : Models.DefaultPaint(spec), b.Speed,
-                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0, flat: (b.Lamps & 512) != 0,
+                rider: spec.TwoWheeled && driven, kit: tuning, arm: b.Arm & 4095, loose: b.Looks >> 4, doors: (b.Lamps & 64) != 0,
                 who: new RiderWho((int)id, driven ? b.Occupants[0]!.Value.Value : 0),
                 crewed: driven || (b.Lamps & 8192) != 0, aboard: b.Occupants,
                 tilt: _own.Active && id == _ownId ? (float)_own.Tilt : (b.Lamps & 16) != 0 ? (float)Gde.Vehicles.BikeTricks.WheeliePitch : (b.Lamps & 32) != 0 ? (float)Gde.Vehicles.BikeTricks.StoppiePitch : 0,
@@ -428,7 +429,8 @@ public sealed class GuestView(ClientSession client, VehicleSystem vehicles)
                     | ((b.Lamps & 8) != 0 ? VehicleLights.Coupled : VehicleLights.None)
                     | (driven && b.Speed < -0.3 ? VehicleLights.Reversing : VehicleLights.None)
                     | Models.With(VehicleLights.None, (Gde.Vehicles.LampParts)b.Broken)
-                    | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None));
+                    | ((b.Looks & 4) != 0 ? VehicleLights.Off : VehicleLights.None)
+                    | Models.With(VehicleLights.None, b.Flat));
         }
     }
 

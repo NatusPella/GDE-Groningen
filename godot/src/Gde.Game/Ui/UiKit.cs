@@ -6,7 +6,7 @@ namespace Gde.Game.Ui;
 public enum TileState { Normal, Current, Locked, Unknown }
 
 /// <summary>
-/// The building blocks of the design (docs/ui-prototype-21-12, at one and a half times its 1280 by 720) that all
+/// The building blocks of the design (the design prototype of 21-12, at one and a half times its 1280 by 720) that all
 /// screens share: tiles, rows, the photo card, chips, captions, dots and the three print effects. Sizes and
 /// colours come from <see cref="UiTheme"/>.
 /// </summary>

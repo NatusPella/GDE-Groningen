@@ -71,7 +71,8 @@ public partial class OutdoorView : Node3D
     private void Dressing()
     {
         string[] trunks = ["marine", "turquoise", "felrood", "zwart", "oranje", "blauw"], bikinis = ["koraal", "turquoise", "knalroze", "geel", "zwart", "lavendel"],
-            suits = ["zwart", "marine", "felrood", "turquoise"], shirts = ["wit", "rood", "blauw", "geel", "mint", "zwart"];
+            suits = ["zwart", "marine", "felrood", "turquoise"], shirts = ["wit", "rood", "blauw", "geel", "mint", "zwart"],
+            tops = ["bikinitop_triangel", "bikinitop_bandeau", "bikinitop_sport"], towels = ["wit", "turquoise", "knalroze", "geel", "marine"];
         string[] hairMen = ["short", "quiff", "wavy", "buzz", "curly"], hairWomen = ["long", "ponytail", "bob", "bun", "braid"];
         for (var i = 0; i < Outfits; i++)
         {
@@ -80,8 +81,14 @@ public partial class OutdoorView : Node3D
             var hair = female ? hairWomen[j % hairWomen.Length] : hairMen[j % hairMen.Length];
             var cover = !female && hair == "buzz" ? HairCover.Buzz : HairCover.Full;
             string[] swim = female
-                ? j % 2 == 0 ? [$"badpak.{suits[j / 2 % suits.Length]}"] : [$"bikinitop_triangel.{bikinis[j % bikinis.Length]}", $"bikinibroekje.{bikinis[j % bikinis.Length]}"]
+                ? j % 3 == 0 ? [$"badpak.{suits[j / 3 % suits.Length]}"]
+                    : [$"{tops[j % tops.Length]}.{bikinis[j % bikinis.Length]}", $"{(j % 4 == 1 ? "bikinibroekje_hoog" : "bikinibroekje")}.{bikinis[j % bikinis.Length]}"]
                 : [$"{(j % 2 == 0 ? "zwembroek_boxer" : "zwembroek_board")}.{trunks[j % trunks.Length]}"];
+            // some have their things on: a towel over the shoulder, glasses, slippers
+            if (j % 4 == 1) swim = [.. swim, $"handdoek.{towels[j % towels.Length]}"];
+            if (j % 3 == 1) swim = [.. swim, "zonnebril.zwart"];
+            else if (j % 7 == 5) swim = [.. swim, "zwembril.turquoise"];
+            if (j % 2 == 1) swim = [.. swim, $"teenslippers.{towels[(j + 2) % towels.Length]}"];
             string[] sport = [$"tshirt.{shirts[j % shirts.Length]}", female && j % 2 == 0 ? "sportlegging.zwart" : "hardloopshort.marine", "hardloopschoen.blauw"];
             _swim[i] = new PersonStyle(female, hair, j % 4, j % 3, cover, 1, 1, swim);
             _sport[i] = new PersonStyle(female, hair, (j + 1) % 4, (j + 2) % 3, cover, 1, 1, sport);
