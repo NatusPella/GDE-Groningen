@@ -34,10 +34,30 @@ internal static class DoorShapes
     {
         ["escapade"] = new(
             // the front edge above the belt runs along the rear edge of the windscreen pillar, which stays on the body
-            [new(-0.105f, 0.32f), new(0.82f, 0.32f), new(0.82f, 0.9165f), new(0.245f, 1.27f), new(-0.19f, 1.335f)],
-            [new(-0.69f, 0.32f), new(-0.105f, 0.32f), new(-0.19f, 1.335f), new(-0.69f, 1.31f)],
+            [new(-0.178f, 0.32f), new(0.82f, 0.32f), new(0.82f, 0.9165f), new(0.245f, 1.27f), new(-0.19f, 1.335f)],
+            [new(-0.69f, 0.32f), new(-0.178f, 0.32f), new(-0.19f, 1.335f), new(-0.69f, 1.31f)],
             0.94f),
     };
+
+    // the tape across a headlamp of the baked model hangs in front of it and reads as a loose rod
+    private static readonly Color[] Tape = [Color.Color8(217, 178, 28), Color.Color8(38, 38, 28), Color.Color8(207, 201, 180), Color.Color8(42, 42, 38)];
+
+    /// <summary>Takes the loose bits off the nose of a model with doors built in.</summary>
+    public static void Tidy(VehicleSpec spec, MeshData data)
+    {
+        if (!Hinged(spec)) return;
+        for (var i = data.Vertices.Count - 3; i >= 0; i -= 3)
+        {
+            var v = data.Vertices[i];
+            if ((int)data.Uv[i].X / 32 % 16 != (int)Motion.Bumper || v.Z < 1.86f || v.X < 0.35f || v.X > 0.65f || v.Y < 0.34f
+                || !Tape.Any(c => c.IsEqualApprox(data.Colors[i]))) continue;
+            data.Vertices.RemoveRange(i, 3);
+            data.Normals.RemoveRange(i, 3);
+            data.Colors.RemoveRange(i, 3);
+            data.Uv.RemoveRange(i, 3);
+            data.Uv2.RemoveRange(i, 3);
+        }
+    }
 
     /// <summary>Whether the model has doors built in.</summary>
     public static bool Hinged(VehicleSpec spec) => Bodies.ContainsKey(spec.Id);
@@ -73,9 +93,22 @@ internal static class DoorShapes
 
     private static bool Moving(MeshData data, int i) => (int)data.Uv[i].X / 32 % 16 != (int)Motion.Static;
 
+    // the pillar between the doors stays on the body as a whole, a cut through it leaves pointed shards on the doors
+    private static bool Pillar(MeshData data, int i)
+    {
+        if (Glass(data, i)) return false;
+        for (var k = i; k < i + 3; k++)
+        {
+            var v = data.Vertices[k];
+            if (v.Y < 0.92f || v.Z < -0.232f || v.Z > -0.088f) return false;
+        }
+        return true;
+    }
+
     // the outer shell of one side and what hangs on it: mirror, handle, stickers, rust, side windows
     private static bool OnSide(MeshData data, int i, int side) =>
-        !Moving(data, i) && (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > 0.55f;
+        // the glass leans further in than the paint: its upper part goes with the door as well
+        !Moving(data, i) && !Pillar(data, i) && (data.Vertices[i].X + data.Vertices[i + 1].X + data.Vertices[i + 2].X) / 3 * side > (Glass(data, i) ? 0.4f : 0.55f);
 
     // the mirror stands out of the door and up past its front edge; it goes along as a whole
     private static bool Mirror(MeshData data, int i, DoorPlan plan)
@@ -94,15 +127,18 @@ internal static class DoorShapes
 
     private static Vector3 Middle(MeshData data, int i) => (data.Vertices[i] + data.Vertices[i + 1] + data.Vertices[i + 2]) / 3;
 
-    // the door cards the bake draws inside the front doors; the door has its own inner side here
+    // the door cards the bake draws inside the front doors, with their armrest and grip; the door has its own inner side here
     private static bool OldCard(MeshData data, int i, DoorPlan[] plans)
     {
-        var colour = data.Colors[i];
-        if (!colour.IsEqualApprox(Card) && !colour.IsEqualApprox(CardTrim)) return false;
         var middle = Middle(data, i);
-        if (middle.Y > CardTop) return false;
-        return plans.Any(p => middle.X * p.Side > p.Skin - 0.2f && middle.Z > p.Back - 0.1f && middle.Z < p.Front + 0.03f && middle.Y > p.Sill - 0.1f && middle.Y < p.Top + 0.03f);
+        if (middle.Y > CardTop || Glass(data, i)) return false;
+        var card = data.Colors[i].IsEqualApprox(Card) || data.Colors[i].IsEqualApprox(CardTrim);
+        var deepest = Math.Max(Math.Abs(data.Vertices[i].X), Math.Max(Math.Abs(data.Vertices[i + 1].X), Math.Abs(data.Vertices[i + 2].X)));
+        return plans.Any(p => middle.X * p.Side > (card ? p.Skin - 0.2f : 0.55f) && (card || deepest < p.Skin - 0.12f)
+            && middle.Z > p.Back - 0.1f && middle.Z < p.Front + 0.03f && middle.Y > p.Sill - 0.1f && middle.Y < p.Top + 0.03f);
     }
+
+    private static bool Glass(MeshData data, int i) => data.Colors[i].A < 0.99f;
 
     private static void Copy(MeshData into, MeshData from, int i, ReadOnlySpan<Vector3> points)
     {
@@ -267,6 +303,7 @@ internal static class DoorShapes
                 }
             }
         }
+        Frame(result, data, plan);
         var fittings = new MeshBuilder(false);
         // an armrest and the grip one pulls the door shut by, on the inner side
         var x0 = plan.Side * (plan.Skin - Thick - 0.02f);
@@ -277,6 +314,61 @@ internal static class DoorShapes
         // the rear doors get the handle of the front door, at the same place behind their front edge
         if (plan.Seat >= 2) Handle(result, data, plan, plans[plan.Side > 0 ? 0 : 1]);
         return result;
+    }
+
+    // the window goes with the door in a frame of its own, as the rail and the pillars stay on the body
+    private static void Frame(MeshData leaf, MeshData data, DoorPlan plan)
+    {
+        var paint = -1;
+        for (var i = 0; paint < 0 && i + 2 < data.Vertices.Count; i += 3)
+            if ((int)data.Uv[i].X == (int)Surface.Paint && !Glass(data, i)) paint = i;
+        var points = new List<Vector3>();
+        for (var i = 0; i < leaf.Vertices.Count; i++)
+            if (Glass(leaf, i - i % 3) && leaf.Normals[i].X * plan.Side > 0) points.Add(leaf.Vertices[i]);
+        if (paint < 0 || points.Count < 3) return;
+        var hull = Hull(points);
+        var middle = hull.Aggregate(Vector3.Zero, (sum, p) => sum + p) / hull.Count;
+        var lift = new Vector3(plan.Side * 0.006f, 0, 0);
+        for (var e = 0; e < hull.Count; e++)
+        {
+            Vector3 a = hull[e], b = hull[(e + 1) % hull.Count];
+            var along = new Vector2(b.Z - a.Z, b.Y - a.Y).Normalized();
+            var into = new Vector2(-along.Y, along.X);
+            if (into.Dot(new Vector2(middle.Z - a.Z, middle.Y - a.Y)) < 0) into = -into;
+            var wide = new Vector3(0, into.Y, into.X) * 0.028f;
+            Vector3 p = a + lift, q = b + lift, r = q + wide, t = p + wide;
+            var normal = (r - p).Cross(q - p);
+            if (normal.X * plan.Side < 0) (q, t, normal) = (t, q, -normal);
+            normal = normal.Normalized();
+            // clockwise seen from outside, as everywhere in the meshes
+            foreach (var v in (ReadOnlySpan<Vector3>)[p, q, r, p, r, t])
+            {
+                leaf.Vertices.Add(v);
+                leaf.Normals.Add(normal);
+                leaf.Colors.Add(data.Colors[paint]);
+                leaf.Uv.Add(data.Uv[paint]);
+                leaf.Uv2.Add(data.Uv2[paint]);
+            }
+        }
+    }
+
+    // the outline of a pane in (z, y): the glass is cut in many pieces, its own edges would cross the window
+    private static List<Vector3> Hull(List<Vector3> points)
+    {
+        var sorted = points.OrderBy(p => p.Z).ThenBy(p => p.Y).ToList();
+        static float Turn(Vector3 o, Vector3 a, Vector3 b) => (a.Z - o.Z) * (b.Y - o.Y) - (a.Y - o.Y) * (b.Z - o.Z);
+        var hull = new List<Vector3>();
+        foreach (var pass in (bool[])[false, true])
+        {
+            var start = hull.Count;
+            foreach (var p in pass ? Enumerable.Reverse(sorted) : sorted)
+            {
+                while (hull.Count >= start + 2 && Turn(hull[^2], hull[^1], p) <= 1e-6f) hull.RemoveAt(hull.Count - 1);
+                hull.Add(p);
+            }
+            hull.RemoveAt(hull.Count - 1);
+        }
+        return hull;
     }
 
     // distance in (z, y) from a point to a segment

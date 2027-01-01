@@ -284,6 +284,7 @@ public static class Models
             var far = lod == VehicleLod.Far;
             var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
             var mesh = Unpack(index, entry.Wheel);
+            DoorShapes.Tidy(spec, mesh);
             if (spec.Family == VehicleFamily.Plane)
             {
                 MarkGear(mesh);
