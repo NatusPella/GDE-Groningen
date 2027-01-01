@@ -243,7 +243,7 @@ public partial class Main
         }
         _windows.Show(_panes, _session.World.Terrain!.GroundHeight, _originX, _originY);
         _parts.Markers(_session.PartsCar.Mask(Me), Focus.X, Focus.Y, _originX, _originY, _session.World.Terrain!.GroundHeight);
-        if (Guest) (_lan!.Guest!.Parts, _lan.Guest.Gear) = (_parts.See, _gear.See);
+        if (Guest) (_lan!.Guest!.Parts, _lan.Guest.Gear, _lan.Guest.Panels) = (_parts.See, _gear.See, _parts.Panels);
         else
         {
             var tractors = _session.Vehicles.Vehicles;

@@ -203,6 +203,8 @@ public partial class Main
         CarbidIntroOn(happened);
         HandleLiving(happened);
         _cityLife?.Handle(happened);
+        // whoever takes an occupied car pulls its driver out before getting in
+        if (happened is TrafficCarTaken { Bike: false } jacked) Boarders.Watch.Takes(jacked.Player.Value, Time.GetTicksMsec() / 1000.0);
         switch (happened)
         {
             case TrafficCarTaken taken when taken.Player == Me:

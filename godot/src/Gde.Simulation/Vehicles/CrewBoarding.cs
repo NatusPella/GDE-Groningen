@@ -125,6 +125,6 @@ public sealed class CrewBoarding
         var door = Boarding.Door(car.Spec, seat);
         var walk = Math.Min(Boarding.MostWalk, car.ToWorld(door.Approach).DistanceTo(foot) / Boarding.WalkSpeed);
         (p.Car, p.Seat, p.Other, p.Since) = (car.Id, seat, foot, now);
-        p.Chain = new BoardChain(!getsIn, walk, door.HasLeaf, door.Tall);
+        p.Chain = new BoardChain(!getsIn, walk, door.HasLeaf, door.Tall) { Astep = door.Kind is BoardKind.Step or BoardKind.Edge };
     }
 }

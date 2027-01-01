@@ -79,7 +79,7 @@
   <ItemGroup>
     <!-- the reader of the baked vehicle models -->
     <Compile Include="../../src/Gde.Game/VehicleModels/ModelPack.cs" />
-    <GameSource Include="../../src/Gde.Game/VehicleModels/MeshBuilder.cs;../../src/Gde.Game/VehicleModels/PackMesh.cs;../../src/Gde.Game/VehicleModels/BodyShape.cs;../../src/Gde.Game/VehicleModels/BusDisplay.cs;../../src/Gde.Game/VehicleModels/BusBody.cs;../../src/Gde.Game/VehicleModels/LampRig.cs;../../src/Gde.Game/VehicleModels/PlateText.cs;../../src/Gde.Game/VehicleModels/WheelAngle.cs;../../src/Gde.Game/Map/MapHeading.cs" />
+    <GameSource Include="../../src/Gde.Game/VehicleModels/MeshBuilder.cs;../../src/Gde.Game/VehicleModels/DoorShapes.cs;../../src/Gde.Game/VehicleModels/PanelShapes.cs;../../src/Gde.Game/VehicleModels/BodyShape.cs;../../src/Gde.Game/VehicleModels/PackMesh.cs;../../src/Gde.Game/VehicleModels/BusDisplay.cs;../../src/Gde.Game/VehicleModels/BusBody.cs;../../src/Gde.Game/VehicleModels/LampRig.cs;../../src/Gde.Game/VehicleModels/PlateText.cs;../../src/Gde.Game/VehicleModels/WheelAngle.cs;../../src/Gde.Game/Map/MapHeading.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- the Godot-free part of the interface; Gde.Game itself cannot be referenced without Godot -->
