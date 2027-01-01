@@ -1,6 +1,7 @@
 # Verhaalbijbel: Een zomer in Grunn (40 tot 80 uur)
 
 Stand 19-12-2026 (#1357, #1368, #1387). Dit is de ene ingang tot het verhaal: de structuur voor 40 tot 80 uur en de stand per deel.
+De toets voor nieuwe missies en akten staat onder [Regels voor een goed game-verhaal](#regels-voor-een-goed-game-verhaal).
 De canonieke spec is [.specs-fire/standards/verhaal.md](../.specs-fire/standards/verhaal.md) (het *hoe*: keten van script naar spel,
 regels, tests). Het detail van de bijbel van 28-11 staat in [docs/verhaal/bijbel-28-11/](verhaal/bijbel-28-11/) (01 verhaal en
 personages, 02 loopbanen, 03 wereld en bouwplan, 00 feedbacklessen). De besluiten van de eigenaar staan in
@@ -133,6 +134,163 @@ speler en een scène na de aftiteling). De wereld en de loopbanen lopen door.
 - Scènes met een beschrijving (`playScript`) spelen bij een gast lokaal na; emotionele scènes (Beppe, F5) zijn lokaal. Een gast krijgt
   geen verhaalgesprek van een ander. Het stadsfeest van het slot is lokaal per speler met dezelfde beats.
 - Reisstappen en hun handelingen zijn per speler, in het eigen spel, zonder bericht over het net.
+
+## Regels voor een goed game-verhaal
+
+> Naslag naast de spec; bij verschil wint [`.specs-fire/standards/verhaal.md`](../.specs-fire/standards/verhaal.md). Dit gaat
+> alleen over wat een **game** anders maakt dan een film. Het filmvak (scène, dialoog, humor, beeld, montage) staat in
+> `docs/FILMBIJBEL.md` (PR 2057, nog niet op main): wel of geen cutscene §2, verhaal en een lang verhaal §3, humor §6,
+> dialoog en barks §7, pacing en van spel naar film §9, kaarten §12.
+
+**Lezen.** **Hard** betekent: een overtreding gaat terug. Dat staat alleen bij een besluit van de eigenaar of bij een
+gelezen bron; al het andere is **richtlijn**. Een nummer verwijst naar de bronnen onderaan deze sectie. Getallen zonder
+bron zijn een voorstel voor dit spel. De voorbeelden zijn geteld in `godot/data-src/story/` (stand 01-01-2027); spreektijd
+is opgeteld uit de regellengtes, niet in het spel gemeten.
+
+### De regels
+
+**G1. Spelen gaat voor kijken (hard: overslaan en doel; richtlijn: lengte).** Wat de speler kan doen, is geen film. Elke
+film is over te slaan en daarna staat het doel in beeld [5][11][14]. Richtwaarde: hoogstens 60 seconden aaneen zonder
+besturing of keuze, opening en slot 120.
+*Toets:* tel de spreektijd tussen twee handelingen. *Goed:* M04 en M05 geven na ongeveer een halve minuut het stuur.
+*Werk:* M06 ongeveer 104 seconden vóór de eerste handeling.
+
+**G2. Wat je moet weten komt in een rustig moment (hard).** Informatie die nodig is om verder te kunnen, valt niet alleen
+in een gesproken regel tijdens rijden, vechten of sluipen: ze staat ook in het doel of komt in een stil moment. Kletsen
+mag tijdens het spelen [1][5].
+*Toets:* geluid uit, ondertitels uit: weet je nog wat je moet doen?
+
+**G3. Onderweg is de plek voor de relatie (richtlijn).** Praten onder het rijden, varen en lopen bindt missie en vrije
+wereld aaneen [2]. Een onderbroken gesprek gaat later verder of zegt de kern opnieuw [5].
+*Toets:* heeft een rit van meer dan een minuut eigen tekst bij dit moment? Botsen en uitstappen: wat gebeurt er met de
+regel? *Werk:* ongeveer 28 % van de spreektijd in de hoofdmissies klinkt tijdens het spelen; M15 (128 s film, 15 s
+onderweg) en M18 (168 s tegen 14 s) praten vooral in films.
+
+**G4. Leren door te doen, één ding tegelijk (richtlijn).** Een missie voert hoogstens één nieuwe handeling in: eerst veilig
+proberen, dan oefenen, dan een draai, dan laten zien dat je het kunt [3][4]. Uitleg is kort, blokkeert niet en komt vooral
+bij wie het fout doet [3].
+*Toets:* noem de nieuwe handeling in drie woorden; lukt de eerste poging zonder tekst? *Goed:* de eigen tip verschijnt pas
+na twee keer mislukken (`StepTips`).
+
+**G5. Elke missie heeft een eigen vorm (richtlijn).** Afwisseling van handelingen houdt tempo; hetzelfde recept slijt
+[1][6]. Niet twee keer achtereen hetzelfde patroon en hoogstens drie stappen "rij erheen en praat" na elkaar.
+*Toets:* schrijf per stap alleen de werkwoorden op en leg de rij naast de vorige. *Werk:* 33 van de 39 bijverhalen zijn
+"scène, ga erheen, keuze, timingspel".
+
+**G6. Mislukken kost weinig (hard).** Het verhaal kent nooit echt falen (canon). Wie mislukt, hervat dicht bij het punt,
+zonder opnieuw een lang gesprek of een lange rit, en mag na herhaald falen overslaan [8][9][11].
+*Toets:* faal expres in de laatste fase; meet de seconden tot je weer bezig bent. *Goed:* controlepunten, overslaan na
+mislukken en het vangnet bij vastlopen (`StallWatch`) bestaan al.
+
+**G7. De speler mag het anders doen (richtlijn).** Een missie faalt alleen om iets wat de speler begrijpt en wat vooraf
+bekend was, niet omdat hij een andere weg nam dan de schrijver [8][10]. Waar het verhaal een vaste uitkomst nodig heeft,
+blijft de weg erheen vrij.
+*Toets:* probeer de domme en de slimme route.
+
+**G8. Geen verhaalkeuzes, wel keuzes in het spel (hard, besluit 10-12).** Keuzerondes (loket, jury, plan) zijn spel en
+veranderen het verhaal niet; alleen de tafel in M29 is van de speler. Bronnen die gevolgen van keuzes prijzen [1][14]
+gelden hier dus niet.
+
+**G9. Wie je bestuurt, klopt met wat je speelt (richtlijn).** Het verhaal mag niet het tegendeel beweren van wat de missie
+laat doen, anders haken wil van de speler en wil van het personage los [7][18]. Haast geldt voor de scène, niet voor het
+hele verhaal (`FILMBIJBEL` §3.6). Vrije chaos buiten de missies wordt in het verhaal niet als karakter van Tammo of Tessa
+opgevoerd.
+*Toets:* zou deze persoon dit doen, en zegt iemand waarom? *Bewaken:* M13 (papieren verwisselen in de Eemshaven) vraagt
+een zichtbare reden van twee mensen die een plek zoeken.
+
+**G10. "Wat doe ik nu?" is altijd te beantwoorden (hard: doel in beeld; richtlijn: recap).** Elke speelbare fase heeft een
+doel in beeld. Wie terugkomt, krijgt in één blik: waarom, wat het laatst gebeurde, wat nu, zonder oplossingen te verklappen
+[5][17].
+*Toets:* laad een save na een week: kun je zonder menu's verder? *Goed:* de kaart "Waar waren we?" (`RecapCard`, hoogstens
+48 woorden). *Werk:* tien doelregels (`lead`) zijn langer dan 30 woorden.
+
+**G11. Een lang verhaal telt per zitting (richtlijn).** Reken erop dat veel spelers het einde niet halen [16]: elke zitting
+van 1 tot 3 uur begint en eindigt iets, en het beste materiaal zit niet alleen achteraan. Het mijlpaalritme hierboven is
+de maat. *Werk:* H3 (7,9 uur, één mijlpaal).
+
+**G12. Bijverhalen zijn kleine verhalen (richtlijn).** Elk bijverhaal heeft een eigen mens met een eigen wil en stem, en
+iets kleins dat blijft hangen [1][12]. Wissel de toon af tegen de hoofdlijn: licht na zwaar, stil na druk.
+*Toets:* kun je de persoon beschrijven zonder het voorwerp dat kwijt is? Twee missies met dezelfde titel bestaan niet.
+*Werk:* `schansbeleg` heet net als M20 "Het beleg van Bourtange".
+
+**G13. Humor overleeft herhaling (richtlijn).** Alles wat vaker klinkt (opnieuw proberen, vaste plek, roepje) heeft
+meerdere regels en een wachttijd; de beste grap staat op een pad dat je één keer loopt. Reageren op wat de speler deed
+houdt het fris [13]. Geen actuele verwijzingen [12].
+*Toets:* speel de fase drie keer: wat ergert? *Goed:* de schuddende zak met wachttijd (`BarkBag`).
+
+**G14. Het einde speel je, en de wereld weet het daarna (richtlijn).** Laat de speler de ontknoping zelf doen, geef ruimte
+om het te laten zakken en laat de open wereld erna merken wat er gebeurde: mensen, plekken, regels [14][15][16].
+*Goed:* de stille avond (F5), de speelbare epiloog en de nazomer. *Werk:* M26 eindigt met ongeveer vier minuten film na de
+laatste jurykeuze.
+
+**G15. Samen spelen: iedereen is gelijk (hard, AGENTS.md en ADR 0069).** Elke regel hierboven geldt per speler. Niemand
+slaat voor een ander over; voortgang en beloning zijn van ieder zelf. In een groep is de aandacht verdeeld: kortere films,
+het nodige ook in het doel, en voor ieder iets te doen [6].
+*Toets:* speel met twee; wie kijkt er alleen toe?
+
+### Checklist per missie
+
+- [ ] Eerste handeling binnen 60 seconden (G1); overslaan werkt en het doel staat daarna in beeld.
+- [ ] Geen noodzakelijke informatie alleen in drukte (G2); ritten hebben eigen tekst (G3).
+- [ ] Hoogstens één nieuwe handeling, eerst veilig (G4); ander patroon dan de vorige missie (G5).
+- [ ] Opnieuw proberen binnen seconden (G6); een andere route breekt niets (G7).
+- [ ] Wat je doet past bij wie je bent, met een reden (G9).
+- [ ] Herhaalde regels variëren (G13); Samen spelen is ingevuld (G15).
+
+### Checklist per hoofdstuk of akte
+
+- [ ] Een mijlpaal per 2 tot 3 uur en elke zitting iets af (G11).
+- [ ] Geen rij van meer dan drie "ga erheen en praat" (G5).
+- [ ] Na zwaar iets lichts, ook in de bijverhalen (G12).
+- [ ] Het grote doel kan wachten terwijl de speler rondrijdt (G9).
+- [ ] Terugkomen na een pauze werkt op elk punt (G10).
+- [ ] Het slot van de akte wordt gespeeld, niet alleen bekeken (G14).
+
+### Zwakste plekken nu
+
+Gemeten aan de data, niet in beeld bekeken; er is geen verhaaldata aangepast.
+
+1. **M26, de finale (G1, G14):** 76 seconden vóór de eerste ronde en na de jurykeuzes ongeveer vier minuten aaneen
+   (`M26.10` tot en met de outro).
+2. **Bijverhalen (G5, G12):** 33 van de 39 hebben hetzelfde patroon en alle 39 een klok van 300 seconden, ook de rustige.
+3. **Lange rijen van lopen, rijden en praten (G5):** H7 van `N11` tot en met `d7x-wassink` (14 stappen), H9 van
+   `dlx-brevet` tot en met `h9g-donker` (13), H3 rond `h3-fiets` tot en met `h3x-pakketten` (9).
+4. **Weinig eigen tekst onderweg (G3):** 185 van de 241 reisfasen hebben geen eigen regel of cue (algemene autopraat kan
+   er wel klinken); sterk bij M15, M18, M27 en M29.
+5. **Lang wachten op besturing (G1):** M00 (ongeveer 140 s), E (145 s), `N5` (126 s), M06 (104 s).
+6. **Dubbele titel (G12):** M20 en `schansbeleg`.
+7. **H3 (G11):** al bekend, zie "Ritme".
+
+### Bronnen bij deze sectie
+
+Gelezen op 01-01-2027 als opgehaalde pagina, via een automatische samenvatting; niet woord voor woord nagelezen.
+Sterkte: **A** maker zelf (lezing of interview), **B** verslaggeving met uitspraken van makers, **C** blog, opinie of wiki.
+
+1. A. [Tien lessen in questontwerp, Witcher 3 en Cyberpunk 2077 (GDC)](https://www.gamedeveloper.com/marketing/10-key-takeaways-from-the-quest-design-of-cyberpunk-2077-and-the-witcher-3)
+2. B, studiopraat vooraf. [Rockstar over missies en dialoog in GTA 6](https://techradar.com/gaming/rockstar-says-gta-6s-mission-design-allowed-opportunities-we-have-never-had-before-to-inject-dialogue-into-the-open-world-experience-to-bind-it-together-with-the-story-being-told-this-is-the-most-seamless-experience-we-have-achieved-in-a-game)
+3. A. [Tien tutorialtips van de maker van Plants vs. Zombies (GDC 2012)](https://gamedeveloper.com/design/gdc-2012-10-tutorial-tips-from-i-plants-vs-zombies-i-creator-george-fan)
+4. B. [Hayashida over leveltempo in vier stappen](https://www.nintendolife.com/news/2012/04/super_mario_3d_land_director_shares_level_design_inspirations)
+5. C. [Toegankelijk vertellen: gemiste regels en recaps](https://gamedeveloper.com/design/improving-narrative-accessibility)
+6. A. [Josef Fares over co-op en afwisseling](https://www.avclub.com/josef-fares-it-takes-two-interview)
+7. C. [Battey: lineair verhaal in GTA V](https://gamedeveloper.com/design/linear-narrative-in-an-open-world)
+8. C. [Shamus Young: opnieuw proberen in GTA IV tegenover Saints Row 2](https://www.shamusyoung.com/twentysidedtale/?p=2622)
+9. C. [Trip Skip in de GTA-reeks, onder meer San Andreas](https://gta.wiki/w/Trip_Skip)
+10. B, zwak. [Rob Nelson over meer vrijheid in missies](https://exputer.com/news/games/gta-6-mission-design-freedom-rob-nelson/)
+11. C. [Taylor: laat de speler overslaan](https://gamedeveloper.com/design/option-d-skip-everything)
+12. A. [Komedie schrijven bij West of Loathing (GDC 2018)](https://gamedeveloper.com/design/writing-comedic-games-the-i-west-of-loathing-i-way)
+13. A. [Kasavin over herhaling en reageren in Hades](https://geekdad.com/2019/10/narrative-and-early-access-supergiants-greg-kasavin-discusses-hades-development/)
+14. A en B. [Makers over eindes (Game Informer)](https://gameinformer.com/b/features/archive/2014/04/09/the-art-of-endings-tales-of-ending-a-game.aspx)
+15. C. [Walker: veel climaxen, weinig afronding](https://www.vice.com/en/article/why-video-games-have-so-many-endings-and-so-few-conclusions)
+16. C, oude tweedehandscijfers. [De meeste spelers halen het einde niet](https://gamedeveloper.com/design/most-players-won-t-finish-your-game---and-that-s-not-a-bad-thing-)
+17. C, zwak. [Questlog na een pauze](https://consolepulse.com/the-pulse/quest-logs-after-a-break)
+18. C. [Ludonarratieve dissonantie (Wikipedia, over Hocking 2007)](https://en.wikipedia.org/wiki/Ludonarrative_dissonance)
+
+**Niet kunnen lezen.** Mark Browns en een Medium-kritiek op de missies van Red Dead Redemption 2, het GamesBeat-interview
+met Dan Houser en het Unreal-interview over It Takes Two weigerden de opvraging; de GamesRadar-stukken en PC Gamer over
+bijmissies van CD Projekt en Like a Dragon kwamen afgekapt binnen; de GDC-sheets van Valve over dialoog waren te groot;
+Hockings oorspronkelijke blog is niet opgehaald. Over Red Dead Redemption 2 steunt hier dus **geen** regel op een gelezen
+bron. Horii's regel om de toon van bijverhalen tegen de hoofdlijn te zetten is alleen als zoekresultaat gezien en staat
+daarom als richtlijn zonder nummer in G12.
 
 ## Bewaking
 
