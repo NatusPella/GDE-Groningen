@@ -97,6 +97,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         /// <summary>What this walker has on or with them for the weather.</summary>
         public Gear Gear;
         public Company? Company;
+        /// <summary>Getting in or out: where the limbs are.</summary>
+        public Gde.Vehicles.BoardBody? Limbs;
     }
 
     /// <summary>What a player does besides walking, heard from the events every client gets.</summary>
@@ -499,6 +501,34 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     /// <summary>Starts a simulation tick: walkers that are not set again disappear.</summary>
     public void Begin() => _tick++;
 
+    /// <summary>The limbs of somebody getting in or out; say it again after every Set or Show, null lets the clips play.</summary>
+    public void Limbs(long id, Gde.Vehicles.BoardBody? body)
+    {
+        if (_walkers.TryGetValue(id, out var person)) person.Limbs = body;
+    }
+
+    /// <inheritdoc cref="Limbs(long, Gde.Vehicles.BoardBody?)"/>
+    public void Limbs(PlayerId player, Gde.Vehicles.BoardBody? body)
+    {
+        if (_shown.TryGetValue(player.Value, out var person)) person.Limbs = body;
+    }
+
+    private PoseSkeleton[]? _posers;
+    private int[] _posed = [];
+
+    // the row of a figure posed to its points, or -1 when all rows of its rig are taken this frame
+    private int Posed(Person person, CharacterRig rig, in Transform3D instance, double originX, double originY)
+    {
+        var index = person.Look.Rig;
+        if (_posed[index] >= BoardPoser.Slots) return -1;
+        var skeleton = (_posers ??= new PoseSkeleton[_rigs.Length])[index] ??= rig.Skeleton.Copy();
+        BoardPoser.Pose(skeleton, instance.AffineInverse(), person.Limbs!.Value, p => new Vector3((float)(p.X - originX), (float)p.Height, (float)(p.Y - originY)));
+        var row = CharacterRagdolls.BoardRow + _posed[index]++;
+        skeleton.Write(_ragdolls.Rows[index], row * rig.BoneCount * CharacterRig.TexelsPerBone * 4);
+        _ragdolls.Changed(index);
+        return row;
+    }
+
     /// <summary>
     /// Set for a renderer of people who stand in the street and are not simulated: cars hit them. The channel keeps
     /// the ids of the different views apart and must be the same on every computer.
@@ -537,6 +567,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         person.Felt = null;
         person.Doing = UpperAction.None;
         person.Bare = false;
+        person.Limbs = null;
         person.Floating = false;
         (person.Previous, person.PreviousHeading) = fresh ? (position, heading) : (person.Position, person.Heading);
         if (Lead(seed) is { } lead)
@@ -597,6 +628,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     public void Show(PlayerId player, WorldPos position, double heading, double speed, int seed, CharacterAction action = CharacterAction.Move)
     {
         var person = Shown(player);
+        person.Limbs = null;
         (person.Previous, person.PreviousHeading) = (position, heading);
         if (person.Style.Length > 0) (person.Style, person.Seed) = ("", int.MinValue);
         Update(person, position, heading, speed, seed, AgeGroup.Adult, action);
@@ -606,6 +638,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
     public void Show(PlayerId player, WorldPos position, double heading, double speed, PersonStyle style, CharacterAction action = CharacterAction.Move)
     {
         var person = Shown(player);
+        person.Limbs = null;
         (person.Previous, person.PreviousHeading) = (position, heading);
         (person.Position, person.Heading, person.Speed, person.Action) = (position, heading, speed, action);
         Wear(person, style, player.Value);
@@ -837,6 +870,8 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         _items.Begin();
         _umbrellas.Begin();
         _near.Begin();
+        if (_posed.Length != _rigs.Length) _posed = new int[_rigs.Length];
+        Array.Clear(_posed);
 
         // in the space of this node, which need not be the scene's
         var view = IsInsideTree() ? GlobalTransform.AffineInverse() * camera.GlobalTransform : camera.Transform;
@@ -1233,7 +1268,7 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         var to = at - eye;
         var distance = to.Length();
         // far behind the camera only the shadow would be left; who is behind the wheel is shown by the vehicle
-        if (distance > Far || (distance > Near && to.Dot(forward) < 0) || person.Anim.State is AnimState.Drive or AnimState.Ride)
+        if (distance > Far || (distance > Near && to.Dot(forward) < 0) || person.Limbs is null && person.Anim.State is AnimState.Drive or AnimState.Ride)
         {
             if (person.Body is { } unseen) Stand(person, unseen);
             return;
@@ -1260,8 +1295,24 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         }
         var (sin, cos) = MathF.SinCos((float)(Math.PI / 2 - heading));
         var look = person.Look;
+        var shrink = person.Player ? 1 : WalkerScale;
+        float wide = look.Scale * look.Width * shrink, high = look.Scale * shrink;
+        var posed = false;
+        if (!lying && level < 2 && person.Limbs is { } limbs)
+        {
+            // as large as the clips draw them outside, as the vehicle draws them once seated
+            var seatedSize = rig.Scale * RideSeats.ScaleOf(RideSeats.Wheel);
+            (wide, high) = (Mathf.Lerp(wide, seatedSize, (float)limbs.Cab), Mathf.Lerp(high, seatedSize, (float)limbs.Cab));
+            var turned = new Basis(new Vector3(cos * wide, 0, -sin * wide), new Vector3(0, high, 0), new Vector3(sin * wide, 0, cos * wide));
+            var row = Posed(person, rig, new Transform3D(turned, at), originX, originY);
+            if (row >= 0)
+            {
+                person.Mix = new PoseMix { Row0 = PoseMix.Live + row };
+                (posed, person.Lean) = (true, 0);
+            }
+        }
         // close by, Godot mixes the clips and puts the feet on the ground
-        if (!lying && level == 0 && distance < NearBodies.Range && person.Anim.State != AnimState.Swim)
+        if (!lying && !posed && level == 0 && distance < NearBodies.Range && person.Anim.State != AnimState.Swim)
         {
             var tall = look.Scale * (person.Player ? 1 : WalkerScale);
             var turned = new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(new Vector3(tall * look.Width, tall, tall * look.Width));
@@ -1287,12 +1338,10 @@ public partial class CharacterRenderer : Node3D, IRiderSink
                 _ragdolls.Changed(look.Rig);
             }
         }
-        var shrink = person.Player ? 1 : WalkerScale;
-        float wide = look.Scale * look.Width * shrink, high = look.Scale * shrink;
         // the swimming clips are measured at the origin: under way the body rides higher than treading water
         if (person.Anim.State == AnimState.Swim) at.Y += p.Speed > 0.4f ? 0.22f : 0;
 
-        var gaze = lying ? 0 : Look(person, world, heading, level, step);
+        var gaze = lying || posed ? 0 : Look(person, world, heading, level, step);
         var face = person.Felt ?? look.Face;
         var jaw = 0;
         if (level == 0 && p.Talk && !lying)

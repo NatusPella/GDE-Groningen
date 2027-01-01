@@ -108,9 +108,9 @@ public static class Models
     }
 
     /// <summary>A shared mesh built once under a key of its own.</summary>
-    internal static ArrayMesh Cached(string key, Func<MeshData> make)
+    internal static ArrayMesh Cached(string key, Func<MeshData> make, Material? body = null)
     {
-        if (!Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) Meshes[(key, VehicleLod.Near, false)] = mesh = Upload(make());
+        if (!Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) Meshes[(key, VehicleLod.Near, false)] = mesh = Upload(make(), body);
         return mesh;
     }
 
@@ -266,17 +266,61 @@ public static class Models
 
     private const float GearTop = 0.86f;
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DoorPlan[]> Plans = new();
+
+    /// <summary>The doors of a model, read from its mesh.</summary>
+    internal static DoorPlan[] Doors(VehicleSpec spec) =>
+        Plans.TryGetValue(spec.Id, out var plans) ? plans : Plans.GetOrAdd(spec.Id, DoorShapes.Plan(spec, Raw(spec, VehicleLod.Near, false)));
+
+    /// <summary>The model with the doors that do not stand open shut in it (a bit per door of <see cref="Doors"/>).</summary>
+    public static ArrayMesh Opened(VehicleSpec spec, int open) =>
+        // the doors that stand open in the low four bits, the code of the bonnet and boot above them
+        Cached($"{spec.Id}|open{open}", () => PanelShapes.Apply(DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open & 15), open >> 4), Lined(spec) ? LinedMaterial : Material);
+
+    /// <summary>A bonnet or hatch by itself, in the colour of its car, around its own middle and lying flat: what a crash throws off.</summary>
+    public static ArrayMesh Loose(VehicleSpec spec, PanelKind kind, Color paint) => LoosePanels.GetOrAdd((spec.Id, kind, paint), key =>
+    {
+        var data = PanelShapes.Solid(Raw(spec, VehicleLod.Near, false), kind);
+        var middle = data.Vertices.Aggregate(Vector3.Zero, (sum, v) => sum + v) / Math.Max(1, data.Vertices.Count);
+        var normal = data.Normals.Aggregate(Vector3.Zero, (sum, n) => sum + (n.Y > 0 ? n : Vector3.Zero)).Normalized();
+        var flat = new Basis(new Quaternion(normal, Vector3.Up));
+        var tool = new SurfaceTool();
+        tool.Begin(Godot.Mesh.PrimitiveType.Triangles);
+        for (var i = 0; i < data.Vertices.Count; i++)
+        {
+            var colour = (int)data.Uv[i].X % 32 == (int)VehicleModels.Surface.Paint ? data.Colors[i] * paint : data.Colors[i];
+            tool.SetColor(new Color(colour, 1));
+            tool.SetNormal(flat * data.Normals[i]);
+            tool.AddVertex(flat * (data.Vertices[i] - middle));
+        }
+        return tool.Commit();
+    });
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, PanelKind, Color), ArrayMesh> LoosePanels = new();
+
+    /// <summary>One door of a model as a mesh of its own, placed by <see cref="DoorShapes.Swung"/>.</summary>
+    public static ArrayMesh Leaf(VehicleSpec spec, int door) =>
+        Cached($"{spec.Id}|leaf{door}", () => DoorShapes.Leaf(Raw(spec, VehicleLod.Near, false), Doors(spec), door), Lined(spec) ? LinedMaterial : Material);
+
+    /// <summary>The triangles of a model as it is drawn: close by, one with doors is put together from its shell and doors.</summary>
+    public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
+    {
+        var data = Raw(spec, lod, rider);
+        return lod == VehicleLod.Near && !rider && Doors(spec) is { Length: > 0 } plans ? DoorShapes.Opened(data, plans, 0) : data;
+    }
+
     /// <summary>
     /// The triangles of a model, without touching the engine: that of the JavaScript game, and for the few the
     /// JavaScript game does not have (kipper, speedboat) built here.
     /// </summary>
-    public static MeshData Geometry(VehicleSpec spec, VehicleLod lod, bool rider = false)
+    private static MeshData Raw(VehicleSpec spec, VehicleLod lod, bool rider)
     {
         if (Pack3D.Models.TryGetValue(spec.Id, out var entry))
         {
             var far = lod == VehicleLod.Far;
             var index = rider && entry.Rider is { } near ? (far ? entry.RiderFar ?? near : near) : far ? entry.Far : entry.Near;
             var mesh = Unpack(index, entry.Wheel);
+            DoorShapes.Tidy(spec, mesh);
             if (spec.Family == VehicleFamily.Plane)
             {
                 MarkGear(mesh);

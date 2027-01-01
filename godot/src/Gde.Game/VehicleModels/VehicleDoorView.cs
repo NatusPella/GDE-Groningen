@@ -10,7 +10,6 @@ namespace Gde.Game.VehicleModels;
 /// </summary>
 public sealed partial class VehicleDoorView : Node3D
 {
-    private const float Ajar = 1.15f, SlideBack = 1.0f;
     private sealed record Node(Node3D Root, Node3D Turn, MeshInstance3D Leaf, MeshInstance3D Hole, StandardMaterial3D[] Look)
     {
         public DoorCut.Leaf? Cut;
@@ -21,6 +20,9 @@ public sealed partial class VehicleDoorView : Node3D
     private readonly StandardMaterial3D _lining = new() { AlbedoColor = new Color("3b3f47"), Roughness = 0.9f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
 
     public BoardingWatch Watch { get; } = new();
+    private const float SlideBack = 1.0f;
+
+    static VehicleDoorView() => DoorStates.Hook();
 
     /// <summary>The last pose of somebody getting in or out that was drawn, for --watch=crew.</summary>
     public static (BoardPose Pose, ulong Frame)? Latest { get; private set; }
@@ -29,7 +31,9 @@ public sealed partial class VehicleDoorView : Node3D
     public void Draw(long id, in BoardPose? posed, Color paint, double originX, double originY)
     {
         if (posed is { } any) Latest = (any, Engine.GetProcessFrames());
-        if (posed is not { Swing: > 0, Door.HasLeaf: true } pose)
+        DoorStates.Set((GetInstanceId(), id), posed);
+        // a model with doors built in has them drawn by its fleet
+        if (posed is not { Swing: > 0, Door.HasLeaf: true } pose || DoorShapes.Hinged(pose.Vehicle.Spec))
         {
             if (_doors.TryGetValue(id, out var shut)) shut.Root.Visible = false;
             return;
@@ -52,7 +56,7 @@ public sealed partial class VehicleDoorView : Node3D
         var hinge = new Vector3((float)door.Along + width / 2, 0, side * cut.Out);
         // a sliding door goes out a little and then back, another turns about its front edge
         var moved = slide ? new Vector3(-SlideBack * width * swing, 0, side * 0.09f * Math.Min(1, swing * 4)) : Vector3.Zero;
-        node.Turn.Transform = new Transform3D(new Basis(Vector3.Up, slide ? 0 : side * Ajar * swing), hinge + moved);
+        node.Turn.Transform = new Transform3D(new Basis(Vector3.Up, slide ? 0 : side * DoorShapes.Ajar * swing), hinge + moved);
         // the cut is in the frame of the model (+Z nose, +X left), a quarter turn from this one
         node.Leaf.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Pi / 2), -hinge);
     }
@@ -113,7 +117,8 @@ public sealed partial class VehicleDoorView : Node3D
         // tucked up over the side and through the air, caught in the knees, and a step to stay on the feet
         BoardPhase.Leap => (pose.Astride ? CharacterAction.Sit : CharacterAction.Crouch, 0),
         BoardPhase.Land => pose.Progress < 0.55 ? (CharacterAction.Crouch, 0) : (CharacterAction.Move, 1.1),
-        BoardPhase.Approach => (CharacterAction.Move, Boarding.WalkSpeed),
+        BoardPhase.Approach or BoardPhase.Away => (CharacterAction.Move, Boarding.WalkSpeed),
+        BoardPhase.Grab => (CharacterAction.Interact, 0),
         BoardPhase.DoorOpen when pose.Seated => (CharacterAction.Sit, 0),
         BoardPhase.DoorOpen or BoardPhase.DoorShut => (pose.Door.HasLeaf ? CharacterAction.Interact : CharacterAction.Move, 0),
         // astride: stand beside it and swing on, without ducking
