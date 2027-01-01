@@ -50,20 +50,55 @@ Maten: TW = heel totaal, T = totaal, HT = halftotaal, M = medium.
 | 57,6-64,8 | `bourtange`, `winsum`, `appingedam`, `zoutkamp`, `lauwersoog`, HEEL GRONINGEN. | TW en T | Schaal van de wereld | Steeds korter, de stilte voor het slot |
 | 64,8-72 | `avond`, eindkaart met 18+ en NatusPella | TW | Afsluiten waar het begon | Terugkeer van het refrein; op 69,8 "kon minder" |
 
-### Nog op te nemen (na de fixes aan voertuigen en wereld)
+### Volgende montage (v5): opbouw, misdaad en grap
 
-| Shot | Maat | Waarvoor |
+Regels voor de volgende opname: nooit meer dan twee luchtshots na elkaar, per dorp of plek een shot op straathoogte,
+in elke akte mensen die iets doen, en de shots in akte drie worden korter (2,4, dan 1,2, dan 0,6 s op de beat) tot de
+stilte voor de eindkaart.
+
+| # | Akte | Shot | Maat | Wat erin gebeurt | Nieuw? |
+|---|---|---|---|---|---|
+| 1 | 1 | Lage zon boven de stad, camera zakt naar de ring | TW | Establishing, aansluitend op de achtervolging | ja |
+| 2 | 1 | Wiel en zwaailicht, dan de achtervolging | C, HT | Politie haalt in, camera zwaait mee (`chase`) | close is nieuw |
+| 3 | 1 | Tammo en Tessa in de auto | C | Wie er achtervolgd wordt | ja |
+| 4 | 1 | Aankomst, krentenbol, nulbanen | M, C | De twee vrienden | na de openingsfilms |
+| 5 | 2 | Auto, bus, motor, een close van stuur en bel | HT, C | Baantjes, van links naar rechts | deels |
+| 6 | 2 | Oogst en trekker op de graanakker | HT | Werk | nee |
+| 7 | 2 | Rondvaart met toeristen die naar de politieboot kijken | M | Grap: de gids praat door terwijl er een achtervolging langs vaart | ja |
+| 8 | 2 | Vier vrienden op het plein | M | Zwaaien, dansen, foto, klappen (`plein`) | nee |
+| 9 | 3 | Iemand fietst weg, de eigenaar rent er roepend achteraan | M | Misdaad zonder geweld | ja |
+| 10 | 3 | Auto flitst langs het 30-bord, flitspaal gaat af | HT, C | Misdaad en grap | ja |
+| 11 | 3 | Tammo eet rustig een eierbal; achter hem drie politiewagens | M | Grap, even stil in de muziek | ja |
+| 12 | 3 | Nachtrit, onweer, scooters, speedboot, helikopter | HT | Versnellend naar het hoogtepunt | nee |
+| 13 | 3 | Eindkaart op de avondstad | TW | 18+, NatusPella | nee |
+
+Provincie: de dorpen gaan naar een blok van twee luchtshots plus een straatshot (Winsum of Appingedam op straathoogte).
+Shots 9 tot en met 11 vragen nieuwe enscenering in `shots.mjs` en zijn nog niet geprobeerd.
+
+### Beeldfoutenlijst 1-1 (per item)
+
+| Shot | Punt | Stand |
 |---|---|---|
-| Openingsestablishing: lage zon, camera zakt van heel Groningen naar de ring | TW naar T | Eerste shot; sluit aan op de achtervolging in dezelfde richting |
-| Achtervolging: close op wielen of zwaailicht, en Tammo en Tessa in de auto | C | Maatwisseling in de haak |
-| Paddepoel van bovenaf voor de aankomst | TW | Nu begint akte twee op straathoogte |
-| De drie filmshots uit de nieuwe openingsfilms, met een close van Tessa en van Tammo | M en C | Na `godot/opening-film` |
-| Details: handen aan het stuur, trapper, roer, bel | C | De derde akte heeft geen enkele close |
-| Instappen en wegrijden in een doorlopende beweging | M | Snijden op actie; met het huidige materiaal kan dat niet |
-| Auto, bus, motor en oogst allemaal van links naar rechts | HT | Schermrichting zonder kunstgrepen |
-| Trekker op een akker, niet door een hek | HT | Nu weggelaten |
-| `heli` met zichtbare stad vanaf het eerste beeld; `speedboot` met een natuurlijke hekgolf | HT | Zwakke beelden |
-| Per dorp een tweede, lager shot | HT | De provincie is nu alleen luchtbeeld |
+| 5 | Oranje tekst boven de bus | Opgelost op `main`: de lijn staat in de bak voorop (proefopname gezien) |
+| 7 | Taxibord, Tammo zonder uitstappen | Zit in de films; `godot/opening-film` pakt aankomst en taxi aan. Opnieuw opnemen na die merge |
+| 7-9 | Tekstkaarten over gezichten, einde op achterhoofd | Niet aangepast: de films veranderen nog. Bij de volgende montage kaarten onderin en op andere momenten |
+| 11 | Voorruit, leeg lijnbord, afvalbakken | Opgelost: donkerder voorruit en "Geen dienst"; in de proef staat geen bak meer in beeld, wel een fietsenrek |
+| 10, 12, 13, 16, 19 | Te donker | Uren aangepast. Auto, rondvaart en nachtrit duidelijk lichter; fietsers en motor rijden in de schaduw van gevels en blijven matig |
+| 12 | Identieke fietsers, tas door been | Fietsers verschillen nu; de tas is niet meer gezien |
+| 13 | Motor is een scooter | Opgelost: motorfiets. Een rok op een motor ziet er nog verkeerd uit (poppen, niet opgelost) |
+| 14 | Steunpoot omlaag, door gras | Poot opgelost op `main`; de trekker rijdt nu door graan |
+| 15 | Maaidorser oogst gras | Opgelost: graanakker bij -8448, -6399 |
+| 16 | Rondvaart zonder passagiers | Opgelost in het spel: 14 plaatsen, passagiers op de banken |
+| 17 | Witte plank in het kielzog | Opgelost: schuim in vlokken. Van dichtbij zijn de drie banen nog herkenbaar |
+| 19 | Auto's in elkaar | Niet meer gezien in drie proeven; verkeer is willekeurig, dus geen bewijs |
+| 20 | Witte balk, lantaarnpaal | Balk opgelost op `main`; camera verzet, ambulance vrij in beeld |
+| 21 | Iedereen dezelfde man | Opgelost: ieder eigen uiterlijk, Tammo en Tessa hun eigen hoofd |
+| 21, 22 | Naamkaartjes te groot, mensen staan | Opgelost: maat van het spel, ieder doet iets |
+| 24, 26 | Bus en vrachtwagen op gras | Weg met de nieuwste wereldbake (Wierdaweg aanwezig; in Zoutkamp geen wagen meer op het gras) |
+| 28 | Modderige eindkaart | Sluier over de achtergrond lichter (0,86 naar 0,55) |
+| Opbouw | Achtervolging zonder spanning | Politie haalt in, camera laag en meezwaaiend |
+| Opbouw | Herhaling luchtshots, geen misdaad, geen grap | In de shotlijst hierboven; nog niet opgenomen |
+| Los gevonden | 30-borden toonden 03; regen bleef hangen in het volgende shot | Beide opgelost |
 
 Bewust niet in de trailer: de frietwagen als doel, de kraak, de kus en de finale (canon 21-11 en 23-11), geen
 menuschermen, geen minderjarigen en geen getoond geweld.
@@ -114,7 +149,6 @@ Nog open:
 
 - De filmshots (`aankomst`, `krentenbol`, `nulbanen`, uit `opening-4`) zijn opgenomen van de films zoals ze nu op
   `main` staan. **Opnieuw opnemen na de nieuwe openingsfilms** (`godot/opening-film`), met nieuwe tijden.
-- Zwakker: in `nulbanen` kijkt de film een paar seconden naar Tessa's rug; `speedboot` heeft een strakke witte
-  hekgolf; de maaidorser rijdt over gras, niet over een akker; in `heli` is de eerste seconde een
-  leeg stuk grond te zien.
+- Zwakker: in `nulbanen` kijkt de film een paar seconden naar Tessa's rug; in `heli` is de eerste seconde een
+  leeg stuk grond te zien. De video v4 bevat nog de oude opnamen; de fixes hierboven zitten pas in een nieuwe opname.
 - `TrailerPlanTests` en de beluistering van de geluidsmix door een mens zijn niet gedaan.
