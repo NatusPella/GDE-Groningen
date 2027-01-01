@@ -1,7 +1,7 @@
 // Weer, zomerambiance, onweer en autolussen met opnames (#988, ADR 0039): Freesound-previews (CC0 en CC-BY) uit een inbox-map naar
 // game/audio/sfx/*.ogg, met naadloze lussen (nuldoorgang, gelijk-vermogen-kruisfade van 150 tot 500 ms) en een niveau dat past bij de
 // procedurele lagen die ze aanvullen (bed_rain -25 dB RMS, bed_wind -15, bed_roof -15,5). Meet de naad en het niveau.
-//   node scripts/audio/master_sfx_weer.mjs --bron=<inbox>[,<inbox>] [--alleen=<sleutel>]
+//   node scripts/audio/master_sfx_weer.mjs --bron=<inbox>[,<inbox>] [--alleen=<sleutel,...>]
 // Voegt alleen zijn eigen sleutels toe aan het manifest. De keuze van bron en venster is op meting (stabiel niveau, geen gebeurtenissen), niet op gehoor.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,6 +23,20 @@ export const GELUIDEN = {
   regen_plens: { id: 341802, knip: [2, 14], loop: true, kruis: 0.4, hp: 80, lp: 12000, rms: -22, gebruik: 'weer: plensbui, harde regen buiten (lus)' },
   regen_dak: { id: 232731, knip: [0, 14], loop: true, kruis: 0.4, hp: 80, lp: 9000, rms: -17, gebruik: 'weer: regen op een dak, gedempt van binnen (lus)' },
   regen_auto: { id: 435665, knip: [0, 16], loop: true, kruis: 0.4, hp: 60, lp: 7000, rms: -18, gebruik: 'weer: regen op de auto, van binnen gehoord (lus)' },
+  regen_raam: { id: 346642, knip: [1, 22], loop: true, kruis: 0.6, hp: 200, lp: 11000, rms: -22, gebruik: 'weer: regen die op een ruit tikt, van binnen gehoord (lus)' },
+  regen_tent: { id: 484723, knip: [10, 20], loop: true, kruis: 0.6, hp: 120, lp: 11000, rms: -22, gebruik: 'weer: regen op tentdoek, marktzeil en terrasparasol (lus)' },
+  regen_paraplu: { id: 534929, knip: [2, 20], loop: true, kruis: 0.6, hp: 150, lp: 12000, rms: -22, gebruik: 'weer: regen op een paraplu (lus)' },
+  regen_busdak: { id: 40700, knip: [5, 22], loop: true, kruis: 0.6, hp: 60, lp: 10000, rms: -22, gebruik: 'weer: regen op het dak van een bus of bestelwagen, van binnen (lus)' },
+  regen_boot: { id: 567027, knip: [42, 22], zoek: false, loop: true, kruis: 0.6, hp: 70, lp: 10000, rms: -22, gebruik: 'weer: regen op het dak van een boot (lus)' },
+  regen_water: { id: 399281, knip: [1, 20], loop: true, kruis: 0.6, hp: 150, lp: 12000, rms: -23, gebruik: 'weer: regen op een vijver of kanaal (lus)' },
+  regen_straat: { id: 454143, knip: [1, 20], loop: true, kruis: 0.6, hp: 120, lp: 13000, rms: -23, gebruik: 'weer: regen op straatstenen dichtbij (lus)' },
+  regen_goot: { id: 34072, knip: [0.3, 15], loop: true, kruis: 0.6, hp: 120, lp: 11000, rms: -23, gebruik: 'weer: regenpijp en goot die lopen (lus)' },
+  regen_plassen: { id: 202898, knip: [0.5, 14], loop: true, kruis: 0.6, hp: 200, lp: 12000, rms: -24, gebruik: 'weer: regen in plassen (lus)' },
+  regen_blik: { id: 399683, knip: [141, 20], zoek: false, loop: true, kruis: 0.6, hp: 150, lp: 12000, rms: -23, gebruik: 'weer: regen op blik, autodaken, een schuurtje of abri (lus)' },
+  regen_nadrup: { id: 629938, knip: [5, 24], loop: true, kruis: 0.6, hp: 150, lp: 11000, rms: -25, gebruik: 'weer: goten die nalopen en druppen na de bui (lus)' },
+  regen_sis_0: { id: 648786, knip: [56.5, 4.5], hp: 150, lp: 12000, rms: -22, fade: [0.6, 1.4], gebruik: 'weer: auto die door het natte wegdek sist' },
+  regen_sis_1: { id: 648786, knip: [25.8, 4.5], hp: 150, lp: 12000, rms: -22, fade: [0.6, 1.4], gebruik: 'weer: auto die door het natte wegdek sist' },
+  regen_sis_2: { id: 648786, knip: [64.2, 4.5], hp: 150, lp: 12000, rms: -22, fade: [0.6, 1.4], gebruik: 'weer: auto die door het natte wegdek sist' },
   wind_gras: { id: 321962, knip: [1, 20], loop: true, kruis: 0.5, hp: 50, lp: 8000, rms: -17, gebruik: 'weer: wind door gras, riet en open land (lus)' },
   zomer_insecten: { id: 529573, knip: [4, 20], loop: true, kruis: 0.5, hp: 400, lp: 14000, rms: -22, gebruik: 'zomer: weide met insecten, een warme dag (lus)' },
   zomer_vogels: { id: 618493, knip: [0, 30], loop: true, kruis: 0.5, hp: 150, lp: 14000, rms: -24, gebruik: 'zomer: vogels in het bos, overdag (lus)' },
@@ -84,7 +98,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const man = lees(mp);
   const rapport = [];
   for (const [k, g] of Object.entries(GELUIDEN)) {
-    if (ALLEEN && ALLEEN !== k) continue;
+    if (ALLEEN && !ALLEEN.split(',').includes(k)) continue;
     let { x, meta } = laad(g);
     let naad = null;
     if (g.loop) { x = maakLus(x, Math.round(g.kruis * SR)); naad = meetNaad(x); }

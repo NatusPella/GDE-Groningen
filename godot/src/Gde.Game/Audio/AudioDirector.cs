@@ -32,6 +32,8 @@ public sealed partial class AudioDirector : Node
     {
         public required AudioStreamPlayer Player;
         public double Level;
+        /// <summary>Where in the recording it begins when it starts again, in seconds.</summary>
+        public float From;
 
         public void Update(double target, double delta, double tau = 0.1, double pitch = 1)
         {
@@ -44,7 +46,7 @@ public sealed partial class AudioDirector : Node
             }
             Player.VolumeDb = Db(Level);
             Player.PitchScale = (float)Math.Clamp(pitch, 0.1, 4);
-            if (!Player.Playing) Player.Play();
+            if (!Player.Playing) Player.Play(From);
         }
     }
 

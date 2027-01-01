@@ -112,6 +112,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Museum: de ramen van het paviljoen zitten niet meer achter de kademuur. Samen spelen: voor iedereen hetzelfde.
 - Zwanen en ganzen hebben een gebogen hals en een rond lijf, treurwilgen hebben geen ijspegels meer, op de reclamezuil hangen affiches, er drijft geen gazon meer in de gracht en windmolens staan niet meer door een dak. Samen spelen: voor iedereen hetzelfde.
 
+### Nieuw
+
+- Regen klinkt naar waar je bent. Op straat hoor je de stenen, goten en regenpijpen, plassen, druppels op geparkeerde auto's, marktkramen, parasols, abri's en paraplu's en het water; een steeg klinkt anders dan een plein, en onder een boom, afdak of poort is het gedempter. Auto's sissen door natte straten en je voeten spetteren nog na de bui, terwijl de goten nalopen. Binnen is de regen gedempt: tikken op de ruit bij een raam, harder bij een open deur, roffelen onder het dak of in een schuur en bijna stil diep binnen of onder de grond. In de auto, bus, boot of het vliegtuig klinkt elk dak anders. Ook in filmpjes, vanaf de camera van het shot. Samen spelen: elke speler hoort de eigen plek.
+
 ## [0.75.0] - 2026-12-30
 
 De grootste stap tot nu toe: GDE Groningen is opnieuw gebouwd (in Godot 4.8) en vervangt de vorige versie. Dit is een pre-release; nog niet alles is in beeld nagekeken.
