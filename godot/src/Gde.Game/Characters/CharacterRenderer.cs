@@ -917,14 +917,18 @@ public partial class CharacterRenderer : Node3D, IRiderSink
         if (distance > Far || (distance > Near && to.Dot(forward) < 0)) return;
         if (!_riders.TryGetValue(ride.Id, out var person)) person = _riders[ride.Id] = New(ride.Id);
         var who = ride.Who;
-        if (who.Player != 0 && Dresser is not null) Wear(person, Helmeted(Dresser(who.Player), seat), who.Player);
-        else if (Lead(who.Seed) is { } lead && !who.Police) Wear(person, Helmeted(lead, seat), who.Seed);
+        var cab = seat is >= RideSeats.Wheel and not RideSeats.Paddle;
+        PersonStyle Dressed(PersonStyle style) => cab ? style.WithoutBag() : Helmeted(style, seat);
+        if (who.Player != 0 && Dresser is not null) Wear(person, Dressed(Dresser(who.Player)), who.Player);
+        else if (Lead(who.Seed) is { } lead && !who.Police) Wear(person, Dressed(lead), who.Seed);
         else
         {
             if (person.Seed != who.Seed || (person.Cast is null) == who.Police)
             {
                 Ordinary(person, who.Seed, AgeGroup.Adult);
                 if (who.Police) Portray(person, person.Look.Rig == 1 ? "politie_vrouw" : "politie");
+                else if (cab && StreetOutfits.Style(StreetOutfits.Choose(who.Seed, AgeGroup.Adult)) is var street && street.WithoutBag() != street)
+                    person.Outfit = Worn(_rigs, street.WithoutBag());
             }
         }
         var rig = _rigs[person.Look.Rig];
