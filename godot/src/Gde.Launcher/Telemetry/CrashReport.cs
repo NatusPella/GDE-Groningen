@@ -15,6 +15,9 @@ public sealed partial record CrashReport(string Type, string Message, IReadOnlyL
 {
     private const int MaxFrames = 50;
 
+    /// <summary>More about the error, already free of anything personal; only reports the player sends themselves have it.</summary>
+    public IReadOnlyDictionary<string, string> Extra { get; init; } = new Dictionary<string, string>();
+
     [GeneratedRegex(@"^\s*(?:---> )?([A-Za-z_][\w.+`]*(?:Exception|Error))\s*:\s?(.*)$")]
     private static partial Regex Header();
 
@@ -81,6 +84,8 @@ public sealed partial record CrashReport(string Type, string Message, IReadOnlyL
         if (frames.Count > 0) exception["stacktrace"] = new JsonObject { ["frames"] = frames };
         var contexts = new JsonObject { ["os"] = new JsonObject { ["name"] = app.Platform, ["version"] = app.OsVersion } };
         if (app.Gpu.Length > 0) contexts["gpu"] = new JsonObject { ["name"] = app.Gpu };
+        var extra = new JsonObject();
+        foreach (var (key, value) in Extra) extra[key] = value;
         var payload = new JsonObject
         {
             ["event_id"] = id.ToString("N"),
@@ -91,6 +96,7 @@ public sealed partial record CrashReport(string Type, string Message, IReadOnlyL
             ["environment"] = app.Environment,
             ["tags"] = new JsonObject { ["program"] = app.Program, ["platform"] = app.Platform },
             ["contexts"] = contexts,
+            ["extra"] = extra,
             ["sdk"] = app.Sdk(),
             ["user"] = TelemetryApp.NoAddress(),
             ["exception"] = new JsonObject { ["values"] = new JsonArray(exception) },

@@ -55,6 +55,7 @@ public sealed partial class ErrorLog : Logger
             Warned?.Invoke(rationale.Length > 0 ? rationale : code);
             return;
         }
+        if (Gde.Launcher.RendererFallback.PipelinesFailed(rationale.Length > 0 ? rationale : code)) Rendering.RendererSwitch.NoteFailure();
         var trace = string.Concat(scriptBacktraces.Select(b => "\n" + b.Format()));
         var message = rationale.Length > 0 ? rationale : code;
         Write($"{message} ({Path.GetFileName(file)}:{line}){trace}");

@@ -90,6 +90,6 @@
     <Compile Include="../../src/Gde.Game/Street/FlatModel.cs;../../src/Gde.Game/Street/FlatStaging.cs" LinkBase="Street" />
     <Compile Include="../../src/Gde.Game/Driving/FollowRig.cs" LinkBase="Driving" />
     <Compile Include="../../src/Gde.Game/Cutscenes/FilmRules.cs" LinkBase="Cutscenes" />
-    <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs" LinkBase="Settings" />
+    <Compile Include="../../src/Gde.Game/Settings/GameSettings.cs;../../src/Gde.Game/Settings/SettingsStore.cs;../../src/Gde.Game/Settings/JsSettings.cs;../../src/Gde.Game/Settings/WeakGpu.cs" LinkBase="Settings" />
   </ItemGroup>
 </Project>

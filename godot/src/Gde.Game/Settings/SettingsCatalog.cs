@@ -60,7 +60,7 @@ public static class SettingsCatalog
     /// <summary>The rows a category shows at once; the rest stands behind "Meer".</summary>
     public static readonly HashSet<string> Basic =
     [
-        "graphics", "brightness", "shadows", "bloom", "fullscreen", "saver",
+        "graphics", "renderer", "brightness", "shadows", "bloom", "fullscreen", "saver",
         "volume", "music", "radiostation", "sfx", "voice", "muted", "subtitles",
         "autosave", "rage", "gears", "flight", "livebuses", "livetrains",
         "mouse", "invert", "padlayout", "rumble", "steersens", "touch",
@@ -111,8 +111,11 @@ public static class SettingsCatalog
 
         Toggle("fullscreen", "overzicht", s => !s.Windowed, (s, v) => s with { Windowed = !v }, words: "volledig scherm venster");
         Toggle("vsync", "omdraaien", s => s.VSync, (s, v) => s with { VSync = v }, words: "beeld tearing");
+        if (!GameSettings.Phone)
+            Choice("renderer", "overzicht", [Gde.Launcher.RendererChoice.Auto, Gde.Launcher.RendererChoice.Vulkan, Gde.Launcher.RendererChoice.OpenGl],
+                s => s.Renderer, (s, v) => s with { Renderer = v }, words: "renderer vulkan opengl videokaart stuurprogramma driver zwart beeld crash");
         Choice("graphics", "ster", [GraphicsLevel.Laag, GraphicsLevel.Middel, GraphicsLevel.Hoog, GraphicsLevel.Ultra],
-            s => s.Graphics, (s, v) => s with { Graphics = v }, words: "kwaliteit licht prestaties");
+            s => s.Graphics, (s, v) => s with { Graphics = v, GraphicsChosen = true }, words: "kwaliteit licht prestaties");
         Choice("edges", "ster", [EdgeMode.Off, EdgeMode.Soft, EdgeMode.Sharp, EdgeMode.Extra],
             s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],
