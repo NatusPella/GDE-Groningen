@@ -18,6 +18,13 @@ public sealed record PersonStyle(bool Female, string HairStyle, int Skin, int Ha
     public PersonStyle UnderHelmet() => Hat is null ? this
         : new PersonStyle(Female, HairStyle, Skin, Hair, Cover, Height, Width, [.. Pieces.Where(p => p != Hat)], Eyes);
 
+    /// <summary>The same person in the seat of a cab: the bag is off, it would stand in the lap as a loose block.</summary>
+    public PersonStyle WithoutBag() => !Pieces.Any(Bag) ? this
+        : new PersonStyle(Female, HairStyle, Skin, Hair, Cover, Height, Width, [.. Pieces.Where(p => !Bag(p))], Eyes) { Hat = Hat };
+
+    private static bool Bag(string piece) => piece.StartsWith("rugzak", StringComparison.Ordinal) || piece.StartsWith("schoudertas", StringComparison.Ordinal)
+        || piece.StartsWith("boodschappentas", StringComparison.Ordinal) || piece.StartsWith("tote", StringComparison.Ordinal);
+
     /// <summary>What the mesh depends on; skin and hair colour are per instance.</summary>
     public string MeshKey => $"{Female},{HairStyle},{Eyes},{string.Join(';', Pieces)}";
 
