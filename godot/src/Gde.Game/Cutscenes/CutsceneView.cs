@@ -467,8 +467,7 @@ public partial class CutsceneView : Node3D
             var up = Vector3.Up * Lift(ride.At);
             (at, look) = (at + up, at + up + Turned(look - at));
         }
-        // the opening is framed by hand: pulling the lens towards a voice or a face put it inside a wall (#2015)
-        if (seat is null && _def.Set is null && clear is not null && camera.At.H < 6 && !_def.Id.StartsWith("opening-", StringComparison.Ordinal))
+        if (seat is null && _def.Set is null && clear is not null && camera.At.H < 6)
         {
             _targets.Clear();
             foreach (var i in Subjects(t)) _targets.Add(World(_choreography.Head(i, t).At));
@@ -532,7 +531,14 @@ public partial class CutsceneView : Node3D
         var cell = ((int)Math.Floor(x), (int)Math.Floor(y));
         if (_lifts.TryGetValue(cell, out var lift)) return lift;
         // a film over distances follows the land both ways, and takes the ground as mapped: a roof is not the road
-        if (_def.Terrain) return _lifts[cell] = (float)((_ground?.Invoke(x, y) ?? _base) - _base);
+        if (_def.Terrain)
+        {
+            var ground = _ground?.Invoke(x, y) ?? _base;
+            var rise = (float)(ground - _base);
+            // 0 is what a tile still on its way answers: kept, the camera stayed under the town for the whole shot
+            if (ground != 0) _lifts[cell] = rise;
+            return rise;
+        }
         var at = new Vector3((float)(x - _origin.X), (float)_base, (float)(y - _origin.Y));
         // not the film's own things: a train that is lifted onto itself climbs into the air
         var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3, _props).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
