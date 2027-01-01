@@ -36,6 +36,9 @@ public interface IVehicleWorld
     /// <summary>The same for who knows its height already: it stays on a viaduct where a street runs underneath.</summary>
     double GroundHeight(double x, double y, double from) => GroundHeight(x, y);
 
+    /// <summary>Whether a spot lies inside the bank of a raised road, for something at this height.</summary>
+    bool InBank(double x, double y, double z) => false;
+
     /// <summary>What a helicopter at height z comes down on: the ground, or a roof with a landing deck under it.</summary>
     double LandingHeight(double x, double y, double z) => GroundHeight(x, y);
 
