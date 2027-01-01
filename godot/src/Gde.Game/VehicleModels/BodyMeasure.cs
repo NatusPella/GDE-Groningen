@@ -100,19 +100,26 @@ internal sealed record BodyMeasure(float Half, float Nose, float Tail, float Fro
             panes.ToArray());
     }
 
+    // the fastback sports car of the register is a coupé by shape, with one long door a side
+    private static readonly string[] Coupes = ["raket"];
+
+    public static bool Coupe(string id) => Coupes.Contains(id);
+
     /// <summary>The door outlines as <see cref="DoorShapes"/> cuts them.</summary>
-    public DoorShapes.Body Doors(int seats)
+    public DoorShapes.Body Doors(int seats, bool coupe)
     {
         var sill = Math.Max(0.2f, Sill + 0.04f);
         var (belt, top) = (Glass.Belt, Glass.Top);
         var arch = Wheel + 0.09f;
         var front = Glass.Front + 0.04f;
-        // the B pillar: between the panes, else as far back along the side window as on the models with panes
-        var pillar = Panes.Length > 1 ? (Panes[0].Back + Panes[1].Front) / 2 : front - (front - Glass.Back) * 0.52f;
+        // the B pillar: between the first two panes. A first pane of more than a metre spans both rows of seats: the gap
+        // behind it is the pillar by the quarter window, and the B pillar stands about half way along the side glass
+        var pillar = Panes.Length > 1 && front - Panes[0].Back < 1.05f ? (Panes[0].Back + Panes[1].Front) / 2 : front - (front - Glass.Back) * 0.52f;
         var rearmost = RearWheel + arch;
-        var two = seats <= 2 || pillar - rearmost < 0.3f;
-        // one door a side reaches further back, unless the windows already say where it ends
-        if (two && Panes.Length <= 1) pillar = Math.Max(front - 1.25f, Math.Min(pillar, Math.Max(rearmost + 0.06f, front - 1.15f)));
+        // four seats or more have a door for the back seat as well
+        var two = seats < 4 || coupe;
+        // one door a side ends at the B pillar, a little further back than the front door of four
+        if (two) pillar = Math.Max(front - 1.25f, Math.Min(pillar, Math.Max(rearmost + 0.06f, front - 1.15f)));
         var low = Math.Min(front, FrontWheel - arch - 0.02f);
         var head = Math.Clamp(Glass.TopFront + 0.04f, pillar + 0.15f, front - 0.05f);
         Vector2[] outline = [new(pillar, sill), new(low, sill), new(front, Math.Min(belt - 0.03f, sill + 0.35f)), new(front, belt - 0.02f), new(head, top + 0.03f), new(pillar - 0.01f, top + 0.05f)];

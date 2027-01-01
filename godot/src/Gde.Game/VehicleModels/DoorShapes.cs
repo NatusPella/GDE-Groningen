@@ -85,7 +85,7 @@ internal static class DoorShapes
         if (!Bodies.TryGetValue(spec.Id, out var body))
         {
             var measure = BodyMeasure.Of(data);
-            body = measure.Doors(spec.Seats);
+            body = measure.Doors(spec.Seats, BodyMeasure.Coupe(spec.Id));
             trim = measure.Trim(body.Front[0].X);
         }
         var shape = new BodyShape(data);

@@ -89,12 +89,14 @@ public static class VehiclePanelTests
         var pack = Gde.Vehicles.ModelPack.Read(file);
         var cars = Catalog.All.Where(s => BodyMeasure.Car(s.Id)).ToList();
         Check.That(cars.Count > 60, "the saloons, hatches and estates of both years");
+        var escapade = pack.Models["escapade"];
+        Check.Equal(4, DoorShapes.Plan(Catalog["escapade"], PackMesh.Unpack(pack, escapade.Near, escapade.Wheel)).Length, "escapade: four doors");
         foreach (var spec in cars)
         {
             var model = pack.Models[spec.Id];
             var mesh = PackMesh.Unpack(pack, model.Near, model.Wheel);
             var plans = DoorShapes.Plan(spec, mesh);
-            Check.That(plans.Length is 2 or 4, $"{spec.Id}: a door a side or two");
+            Check.Equal(spec.Seats >= 4 && !BodyMeasure.Coupe(spec.Id) ? 4 : 2, plans.Length, $"{spec.Id}: a door for the back seat, unless it is a coupé");
             var measure = BodyMeasure.Of(mesh);
             foreach (var plan in plans)
             {
