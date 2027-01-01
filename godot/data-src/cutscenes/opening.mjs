@@ -289,6 +289,7 @@ function flight() {
     { t: taxiAway, prop: 'taxi2', path: [at(527, 68.9), at(549, 69.2), at(590, 69.2)], dur: 6 },
     { t: round(taxiAway + 6), actor: 'jelle-terpstra', hide: true },
     { t: round(taxiAway + 6), prop: 'taxi2', hide: true },
+    { t: round(taxiAway + 6), actor: 'chauffeur2', hide: true },
     { t: round(home.at - 0.4), actor: 'tammo', anim: 'shrug' },
     // nothing left but to sit down and wait
     walk(waiting, 'tammo', [[531, 71]], 2),
@@ -298,23 +299,27 @@ function flight() {
     { t: round(waiting + 4.4), prop: 'vertrek', show: true },
     { t: round(waiting + 4.5), prop: 'vertrek', path: [at(420, 0, 0.2), at(700, 0, 0.3), at(1060, 0, 40)], dur: 7 },
     { t: next, prop: 'taxi3', show: true },
+    { t: next, actor: 'evert', show: true },
     { t: next, prop: 'taxi3', path: [at(575, 66.7), at(545, 66.7), at(527, 66.7)], dur: 5 },
     { t: round(next + 4.4), actor: 'tammo-bank', hide: true },
     { t: round(next + 4.4), actor: 'tammo', show: true },
     walk(next + 5, 'tammo', [[528.5, 69], [527.2, 67.6]], 1.6),
     { t: round(next + 9), actor: 'tammo', hide: true },
-    walk(down + 0.2, 'reiziger1', [[506, 73], [496, 72]]),
-    walk(down + 1.5, 'reiziger2', [[528, 74], [540, 73]], 1.5),
+    // each stops short of the bike rack and the bus shelter
+    walk(down + 0.2, 'reiziger1', [[506, 73.6]]),
+    walk(down + 1.5, 'reiziger2', [[528, 74], [532, 72], [540, 72]], 1.5),
     walk(down + 0.5, 'reiziger4', [[560, 72]], 1.2),
-    walk(down + 3, 'reiziger5', [[508, 72], [490, 72]], 1.1),
+    walk(down + 3, 'reiziger5', [[508, 74.6], [504, 74.8]], 1.1),
     { t: down, actor: 'zwaaier1', anim: 'wave' },
     { t: round(down + 0.7), actor: 'zwaaier2', anim: 'wave' },
   );
   const people = [
+    actor('chauffeur2', [-0.17, -0.38, 0], 0, { on: 'taxi2', sit: 0.37, shirt: '#3a4450', gaze: null }),
+    actor('evert', [-0.17, -0.38, 0], 0, { on: 'taxi3', sit: 0.37, gaze: null, hidden: true }),
     person('tammo', 509.5, 75.6, 0),
     person('jelle', 519, 75, 0, { shirt: '#1f4fb0' }),
     // the same man once he sits in the cab, and Tammo once he sits on the bench
-    actor('jelle-terpstra', [-0.17, 0.38, 0], 0, { on: 'taxi2', sit: 0.46, shirt: '#1f4fb0', gaze: null, hidden: true }),
+    actor('jelle-terpstra', [-0.17, 0.38, 0], 0, { on: 'taxi2', sit: 0.37, shirt: '#1f4fb0', gaze: null, hidden: true }),
     person('tammo-bank', 531, 71.45, -90, { sit: 0.45, hidden: true }),
     person('reiziger1', 515, 76.8, 180, { shirt: '#b8433a', female: true }),
     person('reiziger2', 518.5, 73.2, 0, { shirt: '#3f6b4a' }),
@@ -534,8 +539,8 @@ function taxi() {
     music: 'uit',
     lines,
     actors: [
-      actor('evert', [-0.17, -0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
-      actor('tammo', [-0.17, 0.38, 0], 0, { on: 'taxi', sit: 0.46 }),
+      actor('evert', [-0.17, -0.38, 0], 0, { on: 'taxi', sit: 0.37 }),
+      actor('tammo', [-0.17, 0.38, 0], 0, { on: 'taxi', sit: 0.37 }),
       ...actors,
     ],
     props: [prop('taxi', 'taxi', [cues[0].path[0][0], cues[0].path[0][1], 0]), ...props],
@@ -632,10 +637,10 @@ function tellingShots(lines, cues, seats, light, duration) {
   );
   // "the bank said no": a bank by the road, shutter half down
   const bankAt = lines[21].at - 0.1;
-  const front = near(bankAt + 1.5, 25, 10, 0);
+  const front = near(bankAt + 1.5, 25, 15, 0);
   const eye = near(bankAt + 1.5, 10, 5, 2.2);
   const facing = Math.round((Math.atan2(eye[1] - front[1], eye[0] - front[0]) * 180) / Math.PI);
-  show(bankAt, end(21) + 0.5, travel(eye, near(bankAt + 1.5, 13, 7, 2.2), [front[0], front[1], 2.6], 44));
+  show(bankAt, end(21) + 0.5, travel(eye, near(bankAt + 1.5, 13, 9, 2.2), [front[0], front[1], 2.6], 44));
   look(lines[22].at - 0.2, end(23) * 0.5 + lines[23].at * 0.5 + 1);
   show(end(21) + 0.5, end(22) + 0.1, atTammo());
   show(end(22) + 0.1, lines[23].at + lines[23].dur * 0.55, atEvert());
@@ -671,7 +676,10 @@ function tellingShots(lines, cues, seats, light, duration) {
     ...over
       .filter(([, to]) => to < duration && !hidden(to))
       .map(([, to]) => ({ ...seats.filter((s) => s.t <= to).at(-1), t: to })),
-  ].sort((a, b) => a.t - b.t);
+  ]
+    .sort((a, b) => a.t - b.t)
+    // a seat shot that comes back for a blink between two cutaways is a flash: the one before it holds
+    .filter((s, i, all) => i === 0 || (all[i + 1]?.t ?? duration) - s.t >= 1);
 
   // what rides along in the cab: a path beside the taxi's own
   const aboard = (from, forward, right, h) => {
@@ -710,7 +718,7 @@ function tellingShots(lines, cues, seats, light, duration) {
   on('toestel', planeAt, end(3) + 0.3);
   moves.push({ t: round(liftFrom - 0.1), actor: 'tessa-lift', show: true }, { t: round(end(20) + 0.3), actor: 'tessa-lift', hide: true });
   for (const id of ['liftje', 'matrasje', 'valdoos', 'valdoos2']) on(id, liftFrom - 0.1, end(20) + 0.3);
-  moves.push({ t: round(lines[20].at + 1.6), prop: 'valdoos', path: [[lx - 0.45, ly + 0.45, 90.4], [lx - 0.1, ly + 0.2, 90.55], [lx + 0.1, ly + 0.05, 90]], dur: 0.6 });
+  moves.push({ t: round(lines[20].at + 1.6), prop: 'valdoos', path: [[lx - 0.45, ly + 0.45, 90.4], [lx - 0.1, ly + 0.2, 90.55], [lx + 0.2, ly - 0.05, 90]], dur: 0.6 });
   on('bankhuis', bankAt - 0.1, end(21) + 0.7);
   on('andere', radioJelle - 0.1, end(28) + 0.5);
   return {
@@ -803,12 +811,15 @@ function street(stretches, starts, duration, stretch, red, oneway) {
         continue;
       }
       drive(id, aside(slice(road, Math.max(0, s - 36), Math.min(all, s + 36)), -3.2).reverse(), t + Math.max(0, meet - 4), 8);
+      // where the road ends they would all come to rest inside each other
+      if (i === stretches.length - 1) moves.push({ t: round(t + Math.max(0, meet - 4) + 8), prop: id, hide: true });
     }
     for (const [id, ahead] of [
       ['fiets1', 11],
       ['fiets2', 34],
     ]) {
-      drive(id, aside(slice(road, ahead, Math.min(all, ahead + dur * 6.5)), 2.6));
+      if (i === stretches.length - 1) moves.push({ t: round(t), prop: id, hide: true });
+      else drive(id, aside(slice(road, ahead, Math.min(all, ahead + dur * 6.5)), 2.6));
     }
   });
   return { actors, props, moves };

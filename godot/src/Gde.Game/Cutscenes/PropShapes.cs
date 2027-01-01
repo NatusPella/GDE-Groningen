@@ -175,7 +175,8 @@ public static class PropShapes
             B(3f, 3.6f, 0.2f, 1.8f, 0xdcd5c3, 3.1f, -7f), B(3f, 3.6f, 0.2f, 1.8f, 0xdcd5c3, 3.1f, 7f), B(0.25f, 3.6f, 0.25f, 1.8f, Steel, 1.8f, -7f), B(0.25f, 3.6f, 0.25f, 1.8f, Steel, 1.8f, 7f), B(0.1f, 0.5f, 3.2f, 3.55f, Yellow, 4.4f),
             // the board with what is late, a clock, plants, benches and a machine for a sad coffee
             B(0.06f, 1.0f, 2.4f, 2.35f, Black, 4.44f, -2.3f), .. Enumerable.Range(0, 4).Select(i => B(0.02f, 0.07f, 1.9f - i * 0.2f, 2.7f - i * 0.22f, i == 2 ? Red : Yellow, 4.39f, -2.3f)),
-            O(0.55f, 2.55f, White, 4.45f, 1.9f), B(0.02f, 0.22f, 0.04f, 2.63f, Black, 4.16f, 1.9f), B(0.02f, 0.04f, 0.18f, 2.55f, Black, 4.16f, 1.97f),
+            // flat on the wall: on a ball the hands hung in the air beside the dial
+            B(0.06f, 0.66f, 0.66f, 2.55f, Dark, 4.47f, 1.9f), B(0.02f, 0.56f, 0.56f, 2.55f, White, 4.43f, 1.9f), B(0.01f, 0.22f, 0.04f, 2.64f, Black, 4.415f, 1.9f), B(0.01f, 0.04f, 0.18f, 2.55f, Black, 4.415f, 1.97f),
             P(0.5f, 0.5f, 0.25f, 0x8a5a3c, 4.0f, -6.2f), O(0.8f, 0.85f, Green, 4.0f, -6.2f), P(0.5f, 0.5f, 0.25f, 0x8a5a3c, 4.0f, 6.2f), O(0.8f, 0.85f, Green, 4.0f, 6.2f),
             B(0.45f, 0.08f, 2.0f, 0.45f, Blue, 4.1f, -4.4f), B(0.08f, 0.45f, 2.0f, 0.72f, Blue, 4.32f, -4.4f), B(0.45f, 0.08f, 2.0f, 0.45f, Blue, 4.1f, 4.4f), B(0.08f, 0.45f, 2.0f, 0.72f, Blue, 4.32f, 4.4f),
             B(0.7f, 1.9f, 0.9f, 0.95f, Red, 4.1f, 2.9f), B(0.05f, 0.8f, 0.6f, 1.35f, Glass, 3.72f, 2.9f),

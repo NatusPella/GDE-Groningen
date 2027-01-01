@@ -85,7 +85,7 @@ public partial class CutsceneView : Node3D
         _ground = ground;
         (_def, _spot, _people) = (def, spot, people);
         _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
-        _choreography = new Choreography(def, _seeds.Select(s => people.Build(s)).ToArray());
+        _choreography = new Choreography(def, _seeds.Select(s => people.Build(s, Age(def.Actors[Array.IndexOf(_seeds, s)].Id))).ToArray());
         _stood = new (double, double)[def.Actors.Length];
         _props = def.Props.Select(p => model(p.Kind) ?? Shapes.Prop(p.Kind, p.Foot)).ToArray();
         foreach (var p in _props) AddChild(p);
@@ -154,6 +154,9 @@ public partial class CutsceneView : Node3D
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
     // "tammo-bank", "tammo-spiegel" and "tessa-lift" are the two themselves a second time: on the bench, in the pane of
     // the plane window, and at the other end of the phone
+    // Evert says he has driven for twenty years: he may look it
+    private static AgeGroup Age(string actor) => actor == "evert" ? AgeGroup.Elderly : AgeGroup.Adult;
+
     private static int Seed(string actor, bool female) =>
         FilmHeads.Seed("speaker." + actor switch { "tammo-bank" or "tammo-spiegel" => "tammo", "tessa-lift" => "tessa", _ => actor }, female);
 
@@ -197,7 +200,7 @@ public partial class CutsceneView : Node3D
             var seated = pose.Sit > 0 || pose.Anim == "ride";
             if (seated)
             {
-                height += (pose.Anim == "ride" ? 0.85 : pose.Sit) - _people.SeatContact(_seeds[i]);
+                height += (pose.Anim == "ride" ? 0.85 : pose.Sit) - _people.SeatContact(_seeds[i], Age(_def.Actors[i].Id));
                 action = pose.Anim == "ride" ? CharacterAction.Passenger : action == CharacterAction.Talk ? CharacterAction.SitTalk : CharacterAction.Sit;
             }
             if (pose.Anim == "sprong") height += Math.Abs(Math.Sin(t * 4)) * 0.5;
@@ -207,7 +210,7 @@ public partial class CutsceneView : Node3D
             if (hold is not null && action is not (CharacterAction.Move or CharacterAction.Sit or CharacterAction.Passenger)
                 && !(hold != CarryHold.Both && action is CharacterAction.Phone or CharacterAction.Wave or CharacterAction.LookAround))
                 action = seated ? CharacterAction.Sit : CharacterAction.Move;
-            _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], AgeGroup.Adult, action);
+            _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], Age(_def.Actors[i].Id), action);
             // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
             if (CharacterRenderer.FigureFor(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             // the arms that go with what is held; a hanging thing wants a hanging arm
@@ -280,7 +283,7 @@ public partial class CutsceneView : Node3D
         var car = local.Vehicle with { Position = Staged(local.Vehicle.Position), Heading = local.Vehicle.Heading + _spot.Facing };
         var pose = local with { At = Staged(local.At), Heading = local.Heading + _spot.Facing, Vehicle = car };
         var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
-        _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
+        _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], Age(_def.Actors[actor].Id), action);
         if (CharacterRenderer.FigureFor(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
         _doors.Draw(actor, pose, FilmModels.Paint(car.Spec.Id), originX, originY);
         return true;
@@ -329,7 +332,7 @@ public partial class CutsceneView : Node3D
     /// <summary>Where another film that travels opens, to have its ground in before it starts.</summary>
     public (double X, double Y) Opens(CutsceneDef next, PlaceDef place)
     {
-        var look = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray()).Camera(0).Look;
+        var look = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female), Age(a.Id))).ToArray()).Camera(0).Look;
         var (sin, cos) = Math.SinCos(place.Facing);
         return (place.X + look.F * cos - look.S * sin, place.Y + look.F * sin + look.S * cos);
     }
@@ -352,7 +355,7 @@ public partial class CutsceneView : Node3D
     /// <summary>The same for the start of the film after this one.</summary>
     public (double X, double Y)[] Grounds(CutsceneDef next, PlaceDef place, double span)
     {
-        var film = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray());
+        var film = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female), Age(a.Id))).ToArray());
         var (sin, cos) = Math.SinCos(place.Facing);
         (double, double) At(Point p) => (place.X + p.F * cos - p.S * sin, place.Y + p.F * sin + p.S * cos);
         var spots = new List<(double, double)>();
