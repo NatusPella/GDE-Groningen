@@ -44,6 +44,7 @@ webversie zijn geschiedenis; de code daarvan staat in de git-geschiedenis.
 
 | Document | Waar het over gaat |
 |---|---|
+| [FILMBIJBEL.md](<FILMBIJBEL.md>) | Naslag. Algemene vakbijbel voor film en verhaal: scène, dialoog, humor, romantiek, beeld, pacing en kaarten, met bronnen. Projectregels staan in de verhaalbijbel en de regiedocumenten. |
 | [GODOT-ASSETS-ONDERZOEK.md](<GODOT-ASSETS-ONDERZOEK.md>) | Naslag. Zeventien assets uit de Godot Asset Store beoordeeld (28-12): nut, licentie, wat we al hebben, plan op volgorde en open vragen. |
 | [GODOT-AUDIO-RUIS.md](<GODOT-AUDIO-RUIS.md>) | Naslag. Welke opnamen ruis hadden, hoe ze zijn hersteld en welke opnieuw zijn ingesproken. |
 | [GODOT-BAKE-ZONDER-JS.md](<GODOT-BAKE-ZONDER-JS.md>) | Naslag. De wereldbouw van Godot stap voor stap van JavaScript naar C#: inventaris en volgorde (ADR 0112). |
