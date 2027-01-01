@@ -95,6 +95,9 @@ public sealed record ShotDef
     public string? Ease { get; init; }
     /// <summary>The light of this shot over the light of the world; null keeps the world's.</summary>
     public ShotLight? Light { get; init; }
+    /// <summary>Where the rain is heard from in this shot when the picture does not say so itself: a word of
+    /// <see cref="Gde.Game.Audio.RainMix.Named"/> ("straat", "raam", "auto", ...).</summary>
+    public string? Hear { get; init; }
 }
 
 /// <param name="At">Where a sound is heard, [f, s] as the actors; null is at the anchor.</param>

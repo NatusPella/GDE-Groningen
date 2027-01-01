@@ -311,6 +311,7 @@ public partial class StoryStage : Node3D
         {
             var (action, speed) = VehicleDoorView.ActionOf(pose);
             people.Set(People - 1, pose.At, pose.Heading, speed, seed, action: action);
+            people.Limbs(People - 1, pose.Body);
             Boarders.Draw(MateBoarding, pose, VehiclePaint(pose.Vehicle.Spec), originX, originY);
             _mateSat = null;
             return true;

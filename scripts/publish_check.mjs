@@ -18,6 +18,9 @@ const SELF = new Set(['scripts/publish_check.mjs', 'scripts/publish_check_test.m
 
 // Patronen worden uit stukjes opgebouwd, zodat dit bestand zichzelf niet raakt.
 const j = (...p) => p.join('');
+// De enige waarde die als sleutel mag staan: het openbare PostHog-projecttoken van het spel. Het kan alleen
+// insturen, niet lezen (eigenaar, 01-01-2027, ADR 0130). Alleen precies deze waarde.
+const PUBLIC_VALUES = ['phc_yVUkTRUwr5hgm6EEaHuq6Y4TW2VA8DBte6JkPHVtnhvx'];
 export const SECRET_PATTERNS = [
   { name: 'OpenAI/OpenRouter-sleutel', re: new RegExp(j('\\bsk-(?:or-v1-|proj-)?[A-Za-z0-9_-]{', '32,}')) },
   { name: 'Google-sleutel', re: new RegExp(j('\\bAI', 'za[0-9A-Za-z_-]{35}\\b')) },
@@ -27,7 +30,8 @@ export const SECRET_PATTERNS = [
   { name: 'Slack-token', re: new RegExp(j('\\bxox[abprs]', '-[A-Za-z0-9-]{10,}')) },
   { name: 'privésleutelblok', re: new RegExp(j('-----BEGIN ', '(?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY')) },
   { name: 'sleutel/wachtwoord = "waarde"',
-    re: /^(?!.*\bwithTiles\().*?\b(?:api[_-]?key|secret|token|passw(?:or)?d|wachtwoord|sleutel)\b\s*[:=]\s*["'][A-Za-z0-9+/_\-.]{16,}["']/i },
+    re: new RegExp(j('^(?!.*\\bwithTiles\\().*?\\b(?:api[_-]?key|secret|token|passw(?:or)?d|wachtwoord|sleutel)\\b\\s*[:=]\\s*["\']',
+      `(?!(?:${PUBLIC_VALUES.join('|')})["'])`, '[A-Za-z0-9+/_\\-.]{16,}["\']'), 'i') },
 ];
 
 export const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;

@@ -235,6 +235,29 @@ public partial class CutsceneView : Node3D
         }
     }
 
+    public string? Hear(double t) => _def.Shots[_choreography.ShotIndex(t)].Hear;
+
+    private static readonly HashSet<string> Ridden =
+        ["auto", "taxi", "limo", "politie", "bestelbus", "streekbus", "tankwagen", "trekker", "stoptrein", "kantoorwagen", "snackwagen", "vliegtuigcabine", "lijnvliegtuig", "lijnvliegtuig_vlucht"];
+
+    public string? Rides(Vector3 camera)
+    {
+        for (var i = 0; i < _props.Length; i++)
+        {
+            if (!Ridden.Contains(_def.Props[i].Kind) || !_props[i].IsVisibleInTree()) continue;
+            var bounds = default(Aabb);
+            foreach (var mesh in _props[i].FindChildren("*", nameof(MeshInstance3D), true, false).Append(_props[i]))
+                if (mesh is MeshInstance3D part && part.Mesh is not null)
+                {
+                    var own = _props[i].GlobalTransform.AffineInverse() * part.GlobalTransform * part.GetAabb();
+                    bounds = bounds.HasVolume() ? bounds.Merge(own) : own;
+                }
+            // a little inside the outline: a lens just past the roof rail is outside
+            if (bounds.Grow(-0.1f).HasPoint(_props[i].GlobalTransform.AffineInverse() * camera)) return _def.Props[i].Kind;
+        }
+        return null;
+    }
+
     private bool Reacting(double t, int actor) =>
         _def.Shots[_choreography.ShotIndex(t)] is { Shot: "reaction", Target.Name: { } name } && name == _def.Actors[actor].Id;
     // somebody at a car door is drawn from the chain, not from the staging
@@ -255,6 +278,7 @@ public partial class CutsceneView : Node3D
         var pose = local with { At = Staged(local.At), Heading = local.Heading + _spot.Facing, Vehicle = car };
         var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
         _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
+        _people.Limbs(Cast + actor, pose.Body);
         if (CharacterRenderer.FigureFor(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
         _doors.Draw(actor, pose, FilmModels.Paint(car.Spec.Id), originX, originY);
         return true;
