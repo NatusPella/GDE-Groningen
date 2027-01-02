@@ -348,26 +348,173 @@ internal sealed partial class TileBaker
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
             for (var k = 0; k < pieces; k++)
             {
+                BankSection At(float t)
+                {
+                    var n = Vector2.Lerp(sa, sb, t) * sign;
+                    var p = Vector2.Lerp(a, b, t) + n * half;
+                    var run = n * MathF.Max(0, upA + (upB - upA) * t) * 1.4f;
+                    return Section(road, p, run, za + (zb - za) * t);
+                }
                 float t = (float)k / pieces, u = (float)(k + 1) / pieces;
-                Vector2 pa = Vector2.Lerp(a, b, t), pb = Vector2.Lerp(a, b, u), na = Vector2.Lerp(sa, sb, t) * sign, nb = Vector2.Lerp(sa, sb, u) * sign;
-                float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
-                Vector2 p = pa + na * half, q = pb + nb * half;
-                var p0 = p + na * MathF.Max(0, upA + (upB - upA) * t) * 1.4f;
-                var q0 = q + nb * MathF.Max(0, upA + (upB - upA) * u) * 1.4f;
-                float ga = Terrain(p0) - 0.04f, gb = Terrain(q0) - 0.04f;
-                if (BankOnLane(road, (p + q) / 2 + (na + nb) * 0.2f, ya, ya) || BankOnLane(road, (p + q + p0 + q0) / 4, ya, (ya + ga) / 2)
-                    || BankOnLane(road, (p0 + q0) / 2, ya, ga)) continue;
-                var grass = Style.WithSurface(Verge, Surface.Grass);
-                Geometry.Slope(mesh, Geometry.At(p, ya), Geometry.At(q, yb), Geometry.At(q0, gb), grass, p, q, q0);
-                Geometry.Slope(mesh, Geometry.At(p, ya), Geometry.At(q0, gb), Geometry.At(p0, ga), grass, p, q0, p0);
+                // a road underneath may cross a piece between its ends, so look every metre
+                var steps = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(a, b) * (u - t)));
+                var sections = new BankSection[steps + 1];
+                var whole = true;
+                for (var s = 0; s <= steps; s++) whole &= (sections[s] = At(t + (u - t) * s / steps)).Open == 1;
+                if (whole)
+                    BankQuad(mesh, sections[0], sections[steps]);
+                else
+                    for (var s = 0; s < steps; s++) BankQuad(mesh, sections[s], sections[s + 1]);
             }
+        Underpass(mesh, road, a, b, sa, sb, za, zb, half);
     }
 
-    // No bank over the lanes of the road beside it, level or lower. A road only has lanes beside itself, not in a circle round
-    // its end: there a slip road that joins it would lose its bank. Under a deck there is room for one.
+    /// <summary>
+    /// A way that runs on under a bank goes through it: a wall along both its sides, as far as the bank is wide, and a
+    /// ceiling, so nobody looks into the hollow shell.
+    /// </summary>
+    private void Underpass(BakedMesh mesh, Road? road, Vector2 a, Vector2 b, Vector2 sa, Vector2 sb, float za, float zb, float half)
+    {
+        ReadOnlySpan<Vector2> foot = [a + sa * half, b + sb * half, b - sb * half, a - sa * half];
+        var centre = (foot[0] + foot[1] + foot[2] + foot[3]) / 4;
+        var reach = Vector2.Distance(a, b) / 2 + half;
+        var below = new HashSet<(int, int)>();
+        for (var x = (int)MathF.Floor((centre.X - reach) / 40); x <= (int)MathF.Floor((centre.X + reach) / 40); x++)
+        for (var y = (int)MathF.Floor((centre.Y - reach) / 40); y <= (int)MathF.Floor((centre.Y + reach) / 40); y++)
+            if (_roadGrid.TryGetValue((x, y), out var list))
+                foreach (var (r, i) in list)
+                    if (_roads[r] != road && _roads[r].Structure[i] != Profile.Tunnel && MathF.Max(_roads[r].Z[i], _roads[r].Z[i + 1]) < MathF.Min(za, zb) - Beneath)
+                        below.Add((r, i));
+        var stone = Style.WithSurface(Concrete, Surface.Brickwork);
+        var along = b - a;
+        float Top(Vector2 p) => float.Lerp(za, zb, Math.Clamp(Vector2.Dot(p - a, along) / along.LengthSquared(), 0, 1));
+        var crossed = false;
+        // a ceiling only where there is room to walk under it
+        var roofed = false;
+        var lowest = MathF.Min(za, zb) - Headroom;
+        foreach (var (r, i) in below.Order())
+        {
+            var under = _roads[r];
+            Vector2 from = under.Points[i], to = under.Points[i + 1];
+            if (Vector2.DistanceSquared(from, to) < 0.01f) continue;
+            var d = Vector2.Normalize(to - from);
+            var side = new Vector2(-d.Y, d.X) * (under.Half + Margin(under));
+            // the lanes themselves reach the bank, also when both walls fall outside it
+            var room = MathF.Max(under.Z[i], under.Z[i + 1]) < lowest;
+            crossed |= Clip(from, to, foot) is not null;
+            roofed |= room && Clip(from, to, foot) is not null;
+            foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+            {
+                if (Clip(from + side * sign, to + side * sign, foot) is not var (p, q)) continue;
+                var pieces = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(p, q)));
+                for (var k = 0; k < pieces; k++)
+                {
+                    Vector2 u = Vector2.Lerp(p, q, (float)k / pieces), v = Vector2.Lerp(p, q, (float)(k + 1) / pieces), middle = (u + v) / 2;
+                    // no wall across what else runs below: a cycle path beside the street shares the passage
+                    if (below.Any(o => o != (r, i) && OnSegment(_roads[o.Item1], o.Item2, middle, -0.05f))) continue;
+                    crossed = true;
+                    roofed |= room;
+                    Geometry.Wall(mesh, u, v, Terrain(u) - 0.05f, Terrain(v) - 0.05f, Top(u) - 0.05f, Top(v) - 0.05f, new Vector2(d.Y, -d.X) * sign, stone);
+                }
+            }
+        }
+        if (crossed && roofed)
+            Geometry.Quad(mesh, Geometry.At(foot[0], za - Ceiling), Geometry.At(foot[1], zb - Ceiling), Geometry.At(foot[2], zb - Ceiling), Geometry.At(foot[3], za - Ceiling), -Vector3.UnitY, stone);
+    }
+
+    private const float Beneath = 0.5f, Ceiling = 0.4f, Headroom = 2.2f;
+
+    // the part of a line inside a convex four-sided foot
+    private static (Vector2, Vector2)? Clip(Vector2 from, Vector2 to, ReadOnlySpan<Vector2> foot)
+    {
+        var turn = MathF.Sign(Polygons.Cross(foot[1] - foot[0], foot[2] - foot[1]));
+        var d = to - from;
+        float t0 = 0, t1 = 1;
+        for (var k = 0; k < 4; k++)
+        {
+            var edge = foot[(k + 1) % 4] - foot[k];
+            var at = turn * Polygons.Cross(edge, from - foot[k]);
+            var change = turn * Polygons.Cross(edge, d);
+            if (MathF.Abs(change) < 1e-6f)
+            {
+                if (at < 0) return null;
+                continue;
+            }
+            var t = -at / change;
+            if (change > 0) t0 = MathF.Max(t0, t);
+            else t1 = MathF.Min(t1, t);
+        }
+        return t1 - t0 < 1e-3f ? null : (from + d * t0, from + d * t1);
+    }
+
+    // what lies beside a lane and stays clear as well: the pavement of a street
+    private static float Margin(Road r) => Sidewalked(r) || Shared(r) && r.BuiltUp ? SidewalkWidth : 0.15f;
+
+    private static bool OnSegment(Road r, int segment, Vector2 at, float margin)
+    {
+        Vector2 a = r.Points[segment], d = r.Points[segment + 1] - a;
+        var s = d.LengthSquared() < 1e-4f ? 0 : Math.Clamp(Vector2.Dot(at - a, d) / d.LengthSquared(), 0, 1);
+        return Vector2.Distance(at, a + d * s) <= r.Half + Margin(r) + margin;
+    }
+
+    /// <summary>One cross-section of a bank: from the edge at the top to the toe, as far as nothing runs below it.</summary>
+    /// <param name="Open">The part of the slope that is drawn: 1 the whole, 0 none.</param>
+    private readonly record struct BankSection(Vector2 Edge, float Top, Vector2 End, float Height, float Ground, float Open);
+
+    private BankSection Section(Road? road, Vector2 edge, Vector2 run, float top)
+    {
+        var toe = edge + run;
+        var low = Terrain(toe) - 0.04f;
+        var open = Open(road, edge, toe, top, low);
+        var end = edge + run * open;
+        var height = float.Lerp(top, low, open);
+        return new(edge, top, end, height, open == 1 ? low : MathF.Min(height, Terrain(end) - 0.04f), open);
+    }
+
+    private void BankQuad(BakedMesh mesh, BankSection from, BankSection to)
+    {
+        if (from.Open <= 0 && to.Open <= 0) return;
+        var grass = Style.WithSurface(Verge, Surface.Grass);
+        Geometry.Slope(mesh, Geometry.At(from.Edge, from.Top), Geometry.At(to.Edge, to.Top), Geometry.At(to.End, to.Height), grass, from.Edge, to.Edge, to.End);
+        Geometry.Slope(mesh, Geometry.At(from.Edge, from.Top), Geometry.At(to.End, to.Height), Geometry.At(from.End, from.Height), grass, from.Edge, to.End, from.End);
+        // where the slope is cut short for a road or a path, a wall holds the ground up beside it
+        if (from.Height - from.Ground < 0.15f && to.Height - to.Ground < 0.15f) return;
+        var out_ = from.End - from.Edge + (to.End - to.Edge);
+        var along = to.End - from.End;
+        if (along.LengthSquared() < 1e-4f) return;
+        var normal = Vector2.Normalize(new Vector2(-along.Y, along.X));
+        if (Vector2.Dot(normal, out_) < 0) normal = -normal;
+        Geometry.Wall(mesh, from.End, to.End, from.Ground, to.Ground, from.Height, to.Height, normal, Style.WithSurface(Concrete, Surface.Brickwork));
+    }
+
+    /// <summary>How far down a slope from its edge to its toe it stays clear of everything that runs below it (0 to 1).</summary>
+    private float Open(Road? road, Vector2 edge, Vector2 toe, float top, float low)
+    {
+        var length = Vector2.Distance(edge, toe);
+        var steps = Math.Max(1, (int)MathF.Ceiling(length / 0.25f));
+        for (var i = 0; i <= steps; i++)
+        {
+            var s = (float)i / steps;
+            if (BankOnLane(road, Vector2.Lerp(edge, toe, s), top, float.Lerp(top, low, s))) return MathF.Max(0, (float)(i - 1) / steps);
+        }
+        return 1;
+    }
+
+    // No bank over what runs beside or below it. Level with the top only the lanes of a road count (a slip road that joins
+    // keeps its bank up to there); lower down a street, its pavement and the paths count too. A road only has lanes beside
+    // itself, not in a circle round its end. Under a deck there is room for one.
     private bool BankOnLane(Road? road, Vector2 at, float top, float height) =>
-        NearestRoad(at, -0.1f, (r, i) => r != road && Cars(r) && r.Z[i] < top + 0.3f && r.Z[i] > top - 6 && Alongside(r, i, at)
-            && !(OnDeck(r, i) && MathF.Min(r.Z[i], r.Z[i + 1]) - DeckDepth > height)) is not null;
+        NearestRoad(at, SidewalkWidth, (r, i) =>
+        {
+            if (r == road || r.Structure[i] == Profile.Tunnel || r.Z[i] >= top + 0.3f) return false;
+            var below = MathF.Max(r.Z[i], r.Z[i + 1]) < top - Beneath;
+            if (!below && !Cars(r)) return false;
+            var margin = !below ? -0.1f : Margin(r);
+            Vector2 a = r.Points[i], d = r.Points[i + 1] - a;
+            var s = d.LengthSquared() < 1e-4f ? 0 : Math.Clamp(Vector2.Dot(at - a, d) / d.LengthSquared(), 0, 1);
+            return Vector2.Distance(at, a + d * s) <= r.Half + margin && Alongside(r, i, at)
+                && !(OnDeck(r, i) && MathF.Min(r.Z[i], r.Z[i + 1]) - DeckDepth > height);
+        }) is not null;
 
     private const float DeckDepth = 1.25f;
 
@@ -418,15 +565,14 @@ internal sealed partial class TileBaker
         {
             var edge = at + side * half * sign;
             var toe = edge + side * up * 1.4f * sign;
-            var low = Terrain(toe) - 0.04f;
-            if (BankOnLane(road, (edge + toe) / 2, top, (top + low) / 2) || BankOnLane(road, toe, top, low)) continue;
+            if (Open(road, edge, toe, top, Terrain(toe) - 0.04f) < 1) continue;
             var grass = Style.WithSurface(Verge, Surface.Grass);
             var last = toe;
             for (var k = 1; k <= 3; k++)
             {
                 var (sin, cos) = MathF.SinCos(k * MathF.PI / 6);
                 var corner = edge + (side * sign * cos + outward * sin) * up * 1.4f;
-                if (BankOnLane(road, (edge + corner) / 2, top, (top + low) / 2) || BankOnLane(road, corner, top, low)) break;
+                if (Open(road, edge, corner, top, Terrain(corner) - 0.04f) < 1) break;
                 Geometry.Slope(mesh, Geometry.At(edge, top), Geometry.At(last, Terrain(last) - 0.04f), Geometry.At(corner, Terrain(corner) - 0.04f), grass, edge, last, corner);
                 last = corner;
             }
@@ -441,12 +587,15 @@ internal sealed partial class TileBaker
         Geometry.Wall(mesh, at - side * half, at + side * half, ground, ground, top - 0.02f, top - 0.02f, outward, stone);
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
         {
-            var edge = at + side * half * sign;
-            var toe = edge + side * up * 1.4f * sign;
-            var low = Terrain(toe) - 0.04f;
-            if (BankOnLane(road, (edge + toe) / 2, top, (top + low) / 2) || BankOnLane(road, toe, top, low)) continue;
-            Geometry.Triangle(mesh, Geometry.At(edge, top - 0.02f), Geometry.At(toe, low), Geometry.At(edge, ground), new Vector3(outward.X, 0, outward.Y), stone,
-                new(0, top), new(up * 1.4f, low), new(0, ground));
+            var cut = Section(road, at + side * half * sign, side * up * 1.4f * sign, top - 0.02f);
+            if (cut.Open <= 0) continue;
+            var normal = new Vector3(outward.X, 0, outward.Y);
+            var run = cut.Open * up * 1.4f;
+            Geometry.Triangle(mesh, Geometry.At(cut.Edge, cut.Top), Geometry.At(cut.End, cut.Height), Geometry.At(cut.Edge, ground), normal, stone,
+                new(0, top), new(run, cut.Height), new(0, ground));
+            if (cut.Height - cut.Ground >= 0.15f)
+                Geometry.Triangle(mesh, Geometry.At(cut.End, cut.Height), Geometry.At(cut.End, cut.Ground), Geometry.At(cut.Edge, ground), normal, stone,
+                    new(run, cut.Height), new(run, cut.Ground), new(0, ground));
         }
     }
 
@@ -464,6 +613,9 @@ internal sealed partial class TileBaker
                 float ya = za + (zb - za) * t, yb = za + (zb - za) * u;
                 Vector2 middle = (pa + pb) / 2, out_ = (na + nb) / 2;
                 if (OnDrive(middle + out_ * (road.Half + width / 2))) continue;
+                // a grass verge does not hang over a way that runs lower beside the road
+                if ((color >> 24 & 15) == Gde.World.Surface.Grass && (BankOnLane(road, middle + out_ * (road.Half + width / 2), ya, ya)
+                    || BankOnLane(road, middle + out_ * outer, ya, ya))) continue;
                 if (Covers(road, middle + out_ * (road.Half + 0.2f), ya) || Covers(road, middle + out_ * (road.Half + width / 2), ya) || Covers(road, middle + out_ * (outer - 0.1f), ya)) continue;
                 Vector2 p = pa + na * inner, q = pb + nb * inner, q1 = pb + nb * outer, p1 = pa + na * outer;
                 float u0 = along + length * t, u1 = along + length * u;
