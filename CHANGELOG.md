@@ -10,6 +10,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Opgelost: in de achtervolging van de tankwagen (en andere geparkeerde doelwitten) reed de wagen al weg terwijl je er nog naartoe onderweg was, zodat de missie meteen mislukte. Hij wacht nu de hele aanrijtijd. Na het laden van een spel houden de lijnbussen bij je in de buurt hetzelfde nummer. Samen spelen: voor iedereen hetzelfde, ook na een hostwissel.
+- Opgelost: samen spelen kon je geen opgeslagen spel laden, uit het menu noch met snel laden. Nu stelt iedere speler laden voor en stemt de groep met J of N (met zijn tweeën beslist de voorsteller). De wereld gaat terug naar dat spel en iedereen komt bij de voorsteller te staan; alleen de voorsteller krijgt ook de voortgang uit dat spel, de anderen houden hun eigen geld, verhaal en spullen. Wat er was wordt eerst automatisch bewaard. Samen spelen: geen hostrecht, werkt ook op een dedicated server.
+
 - Opgelost: op een telefoon was het beeld wazig, omdat het op iets meer dan de helft van het scherm werd getekend; nu op driekwart en zakt het bij haperen niet meer zo ver dat het uitsmeert (bij Instellingen, Beeld, Scherpte stel je het bij). Op een telefoon zijn de knoppen van de schermen minstens 7 mm groot, en een film wacht na overslaan niet meer eindeloos in het zwart op de wereld. De knop Terug staat niet meer over de titel en de toetsenhint om over te slaan staat niet meer onder de aanraakknop. De aanraakknoppen hebben een plaatje met hun woord eronder, en op een aanwijzing op het scherm tik je nu ruim en gewoon met je vinger (vasthouden kan ook). Samen spelen: ieder op het eigen toestel.
 
 ### Nieuw

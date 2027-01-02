@@ -469,9 +469,11 @@ public partial class Main
     private bool _land;
 
     /// <summary>Puts the player somewhere else at once (hospital, travel); the world there loads behind the loading screen.</summary>
-    private void Relocate(WorldPos to)
+    private void Relocate(WorldPos to) => Relocate(to, leave: true);
+
+    private void Relocate(WorldPos to, bool leave)
     {
-        if (MyVehicle is not null) Send(new ExitVehicle(Me));
+        if (leave && MyVehicle is not null) Send(new ExitVehicle(Me));
         _driving = _seated = false;
         _speed = 0;
         // the height of the ground is asked once it is in: asking now would read it on this thread

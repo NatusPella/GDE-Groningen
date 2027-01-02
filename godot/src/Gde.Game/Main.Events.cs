@@ -230,6 +230,14 @@ public partial class Main
             case Gde.Activities.ActivityRestarted again when again.Player == Me && MyVehicle is null:
                 Relocate(again.At);
                 break;
+            // whoever runs the session reloads through the screens (Hud.GroupLoaded); a guest only moves over
+            case GroupGameLoaded loaded when loaded.Player == Me && Guest:
+                ForgetLastGame();
+                _nav?.AfterLoad();
+                _combat?.Reset();
+                Relocate(loaded.At, leave: !loaded.Seated);
+                _hud?.Say("ui.loaded");
+                break;
             case JourneyEnded ended when ended.Player == Me:
                 Relocate(ended.To);
                 break;

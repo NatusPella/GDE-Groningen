@@ -175,3 +175,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0134](0134-downloadpagina-vanzelf-en-schijfkopie.md) | De downloadpagina ververst vanzelf; op de Mac een schijfkopie | besloten |
 | [0135](0135-geheugennorm-los-en-8x-msaa.md) | Geheugennorm van 2 GB los; 8x MSAA standaard vanaf licht Middel | besloten |
 | [0136](0136-een-lijnbus-dichtbij-is-een-echte-bus.md) | Een lijnbus dichtbij een speler is een echt voertuig, met live-teken | besloten |
+| [0137](0137-laden-in-een-sessie.md) | Laden in een sessie: de wereld terug, ieders voortgang blijft | besloten |

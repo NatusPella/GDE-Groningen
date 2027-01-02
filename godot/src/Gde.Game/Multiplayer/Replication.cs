@@ -60,6 +60,7 @@ public static class Replication
         typeof(VoteOpened), typeof(VoteResolved), typeof(PlayerVotedOut), typeof(ParticipationClosed), typeof(VoteRefused),
         typeof(ResumeWorldCommand), typeof(PlayerDropped), typeof(WorldHeld),
         typeof(PlayerJoined), typeof(PlayerLeft), typeof(CrimeCommitted), typeof(MoneyChanged), typeof(BringOwnCommand),
+        typeof(LoadGameCommand), typeof(GroupGameLoaded),
     ];
 
     private static void Commands(NetRegistry registry)
@@ -71,6 +72,15 @@ public static class Replication
                 var length = r.I32();
                 var rest = r.Rest();
                 return length == rest.Length && length <= Carried.MaxBytes ? new BringOwnCommand(p, rest.ToArray()) : null;
+            });
+        registry.Command<LoadGameCommand>("game.load",
+            static (w, c) => { w.I32(c.Vote); w.I32(c.Pack.Length); w.Bytes(c.Pack); },
+            static (ref PacketReader r, PlayerId p) =>
+            {
+                var vote = r.I32();
+                var length = r.I32();
+                var rest = r.Rest();
+                return length == rest.Length && length <= GroupLoad.MaxBytes ? new LoadGameCommand(p, vote, rest.ToArray()) : null;
             });
         registry.Command<DriveCommand>("game.drive",
             static (w, c) =>
@@ -123,6 +133,9 @@ public static class Replication
 
     private static void Events(NetRegistry registry)
     {
+        registry.Event<GroupGameLoaded>("game.loaded",
+            static (w, e) => { w.Player(e.Player); w.Player(e.By); w.Position(e.At); w.Bool(e.Seated); },
+            static (ref PacketReader r) => new GroupGameLoaded(r.Player(), r.Player(), r.Position(), r.Bool()));
         registry.Event<PoliceNotice>("game.police.notice",
             static (w, e) => { w.Player(e.Player); w.String(e.Text.Id); },
             static (ref PacketReader r) => new PoliceNotice(r.Player(), new TextKey(r.String())));

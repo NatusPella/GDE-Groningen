@@ -91,9 +91,9 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         }
         Tile("folder-open", "title.games", Grid);
         if (ToTitle is not null) Tile("list", "ui.e.save.title", () => Ask("list", "ui.e.title.ask", TitleNote(), "ui.e.save.title", ToTitle));
-        if (!NoLoad && latest is { CanLoad: true } back)
+        if (CanPick && latest is { CanLoad: true } back)
             Tile("arrow-counter-clockwise", "ui.e.save.previous", () => Ask("arrow-counter-clockwise", "ui.e.previous.ask",
-                string.Format(T("ui.e.previous.note"), UiFormat.Date(back.SavedAt.ToLocalTime())), "ui.e.save.previous", () => Load(back.Slot)));
+                string.Format(T("ui.e.previous.note"), UiFormat.Date(back.SavedAt.ToLocalTime())) + (NoLoad ? " " + T("ui.save.propose.note") : ""), "ui.e.save.previous", () => Load(back.Slot)));
         if (Quit is not null) Tile("power", "ui.e.save.quit", () => Ask("power", "ui.e.quit.ask", QuitNote(), "ui.e.save.quit", Quit));
     }
 
@@ -201,12 +201,12 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         {
             if (happened is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click) return;
             mouse = true;
-            if (click.DoubleClick && row.CanLoad && !NoLoad) Callable.From(() => Load(row.Slot)).CallDeferred();
+            if (click.DoubleClick && row.CanLoad && CanPick) Callable.From(() => Load(row.Slot)).CallDeferred();
         };
         // a click chooses the card, so that the buttons under the row are about it; Enter and the pad load at once
         card.Pressed += () =>
         {
-            if (!mouse && row.CanLoad && !NoLoad) Load(row.Slot);
+            if (!mouse && row.CanLoad && CanPick) Load(row.Slot);
             else Select(row);
             mouse = false;
         };
@@ -271,7 +271,7 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         {
             if (_cards.TryGetValue(row.Slot, out var card))
                 foreach (var state in new[] { "normal", "hover", "pressed" }) UiTheme.State(card, state, UiTheme.Chosen(6));
-            if (row.CanLoad && !NoLoad) _actions.AddChild(UiKit.Knob("play", T("ui.load"), () => Load(row.Slot), true));
+            if (row.CanLoad && CanPick) _actions.AddChild(UiKit.Knob("play", T(NoLoad ? "ui.save.propose" : "ui.load"), () => Load(row.Slot), true));
             if (!LoadOnly && row.CanOverwrite) _actions.AddChild(Hold("floppy-disk", "ui.save.over", () => Report(saves.Save(row.Slot, row.Name))));
             if (row.CanLoad)
             {
@@ -287,8 +287,16 @@ public partial class SaveScreen(SaveMenu saves, Texts texts) : VBoxContainer
         _actions.AddChild(UiKit.Knob("upload-simple", T("ui.save.export_all"), PickExportAll));
     }
 
+    // in a session loading is a proposal the group votes on
+    private bool CanPick => !NoLoad || ProposeLoad is not null;
+
     private void Load(int slot)
     {
+        if (NoLoad)
+        {
+            ProposeLoad?.Invoke(slot);
+            return;
+        }
         var result = saves.Load(slot);
         if (result.Ok) Loaded?.Invoke(result.Message);
         else

@@ -302,6 +302,11 @@ public partial class Hud : CanvasLayer
     private void Continue()
     {
         if (_saves?.Latest is not { } slot) return;
+        if (InSession && _systems!.ProposeLoad is not null)
+        {
+            Propose(slot);
+            return;
+        }
         var result = _saves.Load(slot);
         if (result.Ok)
         {
@@ -311,6 +316,20 @@ public partial class Hud : CanvasLayer
         }
         else Say(result.Message.Id);
     }
+
+    // loading in a session: the group votes (ADR 0069); the menu makes way for the question
+    private void Propose(int slot)
+    {
+        if (_title is not null) CloseTitle();
+        else SetMenu(false);
+        Say("ui.save.group");
+        _systems!.ProposeLoad!(slot);
+    }
+
+    private Action<int>? Proposal => _systems?.ProposeLoad is null ? null : slot => Callable.From(() => Propose(slot)).CallDeferred();
+
+    /// <summary>The group loaded a saved game in the world this screen runs.</summary>
+    public void GroupLoaded() => OnLoaded(SaveMenu.Loaded);
 
     private readonly QuickLoad _quickLoad = new();
 
@@ -456,13 +475,15 @@ public partial class Hud : CanvasLayer
     // the save slots as cards, on the menu page and over the title screen
     private Control SaveBody(bool loadOnly)
     {
+        // a guest sees the world of the group: nothing to save here, but a game of their own can be proposed
+        var visiting = _systems!.Guest?.Invoke() == true;
         var screen = new SaveScreen(_saves!, _texts)
         {
-            LoadOnly = loadOnly, ProposeLoad = _systems!.ProposeLoad, NoLoad = InSession,
+            LoadOnly = loadOnly || visiting, ProposeLoad = Proposal, NoLoad = InSession,
             Autosaves = () => _settings.Current.Autosave,
             ToTitle = loadOnly ? null : () => LeaveIfKept(ToTitle),
             Quit = () => LeaveIfKept(() => QuitChosen?.Invoke()),
-            Fresh = loadOnly ? () => { _closeSheet?.Invoke(); ShowNewGame(); } : null,
+            Fresh = loadOnly && !visiting ? () => { _closeSheet?.Invoke(); ShowNewGame(); } : null,
         };
         screen.Loaded += OnLoaded;
         return screen;

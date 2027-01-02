@@ -86,6 +86,8 @@ public sealed partial class LanGame
         session.Simulation.Add(new SocialSystem(session.Economy.Wallet));
         session.Simulation.Add(Lobby);
         session.Simulation.Add(new TogetherSystem(session));
+        session.Simulation.Add(_load = new GroupLoadSystem(session.Simulation));
+        Happened += SendProposed;
         Lobby.Figure = session.Story.SetTessa;
     }
 
@@ -286,12 +288,17 @@ public sealed partial class LanGame
     /// <summary>One fixed simulation step; does nothing on a guest.</summary>
     public void Tick()
     {
-        if (Role == LanRole.Offline) _session.Step();
+        if (Role == LanRole.Offline)
+        {
+            _session.Step();
+            LoadAgreed();
+        }
         else if (_host is not null)
         {
             _link?.Poll();
             _net?.Poll();
             _host.Step();
+            LoadAgreed();
             if (_host.Password != RoomCode) ChangeCode();
             _session.AfterStep();
             _link?.Flush();
@@ -428,6 +435,7 @@ public sealed partial class LanGame
             _sentOwn = true;
             Submit(new BringOwnCommand(Me, Carried.Pack(_own, _offlinePlayer)));
         }
+        SwapOwnGame(shared);
         simulation.Load(shared);
         foreach (var player in simulation.Players)
             player.Connected = _client!.View.TryGetPlayer(player.Id, out var seen) && seen.Connected;
@@ -467,6 +475,7 @@ public sealed partial class LanGame
         }
         (_own, _joined, _left) = (null, null, null);
         _sentOwn = false;
+        _loadsSeen = null;
         _visit.Reset();
     }
 
