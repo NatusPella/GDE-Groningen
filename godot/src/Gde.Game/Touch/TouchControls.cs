@@ -10,6 +10,9 @@ namespace Gde.Game.Touch;
 /// </summary>
 public partial class TouchControls : Control
 {
+    /// <summary>A screen in this group has its own way back: the touch button "Terug" stays away.</summary>
+    public const string OwnWayBack = "touch_own_way_back";
+
     /// <summary>Which buttons stand on the screen: none, those of playing, or only "Overslaan" over a film.</summary>
     public enum Layout { Hidden, Play, Film }
 

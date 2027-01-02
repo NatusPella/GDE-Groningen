@@ -96,6 +96,7 @@ public sealed partial class CreatorScreen(Creator creator, Ui.Texts texts) : Pan
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 24);
+        AddToGroup(Gde.Game.Touch.TouchControls.OwnWayBack);
         var sheet = UiTheme.Sheet(UiTheme.Paper, 5);
         // over a film on a wide screen the picture it was asked in stays in view beside it (#2015); a phone needs all of it
         if (OverFilm && !Low && GetViewportRect().Size.X >= 1100)

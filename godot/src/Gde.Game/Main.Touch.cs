@@ -118,7 +118,9 @@ public partial class Main
         _touch.Leaves = _room is { Open: true, Walkable: false };
         if (layout == TouchControls.Layout.Play) _touch.Offer(TouchGrid(), TouchExtra());
         _touchBack!.Visible = used && layout == TouchControls.Layout.Hidden && !_hud!.PauseOpen && (_hud!.Closable || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)
-            || _counter.IsOpen || _photo.Active || (_lookout?.Active ?? false) || _room is { Open: true } || _rebind is not null);
+            || _counter.IsOpen || _photo.Active || (_lookout?.Active ?? false) || _room is { Open: true } || _rebind is not null)
+            // the creator has its own buttons where this one would stand
+            && !(GetTree().GetFirstNodeInGroup(TouchControls.OwnWayBack) is Control own && own.IsVisibleInTree());
     }
 
     private (string Action, string Label) TouchButton(string action) =>
