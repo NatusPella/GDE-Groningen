@@ -87,7 +87,8 @@ public partial class Main
             };
             return;
         }
-        var ok = args.ContainsKey("--online") ? _lan!.HostOnline(name) : _lan!.Host(name);
+        var ok = args.ContainsKey("--online") ? _lan!.HostOnline(name)
+            : _lan!.Host(name, (int)Number(args, "--port", EnetLink.DefaultPort), args.GetValueOrDefault("--bind") ?? "0.0.0.0");
         // the waiting room, as with the switch on the screen
         if (ok && args.ContainsKey("--lobby")) _lan.Gather();
         if (!ok) Godot.GD.PushWarning($"multiplayer: {_lan!.Message?.Id}");

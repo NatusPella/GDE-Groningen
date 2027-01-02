@@ -176,9 +176,12 @@ op een pc waar iemand werkt. Keuzes: `--playbot-parts=walk,drive,story,jobs,acti
 
 **Duurtest** (#1919): `node scripts/release/endurance.mjs` laat het echte spel een uur zonder venster en geluid
 zichzelf spelen (rijden, lopen, naar binnen, opslaan en laden, dagen overslaan; `Main.Endurance.cs`) met een
-wegwerpprofiel. Rood bij fouten of uitzonderingen, een niet afgemaakte run of groeiend geheugen tussen de
-rustmetingen op één plek en uur. Uitvoer in `godot/reports/duurtest`. Vraagt `GODOT`, een gebouwd spel, geïmporteerde
-assets en de gebakken wereld (`--world=`). In de releasegate: `godot_gate.mjs --stage=world --duurtest`. Zonder
+wegwerpprofiel. Rood bij fouten of uitzonderingen, een niet afgemaakte run, groeiend geheugen tussen de
+rustmetingen op één plek en uur of een GC-piek; de grenzen staan in `scripts/release/duurtest-budget.json`. Met
+`--spelers=2` (of meer) speelt een gastheer met gasten in één sessie op alleen deze computer (127.0.0.1), elk met
+een eigen wegwerpprofiel en een eigen oordeel; dat kost per spel enkele GB geheugen. Uitvoer in `godot/reports/duurtest`. Vraagt `GODOT`, een gebouwd spel, geïmporteerde
+assets en de gebakken wereld (`--world=`). In de releasegate: `godot_gate.mjs --stage=world --duurtest` (met het
+aantal spelers uit het budgetbestand). Zonder
 venster wordt niets getekend: beeldtijden en videogeheugen meet alleen `--stage=perf --venster`.
 
 ## Dedicated server

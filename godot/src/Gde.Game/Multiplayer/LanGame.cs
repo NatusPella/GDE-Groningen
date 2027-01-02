@@ -130,18 +130,18 @@ public sealed partial class LanGame
         Shares = HostRules.Shared,
     };
 
-    public bool Host(string name, int port = EnetLink.DefaultPort) => Open(name, port, Multiplayer.RoomCode.New());
+    public bool Host(string name, int port = EnetLink.DefaultPort, string bind = "0.0.0.0") => Open(name, port, Multiplayer.RoomCode.New(), bind);
 
-    private bool Open(string name, int port, string code)
+    private bool Open(string name, int port, string code, string bind = "0.0.0.0")
     {
         if (Role != LanRole.Offline || !CheckName(name)) return false;
         // before there is a session: loading a game afterwards would close its waiting room
         LoadOwn?.Invoke();
         _registry = Replication.Create(_session, () => _host?.LocalPlayer);
         RoomCode = code;
-        var link = EnetLink.Listen(t => _host?.Accept(t), port);
+        var link = EnetLink.Listen(t => _host?.Accept(t), port, bind);
         if (link is null) return Fail("multiplayer.host_failed");
-        _link = link;
+        (_link, _bind) = (link, bind);
         _host = new HostSession(_session.Simulation, _registry, Options());
         _session.Combat.MakeAllPassive();
         // the player already in the game keeps their seat

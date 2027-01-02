@@ -31,13 +31,13 @@ public sealed class EnetLink : IDisposable
 
     public int Port { get; private set; }
 
-    public static EnetLink? Listen(Action<ITransport> accept, int port = DefaultPort)
+    public static EnetLink? Listen(Action<ITransport> accept, int port = DefaultPort, string bind = "0.0.0.0")
     {
         for (var i = 0; i < PortTries; i++)
         {
             var link = new EnetLink(accept) { Port = port + i };
             // room for guests that are still saying hello next to the seated ones
-            if (link._connection.CreateHostBound("0.0.0.0", port + i, Protocol.MaxPlayers * 2, Channels) == Error.Ok) return link;
+            if (link._connection.CreateHostBound(bind, port + i, Protocol.MaxPlayers * 2, Channels) == Error.Ok) return link;
             link._disposed = true;
         }
         return null;
