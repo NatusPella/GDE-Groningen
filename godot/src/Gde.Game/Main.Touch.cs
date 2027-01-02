@@ -173,6 +173,7 @@ public partial class Main
             TapAction("map_toggle");
             return "";
         }
+        if (TapPrompt(at) is { } done) return done;
         if (_hud?.PromptUnder(at) is not { } word) return null;
         var live = TouchContexts();
         var action = _input.Profile.Bindings.Catalog.Actions

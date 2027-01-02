@@ -179,6 +179,13 @@ public static class TouchTests
     }
 
     [Test]
+    public static void AFilmNeverWaitsForItsGroundForEver()
+    {
+        Check.That(Gde.Cutscenes.FilmRules.WaitsForGround(true, 0) && !Gde.Cutscenes.FilmRules.WaitsForGround(false, 0), "waits only for missing ground");
+        Check.That(!Gde.Cutscenes.FilmRules.WaitsForGround(true, Gde.Cutscenes.FilmRules.GroundMost), "the wait ends");
+    }
+
+    [Test]
     public static void NoCurtainTakesTheTouchButtonsAway()
     {
         var touch = Source("Main.Touch.cs");

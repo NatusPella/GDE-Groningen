@@ -43,6 +43,7 @@ public partial class Main : Node3D
         // started by an invitation link: nothing else on the command line counts
         if (Gde.Game.Release.InviteLink.Started(raw, out var invitation)) (raw, _invitation) = ([], invitation);
         var args = raw.Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
+        if (Device.Phone) Gde.Game.Ui.FingerButtons.Watch(GetTree());
         _ = Gde.World.Prejit.Start(typeof(Main).Assembly, typeof(Gde.Core.Simulation).Assembly, typeof(Gde.World.NavGraph).Assembly,
             typeof(Gde.Vehicles.VehicleSystem).Assembly, typeof(Gde.Net.ProposeGroupVoteCommand).Assembly);
         // the dedicated server: the same game, without anything of the scene

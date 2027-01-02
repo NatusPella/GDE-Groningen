@@ -77,7 +77,9 @@ public partial class Main
             else _board.Clear();
             _focus = Pick(_picker, _board.Things);
         }
-        _prompts.Visible = open && _wheel is not { Open: true } && _ring is not { Open: true } && _choiceWheel is not { Open: true };
+        _prompts.Visible = open && _wheel is not { Open: true } && _ring is not { Open: true } && _choiceWheel is not { Open: true }
+            // under a finger the card is large: not over the board of a game that holds the player
+            && !(_input.Touching && (_activities?.CapturesMovement ?? false));
         Narrate();
         if (!_prompts.Visible || _camera is null)
         {
@@ -85,6 +87,7 @@ public partial class Main
             return;
         }
         var card = _options.WorldPrompts ? _focus : null;
+        _prompts.Finger = _input.Touching;
         Vector2? anchor = card is null ? null : OnScreen(card.X, card.Y, card.Z);
         var more = card is not null && _options.PromptWheel && Wheeled(card) && KeyOf("interact") is { Length: > 0 } key
             ? string.Format(T("interact.more"), key) : "";
@@ -172,6 +175,21 @@ public partial class Main
         if (choice?.Run is not { } run) return false;
         Do(choice, run);
         return true;
+    }
+
+    /// <summary>A finger on the card in the world: null beside it, "" when done, else the action to hold down.</summary>
+    private string? TapPrompt(Vector2 at)
+    {
+        if (_prompts is not { Visible: true } || _prompts.Under(at) is not { } choice) return null;
+        // a module of its own reads its keys, so its choices go as a key
+        if (_focus is { Tier: not Tier.Module } && choice.Run is { } run)
+        {
+            Do(choice, run);
+            return "";
+        }
+        if (choice.Key.Length > 0) return ActionOf(choice.Key);
+        if (choice.Run is { } only) Do(choice, only);
+        return "";
     }
 
     private void Do(Choice choice, Action run)
