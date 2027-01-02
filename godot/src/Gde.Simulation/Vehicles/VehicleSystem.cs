@@ -311,7 +311,7 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         if (Reserved?.Invoke(player.Id, v) == true) { Refuse(player.Id, "reserved", context); return; }
         if (Gap(v, player.Position) > Reach || Math.Abs(v.Z - player.Position.Height) > 3) { Refuse(player.Id, "too_far", context); return; }
         // a slow cyclist of the Ommeland can be taken off the bike
-        if (Math.Abs(v.Speed) > (v.Passing && v.Spec.Family == VehicleFamily.Bicycle ? Gde.Traffic.TrafficSystem.TakeBikeSpeed : EnterSpeed)) { Refuse(player.Id, "moving", context); return; }
+        if (Math.Max(Math.Abs(v.Speed), v.Rolling) > (v.Passing && v.Spec.Family == VehicleFamily.Bicycle ? Gde.Traffic.TrafficSystem.TakeBikeSpeed : EnterSpeed)) { Refuse(player.Id, "moving", context); return; }
         if (v.Locked && !PickLock(v, player, context)) return;
         var seat = command.Seat;
         if (seat < 0)

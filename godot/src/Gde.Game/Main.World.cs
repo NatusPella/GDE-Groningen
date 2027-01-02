@@ -207,7 +207,7 @@ public partial class Main
         {
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
             // seen from within, the bus has an inside of its own
-            if (_busView?.HiddenVehicle == v.Id.Value) continue;
+            if (HiddenBus == v.Id.Value && HiddenBus != 0) continue;
             // whatever is parked there is not in the room of a step
             if (v.Driver is null && (_storyRoom?.Blocks(v.Position) ?? false)) continue;
             var panels = Gde.Vehicles.VehiclePanels.Code(v, _session.Simulation.Players);
@@ -218,7 +218,7 @@ public partial class Main
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             // the look belongs to the car of whoever drives it, not to a stolen one of the same model
             var dress = v.StolenBy is null && !v.Passing ? _session.Looks.Of(v.Driver ?? Me, v.Spec.Id) : null;
-            var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v);
+            var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : v.Passing && v.Spec.Id == Gde.Transit.RealBusSystem.Model ? Transit.TransitScene.Livery : Models.PaintOf(v);
             if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
             _parts.Panels(v.Id.Value, panels, v.Position, v.Heading, v.Spec, paint);
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed != 0 ? v.Speed : v.Rolling,
@@ -226,7 +226,7 @@ public partial class Main
                 two && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
-                panels: panels, loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
+                panels: panels, loose: (int)v.Dents.Loose(v.Spec), doors: v.DoorsOpen || v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
                 look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"),
                 // somebody drives a passing car and a ridden one; one that rolls on by itself is empty
                 crewed: v.Passing || v.Driver is not null, aboard: v.Occupants);

@@ -96,8 +96,13 @@ public sealed partial class TrafficSystem : ISystem
         for (var i = 0; i < list.Count && _leftCount < _left.Length; i++)
         {
             var v = list[i];
-            if (v.Driver is null && (!v.Foreign || v.Wrecked) && v.Spec.Family != Gde.Vehicles.VehicleFamily.Boat && !v.Spec.Flies)
-                _left[_leftCount++] = (v.X, v.Y);
+            if (v.Driver is not null || v.Foreign && !v.Wrecked && !v.Manned || v.Spec.Family == Gde.Vehicles.VehicleFamily.Boat || v.Spec.Flies) continue;
+            _left[_leftCount++] = (v.X, v.Y);
+            // a bus is long: its nose and tail are in the way too
+            if (v.Spec.Family != Gde.Vehicles.VehicleFamily.Bus) continue;
+            double reach = v.Spec.Length / 2 - 1, c = Math.Cos(v.Heading) * reach, s = Math.Sin(v.Heading) * reach;
+            if (_leftCount < _left.Length) _left[_leftCount++] = (v.X + c, v.Y + s);
+            if (_leftCount < _left.Length) _left[_leftCount++] = (v.X - c, v.Y - s);
         }
     }
     private long _nextId = 1;

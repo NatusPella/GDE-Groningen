@@ -34,7 +34,7 @@ public static class MapLegend
         new("horeca", LegendGroup.Services), new("shops", LegendGroup.Services), new("shopsVoertuigen", LegendGroup.Services),
         new("shopsWapens", LegendGroup.Services),
 
-        new("trein", LegendGroup.Travel), new("halte", LegendGroup.Travel), new("water", LegendGroup.Travel),
+        new("trein", LegendGroup.Travel), new("halte", LegendGroup.Travel), new("buslive", LegendGroup.Travel), new("water", LegendGroup.Travel),
         new("parkeren", LegendGroup.Travel), new("flitspaal", LegendGroup.Travel), new("companion", LegendGroup.Travel),
         new("landmark", LegendGroup.Travel), new("sport", LegendGroup.Travel),
     ];

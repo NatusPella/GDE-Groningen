@@ -17,6 +17,9 @@ public sealed class LiveBuses : ILiveBuses
 {
     private const double MatchReach = 35, Moved = 12, MaxSpeed = 22, Jump = 600, CatchUp = 0.5, CatchUpMin = 3, StopReach = 15;
     private const long Extrapolate = 150_000;
+    /// <summary>Live: the last spot of the feed is no older than this and the bus shown is this close to where it should be.</summary>
+    public const long LiveAge = 135_000;
+    public const double LiveMargin = 60;
     private const int MaxVehicles = 300;
 
     private sealed class Bus
@@ -180,7 +183,8 @@ public sealed class LiveBuses : ILiveBuses
             for (var i = 0; i < service.Stops.Count; i++)
                 if (Math.Abs(service.Stops[i] - shown) < off) (stop, off) = (i, Math.Abs(service.Stops[i] - shown));
             var standing = off <= StopReach && (bus.Speed < 1 || shown == target && Math.Abs(target - s0) < 1);
-            vehicles[count++] = new ServiceVehicle(bus.Run, bus.Direction, position, bus.Direction > 0 ? heading : heading + Math.PI, standing, stop);
+            var live = now - t0 <= LiveAge && Math.Abs(target - shown) <= LiveMargin;
+            vehicles[count++] = new ServiceVehicle(bus.Run, bus.Direction, position, bus.Direction > 0 ? heading : heading + Math.PI, standing, stop, shown, live);
         }
         return count;
     }
