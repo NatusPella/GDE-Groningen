@@ -69,7 +69,8 @@ public partial class Catalogue(string output, string only) : Node3D
         Fill();
         // a slow or covered window must not hold the run up
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
-        if (only.Length > 0) _pages.RemoveAll(p => !only.Split(',').Contains(p.Page));
+        // a name, or a beginning of names ending in *
+        if (only.Length > 0) _pages.RemoveAll(p => !only.Split(',').Any(o => o.EndsWith('*') ? p.Page.StartsWith(o[..^1], StringComparison.Ordinal) : p.Page == o));
         GD.Print($"catalogue: {_pages.Sum(p => p.Cells.Count)} figures on {_pages.Count} pages");
     }
 
@@ -157,19 +158,33 @@ public partial class Catalogue(string output, string only) : Node3D
                 var cells = new List<Cell>();
                 foreach (var item in catalog.Data.Items.Where(i => i.Slot == slot))
                 {
-                    var style = Dressed(hero, slot, $"{item.Id}.{item.Colors[0]}");
-                    if (slot is "hat" or "glasses" or "face" or "neck" or "jewelry")
+                    var worn = new Dictionary<string, string>(catalog.Data.DefaultWorn[hero.Id()]);
+                    // bare shins show shoes, socks and shin guards
+                    if (slot is "shoes" or "legs" or "guard") worn["bottom"] = "korte_broek.antraciet";
+                    if (slot != "hat") worn.Remove("hat");
+                    worn[slot] = $"{item.Id}.{item.Colors[0]}";
+                    if (item.Kind == "dress") worn.Remove("bottom");
+                    if (ClothingRules.OnePiece(worn)) worn.Remove("top");
+                    var style = PersonStyle.From(catalog, hero, worn, null);
+                    // the part that shows it, from where it is seen best, standing and moving
+                    var (eye, far, fov, front) = slot switch
                     {
-                        cells.Add(Face(item.Id, Player(style)));
-                        cells.Add(Face(item.Id + " opzij", Player(style, 30)));
-                    }
-                    else
-                    {
-                        cells.Add(Full(item.Id, Player(style)));
-                        cells.Add(Full(item.Id + " opzij", Player(style, 30, 1.4)));
-                    }
+                        "hat" or "glasses" or "face" => (1.64f, 1.3f, 24f, 90.0),
+                        "neck" or "jewel" => (1.45f, 1.3f, 30f, 80.0),
+                        "wrist" or "hands" => (0.92f, 1.6f, 30f, 70.0),
+                        "shoes" => (0.2f, 1.4f, 30f, 60.0),
+                        "legs" or "guard" => (0.35f, 1.6f, 34f, 75.0),
+                        "back" => (0.95f, 3.7f, 30f, 250.0),
+                        _ => (0.95f, 3.7f, 30f, 90.0),
+                    };
+                    cells.Add(new Cell(item.Id, Player(style, front), eye, far, fov));
+                    cells.Add(new Cell(item.Id + " loopt", Player(style, 20, 1.4), eye, far, fov, 30));
+                    if (slot is "top" or "bottom" or "outer") cells.Add(Full(item.Id + " zit", Player(style, 40, 0, CharacterAction.Sit), 40));
                 }
-                _pages.Add(($"kleding-{(hero == Hero.Tammo ? "man" : "vrouw")}-{slot}", cells));
+                // sheets that can be looked at in full size
+                var per = slot is "top" or "bottom" or "outer" ? 24 : 32;
+                foreach (var (part, n) in cells.Chunk(per).Select((part, n) => (part, n)))
+                    _pages.Add(($"kleding-{(hero == Hero.Tammo ? "man" : "vrouw")}-{slot}-{n + 1}", [.. part]));
             }
 
         foreach (var hero in (Hero[])[Hero.Tammo, Hero.Anita])

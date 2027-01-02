@@ -104,6 +104,15 @@ public partial class Main : Node3D
             AddChild(new Catalogue(catalogue, args.GetValueOrDefault("--only") ?? ""));
             return;
         }
+        if (args.TryGetValue("--creator", out var creatorDir))
+        {
+            SetProcess(false);
+            SetPhysicsProcess(false);
+            SetProcessInput(false);
+            SetProcessUnhandledInput(false);
+            AddChild(new Wardrobe.CreatorSheets(creatorDir));
+            return;
+        }
         if (args.TryGetValue("--voertuigen", out var sheets))
         {
             SetProcess(false);
