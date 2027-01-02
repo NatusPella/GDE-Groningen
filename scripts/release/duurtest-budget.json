@@ -11,5 +11,14 @@
     "resources": { "add": 1000, "share": 0.2 }
   },
   "gc": { "maxPauzeMs": 50, "maxAandeel": 0.02 },
-  "metingen": []
+  "metingen": [
+    {
+      "datum": "2027-01-02",
+      "commit": "9f04e2af6",
+      "opzet": "een uur, gastheer en een gast, headless op een pc met 16 GB",
+      "uitslag": "rood: GC-piek van 60 ms bij de gastheer",
+      "gastheer": { "privateMb": [4123, 4539], "managedMb": [1342, 1527], "staticMb": [1638, 1823], "nodes": [9921, 11031], "orphans": [0, 0], "gcMaxPauzeMs": 60, "gcAandeel": 0.0057, "gcOpwarmenMs": 382 },
+      "gast1": { "privateMb": [3470, 3444], "managedMb": [1076, 1032], "staticMb": [1639, 1692], "nodes": [9511, 10967], "orphans": [0, 0], "gcMaxPauzeMs": 18, "gcAandeel": 0.0056, "gcOpwarmenMs": 229 }
+    }
+  ]
 }
