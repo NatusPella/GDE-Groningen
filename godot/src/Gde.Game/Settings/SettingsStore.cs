@@ -14,6 +14,8 @@ public sealed class SettingsStore(string path)
         Converters = { new JsonStringEnumConverter() },
     };
 
+    // marks a file written since a phone starts at full resolution: before it, it held 0.75 without being asked
+    private const string FullResolution = "FullResolutionPhone";
     private GameSettings? _current;
     // what this version cannot read, and the value that stood in for it: written back as it was (#578, #781)
     private readonly Dictionary<string, (JsonNode? Value, string Stand)> _unread = [];
@@ -61,6 +63,7 @@ public sealed class SettingsStore(string path)
         foreach (var (name, (value, stand)) in _unread)
             // the player's own change wins; a key of a newer version has no stand-in
             if ((file[name]?.ToJsonString() ?? "") == stand) file[name] = value?.DeepClone();
+        if (GameSettings.Phone) file[FullResolution] = true;
         return file.ToJsonString(Options);
     }
 
@@ -97,6 +100,10 @@ public sealed class SettingsStore(string path)
             }
             _unread[name] = (value?.DeepClone(), known[name]?.ToJsonString() ?? "");
         }
-        return readable.Deserialize<GameSettings>(Options) ?? new GameSettings();
+        var read = readable.Deserialize<GameSettings>(Options) ?? new GameSettings();
+        // the old default of a phone, not a choice: it was multiplied with that of the low level (0.56 of the screen)
+        if (GameSettings.Phone && !file.ContainsKey(FullResolution) && read.Resolution == 0.75)
+            read = read with { Resolution = 1 };
+        return read;
     }
 }

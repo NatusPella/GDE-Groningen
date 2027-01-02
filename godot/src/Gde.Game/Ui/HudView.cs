@@ -319,7 +319,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
     /// </summary>
     public string? PromptUnder(Vector2 at)
     {
-        if (!_promptCard.IsVisibleInTree() || !_promptCard.GetGlobalRect().Grow(12).HasPoint(at)) return null;
+        if (!_promptCard.IsVisibleInTree() || !FingerArea(_promptCard.GetGlobalRect()).HasPoint(at)) return null;
         var shown = HudText.Prompts(_shown.PromptText ?? (_shown.Prompt is { } p ? texts[p] : ""));
         if (shown.Count == 0) return null;
         var row = 0;
@@ -327,6 +327,12 @@ public partial class HudView(HudModel model, Texts texts) : Control
             if (at.X >= ((Control)_prompt.GetChild(i)).GetGlobalRect().Position.X) row = i;
         return shown[row].Keys;
     }
+
+    // a finger is wider than the card
+    private static Rect2 FingerArea(Rect2 card) =>
+        card.GrowIndividual(Wider(card.Size.X), Wider(card.Size.Y), Wider(card.Size.X), Wider(card.Size.Y));
+
+    private static float Wider(float size) => Math.Max(16, (TouchSpace.Finger - size) / 2);
 
     // above the thing itself; out of view the hint stays in its column rather than stick to the edge
     private void PlacePrompt()

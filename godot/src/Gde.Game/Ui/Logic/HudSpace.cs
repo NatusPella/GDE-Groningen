@@ -49,6 +49,23 @@ public static class TouchSpace
     /// <summary>Driving: gas, brake, act, handbrake, horn, wheel.</summary>
     public static readonly (float X, float Y)[] Driving = [(-90, -170), (-220, -140), (-90, -310), (-230, -260), (-350, -140), (-360, -260)];
 
+    /// <summary>
+    /// The picture on each button (Phosphor, Ui/icons), by the text key of its word. The word stays under it: a picture
+    /// alone does not say "handrem" or "meer".
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> Icons = new Dictionary<string, string>
+    {
+        ["touch.act"] = "hand", ["touch.jump"] = "arrow-up", ["touch.run"] = "person-simple-run", ["touch.hit"] = "hand-grabbing",
+        ["touch.wheel"] = "squares-four", ["touch.gas"] = "gauge", ["touch.brake"] = "x-circle", ["touch.handbrake"] = "lock-simple",
+        ["touch.horn"] = "megaphone", ["touch.menu"] = "list", ["touch.more"] = "dots-three", ["touch.back"] = "caret-left",
+    };
+
+    /// <summary>The smallest a thing to tap is, in design units: about 9 mm on a phone.</summary>
+    public const float Finger = 126;
+
+    /// <summary>The least height and width of a button of a screen on a phone: 7 mm at 420 dpi (16.5 units a mm).</summary>
+    public const float Tap = 116;
+
     /// <summary>How far the buttons reach in from the right edge and up from the bottom.</summary>
     public static (float Width, float Height) Cluster(bool driving, float scale)
     {

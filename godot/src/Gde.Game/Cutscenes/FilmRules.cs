@@ -9,6 +9,12 @@ public static class FilmRules
     /// </summary>
     public static bool Holds(bool ready, bool lobby, bool menu, bool screen) => !ready || lobby || menu || screen;
 
+    /// <summary>How long a film stands still for ground that is not in, and from when a picture says it is loading.</summary>
+    public const double GroundMost = 20, PictureAfter = 2;
+
+    /// <summary>A film waits for its ground, but never for ever: a slow phone would sit in black (a skip jumps far).</summary>
+    public static bool WaitsForGround(bool unloaded, double waited) => unloaded && waited < GroundMost;
+
     /// <summary>
     /// Does the world of this game go on? Online always: it belongs to everybody. Alone it waits for the menu,
     /// the photo mode and a film, so nobody drives, chases or runs out of time behind the pictures (#729).

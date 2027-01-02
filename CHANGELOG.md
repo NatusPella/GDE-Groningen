@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opgelost: op een telefoon was het beeld wazig, omdat het op iets meer dan de helft van het scherm werd getekend; nu op driekwart en zakt het bij haperen niet meer zo ver dat het uitsmeert (bij Instellingen, Beeld, Scherpte stel je het bij). Op een telefoon zijn de knoppen van de schermen minstens 7 mm groot, en een film wacht na overslaan niet meer eindeloos in het zwart op de wereld. De knop Terug staat niet meer over de titel en de toetsenhint om over te slaan staat niet meer onder de aanraakknop. De aanraakknoppen hebben een plaatje met hun woord eronder, en op een aanwijzing op het scherm tik je nu ruim en gewoon met je vinger (vasthouden kan ook). Samen spelen: ieder op het eigen toestel.
+
 ### Nieuw
 - Lijnbussen bij jou in de buurt zijn nu echte bussen: je botst ertegen, ze remmen voor mensen en verkeer, stoppen met open deuren bij de haltes en je kunt ze kapen en de rit zelf afrijden. Een wifi-teken boven de bus en op de kaart betekent live: de echte bus rijdt nu op die plek; wordt hij opgehouden, overgenomen of rijdt hij op de dienstregeling, dan verdwijnt het. Samen spelen: de bussen en het teken zijn voor iedereen gelijk, ook na een hostwissel.
 - Gladste randen (8×) staat nu standaard aan vanaf licht Middel, bij Kartelranden Extra; het kost een paar procent beeldsnelheid en je zet het uit bij Instellingen, Beeld. Niet op telefoons en tablets, met OpenGL, bij weinig vrij geheugen of samen met scherp opschalen of temporeel gladstrijken. Samen spelen: ieder stelt dit voor zichzelf in.

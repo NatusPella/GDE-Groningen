@@ -173,7 +173,8 @@ public sealed record GameSettings
     /// <summary>Off takes the shadows away at any graphics level; the same for the glow.</summary>
     public bool Shadows { get; init; } = true;
     public bool Bloom { get; init; } = true;
-    public double Resolution { get; init; } = Phone ? 0.75 : 1;
+    /// <summary>A phone too: the low level already draws at three quarters, and a share of that again was a smear.</summary>
+    public double Resolution { get; init; } = 1;
     public bool AutoResolution { get; init; } = true;
     /// <summary>Soft dust, smoke, spray and water from the graphics card.</summary>
     public bool Particles { get; init; } = true;

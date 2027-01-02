@@ -247,6 +247,7 @@ public partial class CutsceneDirector : Node3D
     // not in yet. Never for long, whatever the loading does.
     private const double HoldMost = 8;
     private double _lingered;
+    private double _forGround;
 
     /// <summary>The film on screen waits for ground: before a jump, or in black after one.</summary>
     public bool Waiting => _film is not null && (_lingered > 0 || _time > 0 && Unloaded);
@@ -465,7 +466,10 @@ public partial class CutsceneDirector : Node3D
 
     public override void _Process(double delta)
     {
-        var paused = Paused?.Invoke() ?? false;
+        var held = Paused?.Invoke() ?? false;
+        var unloaded = _film is not null && Unloaded;
+        _forGround = unloaded ? _forGround + (held ? 0 : delta) : 0;
+        var paused = held || FilmRules.WaitsForGround(unloaded, _forGround);
         if (_film is not null) _audio.SpeechPaused = paused;
         ReadGrounds(delta);
         // the veil never lies over the menu or a loading screen
@@ -494,8 +498,8 @@ public partial class CutsceneDirector : Node3D
             // the next place of a film over the province is still loading: black, not the old place falling apart
             if (_film is not null && _time > 0 && bare) _black.Color = Colors.Black;
             // the world around the film is still loading: a picture, never a black screen
-            // in a chain the black stays: a picture between two films would break it
-            if (_film is not null && _time == 0 && !_chained)
+            // in a chain the black stays: a picture between two films would break it, unless it takes long
+            if (_film is not null && (_time == 0 && !_chained || _forGround > FilmRules.PictureAfter))
             {
                 _waited = true;
                 _plates.Wait(1);

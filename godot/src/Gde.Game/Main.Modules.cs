@@ -363,8 +363,7 @@ public partial class Main
         {
             // a film waits until the world around its place is on screen
             Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
-                || Covered
-                || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
+                || Covered,
             Clear = _session.World.Clear,
             Ground = _session.World.Terrain!.GroundHeight,
             Inside = _session.World.Terrain!.InBuilding,

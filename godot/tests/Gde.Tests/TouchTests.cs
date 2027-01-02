@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Gde.Linked.Activities;
 using Gde.Linked.Controls;
+using Gde.Linked.Settings;
 using Gde.Settings;
 
 namespace Gde.Tests;
@@ -60,6 +61,51 @@ public static class TouchTests
                 Check.That(known.Contains(action), $"{rules}: {action}");
                 Check.That(words.ContainsKey("activitiesui.key." + word), $"{rules}: {word}");
             }
+        }
+    }
+
+    [Test]
+    public static void EveryTouchButtonHasItsPicture()
+    {
+        var words = Words();
+        foreach (var (key, icon) in Gde.Ui.TouchSpace.Icons)
+        {
+            Check.That(words.ContainsKey(key), key);
+            Check.That(File.Exists(Path.Combine(RulesSource.Godot, "src", "Gde.Game", "Ui", "icons", icon + ".svg")), icon);
+        }
+        foreach (var key in new[] { "act", "jump", "run", "hit", "wheel", "gas", "brake", "handbrake", "horn", "menu", "more", "back" })
+            Check.That(Gde.Ui.TouchSpace.Icons.ContainsKey("touch." + key), key);
+    }
+
+    [Test]
+    public static void APhoneDoesNotSmearItselfToKeepUp()
+    {
+        Check.Equal(0.45, Math.Round(AutoResolution.Drawn(0.75, 0.6, phone: false), 2));
+        Check.Equal(0.62, AutoResolution.Drawn(0.75, 0.6, phone: true));
+        // what the player chose lower stays
+        Check.Equal(0.5, AutoResolution.Drawn(0.5, 0.6, phone: true));
+        Check.Equal(0.75, AutoResolution.Drawn(0.75, 1, phone: true));
+    }
+
+    [Test]
+    public static void APhoneLosesTheHalfResolutionItNeverChose()
+    {
+        var directory = Directory.CreateTempSubdirectory().FullName;
+        var file = Path.Combine(directory, "settings.json");
+        var was = GameSettings.Phone;
+        GameSettings.Phone = true;
+        try
+        {
+            File.WriteAllText(file, """{ "Resolution": 0.75 }""");
+            var store = new SettingsStore(file);
+            Check.Equal(1.0, store.Current.Resolution);
+            store.Set(s => s with { Resolution = 0.75 });
+            Check.Equal(0.75, new SettingsStore(file).Current.Resolution);
+        }
+        finally
+        {
+            GameSettings.Phone = was;
+            Directory.Delete(directory, true);
         }
     }
 
@@ -128,8 +174,15 @@ public static class TouchTests
         var film = Regex.Match(Source(Path.Combine("Touch", "TouchControls.cs")), @"if \(_layout == Layout\.Film\)\s*\{(.*?)return;", RegexOptions.Singleline);
         Check.That(film.Success && film.Groups[1].Value.Contains("Tapped(at + GlobalPosition)"), "a tap in a film reaches the buttons of the game");
         // Godot 4.8 ignores a made-up click of an emulated mouse on a button
-        var tap = Regex.Match(Source("Main.Touch.cs"), @"bool TapGame\(Vector2 at\)(.*?)Under<Map\.Minimap>", RegexOptions.Singleline).Groups[1].Value;
+        var tap = Regex.Match(Source("Main.Touch.cs"), @"string\? TapGame\(Vector2 at\)(.*?)Under<Map\.Minimap>", RegexOptions.Singleline).Groups[1].Value;
         Check.That(tap.Contains("EmitSignal(BaseButton.SignalName.Pressed)") && !tap.Contains("InputEventMouse"), "the tapped button is pressed directly");
+    }
+
+    [Test]
+    public static void AFilmNeverWaitsForItsGroundForEver()
+    {
+        Check.That(Gde.Cutscenes.FilmRules.WaitsForGround(true, 0) && !Gde.Cutscenes.FilmRules.WaitsForGround(false, 0), "waits only for missing ground");
+        Check.That(!Gde.Cutscenes.FilmRules.WaitsForGround(true, Gde.Cutscenes.FilmRules.GroundMost), "the wait ends");
     }
 
     [Test]
