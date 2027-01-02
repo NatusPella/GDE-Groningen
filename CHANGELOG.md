@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opgelost: op een telefoon was het beeld wazig, omdat het op iets meer dan de helft van het scherm werd getekend; nu op driekwart en zakt het bij haperen niet meer zo ver dat het uitsmeert (bij Instellingen, Beeld, Scherpte stel je het bij). De knop Terug staat niet meer over de titel en de toetsenhint om over te slaan staat niet meer onder de aanraakknop. De aanraakknoppen hebben een plaatje met hun woord eronder, en op een aanwijzing op het scherm tik je nu ruim en gewoon met je vinger (vasthouden kan ook). Samen spelen: ieder op het eigen toestel.
+
 ### Nieuw
 - Gladste randen (8×) staat nu standaard aan vanaf licht Middel, bij Kartelranden Extra; het kost een paar procent beeldsnelheid en je zet het uit bij Instellingen, Beeld. Niet op telefoons en tablets, met OpenGL, bij weinig vrij geheugen of samen met scherp opschalen of temporeel gladstrijken. Samen spelen: ieder stelt dit voor zichzelf in.
 - De opening is opgepoetst: een aardappelveld dat er als land uitziet, een boer die echt op zijn spuit over het veld rijdt, voetballers in twee kleuren zonder tassen, het dak van de taxi blijft erop, geen fietsen midden op straat, geen zwart beeld meer bij de sprong naar de Martinitoren en onderweg staat erbij dat alles in Grunn ook samen kan. In de taxi kijk je vaker de weg op, blikkert de ruit niet meer op de pet van Tammo, staan er geen twee zinnen door elkaar en begint niemand over zijn shirt als hij er geen draagt. Samen spelen: de films ziet ieder op het eigen scherm; het shirt is dat van wie Tammo speelt.

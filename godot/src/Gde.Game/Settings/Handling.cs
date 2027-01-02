@@ -66,6 +66,13 @@ public sealed class AutoResolution
 
     public double Scale { get; private set; } = 1;
 
+    /// <summary>A small screen held close: under this share of it the picture is a smear, whatever "Zelf bijstellen" wants.</summary>
+    public const double PhoneLowest = 0.62;
+
+    /// <summary>The share of the screen that is drawn: the chosen one, less what "Zelf bijstellen" takes off.</summary>
+    public static double Drawn(double chosen, double auto, bool phone) =>
+        phone ? Math.Max(chosen * auto, Math.Min(chosen, PhoneLowest)) : chosen * auto;
+
     /// <param name="target">The frame time that is wanted, in seconds.</param>
     public double Update(double delta, double target, bool on)
     {

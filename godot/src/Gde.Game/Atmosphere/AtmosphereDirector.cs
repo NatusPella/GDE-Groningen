@@ -342,7 +342,7 @@ public partial class AtmosphereDirector : Node3D
     private readonly Upscaling _upscaling = new();
     private UpscaleMachine _machine;
 
-    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
+    private float DrawScale => (float)AutoResolution.Drawn(_level.Resolution * _picture.Resolution, _autoScale, Device.Phone) * FilmRender.Supersampling;
 
     /// <summary>How the picture is upscaled now and the share of the screen it is drawn at; for reports and statistics.</summary>
     public (UpscaleMethod Method, double Scale) Upscaled => (_upscaling.Method, IsNodeReady() ? GetViewport().Scaling3DScale : 1);
