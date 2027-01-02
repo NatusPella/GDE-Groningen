@@ -18,6 +18,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Gesprekken sluiten aan op de spraak zelf: antwoorden komen snel, mensen praten soms door elkaar, en in films knikken, wijzen, lachen en schouderophalen ze echt.
 - De tweede versie van het radionummer Tegenwind is weggehaald (ruimte voor de nieuwe stemmen).
 
+- De downloadpagina wijst altijd naar de nieuwste versie; de knop voor telefoons geeft de launcher, en het spel zelf staat bij de losse bestanden.
+
 - Opgelost: het dak van de flat is weer heel. De toren staat nu tot aan het dak, met een vloer onder je voeten en niets meer dat los in de lucht hangt; wie de trap uit komt, staat een paar passen op het dak. Via de voordeur sta je na een bezoek aan het dak weer gewoon op de stoep, binnen kun je rennen (ingedrukt houden of tikken, zoals buiten) en in de gangen en het trappenhuis kun je rondkijken met de muis. Samen spelen: iedereen ziet dezelfde toren en loopt en rent zelf.
 - Opgelost: rondkijken met twee vingers op een trackpad. Samen spelen: per speler.
 - Opgelost: op Hoog en Ultra flikkeren de geschilderde kozijnen en roeden in de gevels minder als je beweegt, op Ultra zijn de schaduwen dichtbij iets scherper, en regen staat 's nachts niet meer als witte strepen in de donkere straat. Samen spelen: geen gevolgen.
