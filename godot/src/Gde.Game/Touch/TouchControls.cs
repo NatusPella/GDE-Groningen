@@ -14,6 +14,8 @@ public partial class TouchControls : Control
     public enum Layout { Hidden, Play, Film }
 
     private const float Dead = 0.2f;
+    /// <summary>The group of the canvas layers with the buttons for fingers: no curtain takes them off the screen.</summary>
+    public const string Layers = "touch-layer";
     /// <summary>The group of the buttons at the top right, so a card there starts under them.</summary>
     public const string TopButtons = "touch-top";
 
@@ -104,6 +106,18 @@ public partial class TouchControls : Control
 
     /// <summary>The sheet behind "Meer" is open: it lies over everything of the HUD then.</summary>
     public bool SheetOpen => _sheetOpen;
+
+    /// <summary>The menu button leaves the room one is in, and says so.</summary>
+    public bool Leaves
+    {
+        set
+        {
+            if (value == _leaves) return;
+            _leaves = value;
+            QueueRedraw();
+        }
+    }
+    private bool _leaves;
 
     /// <summary>"Knopgrootte" and "Knopdoorzicht".</summary>
     public void Style(Gde.Settings.TouchSize size, Gde.Settings.TouchFade fade)
@@ -227,7 +241,8 @@ public partial class TouchControls : Control
         {
             if (at.DistanceTo(MenuSpot) < Button) Tap("pause");
             else if (SkipRect.HasPoint(at)) Hold(finger, "dialogue_skip");
-            else if (_lookFinger < 0) _lookFinger = finger;
+            // a film may ask something with a button of its own (pick up the phone, sound the horn)
+            else if (!Tapped(at + GlobalPosition) && _lookFinger < 0) _lookFinger = finger;
             return;
         }
         if (at.DistanceTo(MoreSpot) < Button)
@@ -352,7 +367,7 @@ public partial class TouchControls : Control
             foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
         for (var i = 0; i < _grid.Count; i++) Plate(font, GridCell(i), _grid[i].Label, _held.ContainsValue(_grid[i].Action));
         for (var i = 0; i < _extra.Count; i++) Plate(font, ExtraCell(i), _extra[i].Label, _held.ContainsValue(_extra[i].Action));
-        Knob(font, MenuSpot, _text("touch.menu"), false);
+        Knob(font, MenuSpot, _text(_leaves ? "touch.back" : "touch.menu"), false);
         Knob(font, MoreSpot, _text("touch.more"), _sheetOpen);
         if (!_sheetOpen) return;
         for (var i = 0; i < _sheet.Count; i++) Plate(font, Cell(i), _sheet[i].Label, _held.ContainsValue(_sheet[i].Action));

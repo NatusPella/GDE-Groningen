@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Gde.Linked.Activities;
 using Gde.Linked.Controls;
 using Gde.Settings;
@@ -75,5 +76,69 @@ public static class TouchTests
         store.Set(s => s with { Windowed = true });
         Check.That(new SettingsStore(file).Current.Windowed, "remembered");
         Directory.Delete(directory, true);
+    }
+
+    [Test]
+    public static void RightAndDownLookRightAndDownWithEveryDeviceAndInEverySeat()
+    {
+        var o = new InputOptions();
+        foreach (var (device, turn) in new (string, (double Yaw, double Pitch))[]
+                 {
+                     ("finger", LookSigns.Drag(10, 10)), ("mouse", LookSigns.Mouse(10, 10, o)), ("stick", LookSigns.Stick(1, 1, o, 0.1)),
+                 })
+        {
+            // behind the player: yaw grows to the left, pitch grows looking down
+            Check.That(turn.Yaw < 0 && turn.Pitch > 0, $"on foot: {device} {turn}");
+            // in a seat the head counts to the right and up
+            var (right, up) = LookSigns.Head(turn.Yaw, turn.Pitch);
+            Check.That(right > 0 && up < 0, $"in a seat: {device} {right}, {up}");
+        }
+        o.InvertY = true;
+        Check.That(LookSigns.Mouse(10, 10, o) is { Yaw: < 0, Pitch: < 0 }, "inverted mouse");
+        Check.That(LookSigns.Stick(1, 1, o, 0.1) is { Yaw: < 0, Pitch: < 0 }, "inverted stick");
+        // the setting says mouse and right stick: a finger looks the same on foot and in a seat either way
+        Check.That(LookSigns.Drag(10, 10) is { Yaw: < 0, Pitch: > 0 }, "finger");
+    }
+
+    private static string Source(string file) => File.ReadAllText(Path.Combine(RulesSource.Godot, "src", "Gde.Game", file));
+
+    // the engine parts cannot run here: these hold the wiring a finger goes through
+    [Test]
+    public static void AFingerLooksInTheFilmAndInTheRoomAsOnFoot()
+    {
+        var touch = Source("Main.Touch.cs");
+        Check.That(touch.Contains("LookSigns.Drag(") && touch.Contains("_director.Turn(yaw, pitch)") && touch.Contains("_room.Look(yaw, pitch)"), "routes of a drag");
+        Check.That(!Regex.IsMatch(touch, @"drag\.[XY]\s*\*"), "signs of a drag only in LookSigns");
+        var films = Source(Path.Combine("Cutscenes", "CutsceneDirector.cs"));
+        Check.That(!films.Contains("JoyAxis.Right"), "the stick in a seat goes by the settings, as on foot");
+    }
+
+    [Test]
+    public static void TheRoomLeavesTheFingersToTheTouchButtons()
+    {
+        var room = Source(Path.Combine("Street", "HomeRoomView.cs"));
+        var input = room[room.IndexOf("public override void _Input", StringComparison.Ordinal)..];
+        var passes = input.IndexOf("happened is InputEventScreenTouch or InputEventScreenDrag) return;", StringComparison.Ordinal);
+        Check.That(passes >= 0 && passes < input.IndexOf("SetInputAsHandled", StringComparison.Ordinal), "a finger is not handled by the room");
+    }
+
+    [Test]
+    public static void AFingerPressesTheButtonAFilmAsksWith()
+    {
+        var film = Regex.Match(Source(Path.Combine("Touch", "TouchControls.cs")), @"if \(_layout == Layout\.Film\)\s*\{(.*?)return;", RegexOptions.Singleline);
+        Check.That(film.Success && film.Groups[1].Value.Contains("Tapped(at + GlobalPosition)"), "a tap in a film reaches the buttons of the game");
+        // Godot 4.8 ignores a made-up click of an emulated mouse on a button
+        var tap = Regex.Match(Source("Main.Touch.cs"), @"bool TapGame\(Vector2 at\)(.*?)Under<Map\.Minimap>", RegexOptions.Singleline).Groups[1].Value;
+        Check.That(tap.Contains("EmitSignal(BaseButton.SignalName.Pressed)") && !tap.Contains("InputEventMouse"), "the tapped button is pressed directly");
+    }
+
+    [Test]
+    public static void NoCurtainTakesTheTouchButtonsAway()
+    {
+        var touch = Source("Main.Touch.cs");
+        Check.Equal(Regex.Count(touch, @"new CanvasLayer\b"), Regex.Count(touch, @"AddToGroup\(TouchControls\.Layers\)"));
+        Check.That(Source(Path.Combine("Cutscenes", "FilmCurtain.cs")).Contains("!layer.IsInGroup(Gde.Game.Touch.TouchControls.Layers)"),
+            "the curtain of a room or a film lets them stay");
+        Check.That(!Regex.IsMatch(touch, @"Walkable: false \}\s*\r?\n\s*\? TouchControls"), "one walks in every home");
     }
 }

@@ -767,6 +767,14 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         Build();
     }
 
+    /// <summary>A finger that looks around in here, with the signs of the camera outside (LookSigns).</summary>
+    public void Look(double yaw, double pitch)
+    {
+        if (!Open || Staging) return;
+        if (_hall is not null) TurnInHall(yaw, pitch);
+        else Turn(yaw, pitch);
+    }
+
     // the same signs as the camera outside: yaw to the left grows, pitch is positive looking down
     private void Turn(double yaw, double pitch) =>
         (_yaw, _pitch) = _tower
@@ -777,6 +785,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public override void _Input(InputEvent happened)
     {
         if (!Open || (Covered?.Invoke() ?? false)) return;
+        // fingers are for the touch buttons: this room stands later in the tree and hears everything before them
+        if (happened is InputEventScreenTouch or InputEventScreenDrag) return;
         // the run key goes on to GameInput, which keeps "tap to run"
         if (input.Pressed(happened, "foot_run")) return;
         // in the tower one leaves by a door: the pause key is the game's own, as anywhere
@@ -790,7 +800,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         else if (_hall is not null && happened is InputEventMouseMotion look)
         {
             var (yaw, pitch) = input.Look(look);
-            (_yaw, _pitch, _lookIdle) = (_yaw + yaw, Math.Clamp(_pitch + pitch, -0.2, 0.9), 0);
+            TurnInHall(yaw, pitch);
         }
         else if (_hall is not null)
         {
