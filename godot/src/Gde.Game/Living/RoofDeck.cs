@@ -65,6 +65,10 @@ public sealed partial class RoofDeck(Func<(double X, double Y)> origin, Func<dou
         var hatch = HomeFootprint.Hatch;
         float wide = (float)HomeFootprint.HatchWide, deep = (float)HomeFootprint.HatchDeep, high = (float)HomeFootprint.HatchHigh;
         Piece(new BoxMesh { Size = new Vector3(wide, high, deep) }, wall, On(hatch, high / 2));
+        // the camera stays out of it: right after the stairs it would otherwise look from inside the hatch house
+        var solid = new StaticBody3D { Position = On(hatch, high / 2) };
+        solid.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(wide, high, deep) } });
+        AddChild(solid);
         Piece(new BoxMesh { Size = new Vector3(wide + 0.3f, 0.15f, deep + 0.3f) }, dark, On(hatch, high + 0.07));
         Piece(new BoxMesh { Size = new Vector3(1.1f, 2.1f, 0.06f) }, Matte("8a4a32"), On((hatch.X, hatch.Y - deep / 2), 1.05));
         Piece(new BoxMesh { Size = new Vector3(0.08f, 0.14f, 0.06f) }, paint, On((hatch.X + 0.35, hatch.Y - deep / 2 - 0.05), 1.05));

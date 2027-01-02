@@ -28,6 +28,8 @@ public sealed partial class HomeRoomView
     public Action<TowerFlat>? OtherDoor { get; set; }
     /// <summary>Through the hatch house out on to the roof.</summary>
     public Action? Roof { get; set; }
+    /// <summary>Through the front door of the lobby out on to the pavement.</summary>
+    public Action? Street { get; set; }
     public Func<int, string?>? Plate { get; set; }
 
     /// <summary>In the flat itself or another home, not in the corridors.</summary>
@@ -106,7 +108,7 @@ public sealed partial class HomeRoomView
         if (Climbing(delta)) forward = 1;
         else if (length > 0.05)
         {
-            var step = HallPace * delta / Math.Max(1, length);
+            var step = TowerBuilding.IndoorPace(HallPace, Running) * delta / Math.Max(1, length);
             double sin = Math.Sin(_yaw), cos = Math.Cos(_yaw);
             _at = TowerBuilding.Move(_at, (forward * sin - side * cos) * step, (forward * cos + side * sin) * step);
         }
@@ -178,7 +180,11 @@ public sealed partial class HomeRoomView
         switch (use)
         {
             case "lift": LiftPanel?.Invoke(TowerBuilding.Level(_at.H)); break;
-            case "street": Close(); break;
+            case "street":
+                // one may have come in from the roof: the player in the world still stands up there
+                Street?.Invoke();
+                Close();
+                break;
             case "roof":
                 Abort();
                 Roof?.Invoke();
