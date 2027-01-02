@@ -4,6 +4,7 @@
 // visual (pictures of this commit from godot-beelden), review (AI code and picture review, findings.mjs).
 //
 //   node scripts/release/godot_gate.mjs --stage=static|world --from=v0.74.1
+//   node scripts/release/godot_gate.mjs --stage=world --duurtest     (also the endurance test, over an hour, GODOT)
 //   node scripts/release/godot_gate.mjs --stage=perf --venster     (opens a game window: only when nobody is playing)
 //   node scripts/release/godot_gate.mjs --stage=visual --beelden=<artifact godot-beelden>
 //   node scripts/release/godot_gate.mjs --stage=review --from=v0.74.1     (the review pack)
@@ -85,13 +86,13 @@ export function assemble({ commit, from, stages, review }) {
   };
 }
 
-function run(cmd, args, log, env = {}) {
+function run(cmd, args, log, env = {}, minutes = 45) {
   const r = spawnSync(cmd, args, {
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 256 << 20,
     env: { ...process.env, ...env },
-    timeout: 45 * 60e3,
+    timeout: minutes * 60e3,
   });
   const out = (r.stdout || '') + (r.stderr || '') + (r.error ? r.error.message : '');
   if (log) fs.writeFileSync(log, out);
@@ -119,6 +120,7 @@ function staticStage(dir, from) {
       node('scripts/ai_tells_scan_test.mjs'),
       node('scripts/godot_workflow_test.mjs'),
       node('scripts/godot_gate_test.mjs'),
+      node('scripts/endurance_test.mjs'),
       node('scripts/release/rules_audit.mjs', `--from=${from}`, `--out=${path.join(dir, 'rules')}`),
       node('scripts/ci/branch_beelden_check.mjs', `--from=${from}`),
     ],
@@ -126,16 +128,27 @@ function staticStage(dir, from) {
   );
 }
 
-function testStage(dir) {
+function testStage(dir, endurance) {
   if (!fs.existsSync(path.join(WORLD, 'index.json')))
     return stage('SKIP', 'geen gebakken wereld (godot/scripts/bake.sh): de wereldtests zouden niet draaien');
-  return steps(
+  const tests = steps(
     [
       ['build', 'dotnet', 'build', 'godot/Gde.slnx'],
       ['tests', 'bash', 'godot/scripts/test.sh'],
     ],
     dir,
   );
+  if (!endurance || tests.status !== 'PASS') return tests;
+  console.log('[gate] duurtest (ruim een uur)');
+  const out = path.join(dir, 'duurtest');
+  const r = run(
+    process.execPath,
+    ['scripts/release/endurance.mjs', `--out=${out}`],
+    path.join(dir, 'duurtest.log'),
+    {},
+    120,
+  );
+  return judged(r.code === 0 ? [] : ['duurtest (zie duurtest.log)'], `${tests.detail}, duurtest groen`);
 }
 
 function perfStage(dir, window) {
@@ -282,7 +295,7 @@ export function main(argv = process.argv.slice(2)) {
   const stages = { ...(old?.commit === commit ? old.stages : {}) };
   let review = old?.commit === commit ? old.review : null;
   if (name === 'static') stages.static = staticStage(dir, from);
-  if (name === 'world') stages.world = testStage(dir);
+  if (name === 'world') stages.world = testStage(dir, argv.includes('--duurtest'));
   if (name === 'perf') stages.perf = perfStage(dir, argv.includes('--venster'));
   if (name === 'visual') stages.visual = visualStage(arg('beelden'), commit);
   if (name === 'review') {
