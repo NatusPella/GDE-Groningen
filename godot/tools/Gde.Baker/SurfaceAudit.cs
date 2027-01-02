@@ -7,7 +7,8 @@ namespace Gde.Baker;
 /// <summary>
 /// `Gde.Baker surface-audit &lt;baked world&gt; [--baked=dir] [--scenery=file] [--only=tile,tile] [--out=list.tsv]`: holds
 /// the roads of the built world against what is on screen. Grass: points over every carriageway where a grass triangle of the baked tile
-/// lies above the paving. Signs (with the scenery export of the bake): boards of which a part stands over a carriageway.
+/// lies above the paving. Banks: points over every road and path where the grass of a raised bank or verge hangs over it (the slopes
+/// of a road or railway on a bank must stop beside what runs below). Signs (with the scenery export of the bake): boards of which a part stands over a carriageway.
 /// </summary>
 internal static class SurfaceAudit
 {
@@ -16,6 +17,8 @@ internal static class SurfaceAudit
     private const float Storey = 1.5f;
     // the ragged painted shoulder lies a few millimetres over the outermost 14 cm of its own road: that is its design
     private const float Painted = 0.01f;
+    // bank grass this far above a road or path hangs over it; higher than the second figure it is something else
+    private const float Hangs = 0.5f, Highest = 12;
 
     public static int Run(string world, string? sceneryFile, IReadOnlySet<string>? only, string? output, string? baked = null)
     {
@@ -27,6 +30,7 @@ internal static class SurfaceAudit
         long posts = 0;
         var postsOnRoad = new ConcurrentDictionary<string, int>();
         long edges = 0;
+        long hanging = 0;
         long samples = 0, grass = 0, grassTiles = 0, signs = 0, onRoad = 0, stillOnRoad = 0;
         var roads = new ConcurrentDictionary<long, byte>();
         var types = new ConcurrentDictionary<string, long>();
@@ -96,24 +100,41 @@ internal static class SurfaceAudit
                     }
             }
             if (here > 0) Interlocked.Increment(ref grassTiles);
+            foreach (var lane in Lanes(table, originX, originY, paths: true))
+            {
+                var d = lane.B - lane.A;
+                var length = d.Length();
+                if (length < 0.1f) continue;
+                var side = new Vector2(-d.Y, d.X) / length * lane.Half;
+                for (var s = Along / 4; s < length; s += Along / 2)
+                    foreach (var across in (ReadOnlySpan<float>)[-0.8f, 0, 0.8f])
+                    {
+                        var p = lane.A + d * (s / length) + side * across;
+                        if (p.X < 0 || p.Y < 0 || p.X >= 1000 || p.Y >= 1000 || mesh.Hanging(p) is not { } gap) continue;
+                        Interlocked.Increment(ref hanging);
+                        rows.Add(FormattableString.Invariant($"bank\t{tile.Key}\t{originX + p.X:F1}\t{originY + p.Y:F1}\t{lane.Type} {gap:F1}"));
+                    }
+            }
         });
         Console.WriteLine($"tiles {tiles.Count}");
         Console.WriteLine($"carriageway points {samples}, with grass above the paving {grass} (roads {roads.Count}, tiles {grassTiles})");
         foreach (var (type, n) in types.OrderByDescending(t => t.Value)) Console.WriteLine($"  {type}: {n}");
         Console.WriteLine($"painted edge within {Painted * 100:F0} cm of the paving (not counted): {edges}");
+        Console.WriteLine($"points on a road or path with bank grass hanging over them {hanging}");
         if (scenery is not null) Console.WriteLine($"signs {signs}, post on a carriageway {onRoad}, after the step aside of the bake {stillOnRoad}");
         Console.WriteLine($"street posts {posts}, on a carriageway {postsOnRoad.Values.Sum()}: {string.Join(", ", postsOnRoad.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}"))}");
         if (output is not null) File.WriteAllLines(output, rows.Order(StringComparer.Ordinal).Prepend("fault\ttile\tx\ty\tdetail"));
-        return grass + stillOnRoad + postsOnRoad.Values.Sum() == 0 ? 0 : 1;
+        return grass + hanging + stillOnRoad + postsOnRoad.Values.Sum() == 0 ? 0 : 1;
     }
 
-    /// <summary>The segments that carry motor traffic at street level or above, in the space of the tile.</summary>
-    private static List<Lane> Lanes(Table t, double originX, double originY)
+    /// <summary>The segments that carry motor traffic (with <paramref name="paths"/> also foot and cycle paths) at street level or above, in the space of the tile.</summary>
+    private static List<Lane> Lanes(Table t, double originX, double originY, bool paths = false)
     {
         var lanes = new List<Lane>();
         for (var row = 0; row < t.Rows; row++)
         {
-            if (t.Text("cat", row) is not ("major" or "normal" or "minor") || t.Get("tunnel", row) is true) continue;
+            if (t.Text("cat", row) is not ("major" or "normal" or "minor" or "foot" or "cycle") || t.Get("tunnel", row) is true) continue;
+            if (!paths && t.Text("cat", row) is "foot" or "cycle") continue;
             var points = t.Points("pts", row);
             var half = (float)MuseumDeck.Width(t.Text("name", row), t.Get("bridge", row) is true, t.Number("width", row, 4)) / 2;
             for (var i = 1; i < points.Length; i++)
@@ -158,11 +179,35 @@ internal static class SurfaceAudit
             }
         }
 
-        /// <summary>Whether grass shows above the paving at this spot and by how much; null where no paving was drawn.</summary>
-        public (bool Seen, float By, uint Colour)? Poke(Vector2 p)
+        private static readonly uint BankGrass = Style.Rgb(0x5f7a3c) & 0xffffff;
+
+        /// <summary>How far the grass of a bank hangs over the paving at this spot, or null where it does not.</summary>
+        public float? Hanging(Vector2 p)
         {
             if (!_grid.TryGetValue(((int)MathF.Floor(p.X / Bucket), (int)MathF.Floor(p.Y / Bucket)), out var list)) return null;
             Span<(float Y, bool Grass, uint Colour)> hits = stackalloc (float, bool, uint)[64];
+            var n = Hits(list, p, hits);
+            float? worst = null;
+            for (var j = 0; j < n; j++)
+            {
+                if (!hits[j].Grass || (hits[j].Colour & 0xffffff) != BankGrass) continue;
+                var below = float.NegativeInfinity;
+                var covered = false;
+                for (var i = 0; i < n; i++)
+                {
+                    if (hits[i].Grass) continue;
+                    // a road at the height of the grass: the grass lies beside it, not over anything you see
+                    covered |= MathF.Abs(hits[j].Y - hits[i].Y) <= Hangs;
+                    if (hits[j].Y - hits[i].Y > Hangs) below = MathF.Max(below, hits[i].Y);
+                }
+                var gap = hits[j].Y - below;
+                if (!covered && gap < Highest && gap > (worst ?? 0)) worst = gap;
+            }
+            return worst;
+        }
+
+        private int Hits(List<int> list, Vector2 p, Span<(float Y, bool Grass, uint Colour)> hits)
+        {
             var n = 0;
             foreach (var i in list)
             {
@@ -174,6 +219,15 @@ internal static class SurfaceAudit
                 if (u < -1e-4f || v < -1e-4f || u + v > 1 + 1e-4f || n == hits.Length) continue;
                 hits[n++] = (u * a.Y + v * b.Y + (1 - u - v) * c.Y, grass, colour);
             }
+            return n;
+        }
+
+        /// <summary>Whether grass shows above the paving at this spot and by how much; null where no paving was drawn.</summary>
+        public (bool Seen, float By, uint Colour)? Poke(Vector2 p)
+        {
+            if (!_grid.TryGetValue(((int)MathF.Floor(p.X / Bucket), (int)MathF.Floor(p.Y / Bucket)), out var list)) return null;
+            Span<(float Y, bool Grass, uint Colour)> hits = stackalloc (float, bool, uint)[64];
+            var n = Hits(list, p, hits);
             var paved = false;
             float worst = 0;
             uint what = 0;
