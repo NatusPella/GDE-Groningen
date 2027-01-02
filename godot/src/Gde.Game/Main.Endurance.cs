@@ -154,7 +154,7 @@ public partial class Main
     {
         var buildings = _session.InteriorSurroundings.Buildings;
         foreach (var f in Jump(EnduranceHome)) yield return f;
-        var kinds = buildings.All.Select(b => buildings.Plan(b.Id)).Where(p => p is not null && p.Door.DistanceTo(Focus) < 600)
+        var kinds = PlansNearby(buildings)
             .Select(p => p!.Key).Distinct().Order().ToList();
         var halls = buildings.Halls.All.Select(h => "hall/" + h.Id).ToList();
         foreach (var (list, name) in new[] { (kinds, "binnen "), (halls, "hal ") })
