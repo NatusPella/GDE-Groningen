@@ -100,6 +100,8 @@
   "ui.save.import": "Oude savegame inlezen",
   "ui.save.leave_again": "Kies nog een keer om toch te stoppen.",
   "ui.save.group": "Laden doe je samen: de anderen moeten akkoord geven.",
+  "ui.save.propose": "Laden voorstellen",
+  "ui.save.propose.note": "De groep stemt eerst.",
   "ui.notice.vehicle_discovered": "Nieuw voertuig ontdekt! Kijk in de garage.",
   "ui.notice.pto_on": "Aftakas aan",
   "ui.notice.pto_off": "Aftakas uit",

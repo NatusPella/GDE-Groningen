@@ -61,12 +61,22 @@ internal sealed class HostRules : ISystem, IRunsWhileHeld
         Settled(bring.Player);
     }
 
-    public JsonNode? Save() => _brought.Count == 0 ? null : new JsonObject { [Brought] = new JsonArray([.. _brought.Select(id => (JsonNode)id)]) };
+    public JsonNode? Save()
+    {
+        if (_brought.Count == 0 && _fresh.Count == 0) return null;
+        var data = new JsonObject { [Brought] = new JsonArray([.. _brought.Select(id => (JsonNode)id)]) };
+        // a newcomer whose progress is still on its way keeps that right when the group loads a game meanwhile
+        if (_fresh.Count > 0) data[Fresh] = new JsonArray([.. _fresh.Select(id => id.Value).Order().Select(id => (JsonNode)id)]);
+        return data;
+    }
 
     public void Load(JsonNode data)
     {
         foreach (var id in data[Brought] as JsonArray ?? []) _brought.Add(id!.GetValue<int>());
+        foreach (var id in data[Fresh] as JsonArray ?? []) _fresh.Add(new PlayerId(id!.GetValue<int>()));
     }
+
+    private const string Fresh = "fresh";
 
     public void Reset()
     {

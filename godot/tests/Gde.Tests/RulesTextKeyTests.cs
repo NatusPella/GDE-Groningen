@@ -15,7 +15,7 @@ public static class RulesTextKeyTests
     private static readonly Regex FileName = new(@"\.(json|gdt|tscn|gdshader|mp3|ogg|wav|ttf|png|md|cs|bin|tmp|bak|sav)$");
 
     /// <summary>Save section keys and wire type names have the same shape as text keys but are not text.</summary>
-    private static readonly Regex NotText = new(@"(?:\bKey\s*=>|\bregistry\.(?:Command|Event)<\w+>\()\s*$");
+    private static readonly Regex NotText = new(@"(?:\bKey\s*=>|\bregistry\.(?:Command|Event)<\w+>\(|\b\w+Section\s*=)\s*$");
 
     private static bool LooksLikeKey(string text) => KeyShape.IsMatch(text) && !FileName.IsMatch(text) && Prefixes.Contains(text.Split('.')[0]);
 

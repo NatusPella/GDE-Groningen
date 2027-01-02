@@ -210,7 +210,7 @@ public partial class Hud
     {
         if (_saves is not null)
         {
-            var screen = new SaveScreen(_saves, _texts) { LoadOnly = loadOnly, ProposeLoad = _systems!.ProposeLoad, NoLoad = InSession };
+            var screen = new SaveScreen(_saves, _texts) { LoadOnly = loadOnly, ProposeLoad = Proposal, NoLoad = InSession };
             screen.Loaded += OnLoaded;
             return screen;
         }

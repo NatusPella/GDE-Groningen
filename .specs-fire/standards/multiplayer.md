@@ -76,6 +76,7 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   en een filmpje overslaan zijn eigen of gezamenlijke keuzes. Wat bij het hosten hoort is uitvoering of serverinstelling, geen recht: de sessie openbaar
   maken in de lobby en de wachtkamer openen. **Een uitvoeringsrol is geen recht:** taken die één speler per sessie doet (de
   wereldsimulatie, de opvraag van live OV, ADR 0063 en 0067) gaan bij een hostwissel vanzelf over met dezelfde toestand.
+- **Laden is een groepsstemming (ADR [0137](adr/0137-laden-in-een-sessie.md), #2106).** Iedere speler stelt een eigen opgeslagen spel voor; na ja gaat de wereld terug en alleen de voortgang van de voorsteller komt mee uit dat spel (`GroupLoad.cs`).
 - **Kicken is een stemming van de anderen (ADR [0069](adr/0069-geen-hostrechten.md), 13-12).** Elke speler kan een kickvoorstel doen;
   de overige spelers stemmen J of N (zelfde mechaniek als de groepsstemmingen: 10 seconden, geen antwoord is nee, wie wegvalt telt niet
   mee). **De speler om wie het gaat stemt niet mee en telt niet mee in de noemer.** Een meerderheid van de overigen beslist, het

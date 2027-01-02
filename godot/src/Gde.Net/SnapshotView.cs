@@ -33,6 +33,13 @@ public sealed class SnapshotView
 
     internal void Add(WorldState state)
     {
+        // the host loaded an earlier game: its clock starts over, and so does ours
+        if (state.Tick < LatestTick)
+        {
+            _received.Clear();
+            _marks.Clear();
+            (_rate, _renderTime, _from, _to) = (1, double.NaN, null, null);
+        }
         Newest = state.Seq;
         LatestTick = state.Tick;
         for (var i = _received.Count - 1; i >= 0; i--)

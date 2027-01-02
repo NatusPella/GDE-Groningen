@@ -52,7 +52,9 @@ public partial class VotePanel : CanvasLayer
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
         // where the strip is too narrow for one line, the answers go under the question
-        _lines = UiTheme.Column(9);
+        // not a VBoxContainer: Fit turns it upright or flat, which that refuses
+        _lines = new BoxContainer { Vertical = true };
+        _lines.AddThemeConstantOverride("separation", 9);
         var asked = UiTheme.Row(24);
         asked.AddChild(UiKit.Picture("users-three", 57, UiTheme.Ink));
         _question = UiTheme.Label("", 36, true);
@@ -121,6 +123,8 @@ public partial class VotePanel : CanvasLayer
                     VoteKind.Participation when v.Topic.StartsWith(CrewSystem.Prefix, StringComparison.Ordinal) =>
                         string.Format(T("multiplayer.crew.ask." + v.Topic[CrewSystem.Prefix.Length..]), PlayerName(v.Proposer)),
                     VoteKind.Participation => string.Format(T("multiplayer.vote.join"), PlayerName(v.Proposer)),
+                    _ when GroupLoad.SavedAt(v.Topic) is { } saved => string.Format(T("multiplayer.vote.load"),
+                        PlayerName(v.Proposer), UiFormat.Date(saved.ToLocalTime())),
                     _ when WaitSystem.Of(v.Topic) is { } gone => string.Format(T("multiplayer.vote.wait"), PlayerName(v.Proposer), PlayerName(gone)),
                     _ when Menu.ProfileSystem.LevelOf(v.Topic) is { } level => string.Format(T("multiplayer.vote.difficulty"),
                         PlayerName(v.Proposer), T("combatui.difficulty." + level.ToString().ToLowerInvariant())),
