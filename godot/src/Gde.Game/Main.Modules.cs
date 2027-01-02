@@ -387,7 +387,8 @@ public partial class Main
         _director.PromptText = kind =>
         {
             var (action, word) = kind == "horn" ? ("vehicle_horn", "cutscenes.prompt.horn") : ("foot_interact", "cutscenes.prompt.answer");
-            var cap = _input.Glyphs.Of(action) is { } glyph ? Gde.Game.Controls.Glyphs.Word(glyph, T) : "";
+            // a finger taps the words themselves: no name of a button that a film does not show
+            var cap = !_input.Touching && _input.Glyphs.Of(action) is { } glyph ? Gde.Game.Controls.Glyphs.Word(glyph, T) : "";
             return cap.Length == 0 ? T(word) : cap + "  " + T(word);
         };
         _director.MusicRequested += file => _audio?.FilmCue(file);
@@ -427,7 +428,7 @@ public partial class Main
             if (_explore is not null) _explore.Visible = !filming;
             // nor what passers-by say
             if (_cityView is not null) _cityView.Visible = !filming;
-            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud, _touchLayer);
+            if (filming) _curtain.Close(this, _director.Overlay, _director.Veil, _hud);
             else _curtain.Open();
         };
         AddChild(_director);
