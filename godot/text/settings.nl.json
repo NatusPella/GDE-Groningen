@@ -134,7 +134,7 @@
   "ui.set.flight.relaxed": "Ontspannen",
   "ui.set.flight.sharp": "Pittig",
   "ui.set.livebuses": "Live bussen",
-  "ui.set.livebuses.help": "Bussen rijden waar ze in het echt rijden. Het spel haalt alleen openbare gegevens op; er gaat niets van jou mee",
+  "ui.set.livebuses.help": "Bussen rijden waar ze in het echt rijden. Een wifi-teken boven een bus betekent live: de echte bus rijdt nu op die plek. Het spel haalt alleen openbare gegevens op; er gaat niets van jou mee",
   "ui.set.livetrains": "Live treinen",
   "ui.set.livetrains.help": "De borden tonen de vertragingen van de echte treinen. Uit: het rooster van het spel",
   "ui.set.mouse": "Muisgevoeligheid",

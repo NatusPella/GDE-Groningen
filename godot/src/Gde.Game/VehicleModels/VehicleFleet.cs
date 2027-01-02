@@ -130,7 +130,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (spec.Family == VehicleFamily.Boat) continue;
             var tall = spec.Family is VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor or VehicleFamily.Trailer;
             into[count++] = new Solid(state.Position.X, state.Position.Y, state.Heading, spec.Length / 2 * state.Size, spec.Radius * state.Size,
-                state.Position.Height, state.Position.Height + (tall ? 2.8 : 1.6));
+                state.Position.Height, state.Position.Height + (spec.Family == VehicleFamily.Bus ? 3.5 : tall ? 2.8 : 1.6));
         }
         return count;
     }

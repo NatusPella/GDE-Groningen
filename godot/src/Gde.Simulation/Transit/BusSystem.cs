@@ -9,7 +9,23 @@ namespace Gde.Transit;
 /// <summary>A scheduled bus: the line in <see cref="BusSystem.Lines"/>, the run of the day and the way it drives.</summary>
 public readonly record struct BusId(int Line, int Run, int Direction);
 
-public readonly record struct BusView(BusId Id, ServiceLine Line, WorldPos Position, double Heading, bool AtStop, int Stop);
+/// <param name="Live">Where the real bus is now: shown with the live icon.</param>
+/// <param name="Vehicle">The vehicle of the world this bus is near players (<see cref="RealBusSystem"/>); 0 for a timetable bus.</param>
+public readonly record struct BusView(BusId Id, ServiceLine Line, WorldPos Position, double Heading, bool AtStop, int Stop,
+    bool Live = false, long Vehicle = 0);
+
+/// <summary>Which runs are vehicles in the world now, or were taken by a player.</summary>
+public interface IRealBuses
+{
+    /// <summary>The runs that are a vehicle now.</summary>
+    IReadOnlyList<BusId> Shown { get; }
+    /// <summary>The run as its vehicle stands, in the frame of the timetable bus (the middle of the road).</summary>
+    bool View(BusId id, ServiceLine line, out BusView view);
+    /// <summary>This run is a vehicle or was taken: no timetable bus of it may show.</summary>
+    bool Replaces(BusId id);
+    /// <summary>Hands the vehicle of a run over to a driver of its own; null when it is no vehicle.</summary>
+    EntityId? Claim(BusId id);
+}
 
 /// <summary>A bus stop. Place is the name of the nearest village or quarter, for "Halte {0}".</summary>
 public readonly record struct BusStop(int Line, int Stop, WorldPos Position, string Place);
@@ -91,6 +107,28 @@ public sealed class BusSystem : ISystem
 
     public string Key => "transit.buses";
 
+    /// <summary>The buses that are vehicles of the world; null leaves every bus on its timetable.</summary>
+    public IRealBuses? Bodies { get; set; }
+
+    /// <summary>The timetable or live runs of a line now, without what players took over.</summary>
+    public int Data(int line, Span<ServiceVehicle> into)
+    {
+        var count = Vehicles(line);
+        var n = 0;
+        for (var i = 0; i < count && n < into.Length; i++)
+            if (!_hidden.Contains(new BusId(line, _scratch[i].Run, _scratch[i].Direction))) into[n++] = _scratch[i];
+        return n;
+    }
+
+    /// <summary>Whether a line passes within a radius of a spot.</summary>
+    public bool Passes(int line, WorldPos centre, double radius)
+    {
+        var box = _boxes[line];
+        return centre.X >= box.MinX - radius && centre.X <= box.MaxX + radius && centre.Y >= box.MinY - radius && centre.Y <= box.MaxY + radius;
+    }
+
+    public WorldPos OnSurface(BusId id, in ServiceVehicle v) => OnRoad(id, v);
+
     // runs a player has taken over: not on the road and not to be boarded
     private readonly HashSet<BusId> _hidden = [];
     public void Hide(BusId id) => _hidden.Add(id);
@@ -127,17 +165,22 @@ public sealed class BusSystem : ISystem
     public int Near(WorldPos centre, double radius, Span<BusView> buses)
     {
         var count = 0;
+        if (Bodies is { } real)
+            for (var i = 0; i < real.Shown.Count && count < buses.Length; i++)
+            {
+                var id = real.Shown[i];
+                if (real.View(id, _lines[id.Line], out var view) && view.Position.DistanceTo(centre) <= radius) buses[count++] = view;
+            }
         for (var l = 0; l < _lines.Count && count < buses.Length; l++)
         {
-            var box = _boxes[l];
-            if (centre.X < box.MinX - radius || centre.X > box.MaxX + radius || centre.Y < box.MinY - radius || centre.Y > box.MaxY + radius) continue;
+            if (!Passes(l, centre, radius)) continue;
             var active = Vehicles(l);
             for (var i = 0; i < active && count < buses.Length; i++)
             {
                 var v = _scratch[i];
                 var id = new BusId(l, v.Run, v.Direction);
-                if (v.Position.DistanceTo(centre) <= radius && !_hidden.Contains(id))
-                    buses[count++] = new BusView(id, _lines[l], OnRoad(id, v), v.Heading, v.AtStop, v.Stop);
+                if (v.Position.DistanceTo(centre) <= radius && !_hidden.Contains(id) && Bodies?.Replaces(id) != true)
+                    buses[count++] = new BusView(id, _lines[l], OnRoad(id, v), v.Heading, v.AtStop, v.Stop, v.Live);
             }
         }
         return count;
@@ -145,13 +188,19 @@ public sealed class BusSystem : ISystem
 
     public BusView? Find(BusId id)
     {
-        if (id.Line < 0 || id.Line >= _lines.Count || _hidden.Contains(id)) return null;
+        if (id.Line < 0 || id.Line >= _lines.Count) return null;
+        if (Bodies is { } real)
+        {
+            if (real.View(id, _lines[id.Line], out var view)) return view;
+            if (real.Replaces(id)) return null;
+        }
+        if (_hidden.Contains(id)) return null;
         // live buses have negative run numbers; a scheduled run keeps existing for who sits in it
         var active = id.Run < 0 ? Live?.Of(id.Line, _scratch) ?? 0 : _lines[id.Line].Active(_clock.DaySeconds, _scratch);
         for (var i = 0; i < active; i++)
         {
             var v = _scratch[i];
-            if (v.Run == id.Run && v.Direction == id.Direction) return new BusView(id, _lines[id.Line], OnRoad(id, v), v.Heading, v.AtStop, v.Stop);
+            if (v.Run == id.Run && v.Direction == id.Direction) return new BusView(id, _lines[id.Line], OnRoad(id, v), v.Heading, v.AtStop, v.Stop, v.Live);
         }
         return null;
     }
@@ -213,6 +262,20 @@ public sealed class BusSystem : ISystem
     public void On(IEvent happened, SimContext context)
     {
         if (happened is PlayerLeft left) Alight(left.Player);
+    }
+
+    /// <summary>Everybody aboard this run gets off beside it: somebody made off with the bus.</summary>
+    public void PutOff(BusView bus, SimContext context)
+    {
+        for (var i = _aboard.Count - 1; i >= 0; i--)
+            if (_aboard[i].Bus == bus.Id) Alight(i, bus, context);
+    }
+
+    public bool Carries(BusId id)
+    {
+        foreach (var p in _aboard)
+            if (p.Bus == id) return true;
+        return false;
     }
 
     // apart from On: the lambda would otherwise allocate for every event of the game

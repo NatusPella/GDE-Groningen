@@ -118,7 +118,7 @@ public partial class HudView(HudModel model, Texts texts) : Control
 
         // zone B: the goal
         var top = Zone(screen, SizeFlags.ShrinkCenter, SizeFlags.ShrinkBegin);
-        top.AddChild(_goal = new GoalBar());
+        top.AddChild(_goal = new GoalBar(texts[new("hud.turn.now")]));
         UiZones.Rank(_goal, HudRank.Goal);
 
         // zone C

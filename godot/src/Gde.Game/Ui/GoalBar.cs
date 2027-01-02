@@ -26,8 +26,12 @@ public partial class GoalBar : PanelContainer
     private bool _driving;
     private float _widest;
 
-    public GoalBar()
+    private readonly string _now;
+
+    /// <param name="now">The word for a corner that is right here, so the card never says 0 m.</param>
+    public GoalBar(string now)
     {
+        _now = now;
         MouseFilter = MouseFilterEnum.Ignore;
         SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         // 96 high with its edge (.doel)
@@ -151,7 +155,7 @@ public partial class GoalBar : PanelContainer
             return;
         }
         HudIcons.Draw(_sign, _turnWay < 0 ? HudIcon.TurnLeft : HudIcon.TurnRight, new Vector2(48, _sign.Size.Y / 2), 72, UiTheme.Paper);
-        _sign.DrawString(UiTheme.Condensed, new Vector2(92, _sign.Size.Y / 2 + 15), UiFormat.Distance(_turnMetres),
+        _sign.DrawString(UiTheme.Condensed, new Vector2(92, _sign.Size.Y / 2 + 15), _turnMetres < TurnGuide.Now ? _now : UiFormat.Distance(_turnMetres),
             HorizontalAlignment.Left, -1, 42, UiTheme.Paper);
     }
 

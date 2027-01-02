@@ -17,6 +17,7 @@ public readonly record struct BusStopNear(ServiceLine Line, int Stop, WorldPos P
 /// </summary>
 public sealed class TransitScene
 {
+    internal static readonly Color Livery = new("1f2a3a");
     internal const double Siding = 4.5, TrainReach = 1500, BusReach = 1200, StopReach = 350, Lane = 1.8, Gap = 0.35;
     private const float Water = -0.05f;
 
@@ -184,16 +185,23 @@ public sealed class TransitScene
         DrawJourneys();
         var count = buses.Near(new WorldPos(x, y), BusReach, _near);
         var signs = 0;
+        var icons = 0;
+        _realBuses.Clear();
         for (var i = 0; i < count; i++)
         {
             var v = _near[i];
             // buses keep right
             var at = new WorldPos(v.Position.X - Math.Sin(v.Heading) * Lane, v.Position.Y + Math.Cos(v.Heading) * Lane, v.Position.Height);
             if (Hidden?.Invoke(at) ?? false || InsideBus != 0 && CabinSystem.KeyOf(v.Id) == InsideBus) continue;
+            if (v.Live && Math.Abs(at.X - x) < LiveReach && Math.Abs(at.Y - y) < LiveReach) LiveIcon(icons++, BusKey(v), at);
             if (signs < BusSigns && Math.Abs(at.X - x) < SignReach && Math.Abs(at.Y - y) < SignReach) Sign(signs++, BusKey(v), SignText(buses, v));
             // the rigid 12 m bus of the Ommelandlijn
-            _buses.Set(BusKey(v), LineBus, at, v.Heading, new Color("1f2a3a"), doors: v.AtStop);
+            // a real bus is drawn by the fleet of vehicles; only its displays and icon come from here
+            if (v.Vehicle != 0) _realBuses[BusKey(v)] = (at, v.Heading);
+            else _buses.Set(BusKey(v), LineBus, at, v.Heading, Livery, doors: v.AtStop);
         }
+        for (var i = icons; i < _icons.Count; i++) _icons[i].Node.Visible = false;
+        _iconsShown = icons;
 
         for (var i = signs; i < _signs.Count; i++) _signs[i].Node.Visible = false;
         _signsShown = signs;
@@ -263,6 +271,28 @@ public sealed class TransitScene
     private readonly long[] _signIds = new long[BusSigns];
     private readonly Dictionary<(int Line, int Direction), (string Full, string Number)> _signTexts = [];
     private int _signsShown;
+
+    // the live icon above a bus that drives where the real one is (ADR 0136)
+    private const double LiveReach = 300;
+    private readonly List<(Sprite3D Node, WorldPos At)> _icons = [];
+    private readonly Dictionary<long, (WorldPos At, double Heading)> _realBuses = [];
+    private int _iconsShown;
+
+    private void LiveIcon(int index, long id, WorldPos at)
+    {
+        if (index == _icons.Count)
+        {
+            var texture = Ui.Icons.Get("wifi-high")!;
+            var node = new Sprite3D
+            {
+                Texture = texture, PixelSize = 1.1f / texture.GetWidth(), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                Shaded = false, Modulate = new Color("4fe08a"), Visible = false,
+            };
+            _root.AddChild(node);
+            _icons.Add((node, at));
+        }
+        _icons[index] = (_icons[index].Node, at);
+    }
 
     private static long BusKey(in BusView v) => v.Id.Line * 100_000L + v.Id.Run * 2 + (v.Id.Direction > 0 ? 0 : 1);
 
@@ -428,8 +458,20 @@ public sealed class TransitScene
         {
             // on the bus exactly as it is drawn this frame
             var drawn = _buses.Poses.TryGetValue(_signIds[i], out var pose);
+            if (!drawn && _realBuses.TryGetValue(_signIds[i], out var real))
+            {
+                drawn = true;
+                pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - real.Heading)),
+                    new Vector3((float)(real.At.X - originX), (float)real.At.Height, (float)(real.At.Y - originY)));
+            }
             _signs[i].Node.Visible = drawn;
             if (drawn) _signs[i].Node.Transform = pose;
+        }
+        for (var i = 0; i < _iconsShown; i++)
+        {
+            var (node, at) = _icons[i];
+            node.Visible = true;
+            node.Position = new Vector3((float)(at.X - originX), (float)at.Height + 4.2f, (float)(at.Y - originY));
         }
         _boats.Draw(blend, x, y, originX, originY);
         _track.Update(x, y, originX, originY);
