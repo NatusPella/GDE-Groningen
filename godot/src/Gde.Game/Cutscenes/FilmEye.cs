@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Godot;
 
 namespace Gde.Cutscenes;
@@ -8,7 +9,8 @@ namespace Gde.Cutscenes;
 /// </summary>
 public sealed class FilmEye
 {
-    private static readonly Dictionary<Mesh, Vector3[]> Faces = [];
+    // weak: a cache must not keep the meshes of a place that is gone (#1919)
+    private static readonly ConditionalWeakTable<Mesh, Vector3[]> Faces = new();
     private readonly List<(Vector3[] Faces, Transform3D Back, Aabb Box)> _near = [];
 
     private readonly IReadOnlyCollection<Node>? _skipped;
@@ -29,8 +31,7 @@ public sealed class FilmEye
     {
         if (!Faces.TryGetValue(mesh, out var faces))
         {
-            if (Faces.Count > 600) Faces.Clear();
-            Faces[mesh] = faces = mesh.GetFaces();
+            Faces.AddOrUpdate(mesh, faces = mesh.GetFaces());
         }
         _near.Add((faces, at.AffineInverse(), box));
     }
