@@ -1,6 +1,6 @@
 # Testversie van de Godot-port op telefoon en Quest 3
 
-Een debug-APK om te proberen. Nog niet op een toestel gestart: niet op een telefoon en niet op een Quest 3.
+Een debug-APK om te proberen. De eigenaar speelt hem op de eigen smartphone (gemeld 02-01-2027); op een Quest 3 is hij nog niet gestart.
 Bouwen: zie [godot/README.md](../godot/README.md), "Android". De APK van de JavaScript-app staat in [ANDROID.md](ANDROID.md).
 
 ## Wat je nodig hebt

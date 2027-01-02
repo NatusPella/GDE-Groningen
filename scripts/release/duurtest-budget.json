@@ -1,0 +1,15 @@
+{
+  "toelichting": "Grenzen van de duurtest (#1919), gelezen door scripts/release/endurance.mjs en de releasegate. Groei: tussen het eerste en het laatste derde van de rustmetingen faalt meer dan add en meer dan share. GC: de langste pauze binnen een beeld na de eerste ronde, en het deel van de speeltijd dat in GC-pauzes opgaat. Geldt per spel: gastheer en elke gast apart.",
+  "spelersInDeGate": 2,
+  "groei": {
+    "managedMb": { "add": 100, "share": 0.2 },
+    "privateMb": { "add": 300, "share": 0.15 },
+    "staticMb": { "add": 150, "share": 0.2 },
+    "objects": { "add": 5000, "share": 0.2 },
+    "nodes": { "add": 3000, "share": 0.2 },
+    "orphans": { "add": 100, "share": 0.5 },
+    "resources": { "add": 1000, "share": 0.2 }
+  },
+  "gc": { "maxPauzeMs": 50, "maxAandeel": 0.02 },
+  "metingen": []
+}

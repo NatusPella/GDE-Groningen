@@ -63,7 +63,8 @@ public partial class Main
         if (_botClock < _qaStateAt) return;
         _qaStateAt = _botClock + QaStateSeconds;
         foreach (var field in typeof(Main).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic))
-            if (field.GetValue(this) is GodotObject thing && !IsInstanceValid(thing)) Found(BotSeverity.Fault, "freed", field.Name);
+            // the loading screen is kept after it is freed, and only looked at through Covered
+            if (field.Name != nameof(_cover) && field.GetValue(this) is GodotObject thing && !IsInstanceValid(thing)) Found(BotSeverity.Fault, "freed", field.Name);
         // a newcomer is asked who they are; the bot skips that once it has been on the film for a state line
         if (GetTree().Root.FindChildren("*", "", true, false).OfType<Gde.Game.Wardrobe.CreatorScreen>().FirstOrDefault(c => c.IsVisibleInTree()) is { } creator)
         {
