@@ -459,6 +459,7 @@ function taxi() {
   const shots = [];
   // the man in blue stands at the light, on the pavement ahead on Tammo's side
   let light = null;
+  let other = null;
   stretches.forEach(([, where, target, height = 1.05], i) => {
     const dur = round((starts[i + 1] ?? duration) - starts[i]);
     let from = where;
@@ -484,6 +485,8 @@ function taxi() {
       const d = Math.hypot(bx - ax, by - ay) || 1;
       light = [round(bx - ((by - ay) / d) * 3.3), round(by + ((bx - ax) / d) * 3.3)];
       yaw = turn(from, light) * 0.9;
+      // the other taxi waits in this lane, a little short of him
+      other = [round(bx - ((bx - ax) / d) * 3.2), round(by - ((by - ay) / d) * 3.2)];
     }
     // in turn: ahead of the two heads with the road to itself, and from the back with both of them small in the frame
     const [eye, fov] = i % 4 === 1 ? [[0.62, 0, 1.3], 66] : [[1.3, 0.02, 1.52], 64];
@@ -522,7 +525,7 @@ function taxi() {
   }
   const { actors, props, moves } = street(stretches, starts, duration, stretch, RED, road.oneway);
   const city = cityShots(all);
-  const told = tellingShots(lines, cues, shots, light, duration, city);
+  const told = tellingShots(lines, cues, shots, light, other, duration, city);
   actors.push(...city.actors);
   props.push(...city.props);
   moves.push(...city.moves);
@@ -539,6 +542,8 @@ function taxi() {
   actors.push(...told.actors);
   props.push(...told.props);
   moves.push(...told.moves);
+  // after its show in the list: the choreography reads the cues of a thing in order
+  moves.push({ t: starts[RED + 1], prop: 'andere', hide: true });
   // the model of the cab is an empty shell: dashboard, wheel and the driver's hands ride along on the same path
   props.push(prop('stuur', 'cockpit', [cues[0].path[0][0], cues[0].path[0][1], 0]));
   moves.push(...cues.filter((c) => c.prop === 'taxi').map((c) => ({ ...c, prop: 'stuur' })));
@@ -612,15 +617,20 @@ function cityShots(all) {
   face('evert', 24, 0.1);
   face('tammo', 32, 0.4);
   // the market of the city, alive
-  crowd('markt', 78, 70, 24, 20);
-  [[66, 60], [74, 58], [82, 57], [90, 60]].forEach(([x, y], i) => put(`kraam${i}`, 'marktkraam', x, y, 8 * i));
-  show(at(35) - 3.8, at(35) - 0.4, ['travel', [128, 128, 62], [116, 112, 48], [80, 68, 0]]);
+  // on the open square east of the buildings: the camera of it moves along, so that the framing stays
+  crowd('markt', 106, 72, 24, 20);
+  // three of them still stood against a wall
+  for (const [id, x, y] of [['markt2', 95, 56.5], ['markt7', 95.5, 77], ['markt18', 94.4, 74.8]]) actors.find((a) => a.id === id).at = [x, y, 0];
+  [[94, 62], [102, 60], [110, 59], [118, 62]].forEach(([x, y], i) => put(`kraam${i}`, 'marktkraam', x, y, 8 * i));
+  show(at(35) - 3.8, at(35) - 0.4, ['travel', [156, 130, 62], [144, 114, 48], [108, 70, 0]]);
   show(at(35) - 0.4, end(35) + 0.1, ['outside', [-92, 34, 32], [-148, -36, 8], 48]);
   face('evert', 36, 0.15);
   // the news: a stand on the Vismarkt is free
   crowd('vis', 24, 218, 16, 14);
+  // one of the shoppers stood in the house fronts
+  actors.find((a) => a.id === 'vis2').at = [18, 212, 0];
   put('standbord', 'standplaatsbord', 20, 215, 60);
-  [[10, 206], [32, 208], [6, 224]].forEach(([x, y], i) => put(`viskraam${i}`, 'marktkraam', x, y, 20 + 30 * i));
+  [[14, 216], [32, 208], [6, 224]].forEach(([x, y], i) => put(`viskraam${i}`, 'marktkraam', x, y, 20 + 30 * i));
   show(at(37) - 0.4, end(37) + 0.1, ['travel', [22, 258, 7], [19, 246, 5], [20, 214, 1.4]]);
   face('tammo', 38, 0.1);
   // the boat that is still there
@@ -680,7 +690,7 @@ function cityShots(all) {
 }
 
 // ---- the ride shows what is talked about, from outside and inside the cab, with the two looking at each other
-function tellingShots(lines, cues, seats, light, duration, city) {
+function tellingShots(lines, cues, seats, light, other, duration, city) {
   const drive = cues.filter((c) => c.prop === 'taxi');
   const end = (n) => lines[n].at + lines[n].dur;
   // where the taxi is at a moment and which way it drives
@@ -822,7 +832,7 @@ function tellingShots(lines, cues, seats, light, duration, city) {
     prop('matrasje', 'matrasstaand', [lx - 0.55, ly - 0.45, 90], 0, { hidden: true }),
     prop('valdoos', 'doos', [lx - 0.45, ly + 0.45, 90.4], 15, { hidden: true }),
     prop('valdoos2', 'doos', [lx - 0.4, ly + 0.45, 90], 0, { hidden: true }),
-    prop('andere', 'taxi', [...fromRoad(1.7, -3.2, 0).slice(0, 2), 0], Math.round((Math.atan2(pose(radioJelle).uy, pose(radioJelle).ux) * 180) / Math.PI), { hidden: true }),
+    prop('andere', 'taxi', [...other, 0], Math.round((Math.atan2(pose(radioJelle).uy, pose(radioJelle).ux) * 180) / Math.PI), { hidden: true }),
   ];
   // the lift of the vignette is called "liftje" and its shots look at it
   for (const s of shots) if (s.target === 'prop:lift') s.target = 'prop:liftje';
@@ -837,7 +847,8 @@ function tellingShots(lines, cues, seats, light, duration, city) {
   moves.push({ t: round(liftFrom - 0.1), actor: 'tessa-lift', show: true }, { t: round(end(20) + 0.3), actor: 'tessa-lift', hide: true });
   for (const id of ['liftje', 'matrasje', 'valdoos', 'valdoos2']) on(id, liftFrom - 0.1, end(20) + 0.3);
   moves.push({ t: round(lines[20].at + 1.6), prop: 'valdoos', path: [[lx - 0.45, ly + 0.45, 90.4], [lx - 0.66, ly + 0.62, 90.5], [lx - 0.82, ly + 0.74, 90]], dur: 0.6 });
-  on('andere', radioJelle - 0.1, end(28) + 0.5);
+  // it waits as long as he does (taken away with the man at the light): gone earlier, one saw it vanish
+  moves.push({ t: round(radioJelle - 0.1), prop: 'andere', show: true });
   return {
     shots,
     props,
@@ -937,6 +948,8 @@ function street(stretches, starts, duration, stretch, red, oneway) {
     ]) {
       if (i === stretches.length - 1) moves.push({ t: round(t), prop: id, hide: true });
       else drive(id, aside(slice(road, ahead, Math.min(all, ahead + dur * 6.5)), 2.6));
+      // at the light he stands for long: the one far ahead is out of sight by then, and would end in a house
+      if (i === red && id === 'fiets2') moves.push({ t: round(t + 17), prop: id, hide: true });
     }
   });
   return { actors, props, moves };
@@ -971,7 +984,7 @@ function arrival() {
       actor('tessa', [2.6, -0.6], 'tammo', { gaze: 'speaker', female: true, hidden: true }),
       // the street goes on around them
       actor('buur', [0.2, 6], -100, { shirt: '#3f6b4a' }),
-      actor('wandelaar', [13, 10], -90, { shirt: '#c9a23a', female: true }),
+      actor('wandelaar', [11, 10], -90, { shirt: '#c9a23a', female: true }),
       actor('fietser', [-0.2, 0, 0], 0, { on: 'fiets', sit: 0.85, shirt: '#b8433a' }),
     ],
     props: [
@@ -1011,7 +1024,7 @@ function arrival() {
       { t: round(friends.at + friends.dur + 0.4), actor: 'tessa', anim: 'hips' },
       { t: round(work.at - 1), prop: 'taxi', path: [[...kerb(-4), 0], [...kerb(4), 0], [5.2, 8.8, 0], [4.6, 13, 0]], dur: 5 },
       { t: round(work.at), prop: 'fiets', path: [[...kerb(-30), 0], [...kerb(-19.2), 0], [...kerb(6), 0]], dur: 12 },
-      { t: round(work.at), actor: 'wandelaar', walk: [[13, -14]], speed: 1.3 },
+      { t: round(work.at), actor: 'wandelaar', walk: [[11, -14]], speed: 1.3 },
       // the last steps to the door: each ends where the game takes over, coming from behind so that they face it
       { t: round(end + 0.2), actor: 'tessa', walk: [[beside[0] + 0.95, beside[1] + 1.01], beside], speed: 1.1 },
       { t: round(end + 0.2), actor: 'tammo', walk: [[stand[0] + 0.95, stand[1] + 1.01], stand], speed: 1.2 },
