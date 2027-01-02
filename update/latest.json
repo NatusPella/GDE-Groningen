@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "versie": "0.83.0",
-  "tag": "v0.83.0",
+  "versie": "0.83.1",
+  "tag": "v0.83.1",
   "datum": "2027-01-01",
   "voorlopig": true,
-  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.83.0",
+  "pagina": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.83.1",
   "downloads": {
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-windows-setup.exe",
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.83.0",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.83.0",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-mac.dmg"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-windows-setup.exe",
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.83.1",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/tag/v0.83.1",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-mac.dmg"
   },
   "launcher": {
-    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-windows-setup.exe",
-    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-windows.zip",
-    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-mac.dmg",
-    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-linux.tar.gz",
-    "android": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-Launcher-1.2.0-android.apk"
+    "windows": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-windows-setup.exe",
+    "windows-zip": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-windows.zip",
+    "mac": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-mac.dmg",
+    "linux": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-linux.tar.gz",
+    "android": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-Launcher-1.2.0-android.apk"
   },
-  "apk": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-0.83.0-android.apk",
-  "dmg": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.0/GDE-Groningen-0.83.0-mac.dmg"
+  "apk": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-0.83.1-android.apk",
+  "dmg": "https://github.com/NatusPella/GDE-Groningen/releases/download/v0.83.1/GDE-Groningen-0.83.1-mac.dmg"
 }

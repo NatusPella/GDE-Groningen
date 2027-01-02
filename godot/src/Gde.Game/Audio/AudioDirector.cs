@@ -64,7 +64,7 @@ public sealed partial class AudioDirector : Node
     private int _nextSpatial, _nextFlat;
     private double _bang;
     private double _now, _speechLevel, _master = 1, _music = 1, _sfxVolume = Mix.DefaultSfxSlider, _voiceVolume = 1;
-    private bool _muted;
+    private bool _muted, _curtained;
 
     /// <summary>Every sound that is heard, with where it comes from; for the captions.</summary>
     public event Action<string, WorldPos?>? Sounded;
@@ -83,6 +83,7 @@ public sealed partial class AudioDirector : Node
         _clips.ReadAhead("sfx");
         _texts = Texts.Load();
         var data = GamePaths.DataSource("audio");
+        Gde.Story.VoiceTimes.Load(data);
         _sfx = JsonSerializer.Deserialize<Dictionary<string, SfxInfo>>(File.ReadAllText(Path.Combine(data, "sfx.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         SetupBuses();
@@ -158,10 +159,22 @@ public sealed partial class AudioDirector : Node
         }
     }
 
+    /// <summary>Silent while the loading screen of a start is up: sound starts with the first picture.</summary>
+    public bool Curtained
+    {
+        get => _curtained;
+        set
+        {
+            if (value == _curtained) return;
+            _curtained = value;
+            ApplyVolumes();
+        }
+    }
+
     private void ApplyVolumes()
     {
         if (_clips is null) return;
-        BusLevel(_masterBus, _muted ? 0 : Mix.Master * _master);
+        BusLevel(_masterBus, _muted || _curtained ? 0 : Mix.Master * _master);
         BusLevel(_worldBus, _sfxVolume * Mix.Sfx);
         BusLevel(_voiceBus, _voiceVolume);
         AudioServer.SetBusEffectEnabled(_monoBus, 0, _monoWanted);

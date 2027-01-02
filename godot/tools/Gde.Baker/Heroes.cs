@@ -140,6 +140,9 @@ internal sealed class Heroes
             // its footprint stays replaced so that no plain block rises on the deck either
             var at = new Point(place.X, place.Y);
             if (MuseumDeck.IsModelSpot(at.X, at.Y) && !heroes._art.ContainsKey(Key(at))) continue;
+            // nor the model of the home tower: it is eight storeys short of the roof one walks on, so the footprint
+            // is built as walls and a deck (Buildings)
+            if (HomeFootprint.InTower(at.X, at.Y)) continue;
             var tile = Tile(place.X, place.Y);
             if (!heroes._places.TryGetValue(tile, out var list)) heroes._places[tile] = list = [];
             list.Add(place);

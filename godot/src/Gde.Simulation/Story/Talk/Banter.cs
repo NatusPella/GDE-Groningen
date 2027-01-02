@@ -30,7 +30,7 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
     public const double AfterValid = 300, AfterGap = 8, IdleGap = 120, IdleChance = 0.03, MinRide = 6, EventValid = 45;
     public const double MinSpeed = 15 / 3.6, Fast = 100 / 3.6;
     public const double LongRide = 3000, LongCooldown = 35, LongFreeTalkGap = 60, LongIdleGap = 50, LongIdleChance = 0.1;
-    private const double LineGap = 0.3, CheckEvery = 0.5, RepeatAfter = 3 * 3600;
+    private const double CheckEvery = 0.5, RepeatAfter = 3 * 3600;
 
     private readonly ILookup<string, ExchangeDef> _byTrigger = talk.Banter.Exchanges.ToLookup(e => e.Trigger);
     private readonly List<(string Trigger, double At)> _pending = [];
@@ -94,7 +94,11 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
         if (since >= AfterGap && _rest is { } rest)
         {
             _rest = null;
-            Start(rest.Exchange, rest.Lines, "after", say, resumed: true);
+            // taken up again with a "where was I" of one of the two who were talking
+            var voices = rest.Exchange.Lines.Select(l => l.Speaker).ToHashSet();
+            var bridges = talk.Banter.Reactions.GetValueOrDefault("resume", []).Where(l => voices.Contains(l.Speaker)).ToArray();
+            TalkLine[] lines = bridges.Length > 0 ? [bridges[random.Next(bridges.Length)], .. rest.Lines] : rest.Lines;
+            Start(rest.Exchange, lines, "after", say, resumed: true);
             return;
         }
         while (since >= AfterGap && _pending.Count > 0)
@@ -182,8 +186,11 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
             return;
         }
         var line = lines[_line];
-        var seconds = line.Clip is null ? Math.Clamp(line.Seconds, 1.8, 5.5) : line.Seconds + 0.25;
-        _lineLeft = seconds + (_line < lines.Length - 1 ? LineGap : 0);
+        // a recording lasts as long as its speech, a line that is only read gets time to be read
+        var seconds = line.Clip is null ? Math.Clamp(line.Seconds, 1.8, 5.5) : VoiceTimes.Speech(line.Clip, line.Seconds);
+        _lineLeft = seconds + (_line < lines.Length - 1
+            ? TalkTiming.Gap((line.Speaker ?? "", line.Text), (lines[_line + 1].Speaker ?? "", lines[_line + 1].Text), lines[_line + 1].Gap, lines[_line + 1].Text)
+            : 0);
         say(new SpokenLine(Player, line.Speaker is null ? null : new TextKey(line.Speaker), new TextKey(line.Text), line.Clip, seconds, SpokenKind.Banter));
     }
 
@@ -193,10 +200,10 @@ public sealed class Banter(TalkContent talk, PlayerId me, Func<string, bool> don
         _lastEnd = _time;
     }
 
-    // a talk after a mission, and the ride talk of the opening, keeps the rest for later
+    // a talk after a mission, on a story ride and of the opening keeps the rest for later
     private void Interrupt(string? reaction, Action<SpokenLine> say)
     {
-        if (_talk is { Exchange: { } exchange, Resumed: false } cut && (cut.Kind == "after" || exchange.Soon) && _line < cut.Lines.Length)
+        if (_talk is { Exchange: { } exchange, Resumed: false } cut && (cut.Kind is "after" or "story" || exchange.Soon) && _line < cut.Lines.Length)
             _rest = (exchange, cut.Lines[Math.Max(0, _line)..], _time);
         End();
         if (reaction is not null && talk.Banter.Reactions.TryGetValue(reaction, out var pool) && pool.Length > 0)

@@ -33,7 +33,7 @@ public interface IRiderSink
 public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 {
     /// <summary>Beyond this distance from the camera the far mesh is used.</summary>
-    public float FarDistance { get; set; } = 90;
+    public float FarDistance { get; set; } = 90 * FilmRender.Far;
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
     /// <summary>Draws the riders nearby as people; without it, and farther away, the baked rider of the model is used.</summary>
@@ -77,6 +77,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private TrafficInsides? _insides;
     private readonly CrewDraw _crew = new();
     private PlateDraw? _plates;
+    private IdleBusSigns? _idle;
+    /// <summary>What the front display of a bus of this fleet says; empty leaves it dark.</summary>
+    public string IdleBusText { get; init; } = "";
     private BikeQuirks? _quirks;
     private RotorBlur? _blur;
 
@@ -158,6 +161,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _leaves.Values) batch.Count = 0;
         (_insides ??= new TrafficInsides(parent)).Begin();
         _plates?.Begin();
+        _idle?.Begin();
         _quirks?.Begin();
         _blur?.Begin();
         _spinNext.Clear();
@@ -223,7 +227,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             for (var d = 0; d < VehiclePanels.Doors; d++)
                 if (d < Models.Doors(spec).Length && VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
             open |= (wrung & 15) << 4;
-            if (open != 0 && !coarse) batch = OpenedFor(spec, open);
+            // the shut model stays for the few frames the opened one takes to make
+            if (open != 0 && !coarse && OpenedFor(spec, open) is { } opened) batch = opened;
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away
@@ -290,6 +295,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 leaf.Count++;
             }
             if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose, now.Plate);
+            if (IdleBusText.Length > 0 && distance < IdleBusSigns.Distance * IdleBusSigns.Distance && BusDisplay.Is(now.Model)) (_idle ??= new(parent, IdleBusText)).Add(now.Model, pose);
             if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
             // two wheelers carry their rider, everything else has its people on chairs (and a quad on its saddle)
             if (!spec.TwoWheeled)
@@ -332,6 +338,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         _airliners?.End();
         _insides.End();
         _plates?.End();
+        _idle?.End();
         (_spin, _spinNext) = (_spinNext, _spin);
         (_drawnAt, _drawnNext) = (_drawnNext, _drawnAt);
         (_ajar, _ajarNext) = (_ajarNext, _ajar);
@@ -358,8 +365,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         return _batches[(spec.Id, rider, lod)] = Add(Models.Mesh(spec, lod, rider), lod == VehicleLod.Near);
     }
 
-    private Batch OpenedFor(VehicleSpec spec, int open) =>
-        _opened.TryGetValue((spec.Id, open), out var batch) ? batch : _opened[(spec.Id, open)] = Add(Models.Opened(spec, open), true);
+    private Batch? OpenedFor(VehicleSpec spec, int open)
+    {
+        if (_opened.TryGetValue((spec.Id, open), out var batch)) return batch;
+        // a film cuts to the open door: there it is made at once
+        var mesh = Filming ? Models.Opened(spec, open) : Models.OpenedWhenReady(spec, open);
+        return mesh is null ? null : _opened[(spec.Id, open)] = Add(mesh, true);
+    }
 
     private Batch LeafFor(VehicleSpec spec, int door) =>
         _leaves.TryGetValue((spec.Id, door), out var batch) ? batch : _leaves[(spec.Id, door)] = Add(Models.Leaf(spec, door), true);

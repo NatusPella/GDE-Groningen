@@ -47,6 +47,9 @@ ok(/timeout-minutes:/.test(jobBlock('build')) && /timeout-minutes:/.test(jobBloc
 ok(/matching-refs\/tags\/v0\.74\./.test(wf) && !/gh release list/.test(wf), 'lege invoer is de laatste JavaScript-versie, niet de nieuwste release');
 ok(/node _page\/web\/download_page\.mjs web-dist/.test(wf) && wf.indexOf('download_page.mjs web-dist') < wf.indexOf('pages_site_check.mjs web-dist'), 'de downloadpagina komt van de huidige code en wordt meegecontroleerd');
 ok(/git show FETCH_HEAD:update\/latest\.json/.test(wf), 'het updatebestand voor de downloadknoppen komt van main, de code van ref');
+ok(/node scripts\/update_manifest\.mjs "\$tag"/.test(wf), 'de downloadknoppen wijzen naar de nieuwste release, ook als latest.json achterloopt');
+const gr = read('.github/workflows/godot-release.yml');
+ok(/\n  pages:\n[\s\S]*?needs: \[plan, publiceren\][\s\S]*?uses: \.\/\.github\/workflows\/pages-deploy\.yml/.test(gr), 'na een echte release wordt de downloadpagina opnieuw gezet');
 // release.yml belongs to the JavaScript release line (ADR 0123)
 if (fs.existsSync(path.join(ROOT, '.github/workflows/release.yml'))) ok(!/^      ref:/m.test(read('.github/workflows/release.yml').split(/^  pages:\n/m)[1] || ''), 'de release geeft geen ref mee aan Pages');
 

@@ -332,6 +332,7 @@ public partial class Main
         // the rain follows where the ears are, under a film the camera of the shot
         _audio.SetEnvironment(heard with { Around = RainAround(delta, film) });
         // never dead silent under a film: a soft loop where the staging turns the music off
+        _audio.Filming = film is not null;
         _audio.SilentFilm = film?.Music == "uit" ? film.Showing : null;
         _audio.FilmMusic = FilmSurroundings.MusicKeep(film?.Music == "uit" ? "laag" : film?.Music);
         if (film is not null)

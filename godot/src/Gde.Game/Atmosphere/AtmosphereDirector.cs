@@ -68,6 +68,9 @@ public partial class AtmosphereDirector : Node3D
     /// <summary>The light of the film shot on screen, laid over that of the clock and the weather; null outside films.</summary>
     public ShotLight? Film { get; set; }
 
+    /// <summary>A film plays: its far views (the plane, the tower) stay clear, also in a heatwave.</summary>
+    public bool Filming { get; set; }
+
     private static bool _registered;
 
     public AtmosphereDirector() : this(QualityName.Hoog) { }
@@ -255,9 +258,9 @@ public partial class AtmosphereDirector : Node3D
         _skyWait = 0;
         _light.ShadowEnabled = q.Shadows && _picture.Shadows;
         _light.DirectionalShadowMode = q.Splits;
-        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1);
+        _light.DirectionalShadowMaxDistance = Math.Max(q.ShadowDistance, 1) * (FilmRender.On ? 2 : 1);
         (_light.DirectionalShadowSplit1, _light.DirectionalShadowSplit2, _light.DirectionalShadowSplit3) = q.ShadowSplits;
-        RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowAtlas, true);
+        RenderingServer.DirectionalShadowAtlasSetSize(FilmRender.On ? 16384 : q.ShadowAtlas, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q.ShadowFilter);
         // OpenGL blooms from a clipped picture: sunlit crowns became white blobs with coloured fringes
         _environment.GlowEnabled = q.Bloom && _picture.Bloom && !_openGl;
@@ -283,7 +286,7 @@ public partial class AtmosphereDirector : Node3D
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);
         // window frames and bars drawn by the shader are out of reach of the smoothing of the edges (MSAA)
         RenderingServer.GlobalShaderParameterSet("gde_smooth_edges", rich && quality >= QualityName.Hoog ? 1f : 0f);
-        _environment.SsrMaxSteps = q.CloudSteps > 0 ? 48 : 20;
+        _environment.SsrMaxSteps = FilmRender.On ? 128 : q.CloudSteps > 0 ? 48 : 20;
         RenderingServer.GlobalShaderParameterSet("gde_detail", q.SurfaceDetail ? 1f : 0f);
     }
 
@@ -338,7 +341,7 @@ public partial class AtmosphereDirector : Node3D
     private readonly Upscaling _upscaling = new();
     private UpscaleMachine _machine;
 
-    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale;
+    private float DrawScale => _level.Resolution * _picture.Resolution * _autoScale * FilmRender.Supersampling;
 
     /// <summary>How the picture is upscaled now and the share of the screen it is drawn at; for reports and statistics.</summary>
     public (UpscaleMethod Method, double Scale) Upscaled => (_upscaling.Method, IsNodeReady() ? GetViewport().Scaling3DScale : 1);
@@ -439,10 +442,12 @@ public partial class AtmosphereDirector : Node3D
         var lowSun = (float)Looks.LowSun(elevation, night);
         var haze = 0.00035f * HazeShare * (1 + 0.8f * lowSun) * (1 + 0.6f * (float)summer.Heat) / (1 - (float)area.Haze);
         // on a hot day the distance bleaches to a warm white, so that the heat is seen and not only felt
-        var bleach = heat * day;
+        // not over a film: a bleached distance reads there as a washed out picture
+        var bleach = heat * day * (Filming ? 0.3f : 1);
         fog = fog.Lerp(SummerFog, clear * 0.6f).Lerp(Bleached, bleach * 0.7f);
         // heat haze: the far streets and fields fade into a warm white
         haze *= 1 + 2.8f * bleach;
+        if (Filming) haze *= high > 0.5f ? 0.18f : 0.3f;
         _environment.FogLightColor = fog;
         // seen from the air the fields stay clear for the first two kilometres; the haze is for the far distance
         haze = MorningMist.FromAbove(haze, high, mist);
@@ -542,7 +547,8 @@ public partial class AtmosphereDirector : Node3D
         // straw belongs to the hot days; a clear summer day after one stays mostly green
         RenderingServer.GlobalShaderParameterSet("gde_drought", (float)weather.Drought * (0.4f + 0.6f * Math.Min(1, heat * 2)));
         RenderingServer.GlobalShaderParameterSet("gde_soak", Indoors ? 0f : (float)weather.Wet);
-        _haze.Visible = heat > 0.2f && _level.HeatHaze && !Indoors;
+        // not over a film: through a long lens the shimmer reads as a broken picture
+        _haze.Visible = heat > 0.2f && _level.HeatHaze && !Indoors && !Filming;
         if (_haze.Visible)
         {
             _hazeMaterial.SetShaderParameter("heat", heat);

@@ -18,6 +18,10 @@ public static class ClothingRules
     public static bool OnePiece(IReadOnlyDictionary<string, string> worn) =>
         worn.GetValueOrDefault("bottom")?.StartsWith("badpak.", StringComparison.Ordinal) == true;
 
+    /// <summary>Whether a shirt shows on the trunk: not with a dress, a swimsuit or only a jacket.</summary>
+    public static bool WearsShirt(WardrobeCatalog catalog, IReadOnlyDictionary<string, string> worn) =>
+        worn.ContainsKey("top") && !IsDress(catalog, worn) && !OnePiece(worn);
+
     public static bool IsDressed(WardrobeCatalog catalog, IReadOnlyDictionary<string, string> worn) =>
         (HasTorso(worn) || OnePiece(worn)) && (worn.ContainsKey("bottom") || IsDress(catalog, worn)) && worn.ContainsKey("shoes");
 

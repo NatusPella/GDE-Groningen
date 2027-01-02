@@ -9,7 +9,11 @@ global uniform float gde_gloss;
 global uniform float gde_soak;
 global uniform float gde_rain;
 
+// 1 while a film sits in a cab: the panes round the lens are left out, or they lie across the picture as a band
+uniform float inside = 0.0;
+
 void fragment() {
+	if (inside > 0.5 && length(VERTEX) < 3.5) discard;
 	float day = COLOR.a;
 	float dark = day < 0.4 ? 0.62 : day < 0.7 ? 0.78 : 0.9;
 	vec3 color = (lights & 128) != 0 ? vec3(0.05) : COLOR.rgb;

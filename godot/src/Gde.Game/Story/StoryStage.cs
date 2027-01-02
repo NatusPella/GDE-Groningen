@@ -46,6 +46,9 @@ public partial class StoryStage : Node3D
     private double _aheadX, _aheadY;
     private Node3D? _boxes;
 
+    /// <summary>The move into the flat is on: the inventory waits beside the door.</summary>
+    public bool MovingIn => _movingIn;
+
     public StoryStage() => throw new NotSupportedException();
 
     private readonly Func<string, string> _text = null!;

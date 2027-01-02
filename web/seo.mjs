@@ -101,7 +101,9 @@ export function downloadKnoppen(html, manifestTekst) {
     // downloads.mac is the launcher since ADR 0134; the game has its own field
     macos: (m && m.dmg) || (/-Launcher-/.test(downloads.mac) ? null : downloads.mac),
     linux: downloads.linux,
-    android: m && m.apk,
+    // the launcher for Android (ADR 0131); a release without it: the game's APK
+    android: launcher.android || (m && m.apk),
+    'android-spel': m && m.apk,
     'launcher-windows-zip': launcher['windows-zip'] || (oudeZip ? launcher.windows : null),
     'launcher-macos': launcher.mac,
     'launcher-linux': launcher.linux,

@@ -233,6 +233,7 @@
   "ui.hint.wapen": "Een wapen in de hand: {action:foot_attack} gebruiken, {action:foot_wheel} wisselen of wegstoppen.",
   "ui.hint.terug": "Welkom terug. {WASD} lopen, {action:foot_run} rennen, {action:foot_interact} doen, {action:map_toggle} kaart, {action:pause} menu.",
   "ui.load.failed": "Laden mislukt",
+  "ui.load.place.air": "In de lucht, op weg naar Eelde",
   "ui.load.no_world": "De wereld ontbreekt of is niet compleet. Pak alle data-zips uit in de map van het spel.",
   "ui.load.incomplete_world": "De wereld is niet compleet. Bak haar opnieuw of installeer het spel opnieuw.",
   "ui.load.broken": "De wereld kon niet worden gelezen: beschadigd of van een andere versie.",

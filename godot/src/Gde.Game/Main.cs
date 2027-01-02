@@ -323,6 +323,8 @@ public partial class Main : Node3D
         PushGrass();
         WakeWater();
         _streamer.Ahead = _director?.Coming;
+        _streamer.Rush = _director?.Waiting ?? false;
+        _streamer.Tidy = _director?.Filming ?? false;
         _streamer.Home = Device.Phone ? null : _director?.Home;
         _streamer.Course = _nav?.Route is { Route: { } course } way ? (course.Points, way.Segment) : default;
         _streamer.Eye = (_originX + _camera.Position.X, _originY + _camera.Position.Z);
@@ -330,6 +332,7 @@ public partial class Main : Node3D
         _ground!.Update(focusX, focusY, !_ready);
         FrameProbe.Mark(FramePart.Tiles);
         Draw(delta);
+        FilmRenderCutscene();
         TitleCamera(delta);
         DrawLookout(delta);
         UpdateLoading(focusX, focusY);

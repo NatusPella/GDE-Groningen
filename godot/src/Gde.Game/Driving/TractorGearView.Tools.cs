@@ -17,11 +17,12 @@ public partial class TractorGearView
         /// <summary>Turns with the ground: discs and rollers.</summary>
         public readonly List<Node3D> Wheels = [];
         public Node3D? Heap;
-        public CpuParticles3D? Spray;
+        public CpuParticles3D? Spray, Grain;
+        public Node3D? Pipe;
     }
 
     private static readonly StandardMaterial3D Steel = Paint("4a4d52"), Yellow = Paint("e0a82e"), Red = Paint("b8382c"), Green = Paint("3f7d3a"),
-        Dark = Paint("25272b"), Overalls = Paint("2f5a8a"), CombinePaint = Paint("c43d2b"), BeetPaint = Paint("d97f1e"), Skin = Paint("c99672"), Grain = Paint("d9b24a"), Muck = Paint("5a4028"), Seed = Paint("c8a870");
+        Dark = Paint("25272b"), CombinePaint = Paint("c43d2b"), BeetPaint = Paint("d97f1e"), Grain = Paint("d9b24a"), Muck = Paint("5a4028"), Seed = Paint("c8a870");
 
     private static StandardMaterial3D Paint(string colour) => new() { AlbedoColor = new Color(colour), Roughness = 0.7f };
 
@@ -128,6 +129,13 @@ public partial class TractorGearView
         var roof = beets ? new Vector3((float)length / 2 - 0.6f, 3.27f, 0) : new Vector3((float)length / 2 - 0.55f, 3.48f, 0);
         var size = beets ? new Vector3(3.6f, 0.36f, 2.4f) : new Vector3(2.3f, 0.34f, 1.7f);
         tool.Heap = Bin(root, roof, size, beets ? BeetPaint : CombinePaint, Grain);
+        if (beets) return tool;
+        var pipe = new Node3D { Position = new Vector3((float)length / 2 - 0.9f, 3.55f, 0) };
+        pipe.AddChild(Box(new Vector3(4.6f, 0.3f, 0.3f), new Vector3(-2.3f, 0.1f, 0), CombinePaint));
+        pipe.AddChild(Box(new Vector3(0.4f, 0.5f, 0.4f), new Vector3(-4.6f, -0.05f, 0), Dark));
+        pipe.AddChild(tool.Grain = Mist(new Color(0.87f, 0.7f, 0.28f), new Vector3(-4.6f, -0.35f, 0), new Vector3(0.08f, 0.05f, 0.08f), 0.16f, new Vector3(0, -7, 0)));
+        tool.Grain.Amount = 140;
+        root.AddChild(tool.Pipe = pipe);
         return tool;
     }
 

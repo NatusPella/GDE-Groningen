@@ -1,9 +1,15 @@
 {
  "cutscenes.skip": "{action:dialogue_skip} vasthouden: overslaan",
- "cutscenes.card.1": "GDE Groningen: Zomer vol misdaad. Een zomer in Grunn. Kon minder.",
+ "cutscenes.credit.1": "Een spel van NatusPella",
+ "cutscenes.credit.2": "Verhaal en regie: NatusPella",
+ "cutscenes.credit.3": "Met Tammo en Tessa",
+ "cutscenes.credit.4": "Met Evert van taxi Gele Gans",
+ "cutscenes.credit.5": "Met dank aan de makers van vrije geluiden en modellen",
+ "cutscenes.credit.6": "Hun namen staan in Credits in het menu",
+ "cutscenes.card.1": "GDE Groningen: Zomer vol misdaad",
  "cutscenes.ride.hint": "Kijk rond met de muis. {action:vehicle_radio_prev} en {action:vehicle_radio_next}: de radio.",
  "cutscenes.card.2": "TAMMO. Kent elke auto. De duiven kennen hem.",
- "cutscenes.card.3": "TESSA. Zegt wat ze denkt. Meestal twee keer.",
+ "cutscenes.card.3": "Tessa",
  "cutscenes.card.4": "Paddepoel. House of Groningen. Elf hoog, de huur door twee.",
  "cutscenes.card.5": "Welkom in Grunn.",
  "cutscenes.card.6": "Berend Bos, Bommen Berend",
@@ -132,5 +138,11 @@
  "cutscenes.card.129": "Accountmanager, Wiebelwerk",
  "cutscenes.card.130": "Een horloge in de la",
  "cutscenes.card.131": "Tam en Tes",
- "cutscenes.card.132": "Joost Ensing, agent"
+ "cutscenes.card.132": "Joost Ensing, agent",
+ "cutscenes.card.133": "Samen spelen. Alles in Grunn kan ook met vrienden.",
+ "cutscenes.prompt.answer": "Opnemen",
+ "cutscenes.prompt.horn": "Toeteren",
+ "cutscenes.boxes.take": "Pak een doos",
+ "cutscenes.boxes.drop": "Zet de doos neer",
+ "cutscenes.drive.skip": "Sla de rit over (druk drie keer)"
 }

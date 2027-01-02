@@ -21,7 +21,7 @@ Bron van alle stukken hieronder: **Google Flow Music, door de eigenaar gemaakt e
 | Hete Eierbal Polka (2 versies) | `game/audio/gmusic/Hete_Eierbal_Polka.mp3`, `..._Tweede_Versie.mp3` | Wierde Radio (stijl `volks`) en G-Music |
 | Eierbal Express (happy hardcore) | `Eierbal_Express.mp3` | Tokkie Beats (stijl `dance`) en G-Music |
 | Er gaat niks boven! (feestversie, happy hardcore) | `Er_Gaat_Niks_Boven_Feestversie.mp3` | Tokkie Beats (`dance`) en G-Music overdag (`time: day`) |
-| Tegenwind (deep house, 2 versies) | `Tegenwind.mp3`, `Tegenwind_Tweede_Versie.mp3` | Nachtjazz Radio (`rustig`), Nachtstreek (`ballad`), Radio Noordkust (`kust`, vanwege de wind) en G-Music met `time: night` |
+| Tegenwind (deep house; de tweede versie is op 31-12 weggehaald voor de audioruimte, #2015) | `Tegenwind.mp3` | Nachtjazz Radio (`rustig`), Nachtstreek (`ballad`), Radio Noordkust (`kust`, vanwege de wind) en G-Music met `time: night` |
 | Groninger Storm (thrash, 2 versies) | `Groninger_Storm.mp3`, `Groninger_Storm_Tweede_Versie.mp3` | Veenvuur FM (`metal`), alleen daar (station `veenvuur`, zoals de andere metal) |
 
 Tweede ronde (30-11, "alle muziek mag erin"): zie de sectie "Tweede ronde" hieronder. Alleen themetake 4 is de themesong; de andere takes stonden van 30-11 tot 11-12 als G-Music-nummers op de radio en zijn daarna verwijderd (zie Besluiten).

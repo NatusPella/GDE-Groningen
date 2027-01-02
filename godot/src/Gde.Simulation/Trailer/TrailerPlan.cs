@@ -20,7 +20,7 @@ public sealed record TrailerCard(string Title, string Tagline);
 /// </summary>
 public sealed record TrailerMover(
     string Model, double[][]? Path = null, double[]? Route = null, double Speed = 10, double Start = 0, string? Paint = null,
-    bool Siren = false, bool Water = false, double Up = 0, bool Rider = false, int Player = 0, string? Name = null, double Size = 1);
+    bool Siren = false, bool Water = false, double Up = 0, bool Rider = false, int Player = 0, string? Name = null, double Size = 1, string? Look = null);
 
 /// <summary>A figure of the shot's own: "tammo", "tessa" or a number for a passer-by, walking along points x, y.</summary>
 public sealed record TrailerPerson(string Look, double[][] Path, double Speed = 1.3, double Start = 0, string? Action = null, string? Name = null);
@@ -41,7 +41,8 @@ public sealed record TrailerShot(
     string Id, double Seconds, double Hour = 12, CameraKey[]? Camera = null, double[]? Focus = null,
     TrailerCaption[]? Captions = null, TrailerVoice[]? Voices = null, TrailerCard? Card = null,
     string? Weather = null, TrailerMover[]? Movers = null, TrailerPerson[]? People = null, TrailerFollow? Follow = null,
-    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null,
+    TrailerFilm? Film = null, bool Traffic = true, TrailerProp[]? Props = null, int? Day = null,
+    double? Sharp = null,
     /// <summary>Where the rain is heard from when the camera does not say so itself, e.g. "auto" for a camera in a car.</summary>
     string? Hear = null);
 
@@ -66,7 +67,8 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
     public IReadOnlyList<string> Validate()
     {
         var wrong = new List<string>();
-        if (Fps is < 10 or > 60) wrong.Add("fps outside 10..60");
+        // above 60 for a film with motion blur: several frames are blended into one
+        if (Fps is < 10 or > 240) wrong.Add("fps outside 10..240");
         if (Shots is not { Length: > 0 }) return [.. wrong, "no shots"];
         if (Shots[0].Camera is null && Shots[0].Focus is null) wrong.Add("the first shot needs a camera or a focus: it says where the world is loaded");
         var ids = new HashSet<string>();
@@ -78,7 +80,7 @@ public sealed record TrailerPlan(TrailerShot[] Shots, int Fps = 30, double Warmu
             if (shot.Hour is < 0 or >= 24) Bad("hour outside 0..24");
             if (shot.Camera is null && shot.Card is null && shot.Follow is null && shot.Film is null) Bad("neither camera nor card");
             if ((shot.Follow is not null || shot.Film is not null) && shot.Focus is null) Bad("a follow or film shot needs a focus");
-            if (shot.Follow is { } follow && (follow.Mover < 0 || follow.Mover >= (shot.Movers?.Length ?? 0))) Bad("follow without that mover");
+            if (shot.Follow is { } follow && (follow.Mover < -1 || follow.Mover >= (shot.Movers?.Length ?? 0))) Bad("follow without that mover");
             if (shot.Follow is { } ride && (ride.Eye is not { Length: 3 } || ride.Look is not { Length: 3 })) Bad("follow eye and look are ahead, right, up");
             foreach (var mover in shot.Movers ?? [])
                 if (mover.Route is not { Length: 4 } && mover.Path is not { Length: >= 2 }) Bad("a mover needs a path of two points or a route x, y, x, y");

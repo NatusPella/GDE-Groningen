@@ -22,13 +22,14 @@ public partial class CutsceneView : Node3D
     private readonly (double X, double Y)[] _stood;
     private readonly Node3D[] _props;
     private readonly Node3D?[] _wings;
-    private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false };
+    // no highlight of its own: on a cap right below it, it read as a glint
+    private readonly OmniLight3D _rim = new() { OmniRange = 7, OmniAttenuation = 1.8f, Visible = false, LightSpecular = 0 };
     // a soft lamp beside the camera, so that faces are not lost in a room or against the light
     private readonly OmniLight3D _fill = new() { OmniRange = 6, OmniAttenuation = 1.2f, LightEnergy = 0.45f, LightColor = new Color(1, 0.93f, 0.84f), LightSpecular = 0 };
     private double _last = -1;
     // the face a speaker pulls for their line, and until when
     private readonly Dictionary<string, (Expression Face, double Until)> _faces = [];
-    private readonly Dictionary<string, (CharacterAction Action, double From)> _gestures = [];
+    private readonly Dictionary<string, (UpperAction Action, double From)> _gestures = [];
     private readonly List<(double X, double Y)> _targets = [];
     private double _base;
     private Node3D? _room;
@@ -45,6 +46,7 @@ public partial class CutsceneView : Node3D
             if (Rolling(child) is { } deeper) return deeper;
         return null;
     }
+
 
     // who got in by the door drives it; a seated actor on screen leaves no room for another
     private void Seat(Gde.Game.VehicleModels.RollingVehicle car, int prop, Point at, double t)
@@ -85,7 +87,7 @@ public partial class CutsceneView : Node3D
         _ground = ground;
         (_def, _spot, _people) = (def, spot, people);
         _seeds = def.Actors.Select(a => Seed(a.Id, a.Female)).ToArray();
-        _choreography = new Choreography(def, _seeds.Select(s => people.Build(s)).ToArray());
+        _choreography = new Choreography(def, _seeds.Select(s => people.Build(s, Age(def.Actors[Array.IndexOf(_seeds, s)].Id))).ToArray());
         _stood = new (double, double)[def.Actors.Length];
         _props = def.Props.Select(p => model(p.Kind) ?? Shapes.Prop(p.Kind, p.Foot)).ToArray();
         foreach (var p in _props) AddChild(p);
@@ -97,6 +99,20 @@ public partial class CutsceneView : Node3D
         AddChild(Camera);
         // nobody is dressed here: Tammo and Tessa wear what the player chose, the people of the story their own
         // clothes and a passer-by their own look; a fixed kit over all of them made everyone the same (#1659)
+    }
+
+    private (double X, double Y) _drawnFrom;
+
+    /// <summary>The field work of the film: a machine per prop of the kind "veldwerk", where that prop is now.</summary>
+    public void FieldWork(List<Gde.Countryside.FarmerView> into)
+    {
+        for (var i = 0; i < _props.Length; i++)
+        {
+            if (_def.Props[i].Kind != "veldwerk" || !_props[i].Visible) continue;
+            var (at, ahead) = (_props[i].Position, _props[i].Basis.Z);
+            into.Add(new Gde.Countryside.FarmerView(-1 - i, Gde.Countryside.FieldTask.Spray, _drawnFrom.X + at.X, _drawnFrom.Y + at.Z,
+                Math.Atan2(ahead.Z, ahead.X), true, 0.4));
+        }
     }
 
     private List<(double X, double Y)>? _walked;
@@ -121,19 +137,44 @@ public partial class CutsceneView : Node3D
     {
         _heard = LineMood.Of(text);
         if (actor is not null && _heard is { } face) _faces[actor] = (face, until + LineMood.Tail);
-        // a line long enough for it gets a gesture that fits how it ends (cuegestures.js), unless the scene has its own
-        if (actor is not null && text.Length >= 24)
-        {
-            var end = text.TrimEnd()[^1];
-            CharacterAction? gesture = text.Contains('…') || end == '?' ? CharacterAction.LookAround
-                : text.Contains('!') ? CharacterAction.Wave : text.Length >= 60 ? CharacterAction.Interact : null;
-            if (gesture is { } chosen) _gestures[actor] = (chosen, -1);
-            else _gestures.Remove(actor);
-        }
+        // the line itself picks a gesture (cuegestures.js), unless the scene has its own
+        if (actor is null) return;
+        if (LineGesture(text) is { } chosen) _gestures[actor] = (chosen, -1);
+        else _gestures.Remove(actor);
     }
 
+    private static UpperAction? LineGesture(string text)
+    {
+        var words = text.TrimStart('"', '“', ' ');
+        if (words.StartsWith("Nee", StringComparison.Ordinal) || words.StartsWith("Niet", StringComparison.Ordinal)) return UpperAction.Shake;
+        if (words.StartsWith("Ja", StringComparison.Ordinal) || words.StartsWith("Precies", StringComparison.Ordinal)) return UpperAction.Nod;
+        if (words.StartsWith("Haha", StringComparison.Ordinal)) return UpperAction.Laugh;
+        if (words.Length < 24) return null;
+        if (words.StartsWith("Daar", StringComparison.Ordinal) || words.StartsWith("Kijk", StringComparison.Ordinal) || words.StartsWith("Zie", StringComparison.Ordinal)) return UpperAction.Point;
+        return words.TrimEnd()[^1] is '?' or '…' ? UpperAction.Shrug : words.Length >= 60 ? UpperAction.Gesture : null;
+    }
+
+    private static UpperAction? GestureOf(string anim) => anim switch
+    {
+        "nod" => UpperAction.Nod,
+        "shake" => UpperAction.Shake,
+        "shrug" => UpperAction.Shrug,
+        "point" => UpperAction.Point,
+        "laugh" => UpperAction.Laugh,
+        "punch" => UpperAction.Punch,
+        "hug" => UpperAction.Hug,
+        "behind" => UpperAction.Behind,
+        _ => null,
+    };
+
     /// <summary>The same face as the one that walks about in the story (StoryStage).</summary>
-    private static int Seed(string actor, bool female) => FilmHeads.Seed("speaker." + actor, female);
+    // "tammo-bank", "tammo-spiegel" and "tessa-lift" are the two themselves a second time: on the bench, in the pane of
+    // the plane window, and at the other end of the phone
+    // Evert says he has driven for twenty years: he may look it
+    private static AgeGroup Age(string actor) => actor == "evert" ? AgeGroup.Elderly : AgeGroup.Adult;
+
+    private static int Seed(string actor, bool female) =>
+        FilmHeads.Seed("speaker." + actor switch { "tammo-bank" or "tammo-spiegel" => "tammo", "tessa-lift" => "tessa", _ => actor }, female);
 
     private void Stage(double t, double originX, double originY, float delta)
     {
@@ -162,18 +203,20 @@ public partial class CutsceneView : Node3D
                 "clap" => CharacterAction.Clap,
                 "cheer" or "klim" => CharacterAction.HandsUp,
                 "look" => CharacterAction.LookAround,
-                "talk" or "shrug" or "point" or "laugh" or "nod" or "shake" => CharacterAction.Talk,
+                "talk" => CharacterAction.Talk,
+                _ when GestureOf(pose.Anim) is not null => CharacterAction.Move,
                 _ => pose.Speaking ? CharacterAction.Talk : CharacterAction.Move,
             };
-            if (pose.Speaking && pose.Anim is not ("walk" or "run" or "wave" or "phone" or "clap" or "cheer" or "klim" or "look") && _gestures.TryGetValue(_def.Actors[i].Id, out var made))
+            var gesture = GestureOf(pose.Anim);
+            if (gesture is null && pose.Speaking && pose.Anim is not ("walk" or "run" or "wave" or "phone" or "clap" or "cheer" or "klim" or "look") && _gestures.TryGetValue(_def.Actors[i].Id, out var made))
             {
                 if (made.From < 0) _gestures[_def.Actors[i].Id] = made = (made.Action, t);
-                if (t - made.From is > 0.35 and < 1.9) action = made.Action;
+                if (t - made.From is > 0.15 and < 1.7) gesture = made.Action;
             }
             var seated = pose.Sit > 0 || pose.Anim == "ride";
             if (seated)
             {
-                height += (pose.Anim == "ride" ? 0.85 : pose.Sit) - _people.SeatContact(_seeds[i]);
+                height += (pose.Anim == "ride" ? 0.85 : pose.Sit) - _people.SeatContact(_seeds[i], Age(_def.Actors[i].Id));
                 action = pose.Anim == "ride" ? CharacterAction.Passenger : action == CharacterAction.Talk ? CharacterAction.SitTalk : CharacterAction.Sit;
             }
             if (pose.Anim == "sprong") height += Math.Abs(Math.Sin(t * 4)) * 0.5;
@@ -183,12 +226,17 @@ public partial class CutsceneView : Node3D
             if (hold is not null && action is not (CharacterAction.Move or CharacterAction.Sit or CharacterAction.Passenger)
                 && !(hold != CarryHold.Both && action is CharacterAction.Phone or CharacterAction.Wave or CharacterAction.LookAround))
                 action = seated ? CharacterAction.Sit : CharacterAction.Move;
-            _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], AgeGroup.Adult, action);
+            // who plays wears sports clothes and carries no bag
+            if (_def.Actors[i].Sport) _people.Dress(Cast + i, new Color(_def.Actors[i].Shirt), Colors.White, sport: true);
+            else _people.Undress(Cast + i);
+            _people.Set(Cast + i, new WorldPos(x, y, height), pose.Facing + _spot.Facing, seated ? 0 : speed, _seeds[i], Age(_def.Actors[i].Id), action);
             // the people of the story in their own clothes; Tammo and Tessa are dressed by the renderer
             if (CharacterRenderer.FigureFor(_def.Actors[i].Id) is { } own) _people.Portray(Cast + i, own);
             // the arms that go with what is held; a hanging thing wants a hanging arm
             if (hold == CarryHold.Both) _people.Busy(Cast + i, UpperAction.Carry, bare: true);
             else if (hold == CarryHold.Hand && action is not (CharacterAction.Phone or CharacterAction.Wave)) _people.Busy(Cast + i, UpperAction.Umbrella, bare: true);
+            // a nod, a shrug, a pointing arm: each its own movement instead of one talking loop
+            else if (gesture is { } move) _people.Busy(Cast + i, move, bare: true);
             _people.Watch(Cast + i, (float)pose.Gaze);
             if (_faces.TryGetValue(_def.Actors[i].Id, out var said) && t < said.Until) _people.Feel(Cast + i, said.Face);
             else if (Reacting(t, i) && _heard is { } heard) _people.Feel(Cast + i, LineMood.Answer(heard));
@@ -277,7 +325,7 @@ public partial class CutsceneView : Node3D
         var car = local.Vehicle with { Position = Staged(local.Vehicle.Position), Heading = local.Vehicle.Heading + _spot.Facing };
         var pose = local with { At = Staged(local.At), Heading = local.Heading + _spot.Facing, Vehicle = car };
         var (action, pace) = Gde.Game.VehicleModels.VehicleDoorView.ActionOf(pose);
-        _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], AgeGroup.Adult, action);
+        _people.Set(Cast + actor, pose.At, pose.Heading, pace, _seeds[actor], Age(_def.Actors[actor].Id), action);
         _people.Limbs(Cast + actor, pose.Body);
         if (CharacterRenderer.FigureFor(_def.Actors[actor].Id) is { } own) _people.Portray(Cast + actor, own);
         _doors.Draw(actor, pose, FilmModels.Paint(car.Spec.Id), originX, originY);
@@ -322,12 +370,12 @@ public partial class CutsceneView : Node3D
         return null;
     }
 
-    private const double Jump = 250;
+    internal const double Jump = 250;
 
     /// <summary>Where another film that travels opens, to have its ground in before it starts.</summary>
     public (double X, double Y) Opens(CutsceneDef next, PlaceDef place)
     {
-        var look = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray()).Camera(0).Look;
+        var look = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female), Age(a.Id))).ToArray()).Camera(0).Look;
         var (sin, cos) = Math.SinCos(place.Facing);
         return (place.X + look.F * cos - look.S * sin, place.Y + look.F * sin + look.S * cos);
     }
@@ -350,7 +398,7 @@ public partial class CutsceneView : Node3D
     /// <summary>The same for the start of the film after this one.</summary>
     public (double X, double Y)[] Grounds(CutsceneDef next, PlaceDef place, double span)
     {
-        var film = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female))).ToArray());
+        var film = new Choreography(next, next.Actors.Select(a => _people.Build(Seed(a.Id, a.Female), Age(a.Id))).ToArray());
         var (sin, cos) = Math.SinCos(place.Facing);
         (double, double) At(Point p) => (place.X + p.F * cos - p.S * sin, place.Y + p.F * sin + p.S * cos);
         var spots = new List<(double, double)>();
@@ -412,8 +460,14 @@ public partial class CutsceneView : Node3D
     private float Yaw(double facing) => (float)(Math.PI / 2 - (facing + _spot.Facing));
 
     /// <param name="clear">Is there a free line in the world from a to b? Used to keep the camera out of buildings.</param>
+    private static void Inside(bool cab) => Gde.Game.VehicleModels.Models.GlassMaterial.SetShaderParameter("inside", cab ? 1f : 0f);
+
+    // the world keeps its panes when the film is gone
+    public override void _ExitTree() => Inside(false);
+
     public void Show(double t, double originX, double originY, Func<double, double, double, double, bool>? clear)
     {
+        _drawnFrom = (originX, originY);
         // asked at the first picture: by then the world around a far place has been loaded
         if (!_grounded)
         {
@@ -457,6 +511,8 @@ public partial class CutsceneView : Node3D
         if (seat is null && !_def.Interactive) (at, look) = OnSpeaker(t, at, look, (float)camera.Fov, originX, originY, clear);
         Camera.Position = at;
         Camera.Fov = (float)camera.Fov;
+        // from high up one sees far: the land must run on into the haze, not end at the far plane
+        Camera.Far = (float)Math.Clamp(camera.At.H * 40, 3000, 25000);
         if (at.DistanceSquaredTo(look) > 1e-4f) Camera.LookAt(look);
         if (_set is not null)
         {
@@ -470,6 +526,12 @@ public partial class CutsceneView : Node3D
         var towards = (at - look).Normalized();
         // well to one side and above: a lamp right beside the lens would press a face flat
         _fill.Position = look + towards * Mathf.Min(1.2f, at.DistanceTo(look)) + towards.Cross(Vector3.Up) * 1.2f + Vector3.Up * 0.8f;
+        // in the cab of a ride the lamp sits inside with the lens, or the roof leaves the faces in the dark
+        if (seat is not null && _def.Interactive) _fill.Position = at - towards * 0.25f + Vector3.Up * 0.08f;
+        var cab = seat is not null && _def.Interactive;
+        Inside(cab);
+        // the edge light of the scene would stand in the back of the cab, as a blot on the rear window
+        if (cab) _rim.Visible = false;
         var delta = _last < 0 ? 0 : (float)Math.Clamp(t - _last, 0, 0.1);
         _last = t;
         Stage(t, originX, originY, delta);
@@ -503,7 +565,14 @@ public partial class CutsceneView : Node3D
         var cell = ((int)Math.Floor(x), (int)Math.Floor(y));
         if (_lifts.TryGetValue(cell, out var lift)) return lift;
         // a film over distances follows the land both ways, and takes the ground as mapped: a roof is not the road
-        if (_def.Terrain) return _lifts[cell] = (float)((_ground?.Invoke(x, y) ?? _base) - _base);
+        if (_def.Terrain)
+        {
+            var ground = _ground?.Invoke(x, y) ?? _base;
+            var rise = (float)(ground - _base);
+            // 0 is what a tile still on its way answers: kept, the camera stayed under the town for the whole shot
+            if (ground != 0) _lifts[cell] = rise;
+            return rise;
+        }
         var at = new Vector3((float)(x - _origin.X), (float)_base, (float)(y - _origin.Y));
         // not the film's own things: a train that is lifted onto itself climbs into the air
         var drawn = new FilmEye(GetTree().Root, _people, Solids, at, 3, _props).Ground(at, at.Y + 2.2f, at.Y - 0.5f);
@@ -530,7 +599,8 @@ public partial class CutsceneView : Node3D
         // the words stay on screen a moment after they are said, so the picture stays with whoever said them
         foreach (var line in _def.Lines)
             if (t >= line.At && t < line.At + line.Dur + 3 && Array.FindIndex(_def.Actors, x => x.Id == line.Actor) is var i && i >= 0 && _choreography.Visible(i, t)) who = i;
-        if (who < 0 || !IsInsideTree()) { Complaint = ""; return (at, look); }
+        // the opening is framed by hand and shows what is talked about, not only who talks (owner 31-12)
+        if (who < 0 || !IsInsideTree() || _def.Id.StartsWith("opening-", StringComparison.Ordinal)) { Complaint = ""; return (at, look); }
         var pose = _choreography.Actor(who, t);
         var head = Place(_choreography.Head(who, t).At, originX, originY);
         if (_def.Set is null) head.Y += Lift(pose.At);

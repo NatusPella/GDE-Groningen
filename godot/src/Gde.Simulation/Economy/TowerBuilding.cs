@@ -25,6 +25,9 @@ public static class TowerBuilding
 
     private static readonly double[] DoorX = [4, 7.5, 11, 14.5];
 
+    /// <summary>Walking pace indoors; with the run key as much faster as out in the street.</summary>
+    public static double IndoorPace(double walk, bool run) => run ? walk * Gde.Moves.Stance.RunSpeed / Gde.Moves.Stance.WalkSpeed : walk;
+
     public static int Level(double h) => (int)Math.Round(h / Storey);
 
     /// <summary>The front door of apartment 1 to 8 on any floor: 1 to 4 in the north wall (z 0), 5 to 8 opposite.</summary>

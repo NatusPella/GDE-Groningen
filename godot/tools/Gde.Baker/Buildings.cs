@@ -42,6 +42,8 @@ internal sealed partial class TileBaker
         public float Ground, Depth, Ridge, Area, Lift;
         public int Floors = 1;
         public bool Wet;
+        /// <summary>The home tower: one walks on its roof, so the game decides its height and what stands on it.</summary>
+        public bool Tower;
         /// <summary>Where the front door was hung, for the small parts around it.</summary>
         public Edge? DoorWall;
         public float DoorAt;
@@ -181,6 +183,7 @@ internal sealed partial class TileBaker
         var wall = MathF.Min((float)t.Number("eave", row, levels * Storey), limits.Wall);
         if (tower) wall = ridge = (float)Gde.World.HomeFootprint.RoofAbove;
         levels = tower ? levels : MathF.Min(levels, limits.Wall / Storey);
+        if (tower) replaced = Replaced.None;
         var lift = (float)t.Number("lift", row, 0);
         var archetype = listed?.Archetype ?? BuildingRules.ArchetypeOf(type, levels);
         var landmark = t.Text("landmark", row) != "";
@@ -191,7 +194,8 @@ internal sealed partial class TileBaker
             : houseboat ? Math.Clamp(levels * Storey, 2.6f, 4.2f)
             : site ? 0.35f
             : MathF.Max(2.4f, wall);
-        if (listed is { Depth: > 0 } && !landmark && !site) depth = listed.Depth;
+        // the list of buildings knows the tower as it stands in reality; the roof the player walks on is RoofAbove
+        if (listed is { Depth: > 0 } && !landmark && !site && !tower) depth = listed.Depth;
         depth += lift;
         var profile = rules.Of(t, row, wx, wy, levels, archetype);
         if (listed is not null)
@@ -225,6 +229,7 @@ internal sealed partial class TileBaker
             Ring = ring, Edges = edges, Open = [], Profile = profile, Archetype = archetype, Centre = centre, X = wx, Y = wy,
             Ground = ground, Depth = depth, Ridge = ridge, Area = area, Lift = lift, Wet = wet,
             Monument = BuildingRules.FacadeAt(wx, wy, t.Get("mon", row) is not null),
+            Tower = tower,
         };
         // an open roof on posts (building=roof): one walks and drives under it
         if (type == "roof" && own && !landmark)

@@ -106,4 +106,9 @@ assert.match(link('macos', mac), /\/GDE-Groningen-0\.75\.0-mac\.dmg$/);
 // without the game's image the loose button does not offer the launcher
 const { dmg, ...zonderSpel } = beeld;
 assert.equal(link('macos', downloadKnoppen(html, JSON.stringify(zonderSpel))), beeld.pagina);
+// the button for Android is the launcher, the game's APK is among the loose files
+const telefoon = bouwManifest({ tag: 'v0.81.0', datum: '2027-01-01', assets: echt.concat('GDE-Groningen-Launcher-1.2.0-android.apk') });
+const tel = downloadKnoppen(html, JSON.stringify(telefoon));
+assert.match(link('android', tel), /-Launcher-1\.2\.0-android\.apk$/);
+assert.match(link('android-spel', tel), /\/GDE-Groningen-0\.75\.0-android\.apk$/);
 console.log('pages_downloadpagina_test: ok');

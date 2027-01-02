@@ -1,3 +1,4 @@
+using Gde.Countryside;
 using Gde.Game.Ui;
 using Gde.Core;
 using Gde.Game.Characters;
@@ -23,6 +24,7 @@ public partial class Main
     private double _trailerMoved;
     private IReadOnlyList<double[]>?[] _trailerWays = [];
     private Task<IReadOnlyList<Point>?>?[] _trailerRoutes = [];
+    private double?[] _trailerHeights = [];
     private readonly List<Label3D> _trailerNames = [];
     private readonly List<object[]> _trailerCuts = [];
     private readonly List<int> _trailerShownPlayers = [];
@@ -34,6 +36,7 @@ public partial class Main
         _trailerMoved = 0;
         _trailerRolling = false;
         _session.Weather.Forced = shot.Weather is { } sky ? Enum.Parse<Gde.Environment.WeatherKind>(sky, true) : Gde.Environment.WeatherKind.Helder;
+        _session.Weather.Settle();
         if (shot.Traffic == _trailerTrafficOff)
         {
             _session.Simulation.Enqueue(new CheatCommand(Me, Cheats.NoTraffic));
@@ -46,6 +49,7 @@ public partial class Main
         var movers = shot.Movers ?? [];
         _trailerWays = new IReadOnlyList<double[]>?[movers.Length];
         _trailerRoutes = new Task<IReadOnlyList<Point>?>?[movers.Length];
+        _trailerHeights = new double?[movers.Length];
         for (var i = 0; i < movers.Length; i++)
         {
             if (movers[i].Route is not [var x1, var y1, var x2, var y2]) _trailerWays[i] = movers[i].Path;
@@ -53,6 +57,7 @@ public partial class Main
                 _trailerRoutes[i] = _session.ProvinceRoutes.ContinueWith(router =>
                     router.Result.Find(new Point(x1, y1), new Point(x2, y2), Gde.World.TravelMode.Car)?.Points);
         }
+        if (_director is not null) _director.Clean = true;
         _director?.Reset();
         _trailerFilmAsked = false;
     }
@@ -98,11 +103,13 @@ public partial class Main
 
     private void HideOtherLayers()
     {
-        foreach (var layer in GetChildren().OfType<CanvasLayer>())
-            if (layer != _trailerLayer) layer.Visible = false;
+        // at any depth: the card of an activity hangs on a layer of its own view
+        foreach (var layer in FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>())
+            if (layer != _trailerLayer && layer != _director?.Overlay && layer != _director?.Veil) layer.Visible = false;
         if (_activities is not null) _activities.Visible = false;
         if (_sideJobs is not null) _sideJobs.Visible = false;
         if (_beacon is not null) _beacon.Visible = false;
+        if (_enterMarker is not null) _enterMarker.Visible = false;
     }
 
     // the radio and the game's own score stay out: the film gets its music in the edit
@@ -112,13 +119,32 @@ public partial class Main
             if (AudioServer.GetBusIndex(name) is var bus and >= 0) AudioServer.SetBusMute(bus, true);
     }
 
+    private readonly FarmerView[] _trailerFarmers = new FarmerView[32];
+
+    private (double X, double Y, double Height, double Heading)? FarmMachineAt(TrailerShot shot)
+    {
+        if (shot.Focus is not [var x, var y]) return null;
+        var n = _session.Countryside.CopyFarmers(x, y, _trailerFarmers);
+        (double X, double Y, double Height, double Heading)? best = null;
+        var nearest = double.MaxValue;
+        foreach (var f in _trailerFarmers.AsSpan(0, n))
+        {
+            if (!f.Machine || f.Task == FieldTask.None) continue;
+            var d = (f.X - x) * (f.X - x) + (f.Y - y) * (f.Y - y);
+            if (d < nearest) (nearest, best) = (d, (f.X, f.Y, _session.World.Terrain!.GroundHeight(f.X, f.Y), f.Heading));
+        }
+        return best;
+    }
+
     private (double X, double Y, double Height, double Heading) MoverAt(int index, double seconds)
     {
         var mover = Shooting!.Movers![index];
         var way = _trailerWays[index]!;
         var at = TrailerPlan.Along(way, mover.Start + mover.Speed * seconds);
         var terrain = _session.World.Terrain!;
-        var ground = mover.Water ? terrain.WaterLevel(at.X, at.Y) : terrain.GroundHeight(at.X, at.Y);
+        // on its own road as all traffic, not on the ground under a viaduct
+        var ground = mover.Water ? terrain.WaterLevel(at.X, at.Y)
+            : (_trailerHeights[index] = terrain.RoadHeight(at.X, at.Y, at.Heading, _trailerHeights[index])) ?? terrain.GroundHeight(at.X, at.Y);
         return (at.X, at.Y, ground + at.Up + mover.Up, at.Heading);
     }
 
@@ -133,9 +159,16 @@ public partial class Main
             var mover = shot.Movers![i];
             var at = MoverAt(i, _trailerMoved);
             var paint = mover.Paint is { } hex ? new Color(hex) : Models.DefaultPaint(_session.VehicleCatalog[mover.Model]);
+            // the friends are no players of this game: each wears the looks of its own name, not those of the one player
+            var seed = (mover.Look ?? mover.Name?.ToLowerInvariant()) switch
+            {
+                "tammo" => Gde.Cutscenes.FilmHeads.Seed("speaker.tammo", false),
+                "tessa" => Gde.Cutscenes.FilmHeads.Seed("speaker.tessa", true),
+                _ => 4200 + i * 37,
+            };
             _fleet.Set(TrailerIds + i, mover.Model, new WorldPos(at.X, at.Y, at.Height), at.Heading, paint, mover.Speed,
                 lights: mover.Siren ? VehicleLights.Siren : VehicleLights.None, rider: mover.Rider, size: (float)mover.Size,
-                who: mover.Rider ? new RiderWho(4200 + i * 37, mover.Player) : default);
+                who: mover.Rider ? new RiderWho(seed) : default);
         }
         for (var i = 0; i < (shot.People?.Length ?? 0); i++)
         {
@@ -179,15 +212,19 @@ public partial class Main
         {
             if (i == _trailerNames.Count)
             {
-                var label = new WorldSign
+                var fresh = new WorldSign
                 {
-                    Text = named[i].Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, OutlineSize = 16,
-                    PixelSize = 0.006f, NoDepthTest = true,
+                    Text = named[i].Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.006f, OutlineSize = 10,
                 };
-                AddChild(label);
-                _trailerNames.Add(label);
+                AddChild(fresh);
+                _trailerNames.Add(fresh);
             }
-            _trailerNames[i].Position = Scene(named[i].X, named[i].Y, named[i].Height);
+            var label = _trailerNames[i];
+            label.Position = Scene(named[i].X, named[i].Y, named[i].Height);
+            // as large as RemotePlayers draws them in the game
+            if (GetViewport().GetCamera3D() is { } eye)
+                label.PixelSize = (float)(0.006 * Gde.Ui.LabelScale.Factor(eye.GlobalPosition.DistanceTo(label.GlobalPosition), eye.Fov,
+                    GetViewport().GetVisibleRect().Size.Y, 32 * 0.006));
         }
     }
 
@@ -197,8 +234,9 @@ public partial class Main
         var seconds = Math.Max(0, _trailerMoved - Simulation.TickSeconds + _accumulator);
         if (!_trailerRolling) seconds = 0;
         TrailerNames(seconds);
-        if (_trailerWays.Length <= follow.Mover || _trailerWays[follow.Mover] is null) return true;
-        var at = MoverAt(follow.Mover, seconds);
+        // mover -1 is no mover of the plan: the farmer's machine at work near the focus
+        if (follow.Mover >= 0 && (_trailerWays.Length <= follow.Mover || _trailerWays[follow.Mover] is null)) return true;
+        if ((follow.Mover < 0 ? FarmMachineAt(shot) : MoverAt(follow.Mover, seconds)) is not { } at) return true;
         var share = Math.Clamp(_trailerFrame / (double)_trailer!.Frames(shot), 0, 1);
         var (sin, cos) = Math.SinCos(at.Heading);
         Vector3 Beside(double[] from, double[]? to)
