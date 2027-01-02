@@ -28,7 +28,7 @@ public sealed class RealBusSystem(BusSystem buses, VehicleSystem vehicles, Func<
     public const double Lane = 1.8;
     /// <summary>Live while this near (along the route) to where the real bus is; lost beyond the second figure.</summary>
     public const double LiveNear = 60, LiveLost = 90, LiveOffRoad = 5, LiveHeld = 5;
-    private const int Most = 16;
+    private const int Most = 24;
     private const double Accel = 1.5, Brake = 3.5, CatchUp = 13.9, Fastest = 22, DwellSeconds = 6, Nudge = 12, Lost = 15, SameRun = 600;
 
     private sealed class Run
@@ -197,8 +197,8 @@ public sealed class RealBusSystem(BusSystem buses, VehicleSystem vehicles, Func<
             {
                 var d = _data[k];
                 var id = new BusId(l, d.Run, d.Direction);
-                if (Nearest(context, d.Position) > Promote || Of(id) is not null || Twin(l, d) || Blocked(d.Position)) continue;
-                var run = new Run { Id = id, S = d.Along, DataS = d.Along, DataSpeed = -1, Speed = d.AtStop ? 0 : buses.Lines[l].Speed };
+                if (Nearest(context, d.Position) > Promote || Of(id) is not null || Twin(l, d)) continue;
+                var run = new Run { Id = id, S = Free(buses.Lines[l], Way(id), d.Along), DataS = d.Along, DataSpeed = -1, Speed = d.AtStop ? 0 : buses.Lines[l].Speed };
                 run.Next = Ahead(buses.Lines[l], run.S, Way(id));
                 Build(run);
                 _runs.Add(run);
@@ -215,13 +215,25 @@ public sealed class RealBusSystem(BusSystem buses, VehicleSystem vehicles, Func<
         return false;
     }
 
-    // not on top of a vehicle that is there already
-    private bool Blocked(WorldPos at)
+    // not on top of a vehicle: where one stands on its spot, the bus appears behind it and drives up
+    private double Free(ServiceLine line, int way, double s)
     {
         var list = vehicles.Vehicles;
-        for (var i = 0; i < list.Count; i++)
-            if ((list[i].Driver is not null || list[i].Passing) && Math.Abs(list[i].X - at.X) < 5 && Math.Abs(list[i].Y - at.Y) < 5) return true;
-        return false;
+        for (var back = 0.0; back < 120; back += 4)
+        {
+            var at = OnLane(line, way, s - back * way, 0).At;
+            var free = true;
+            for (var i = 0; i < list.Count && free; i++)
+            {
+                var v = list[i];
+                if (v.Driver is null && v.Foreign && !v.Manned) continue;
+                // its length, the length of the bus and a little room between them
+                var reach = (v.Spec.Length + 12) / 2 + 2;
+                free = Math.Abs(v.X - at.X) >= reach || Math.Abs(v.Y - at.Y) >= reach;
+            }
+            if (free) return Math.Clamp(s - back * way, 0, line.Route.Length);
+        }
+        return s;
     }
 
     // the stop at or after this spot, going this way

@@ -302,6 +302,20 @@ public static class RealBusTests
     }
 
     [Test]
+    public static void ItNeverAppearsOnTopOfACarAndStopsShortOfIt()
+    {
+        var w = new World(s: 300);
+        var player = w.Join(1, 300, RealBusSystem.Lane);
+        var car = w.Vehicles.Spawn("mug", 300, RealBusSystem.Lane);
+        player.Position = car.Position;
+        w.Sim.Enqueue(new EnterVehicle(player.Id, car.Id));
+        w.Run(15);
+        var gap = car.X - car.Spec.Length / 2 - (w.Bus!.X + w.Bus.Spec.Length / 2);
+        Check.That(gap > 0 && gap < 6, $"stands behind the car: {gap}");
+        Check.That(Math.Abs(car.X - 300) < 0.1, "the car was not pushed");
+    }
+
+    [Test]
     public static void TheFeedSaysLiveOnlyWhileItIsFresh()
     {
         Check.That(LiveBuses.LiveAge <= 150_000 && LiveBuses.LiveMargin == RealBusSystem.LiveNear, "one margin for all");
