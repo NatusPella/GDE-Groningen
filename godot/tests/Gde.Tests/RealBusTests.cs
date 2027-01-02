@@ -302,6 +302,21 @@ public static class RealBusTests
     }
 
     [Test]
+    public static void LoadingASaveKeepsTheNumberOfTheBus()
+    {
+        var w = new World(s: 100, speed: 0);
+        w.Join(1, 100, 30);
+        w.Run(1);
+        var id = w.Bus!.Id;
+        var (vehicles, buses) = (w.Vehicles.Save().ToJsonString(), w.Real.Save()!.ToJsonString());
+        w.Vehicles.Load(System.Text.Json.Nodes.JsonNode.Parse(vehicles)!);
+        w.Real.Load(System.Text.Json.Nodes.JsonNode.Parse(buses)!);
+        Check.Equal(id, w.Bus!.Id);
+        Check.Equal(vehicles, w.Vehicles.Save().ToJsonString());
+        Check.Equal(buses, w.Real.Save()!.ToJsonString());
+    }
+
+    [Test]
     public static void ItNeverAppearsOnTopOfACarAndStopsShortOfIt()
     {
         var w = new World(s: 300);

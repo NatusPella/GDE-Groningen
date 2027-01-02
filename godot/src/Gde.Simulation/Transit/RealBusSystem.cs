@@ -258,7 +258,8 @@ public sealed class RealBusSystem(BusSystem buses, VehicleSystem vehicles, Func<
         var line = buses.Lines[run.Id.Line];
         var (at, heading) = OnLane(line, Way(run.Id), run.S, run.Offset);
         // foreign: getting behind its wheel is theft; passing: not saved as a vehicle, this system builds it again
-        var v = vehicles.Spawn(Model, at.X, at.Y, heading, foreign: true);
+        // a run that comes out of a save keeps the number of its bus
+        var v = vehicles.Respawn(run.Vehicle, Model, at.X, at.Y, heading, foreign: true);
         (v.Passing, v.Manned, v.Street) = (true, true, false);
         v.Z = surface?.Invoke(at.X, at.Y, heading, null) ?? v.Z;
         (run.Vehicle, run.X, run.Y) = (v.Id, v.X, v.Y);
