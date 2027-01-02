@@ -50,7 +50,7 @@ public sealed class Vehicle
         PedalTime = HoldStill = HoldSign = HitCooldown = AlarmLeft = CleanMetres = CleanHealth = 0;
         CleanDriver = default;
         (Health, Fuel, Gear, Paint, Doused) = (100, spec.TankLitres, 1, 0, 0);
-        Disabled = Wrecked = Fallen = ClimbOut = Foreign = Lent = Street = Passing = Locked = InDitch = Manned = false;
+        Disabled = Wrecked = Fallen = ClimbOut = Foreign = Lent = Street = Passing = Locked = InDitch = Manned = DoorsOpen = false;
         (SailTrim, Capsized) = (0.6, 0);
         (Flare, FlareUsed) = (0, false);
         FlatWheel = FlatWheel.None;
@@ -131,6 +131,8 @@ public sealed class Vehicle
     public bool Passing;
     /// <summary>A farmer of the countryside is at the wheel: not one of the seats, which are for players.</summary>
     public bool Manned;
+    /// <summary>A scheduled bus standing at its stop; not saved.</summary>
+    public bool DoorsOpen;
     /// <summary>A colour of <see cref="TrafficLooks.Paints"/> counting from 1; 0 is the model's own.</summary>
     public int Paint;
     /// <summary>Upgrades that show on the outside.</summary>

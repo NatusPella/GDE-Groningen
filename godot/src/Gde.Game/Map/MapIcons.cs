@@ -122,6 +122,7 @@ public static class MapIcons
         "politiebureau" => (MapStyle.PinCare, "police-car", BadgeShape.Shield),
         "trein" => (MapStyle.PinTransit, "train", BadgeShape.Capsule),
         "halte" => (MapStyle.PinTransit, "bus", BadgeShape.Capsule),
+        "buslive" => (MapStyle.PinTransit, "wifi-high", BadgeShape.Capsule),
         "water" => (MapStyle.PinTransit, "anchor-simple", BadgeShape.Capsule),
         "parkeren" => (MapStyle.PinTransit, "map-pin", BadgeShape.Capsule),
         "flitspaal" => (MapStyle.PinCare, "camera", BadgeShape.Circle),
