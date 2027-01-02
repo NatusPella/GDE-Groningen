@@ -20,7 +20,7 @@ namespace Gde.Game;
 /// The play bot: --playbot=dir plays the real game with the same input as a player (walks and drives routes, starts
 /// missions, side jobs and activities, opens every screen, then does anything), watches for what goes wrong and writes
 /// a report in Dutch into the directory. --playbot-parts=walk,drive,province,rooms,story,jobs,activities,menus,fuzz chooses
-/// (province and rooms only when asked for),
+/// (province, rooms and endurance only when asked for; Main.Endurance.cs),
 /// --playbot-steps=n missions (0 is all), --playbot-trips=n walks and rides, --playbot-fuzz=seconds, --playbot-seconds=n
 /// the most it may take, --playbot-job=id,id picks side jobs, --playbot-seed=n, --playbot-name=text, --playbot-shots adds a picture to each finding (only with
 /// a window). With --host: --playbot-code=file writes the room code there and --playbot-guests=n waits for them.
@@ -263,7 +263,7 @@ public partial class Main
             var chore = part switch
             {
                 "walk" => Walks(), "drive" => Rides(), "story" => Missions(), "jobs" => Jobs(), "activities" => Games(),
-                "menus" => ScreenTour(), "fuzz" => Fuzz(), "province" => ProvinceDrive(), "rooms" => Visits(), _ => QaPart(part),
+                "menus" => ScreenTour(), "fuzz" => Fuzz(), "province" => ProvinceDrive(), "rooms" => Visits(), "endurance" => Endurance(), _ => QaPart(part),
             };
             CloseScreens();
             GD.Print($"playbot {_botClock:0}: part {part}");
@@ -403,6 +403,8 @@ public partial class Main
             ReleaseAll();
             Send(new ExitVehicle(Me));
             foreach (var f in Wait(1)) yield return f;
+            // hours of rides would fill the streets with the cars of the bot
+            if (_endurance) _session.Vehicles.Remove(car.Id);
             Done("drive");
         }
     }

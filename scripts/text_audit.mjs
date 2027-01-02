@@ -3,6 +3,8 @@
 // Collects every string literal in game/js (comments and console/error strings skipped),
 // the text and attributes of game/index.html, every string in game/storydata/script.json
 // and the [Unreleased] part of CHANGELOG.md, and checks the prose ones against word lists.
+// Also every string of the Godot game's text tables (godot/text/*.nl.json). What was already there when they were
+// added stands in scripts/text_audit_baseline.json: only new findings fail; take a line out once its text is fixed.
 // No network, no game imports.
 //   node scripts/text_audit.mjs            findings that are not on the allowlist (exit 1 when any)
 //   node scripts/text_audit.mjs --all      also list the allowlisted ones, with the reason
@@ -336,13 +338,33 @@ export function checkRaw(text) {
   return found;
 }
 
+/** The text tables of the Godot game, one item per key. Kept apart: collectTexts() is shared with ai_tells_scan. */
+export function collectGodotTexts() {
+  const dir = path.join(REPO, 'godot', 'text');
+  const items = [];
+  for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
+    if (!name.endsWith('.nl.json')) continue;
+    const lines = readLines(path.join(dir, name));
+    for (const [key, text] of Object.entries(JSON.parse(lines.join('\n')))) {
+      const quoted = `${JSON.stringify(key)}:`;
+      items.push({ file: `godot/text/${name}`, line: lines.findIndex((l) => l.includes(quoted)) + 1, key, text, kind: 'godot' });
+    }
+  }
+  return items;
+}
+
+const BASELINE = new Set(JSON.parse(fs.readFileSync(path.join(REPO, 'scripts', 'text_audit_baseline.json'), 'utf8')));
+/** By key and not by line, so that a text added above a known one changes nothing. */
+export const baselineId = (f) => `${f.file}|${f.key}|${f.rule}|${f.term}`;
+const KNOWN = { why: 'stond er al toen godot/text werd meegekeurd (text_audit_baseline.json)' };
+
 export function audit({ voiced = null } = {}) {
   const findings = [];
-  for (const it of collectTexts()) {
+  for (const it of [...collectTexts(), ...collectGodotTexts()]) {
     const hits = [...(isProse(it.text) ? checkText(it.text) : []), ...checkRaw(it.text)];
     for (const f of hits) {
       const full = { ...it, ...f };
-      full.allowed = isAllowed(full) || null;
+      full.allowed = isAllowed(full) || (BASELINE.has(baselineId(full)) ? KNOWN : null);
       full.ingesproken = voiced ? voiced(it) : false;
       findings.push(full);
     }
