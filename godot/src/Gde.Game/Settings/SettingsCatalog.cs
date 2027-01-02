@@ -118,6 +118,9 @@ public static class SettingsCatalog
             s => s.Graphics, (s, v) => s with { Graphics = v, GraphicsChosen = true }, words: "kwaliteit licht prestaties");
         Choice("edges", "ster", [EdgeMode.Off, EdgeMode.Soft, EdgeMode.Sharp, EdgeMode.Extra],
             s => s.Edges, (s, v) => s with { Edges = v }, words: "kartels anti-aliasing msaa smaa gladde randen scherp");
+        Toggle("msaa8", "ster", s => s.Msaa8, (s, v) => s with { Msaa8 = v },
+            s => EightSamples.Why(s.Edges, s.Graphics) ?? (s.Upscaling == Upscaler.Fsr2 || s.TemporalSmoothing ? "ui.why.eight_temporal" : null),
+            "msaa 8x anti-aliasing kartels gladde randen");
         Choice("worldcolour", "gewas", [WorldColourMode.Off, WorldColourMode.Subtle, WorldColourMode.Print],
             s => s.WorldColour, (s, v) => s with { WorldColour = v }, words: "kleuren drukwerk raster");
         Choice("distance", "zoek", [ViewDistance.Near, ViewDistance.Normal, ViewDistance.Far, ViewDistance.Max],

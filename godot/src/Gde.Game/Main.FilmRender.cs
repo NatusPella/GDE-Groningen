@@ -20,7 +20,7 @@ public partial class Main
     private void FilmRenderQuality()
     {
         var viewport = GetViewport();
-        viewport.Msaa3D = Viewport.Msaa.Msaa4X;
+        viewport.Msaa3D = Viewport.Msaa.Msaa8X;
         viewport.AnisotropicFilteringLevel = Viewport.AnisotropicFiltering.Anisotropy16X;
         viewport.MeshLodThreshold = 0;
         viewport.PositionalShadowAtlasSize = 8192;
