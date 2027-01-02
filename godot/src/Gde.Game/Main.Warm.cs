@@ -110,6 +110,7 @@ public partial class Main
         var eye = _camera.GlobalPosition;
         var (ahead, right) = (-_camera.GlobalBasis.Z, _camera.GlobalBasis.X);
         var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).Concat(GoalMarks()).Concat(OnTheRoad()).ToList();
+        ShowParticles(eye + ahead * 12);
         for (var i = 0; i < all.Count; i++)
         {
             _previews!.AddChild(all[i]);
@@ -117,10 +118,23 @@ public partial class Main
         }
     }
 
-    // What a ride brings into sight first: the door that opens, birds in a meadow, a stall beside the road and its sign.
+    // smoke, sparks and dust are drawn only once something happens: one of each kind of cloud, once
+    private void ShowParticles(Vector3 at)
+    {
+        foreach (var glow in (ReadOnlySpan<bool>)[false, true])
+        {
+            var cloud = new Effects.ParticlePool(4, glow);
+            _previews!.AddChild(cloud);
+            cloud.Advance(0, _originX, _originY);
+            cloud.Emit(_originX + at.X, _originY + at.Z, at.Y, Vector3.Up, 5, 0.3f, 0.6f, Colors.White);
+        }
+    }
+
+    // What a ride brings into sight first: the door that opens, cattle far off, birds in a meadow, a stall beside the road and its sign.
     private IEnumerable<Node3D> OnTheRoad()
     {
         foreach (var finish in Boarders.Finishes()) yield return finish;
+        yield return _countrysideView.WalkerPreview();
         yield return Folk.BirdView.Shape(Gde.Wildlife.MeadowBird.Lapwing);
         yield return new MeshInstance3D { Mesh = Services.ServiceMeshes.Get("kist") };
         yield return new Ui.WorldSign { Text = "0", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, OutlineSize = 14 };

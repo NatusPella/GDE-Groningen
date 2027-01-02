@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Opgelost: op Hoog en Ultra flikkeren de geschilderde kozijnen en roeden in de gevels minder als je beweegt, op Ultra zijn de schaduwen dichtbij iets scherper, en regen staat 's nachts niet meer als witte strepen in de donkere straat. Samen spelen: geen gevolgen.
+- Opgelost: minder haperingen tijdens het rijden. Het eerste vee in de verte, de eerste rook en vonken en het eerste openspringende portier houden het beeld niet meer even stil. Samen spelen: per speler op de eigen computer, geen gevolgen.
 ### Nieuw
 
 - Nieuw: op de Mac download je de launcher en het spel als schijfkopie: open haar en sleep het programma naar Programma's. De downloadpagina wijst vanzelf naar de nieuwste versie, en op een telefoon installeert de knop voor een nieuwe versie haar weer zelf. Samen spelen: geen gevolgen.

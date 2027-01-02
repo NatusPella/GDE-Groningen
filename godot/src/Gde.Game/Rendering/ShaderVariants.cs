@@ -70,7 +70,10 @@ internal sealed partial class ShaderVariants : Node
         if (material is null || !_seen.Add(material.GetInstanceId())) return;
         var key = Key(material);
         // a copy: the owner may still change its own into another variant
-        if (!_kept.ContainsKey(key)) _kept[key] = material is ShaderMaterial ? material : (Material)material.Duplicate();
+        if (_kept.ContainsKey(key)) return;
+        _kept[key] = material is ShaderMaterial ? material : (Material)material.Duplicate();
+        // for the audit: a hitch with shaders in it then says which material came in new
+        Audit.AuditProbe.Loads?.Add("nieuw materiaal " + (material is ShaderMaterial shaded ? shaded.Shader?.ResourcePath : material.GetClass()));
     }
 
     // what makes Godot write a shader of its own: the switches and choices, and which textures there are

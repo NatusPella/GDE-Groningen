@@ -223,7 +223,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             for (var d = 0; d < VehiclePanels.Doors; d++)
                 if (d < Models.Doors(spec).Length && VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
             open |= (wrung & 15) << 4;
-            if (open != 0 && !coarse) batch = OpenedFor(spec, open);
+            // the shut model stays for the few frames the opened one takes to make
+            if (open != 0 && !coarse && OpenedFor(spec, open) is { } opened) batch = opened;
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away
@@ -358,8 +359,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         return _batches[(spec.Id, rider, lod)] = Add(Models.Mesh(spec, lod, rider), lod == VehicleLod.Near);
     }
 
-    private Batch OpenedFor(VehicleSpec spec, int open) =>
-        _opened.TryGetValue((spec.Id, open), out var batch) ? batch : _opened[(spec.Id, open)] = Add(Models.Opened(spec, open), true);
+    private Batch? OpenedFor(VehicleSpec spec, int open)
+    {
+        if (_opened.TryGetValue((spec.Id, open), out var batch)) return batch;
+        // a film cuts to the open door: there it is made at once
+        var mesh = Filming ? Models.Opened(spec, open) : Models.OpenedWhenReady(spec, open);
+        return mesh is null ? null : _opened[(spec.Id, open)] = Add(mesh, true);
+    }
 
     private Batch LeafFor(VehicleSpec spec, int door) =>
         _leaves.TryGetValue((spec.Id, door), out var batch) ? batch : _leaves[(spec.Id, door)] = Add(Models.Leaf(spec, door), true);
