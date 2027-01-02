@@ -112,6 +112,8 @@ public partial class Main
         GC.Collect();
         yield return true;
         Sample(path, "rest", clock.Elapsed.TotalSeconds);
+        // into the log: which nodes nobody freed, when the count in the csv goes up
+        Node.PrintOrphanNodes();
     }
 
     private IEnumerable<bool> Passing(int hour)

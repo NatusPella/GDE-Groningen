@@ -19,7 +19,7 @@ export const LIMITS = {
   staticMb: { add: 150, share: 0.2 },
   objects: { add: 5000, share: 0.2 },
   nodes: { add: 3000, share: 0.2 },
-  orphans: { add: 200, share: 0.5 },
+  orphans: { add: 100, share: 0.5 },
   resources: { add: 1000, share: 0.2 },
 };
 /** The first round fills the caches; with fewer rest samples than this nothing can be said about growth. */
