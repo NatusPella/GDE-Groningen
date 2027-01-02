@@ -278,7 +278,32 @@ public static class Models
     /// <summary>The model with the doors that do not stand open shut in it (a bit per door of <see cref="Doors"/>).</summary>
     public static ArrayMesh Opened(VehicleSpec spec, int open) =>
         // the doors that stand open in the low four bits, the code of the bonnet and boot above them
-        Cached($"{spec.Id}|open{open}", () => PanelShapes.Apply(Lids(spec), DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open & 15), open >> 4), Lined(spec) ? LinedMaterial : Material);
+        Cached($"{spec.Id}|open{open}", () => OpenedData(spec, open), Lined(spec) ? LinedMaterial : Material);
+
+    private static readonly Dictionary<string, Task<MeshData>> Making = [];
+
+    /// <summary>
+    /// <see cref="Opened"/> without holding up the frame: the triangles are put together on a worker (some 70 ms for
+    /// a car, at the first door that a crash springs), and null is returned until they are there.
+    /// </summary>
+    public static ArrayMesh? OpenedWhenReady(VehicleSpec spec, int open)
+    {
+        var key = $"{spec.Id}|open{open}";
+        if (Meshes.TryGetValue((key, VehicleLod.Near, false), out var mesh)) return mesh;
+        if (!Making.TryGetValue(key, out var making))
+        {
+            // the pack is read on the game thread, once
+            _ = Pack3D;
+            Making[key] = Task.Run(() => OpenedData(spec, open));
+            return null;
+        }
+        if (!making.IsCompleted) return null;
+        Making.Remove(key);
+        return Cached(key, () => making.GetAwaiter().GetResult(), Lined(spec) ? LinedMaterial : Material);
+    }
+
+    private static MeshData OpenedData(VehicleSpec spec, int open) =>
+        PanelShapes.Apply(Lids(spec), DoorShapes.Opened(Raw(spec, VehicleLod.Near, false), Doors(spec), open & 15), open >> 4);
 
     /// <summary>A bonnet or hatch by itself, in the colour of its car, around its own middle and lying flat: what a crash throws off.</summary>
     public static ArrayMesh Loose(VehicleSpec spec, PanelKind kind, Color paint) => LoosePanels.GetOrAdd((spec.Id, kind, paint), key =>
