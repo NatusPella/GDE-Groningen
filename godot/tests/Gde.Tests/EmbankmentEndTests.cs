@@ -10,13 +10,15 @@ public static class EmbankmentEndTests
     private const double X0 = 330, Y0 = 75;
     private const float High = 5;
 
-    private static List<Vector3> Triangles(params (long Gid, double Width, Point[] Points, double[] Z, double[] Structure)[] roads)
+    private static List<Vector3> Triangles(params (long Gid, double Width, Point[] Points, double[] Z, double[] Structure)[] roads) => TrianglesWith(null, roads);
+
+    private static List<Vector3> TrianglesWith(Dictionary<long, string>? categories, params (long Gid, double Width, Point[] Points, double[] Z, double[] Structure)[] roads)
     {
         var table = new Table(roads.Length);
         void Set(string key, Func<(long Gid, double Width, Point[] Points, double[] Z, double[] Structure), object> value) => table.Columns[key] = [.. roads.Select(value)];
         Set("pts", r => r.Points.Select(p => new Point(X0 + p.X, Y0 + p.Y)).ToArray());
         Set("gid", r => (double)r.Gid);
-        Set("cat", _ => "major");
+        Set("cat", r => categories?.GetValueOrDefault(r.Gid) ?? "major");
         Set("type", _ => "primary");
         Set("name", _ => "Testweg");
         Set("width", r => r.Width);
@@ -77,5 +79,45 @@ public static class EmbankmentEndTests
             (3, 4.75, [new(500, 500), new(560, 508)], [High, High], [Profile.Embankment]));
         for (var x = 470f; x < 530; x += 0.5f)
             Check.That(Blocked(mesh, new(x, 2, 545), -Vector3.UnitZ, 45), $"a hole in the bank at {x}");
+    }
+
+    [Test]
+    public static void NoSlopeHangsOverARoadOrPathThatRunsUnderneath()
+    {
+        // as at the Zonnelaan: a street and a cycle path cross under a bank at an angle, and slabs of grass hung over them
+        var mesh = TrianglesWith(new() { [3] = "cycle" },
+            (1, 10, [new(400, 500), new(600, 500)], [High, High], [Profile.Embankment]),
+            (2, 7, [new(470, 460), new(530, 540)], [0, 0], [0]),
+            (3, 3, [new(420, 470), new(465, 530)], [0, 0], [0]));
+        var street = 0;
+        var path = 0;
+        foreach (var (from, to, half, is_street) in new[] { (new Vector2(470, 460), new Vector2(530, 540), 3f, true), (new Vector2(420, 470), new Vector2(465, 530), 1.3f, false) })
+        {
+            var side = Vector2.Normalize(new Vector2(-(to - from).Y, (to - from).X));
+            for (var t = 0f; t <= 1; t += 0.005f)
+                for (var across = -half; across <= half; across += half / 3)
+                {
+                    var p = Vector2.Lerp(from, to, t) + side * across;
+                    // beside the bank road itself, whose own lanes lie on top
+                    if (MathF.Abs(p.Y - 500) < 5.4f) continue;
+                    if (!Blocked(mesh, new(p.X, 20, p.Y), -Vector3.UnitY, 19.5f)) continue;
+                    if (is_street) street++;
+                    else path++;
+                }
+        }
+        Check.Equal(0, street);
+        Check.Equal(0, path);
+        // through the bank: a ceiling over the street and a wall along each side of it, across the width of the top
+        var along = Vector2.Normalize(new Vector2(60, 80));
+        var beside = new Vector2(-along.Y, along.X);
+        for (var y = 496f; y <= 504; y += 2)
+        {
+            var on = new Vector2(500 + (y - 500) * 0.75f, y);
+            Check.That(Blocked(mesh, new(on.X, 2, on.Y), Vector3.UnitY, 4), $"open to the sky inside the bank at {y}");
+            foreach (var way in new[] { beside, -beside })
+                Check.That(Blocked(mesh, new(on.X, 2, on.Y), new(way.X, 0, way.Y), 7), $"you look into the hollow bank at {y}");
+        }
+        // and the bank is still there beside them, closed by a wall along the street
+        Check.That(Blocked(mesh, new(440 - 12, 2, 520), -Vector3.UnitZ, 20), "no bank away from the crossing");
     }
 }

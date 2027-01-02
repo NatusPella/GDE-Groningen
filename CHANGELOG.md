@@ -20,6 +20,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Gesprekken sluiten aan op de spraak zelf: antwoorden komen snel, mensen praten soms door elkaar, en in films knikken, wijzen, lachen en schouderophalen ze echt.
 - De tweede versie van het radionummer Tegenwind is weggehaald (ruimte voor de nieuwe stemmen).
 
+- Opgelost: geen zwevende grasvlakken meer boven straten en fietspaden bij verhoogde wegen en spoordijken. Waar iets onder de dijk door loopt staat nu een keermuur, met een onderdoorgang met wanden en een plafond, ook onder spoorbruggen. En de wegwijzer bovenin zegt bij een bocht vlakbij “Nu” in plaats van “0 m”. Samen spelen: voor iedereen hetzelfde.
 - De downloadpagina wijst altijd naar de nieuwste versie; de knop voor telefoons geeft de launcher, en het spel zelf staat bij de losse bestanden.
 
 - Opgelost: met aanraakbediening kun je binnen weer alles: in de flat en in andere huizen staan de knoppen in beeld, je loopt er rond, kijkt rond met je vinger, gebruikt dingen, houdt het eerste gesprek in de flat met de knop over en verlaat een huis met Terug. Rondkijken in de taxi gaat met vinger en rechterstick nu dezelfde kant op als te voet, de stick volgt daar ook je instellingen voor gevoeligheid en omkeren, en je kunt op ‘Opnemen’ of ‘Toeteren’ tikken. Knoppen van het spel die tijdens het spelen in beeld staan, reageren weer op een tik. Samen spelen: per speler op het eigen scherm.
