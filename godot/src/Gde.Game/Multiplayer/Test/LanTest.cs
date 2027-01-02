@@ -13,6 +13,8 @@ namespace Gde.Game.Multiplayer.Test;
 /// <c>godot --headless --path src/Gde.Game res://Multiplayer/Test/LanTest.tscn -- --role=host|guest --dir=tmp --world=dir [--data=dir] [--by=address|internet]</c>.
 /// For --by=internet set GDE_BROKERS and GDE_STUN to stand-ins on this machine; never the public ones.
 /// The guest joins, drives, and takes over when the host leaves. Exit code 0 means passed.
+/// --scenario=load with host, guest and third: the guest proposes loading a game of its own and the host votes; --shot=file.png of that question
+/// needs a host with a window (put it off screen).
 /// For a restart of a guest: one --role=keep, and --role=visit twice after each other; a visit ends without a word.
 /// </summary>
 public partial class LanTest : Node
@@ -37,7 +39,7 @@ public partial class LanTest : Node
         _args = OS.GetCmdlineUserArgs().Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "");
         _hosting = _args["--role"] == "host";
         // a slow machine needs longer for two clients and a server that restarts
-        _patience = _args.GetValueOrDefault("--scenario") switch { "dedicated" => 300, "three" or "keep" => 150, _ => 60 };
+        _patience = _args.GetValueOrDefault("--scenario") switch { "dedicated" => 300, "three" or "keep" or "load" => 150, _ => 60 };
         var world = _args["--world"];
         _session = new GameSession(world, GamePaths.DataSource(), Path.Combine(_args["--dir"], "saves-" + _args["--role"]));
         _lan = new LanGame(_session, world, new PlayerId(1)) { Seats = new SeatStore(Path.Combine(_args["--dir"], "gde-seats-" + _args["--role"] + ".json")) };
@@ -90,6 +92,7 @@ public partial class LanTest : Node
         }
         if (_time > _patience) Fail($"timeout in phase {_phase}, {_lan.Role}, {_lan.Message?.Id}{Seat()}");
         else if (Three) ThreeSides();
+        else if (Loading) LoadSides();
         else if (_args["--role"] == "keep") Keep();
         else if (_args["--role"] == "visit") Visit();
         else if (_hosting) Host();
@@ -200,7 +203,7 @@ public partial class LanTest : Node
 
     private void Drive()
     {
-        if (_hosting || _args.GetValueOrDefault("--scenario") == "dedicated" || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
+        if (_hosting || Loading || _args.GetValueOrDefault("--scenario") == "dedicated" || _lan.Guest is not { } guest || !guest.TryGetMe(out var me)) return;
         var seated = guest.TryGetMyVehicle(out var mine);
         _lan.Submit(new MoveCommand(_lan.Me, seated ? mine.Position : me.Position, me.Heading));
         if (seated && _phase == 2) _lan.Submit(new DriveCommand(_lan.Me, Throttle: 1));

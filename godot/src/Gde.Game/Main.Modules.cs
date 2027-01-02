@@ -250,6 +250,7 @@ public partial class Main
             InSession = () => _lan!.Role is LanRole.Hosting or LanRole.Guest or LanRole.Leaving,
             Guest = () => Guest,
             NoAutosave = () => TestRun,
+            ProposeLoad = slot => _lan!.ProposeLoad(slot),
             GuestSave = () => Guest ? _lan?.OwnWithEarnings() : null,
         };
         MenuPages(ui);
@@ -257,6 +258,8 @@ public partial class Main
         _lan!.LoadOwn = hud.LoadOwnGame;
         _lan.Reseated = hud.PlayAs;
         _lan.KeepVisit = hud.KeepVisit;
+        _lan.BeforeGroupLoad = () => { if (!TestRun) hud.SaveOnExit(); };
+        _lan.GroupLoaded = hud.GroupLoaded;
         hud.AddMenu("ui.story.errands", ShowErrands);
         SetupEconomy(hud);
         hud.AddMenu("city.pet.menu", () => Open(_petPages));

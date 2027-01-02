@@ -39,6 +39,7 @@
   "multiplayer.vote.seconds": "nog {0} s",
   "multiplayer.vote.kick": "{0}: {1} eruit?",
   "multiplayer.vote.group": "{0} stelt iets voor. Eens?",
+  "multiplayer.vote.load": "{0} wil het spel van {1} laden. De wereld gaat terug, jij houdt je eigen voortgang. Eens?",
   "multiplayer.vote.difficulty": "{0}: politie en verkeer op {1}?",
   "multiplayer.vote.difficulty_option": "{0}: {1} op {2}?",
   "multiplayer.vote.join": "{0} begint iets. Meedoen?",

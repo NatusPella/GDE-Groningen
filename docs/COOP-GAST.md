@@ -1661,3 +1661,11 @@ Van de wereld: er staat er één naast de grote baan van Eelde. Wie als eerste i
 ## Motorkap, achterklep en portieren (Godot, 1-1)
 
 Kap, klep en portieren horen bij de wereld: hun stand volgt uit de deuken van het voertuig (portieren per zijkant die geraakt is) en voor de klep uit of een speler te voet achter de geparkeerde auto staat, dus niets wordt apart opgeslagen en repareren zet alles terug. Een gast krijgt de stand in de vrije bits (20 tot en met 31) van het armgetal in het voertuigrecord (geen nieuw protocol; een oudere versie negeert ze). Het weggeslagen portier, de kap of de klep die op de weg ligt is beeld in ieders eigen spel, zonder botsing; wie het voertuig pas later ziet, ziet alleen dat hij eraf is.
+
+## Een opgeslagen spel laden in een sessie (Godot, #2106, ADR 0137)
+
+- Van wie: van de groep. Iedere speler (ook een gast) kiest een slot van het eigen apparaat; daarna stemt de groep J of N (10 s, geen antwoord is nee, gelijk is voor de voorsteller: met zijn tweeën beslist die dus alleen). Valt de voorsteller weg, dan vervalt het voorstel.
+- Wereld (tijd, weer, voertuigen, straten, deuren) komt uit het geladen spel. Voortgang, geld, gezocht en spullen: alleen die van de voorsteller komen uit het slot; iedereen anders houdt wat hij had. Lopende opdrachten beginnen weer bij het checkpoint.
+- Iedereen komt bij de plek van de voorsteller te staan; alleen die blijft in een voertuig zitten. Vóór het laden wordt automatisch bewaard. Voor een gast die laadde is dat slot daarna zijn eigen spel.
+- Wegvallen en later aansluiten: wie wegvalt houdt zijn plek en voortgang; wie later aansluit brengt gewoon zijn eigen voortgang mee.
+- Tests: `godot/tests/Gde.Tests/GroupLoadTests.cs` en `LanTest.tscn -- --scenario=load` (rollen host, guest, third).

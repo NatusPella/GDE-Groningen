@@ -129,7 +129,6 @@ public sealed class MenuModel
     {
         if (_prestart)
             return tab == "samen" && part.Id == "samen" || tab == "systeem" && part.Id is "instellingen" or "besturing" or "over";
-        if (_guest && part.Id == "opslaan") return false;
         if (tab == "samen") return part.Id == "samen" != _session;
         if (part.Own is null) return true;
         return part.Own == "iets" ? _owned.Any(o => o != "cheats") : _owned.Contains(part.Own);
