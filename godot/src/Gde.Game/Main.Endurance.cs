@@ -125,7 +125,7 @@ public partial class Main
         if (Math.Abs(_session.Clock.Hour - hour) > 1)
             Found(BotSeverity.Fault, "endurance", $"tijd: {before:0.0} u dag {day}, gevraagd {hour} u, nu {_session.Clock.Hour:0.0} u dag {_session.Clock.Day}");
         else if (before > hour + 1 && _session.Clock.Day == day && day < _session.Clock.MaxDay)
-            Found(BotSeverity.Fault, "endurance", $"middernacht voorbij, dagteller bleef {day}");
+            Found(BotSeverity.Fault, "endurance", string.Format(T("playbot.endurance.dayStuck"), day));
     }
 
     // save, go elsewhere and let the time run on, load: the spot and the hour are back
