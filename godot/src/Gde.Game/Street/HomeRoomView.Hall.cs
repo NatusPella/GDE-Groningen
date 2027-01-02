@@ -37,7 +37,7 @@ public sealed partial class HomeRoomView
 
     public TowerSpot? HallSpot => _hallAt is null ? null : _at;
 
-    /// <summary>In the tower one walks and leaves by a door, on touch too; other homes keep their back button.</summary>
+    /// <summary>In the tower one leaves by a door; any other home is left with the pause key too.</summary>
     public bool Walkable => Open && _tower && !Guesting;
 
     /// <summary>In through the front door of the tower.</summary>
@@ -95,6 +95,9 @@ public sealed partial class HomeRoomView
         _speed = 0;
         Place(0);
     }
+
+    private void TurnInHall(double yaw, double pitch) =>
+        (_yaw, _pitch, _lookIdle) = (_yaw + yaw, Math.Clamp(_pitch + pitch, -0.2, 0.9), 0);
 
     private void HallStep(double delta, bool covered)
     {
