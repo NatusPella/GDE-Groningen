@@ -618,7 +618,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         var (was, wasZ) = (_x, _z);
         if (length > 0.05)
         {
-            var step = Speed * delta / Math.Max(1, length);
+            var step = TowerBuilding.IndoorPace(Speed, Running) * delta / Math.Max(1, length);
             double sin = Math.Sin(_yaw), cos = Math.Cos(_yaw);
             if (_flat is not null) _walk!.Move(ref _x, ref _z, (forward * sin - side * cos) * step, (forward * cos + side * sin) * step);
             else _walk!.Move(ref _x, ref _z, (side * cos - forward * sin) * step, (-side * sin - forward * cos) * step);
@@ -639,7 +639,7 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         _told = 0.1;
         var (room, x, z) = _hall is null ? (_room, _x, _z)
             : (string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{HallRoom}{_at.H:0.0}"), _at.X, _at.Z);
-        Command?.Invoke(new Gde.Interiors.HomeStand(_me, room, x, z, _heading, Math.Min(_speed, HallPace)));
+        Command?.Invoke(new Gde.Interiors.HomeStand(_me, room, x, z, _heading, Math.Min(_speed, TowerBuilding.IndoorPace(HallPace, true))));
     }
 
     private void Leave()
@@ -647,6 +647,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
         if (Built) Command?.Invoke(new Gde.Interiors.HomeStand(_me, "", 0, 0, 0, 0));
         _told = 0;
     }
+
+    private bool Running => input.Held("foot_run");
 
     private string T(string key) => texts(new TextKey(key));
 
@@ -775,6 +777,8 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
     public override void _Input(InputEvent happened)
     {
         if (!Open || (Covered?.Invoke() ?? false)) return;
+        // the run key goes on to GameInput, which keeps "tap to run"
+        if (input.Pressed(happened, "foot_run")) return;
         // in the tower one leaves by a door: the pause key is the game's own, as anywhere
         var tower = _tower && !Guesting;
         if (input.Pressed(happened, "pause") || happened.IsActionPressed("ui_cancel"))
@@ -783,6 +787,11 @@ public sealed partial class HomeRoomView(GameInput input, HomeSystem home, Func<
             Close();
         }
         else if (Staging) { }
+        else if (_hall is not null && happened is InputEventMouseMotion look)
+        {
+            var (yaw, pitch) = input.Look(look);
+            (_yaw, _pitch, _lookIdle) = (_yaw + yaw, Math.Clamp(_pitch + pitch, -0.2, 0.9), 0);
+        }
         else if (_hall is not null)
         {
             if (_phase == Phase.Inside && input.Pressed(happened, "foot_interact") && TowerBuilding.UseAt(_at) is { } there) HallUse(there);

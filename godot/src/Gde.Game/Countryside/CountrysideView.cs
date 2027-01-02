@@ -92,14 +92,32 @@ public partial class CountrysideView : Node3D
         foreach (var kind in Enum.GetValues<AnimalKind>()) _meshes.Still(kind);
     }
 
+    /// <summary>
+    /// One standing animal as the herds are drawn, for the warm-up: the first far cow otherwise compiles its shader
+    /// during play (a frame of half a second).
+    /// </summary>
+    public Node3D WalkerPreview()
+    {
+        var walker = Walker(_meshes.Still(AnimalKind.Cow), 0.7f, 1);
+        walker.Multimesh.SetInstanceTransform(0, Transform3D.Identity);
+        walker.Multimesh.VisibleInstanceCount = 1;
+        return walker;
+    }
+
     private MultiMesh AddWalker(Mesh mesh, float legTop)
+    {
+        var walker = Walker(mesh, legTop, MaxStill);
+        AddChild(walker);
+        return walker.Multimesh;
+    }
+
+    private static MultiMeshInstance3D Walker(Mesh mesh, float legTop, int capacity)
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Countryside/herd_walk.gdshader") };
         material.SetShaderParameter("leg_top", legTop);
-        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = mesh, InstanceCount = MaxStill, VisibleInstanceCount = 0 };
+        var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, UseColors = Instancing.Colours, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
         Instancing.Whiten(multi);
-        AddChild(new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = material, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) });
-        return multi;
+        return new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = material, CustomAabb = new Aabb(new Vector3(-2000, -20, -2000), new Vector3(4000, 100, 4000)) };
     }
 
     private MultiMesh Add(Mesh mesh, int capacity)

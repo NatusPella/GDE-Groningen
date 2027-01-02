@@ -32,6 +32,7 @@
   "playbot.kind.vehicle": "instappen lukt niet",
   "playbot.kind.multiplayer": "samen spelen lukt niet",
   "playbot.kind.crash": "de speelbot zelf liep vast",
+  "playbot.kind.endurance": "duurtest: tijd of opslag klopt niet",
   "playbot.done.walk": "Wandelingen",
   "playbot.done.drive": "Ritten",
   "playbot.done.story": "Missies gestart",
@@ -39,5 +40,7 @@
   "playbot.done.activities": "Activiteiten geprobeerd",
   "playbot.done.menus": "Schermen geopend",
   "playbot.done.fuzz": "Seconden willekeurig spelen",
-  "playbot.done.multiplayer": "Spelers in de sessie"
+  "playbot.done.multiplayer": "Spelers in de sessie",
+  "playbot.done.endurance": "Rondes van de duurtest",
+  "playbot.endurance.dayStuck": "de dag bleef {0} na middernacht"
 }

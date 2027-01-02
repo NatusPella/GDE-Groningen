@@ -35,7 +35,8 @@ public partial class Main
     private bool Warming()
     {
         if (_warm <= 0) return false;
-        if (_previews is null && !_warmed && _warm > SettleFrames) StartWarmup();
+        // short of memory none of this is made ahead: it costs a few frames when it is first seen instead
+        if (_previews is null && !_warmed && _warm > SettleFrames && !MemoryGuard.Less) StartWarmup();
         LoadClock.Frame();
         if (MakePictures()) return true;
         if (--_warm == WarmFrames - CollectAt) CollectAfterLoad();
@@ -67,6 +68,13 @@ public partial class Main
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false);
             return;
         }
+        Compact();
+    }
+
+    // Lets go of the garbage of loading and gives the memory back to the system. At every step that builds much, as
+    // the peak of a start is what does not fit on a computer with little memory (#2035).
+    private static void Compact()
+    {
         // not on a phone: its runtime does not have these GC settings (see Main._Ready)
         if (!OS.HasFeature("android")) GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
@@ -87,7 +95,8 @@ public partial class Main
         var views = Warmup.Views(_session.VehicleCatalog, jobs, _session.CombatCatalog.Weapons.Where(w => w.Id != "fists").Select(w => w.Id),
             Device.Phone || Gde.Settings.WeakGpu.Is(RenderingServer.GetVideoAdapterName())).ToList();
         // the journal is a page of plain rows: built once here, its first opening during play only lays them out
-        views.Add(() => JournalView(() => { }));
+        // without a screen (a benchmark, a demo) there is no journal
+        if (_journal is not null) views.Add(() => JournalView(() => { }));
         _toMake = new Queue<Func<Control>>(views);
         _toMakeAtStart = views.Count;
         _pictureHost = aside;
@@ -101,6 +110,7 @@ public partial class Main
         var eye = _camera.GlobalPosition;
         var (ahead, right) = (-_camera.GlobalBasis.Z, _camera.GlobalBasis.X);
         var all = Warmup.Bought(new Countryside.AnimalMeshes(GamePaths.Asset("models", "dieren"))).Concat(GoalMarks()).Concat(OnTheRoad()).ToList();
+        ShowParticles(eye + ahead * 12);
         for (var i = 0; i < all.Count; i++)
         {
             _previews!.AddChild(all[i]);
@@ -108,10 +118,23 @@ public partial class Main
         }
     }
 
-    // What a ride brings into sight first: the door that opens, birds in a meadow, a stall beside the road and its sign.
+    // smoke, sparks and dust are drawn only once something happens: one of each kind of cloud, once
+    private void ShowParticles(Vector3 at)
+    {
+        foreach (var glow in (ReadOnlySpan<bool>)[false, true])
+        {
+            var cloud = new Effects.ParticlePool(4, glow);
+            _previews!.AddChild(cloud);
+            cloud.Advance(0, _originX, _originY);
+            cloud.Emit(_originX + at.X, _originY + at.Z, at.Y, Vector3.Up, 5, 0.3f, 0.6f, Colors.White);
+        }
+    }
+
+    // What a ride brings into sight first: the door that opens, cattle far off, birds in a meadow, a stall beside the road and its sign.
     private IEnumerable<Node3D> OnTheRoad()
     {
         foreach (var finish in Boarders.Finishes()) yield return finish;
+        yield return _countrysideView.WalkerPreview();
         yield return Folk.BirdView.Shape(Gde.Wildlife.MeadowBird.Lapwing);
         yield return new MeshInstance3D { Mesh = Services.ServiceMeshes.Get("kist") };
         yield return new Ui.WorldSign { Text = "0", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, OutlineSize = 14 };

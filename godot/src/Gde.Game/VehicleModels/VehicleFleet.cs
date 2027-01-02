@@ -22,7 +22,8 @@ public interface IRiderSink
     /// <param name="at">The vehicle on screen, in scene space.</param>
     /// <param name="spin">How far the wheels have turned, in radians; the pedals go at half of it.</param>
     /// <param name="seat">A seat of the figure poses, or -1 for the saddle that belongs to the model.</param>
-    void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who, int seat = -1);
+    /// <param name="nose">How far the vehicle has its nose up, in radians: on a bank the rider leans with it.</param>
+    void Ride(long id, string model, Vector3 at, float heading, float spin, in RiderWho who, int seat = -1, float nose = 0);
 }
 
 /// <summary>
@@ -99,6 +100,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         RiderWho who = default, float tilt = 0, int loose = 0, bool doors = false, string? look = null, string? plate = null, bool? crewed = null, PlayerId?[]? aboard = null, bool driverOut = false, int panels = 0) =>
         _current[id] = new State(model, rider, position, heading, speed, steer, paint, lights, kit, arm, wear, size, who, tilt, loose, doors, look, plate, crewed, aboard, driverOut, panels);
 
+
+    /// <summary>How a vehicle stands on the ground (position, heading, half its length and width), or null where that is level.</summary>
+    public Func<WorldPos, double, double, double, (double Nose, double Right)?>? Stand { get; set; }
 
     /// <summary>While a film plays: the world's vehicles keep out of its picture (<see cref="Cutscenes.FilmClear"/>).</summary>
     public bool Filming { get; set; }
@@ -223,7 +227,8 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             for (var d = 0; d < VehiclePanels.Doors; d++)
                 if (d < Models.Doors(spec).Length && VehiclePanels.DoorState(wrung, d) != PanelState.Shut) open |= 1 << d;
             open |= (wrung & 15) << 4;
-            if (open != 0 && !coarse) batch = OpenedFor(spec, open);
+            // the shut model stays for the few frames the opened one takes to make
+            if (open != 0 && !coarse && OpenedFor(spec, open) is { } opened) batch = opened;
             var multimesh = batch.Mesh;
             var step = (float)delta / DoorSeconds;
             // for an aircraft the same slide folds the landing gear away
@@ -233,6 +238,14 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (batch.Count == multimesh.InstanceCount) Grow(multimesh);
             var heading = was.Heading + Math.IEEERemainder(now.Heading - was.Heading, Math.Tau) * blend;
             var pose = new Transform3D(new Basis(Vector3.Up, (float)(Math.PI / 2 - heading)).Scaled(Vector3.One * now.Size), at);
+            var nose = 0f;
+            if (!coarse && !spec.Flies && spec.Family != VehicleFamily.Boat
+                && Stand?.Invoke(new WorldPos(x + originX, y + originY, height), heading, spec.Length * 0.35, spec.Radius * 0.8) is { } stand)
+            {
+                nose = (float)stand.Nose;
+                pose.Basis *= new Basis(Vector3.Right, -nose);
+                if (!spec.TwoWheeled) pose.Basis *= new Basis(Vector3.Back, (float)stand.Right);
+            }
             // a trick turns about the wheel that stays on the road
             if (now.Tilt != 0)
             {
@@ -289,13 +302,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 _crew.Draw(Riders, _insides, id, spec, pose, (float)heading, distance, now.Speed, now.Crewed, (now.Lights & VehicleLights.Wrecked) != 0, now.Aboard, now.DriverOut, now.Who);
             else if (people)
             {
-                Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who);
+                Riders!.Ride(id, now.Model, at, (float)heading, turned, now.Who, nose: nose);
                 // a second player on the buddy seat
                 if (now.Aboard is { Length: > 1 } && now.Aboard[1] is { } behind)
                 {
                     var seat = Gde.Traffic.Occupants.Places(spec)[1];
                     var hips = pose * new Vector3(0, (float)seat.Hip - 0.1f - Characters.RideSeats.HipOf(Characters.RideSeats.Pillion) * Characters.RideSeats.CabScale, (float)seat.Along);
-                    Riders.Ride(1L << 55 | id, now.Model, hips, (float)heading, 0, new RiderWho(0, behind.Value), Characters.RideSeats.Pillion);
+                    Riders.Ride(1L << 55 | id, now.Model, hips, (float)heading, 0, new RiderWho(0, behind.Value), Characters.RideSeats.Pillion, nose);
                 }
             }
             // the load follows from the number the trailer has everywhere, so it needs no state of its own
@@ -352,8 +365,13 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         return _batches[(spec.Id, rider, lod)] = Add(Models.Mesh(spec, lod, rider), lod == VehicleLod.Near);
     }
 
-    private Batch OpenedFor(VehicleSpec spec, int open) =>
-        _opened.TryGetValue((spec.Id, open), out var batch) ? batch : _opened[(spec.Id, open)] = Add(Models.Opened(spec, open), true);
+    private Batch? OpenedFor(VehicleSpec spec, int open)
+    {
+        if (_opened.TryGetValue((spec.Id, open), out var batch)) return batch;
+        // a film cuts to the open door: there it is made at once
+        var mesh = Filming ? Models.Opened(spec, open) : Models.OpenedWhenReady(spec, open);
+        return mesh is null ? null : _opened[(spec.Id, open)] = Add(mesh, true);
+    }
 
     private Batch LeafFor(VehicleSpec spec, int door) =>
         _leaves.TryGetValue((spec.Id, door), out var batch) ? batch : _leaves[(spec.Id, door)] = Add(Models.Leaf(spec, door), true);

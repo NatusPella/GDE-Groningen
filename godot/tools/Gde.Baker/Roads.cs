@@ -409,22 +409,17 @@ internal sealed partial class TileBaker
             }
         if (!deck && !open) return;
         var half = road.Half + 0.3f;
-        var ground = Terrain(at) - 0.04f;
-        var stone = Style.WithSurface(Concrete, Surface.Brickwork);
-        if (deck) Geometry.Wall(mesh, at - side * half, at + side * half, ground, ground, top - 0.02f, top - 0.02f, outward, stone);
+        if (deck)
+        {
+            Abutment(mesh, road, at, side, outward, half, top, up);
+            return;
+        }
         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
         {
             var edge = at + side * half * sign;
             var toe = edge + side * up * 1.4f * sign;
             var low = Terrain(toe) - 0.04f;
             if (BankOnLane(road, (edge + toe) / 2, top, (top + low) / 2) || BankOnLane(road, toe, top, low)) continue;
-            if (deck)
-            {
-                var normal = new Vector3(outward.X, 0, outward.Y);
-                Geometry.Triangle(mesh, Geometry.At(edge, top - 0.02f), Geometry.At(toe, low), Geometry.At(edge, ground), normal, stone,
-                    new(0, top), new(up * 1.4f, low), new(0, ground));
-                continue;
-            }
             var grass = Style.WithSurface(Verge, Surface.Grass);
             var last = toe;
             for (var k = 1; k <= 3; k++)
@@ -435,6 +430,23 @@ internal sealed partial class TileBaker
                 Geometry.Slope(mesh, Geometry.At(edge, top), Geometry.At(last, Terrain(last) - 0.04f), Geometry.At(corner, Terrain(corner) - 0.04f), grass, edge, last, corner);
                 last = corner;
             }
+        }
+    }
+
+    // the stone wall across the end of a bank where a deck takes over, with the slopes on both sides in it
+    private void Abutment(BakedMesh mesh, Road? road, Vector2 at, Vector2 side, Vector2 outward, float half, float top, float up)
+    {
+        var stone = Style.WithSurface(Concrete, Surface.Brickwork);
+        var ground = Terrain(at) - 0.04f;
+        Geometry.Wall(mesh, at - side * half, at + side * half, ground, ground, top - 0.02f, top - 0.02f, outward, stone);
+        foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
+        {
+            var edge = at + side * half * sign;
+            var toe = edge + side * up * 1.4f * sign;
+            var low = Terrain(toe) - 0.04f;
+            if (BankOnLane(road, (edge + toe) / 2, top, (top + low) / 2) || BankOnLane(road, toe, top, low)) continue;
+            Geometry.Triangle(mesh, Geometry.At(edge, top - 0.02f), Geometry.At(toe, low), Geometry.At(edge, ground), new Vector3(outward.X, 0, outward.Y), stone,
+                new(0, top), new(up * 1.4f, low), new(0, ground));
         }
     }
 

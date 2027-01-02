@@ -109,6 +109,38 @@ Stand 31-12-2026, zelfde pc, Release-export. De pc was niet stil (andere agents 
   beeld boven 50 ms. Niet opnieuw gemeten in een Release-export.
 - **Niet opgelost:** de GC-pauzes van ongeveer 40 ms tijdens bijbanen; niet opnieuw gemeten.
 
+## Haperingen tijdens het rijden (issues #1919, #1993, #2007)
+
+Stand 02-01-2027, op `70e2936d7`. Release-export, `hoog`, 1920x1080, geluid uit, RTX 3060, i7-11700KF, 16 GB, voor en
+na om en om in één speltijdslot (andere agents bouwden tussendoor, dus niet zo stil als de basismeting hierboven).
+`--demo --bench=90`; "koud" is een leeg profiel (de cache van de videokaartdriver blijft). Per cel: langste beeld in
+ms / beelden boven 50 ms / boven 100 ms.
+
+| Run | voor | na |
+|---|---|---|
+| koud | 326 / 2 / 2, 337 / 2 / 2 | 46 / 0 / 0 |
+| warm | 341 / 3 / 1, 129 / 3 / 2, 142 / 4 / 2, 390 / 5 / 4, 138 / 4 / 2, 126 / 3 / 2 | 372 / 3 / 1, 69 / 1 / 0 |
+| Grote Markt (`--at=190,30 --bench=45`), twee keer | 30 / 0 / 0, 32 / 0 / 0 | 29 / 0 / 0, 32 / 0 / 0 |
+
+Het dagboek openen (`--open=story:all@5,sheet:journal/1@12`): langste beeld 38 ms.
+
+Drie oorzaken, elk achter het laadscherm of naast de beeldlus gezet:
+
+- de shader van het vee in de verte (`herd_walk`) werd pas bij de eerste kudde geladen en gecompileerd: beelden van
+  ongeveer 125 ms en 300 tot 650 ms;
+- het eerste openspringende portier bouwde zijn model in het beeld (65 tot 85 ms, ruim 20 MB): dat gebeurt nu op een
+  werkdraad, tot dan blijft het dichte model staan;
+- rook en vonken worden vooraf een keer getekend.
+
+Wat blijft:
+
+- in een deel van de warme runs nog één beeld van ongeveer 370 ms met twee specialisatieshaders (ook voor de wijziging,
+  384 ms). Vermoedelijk wacht het tekenen op de ene werkdraad (zie hieronder); niet bewezen.
+- Procesgeheugen: de norm van 2 GB is niet gehaald en deze wijziging verandert er niets aan. Piek 3,4 GB werkset, na het
+  laden 5,6 GB privé, waarvan videogeheugen 2,1 GB en beheerde heap 1,2 GB (`spel.log` noemt die nu per laadstap). Het
+  grootste deel zit in de tegels van de wereld en de gegevens voor verkeer en routes; onder 2 GB vraagt een andere opzet
+  (korter zicht of andere dataopslag), geen instelling. `GCConserveMemory=7` scheelde ongeveer 50 MB heap.
+
 ## Beeldregressie (issue #1301)
 
 `bash godot/scripts/image_regression.sh` speelt de gebouwde versie langs de dertien punten in `godot/regressie/camerapunten.json` (vaste dag, tijd en weer) en vergelijkt elk beeld (384x216) met de referentie in `godot/regressie/beelden/` (samen ongeveer 1,5 MB). Een afwijking is SSIM onder 0,90 of meer dan 2 procent slechte blokken; verschilbeelden komen in `diff/` in de uitvoermap.

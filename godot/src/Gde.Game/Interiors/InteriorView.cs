@@ -69,7 +69,6 @@ public sealed partial class InteriorView : Node3D
         _level = Math.Clamp(level, 0, Floors.Levels.Length - 1);
         if (_rooms[_level] is null)
         {
-            var room = new Node3D();
             var boxes = Plan.Baked is { } baked && _store is not null
                 ? BakedBoxes.Build(baked, baked.Levels[_level], _store.Shape, _detail) : null;
             var mesh = new MeshInstance3D

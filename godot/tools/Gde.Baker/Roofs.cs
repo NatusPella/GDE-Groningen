@@ -99,6 +99,12 @@ internal sealed partial class TileBaker
         }
 
         var cap = Style.Rgb(profile.FlatRoof ?? 0x747478, Surface.FlatRoof);
+        // a bare deck: the game draws the parapet, the hatch house and the helipad there (RoofDeck)
+        if (h.Tower)
+        {
+            FlatCap(h, cap);
+            return new Roofing(null, 0, false, null, [false, false]);
+        }
         if (kind == 0)
         {
             FlatRoof(h, cap);

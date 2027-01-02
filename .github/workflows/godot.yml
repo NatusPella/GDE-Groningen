@@ -67,6 +67,8 @@ jobs:
         run: |
           node scripts/secrets_scan.mjs --require-history
           node scripts/spec_check.mjs
+          # also the Godot text tables; speed: only the allocation tests in the suite below run here, the tick budgets and
+          # soak tests need the baked world (release), frame times and the endurance test a real machine (local gate)
           node scripts/text_audit.mjs
           set -e
           for t in scripts/*_test.mjs; do echo "== $t"; node "$t"; done

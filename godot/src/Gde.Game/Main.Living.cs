@@ -87,17 +87,33 @@ public partial class Main
             Open(_towerPages);
         };
         _room.Roof = OutOnRoof;
+        _room.Street = OutOnPavement;
         _room.StartFloor = player => _session.HomeData.Start(_session.Profile.HomeOf(player)).Floor;
     }
+
+    private const double StepsOut = 4.5;
 
     /// <summary>From the top of the stairs through the hatch house on to the roof.</summary>
     private void OutOnRoof()
     {
         var (x, y) = Gde.World.HomeFootprint.HatchDoor;
+        // a few steps out on to the roof: right at the door the camera would be inside the hatch house
+        y -= StepsOut;
         (_walkX, _walkY, _walkZ, _bodyStale) = (x, y, _session.World.Terrain!.HomeRoof, true);
         Send(new MoveCommand(Me, Focus with { Height = _walkZ }, -Math.PI / 2));
         _walker.Rotation = new Vector3(0, (float)Math.PI, 0);
         _heading = _cameraYaw = Math.PI;
+    }
+
+    /// <summary>Out of the front door of the tower, facing away from it.</summary>
+    private void OutOnPavement()
+    {
+        var (x, y) = (HomeStart.DoorX, HomeStart.DoorY);
+        var facing = Math.Atan2(HomeStart.LobbyNx, HomeStart.LobbyNy);
+        (_walkX, _walkY, _walkZ, _bodyStale) = (x, y, _session.World.GroundHeight(x, y), true);
+        Send(new MoveCommand(Me, Focus with { Height = _walkZ }, Math.PI / 2 - facing));
+        _walker.Rotation = new Vector3(0, (float)facing, 0);
+        _heading = _cameraYaw = facing;
     }
 
     /// <summary>On the roof at the door of the hatch house.</summary>

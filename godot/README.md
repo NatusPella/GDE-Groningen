@@ -174,6 +174,13 @@ onbereikbare doelen en haperingen, met de plek erbij. Met `--window` komt er bij
 op een pc waar iemand werkt. Keuzes: `--playbot-parts=walk,drive,story,jobs,activities,menus,fuzz`,
 `--playbot-steps=` (aantal missies, 0 is alle), `--playbot-trips=`, `--playbot-seconds=`, `--playbot-seed=`.
 
+**Duurtest** (#1919): `node scripts/release/endurance.mjs` laat het echte spel een uur zonder venster en geluid
+zichzelf spelen (rijden, lopen, naar binnen, opslaan en laden, dagen overslaan; `Main.Endurance.cs`) met een
+wegwerpprofiel. Rood bij fouten of uitzonderingen, een niet afgemaakte run of groeiend geheugen tussen de
+rustmetingen op één plek en uur. Uitvoer in `godot/reports/duurtest`. Vraagt `GODOT`, een gebouwd spel, geïmporteerde
+assets en de gebakken wereld (`--world=`). In de releasegate: `godot_gate.mjs --stage=world --duurtest`. Zonder
+venster wordt niets getekend: beeldtijden en videogeheugen meet alleen `--stage=perf --venster`.
+
 ## Dedicated server
 
 Een sessie zonder speler: het spel zelf, headless (ADR 0110). Eerst bouwen (`dotnet build godot/Gde.slnx`).

@@ -56,6 +56,7 @@ public sealed partial class VehicleSystem
             if (closing > 0) Collision.SetVelocity(v, vx + nx * closing * 1.2, vy + ny * closing * 1.2);
             bang = Math.Max(bang, closing);
         }
+        StayOutOfBank(v, fromX, fromY);
         bang = Math.Max(bang, PredictBodies(v, fromX, fromY, bodies));
         if (v.Spec.Family != VehicleFamily.Boat)
         {

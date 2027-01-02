@@ -22,7 +22,8 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // The full facades and the small parts are drawn to some 500 m, and are most of the video memory of a near tile:
     // only tiles this close hold them. In from further than they are seen, so that they are there in time.
     private readonly bool _phone = Device.Phone;
-    private TileRings Rings => FilmRender.On ? FilmRings : TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
+    // filming goes before all; short of memory: the rings a phone has on Middel, whatever the graphics level
+    private TileRings Rings => FilmRender.On ? FilmRings : MemoryGuard.Less ? TileRings.Of(true, 1) : TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
     // for recording: full facades, small parts and trees far beyond where they are seen to change; the near tiles
     // themselves no wider, memory is what a recording runs out of
     private static readonly TileRings FilmRings = new(1600, 1900, 1100, 1400, 900, 950, 600, 600, 2);
@@ -608,19 +609,19 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     {
         var colours = ArrayPool<Color>.Shared.Rent(m.Colors.Count);
         for (var i = 0; i < m.Colors.Count; i++) colours[i] = Colour(m.Colors[i]);
-        var trims = ArrayPool<Vector2>.Shared.Rent(m.Trims.Count);
-        for (var i = 0; i < m.Trims.Count; i++) trims[i] = new Vector2(m.Trims[i], 0);
+        var trims = ArrayPool<float>.Shared.Rent(m.Trims.Count);
+        for (var i = 0; i < m.Trims.Count; i++) trims[i] = m.Trims[i];
         var mesh = Build(level, m.Kind, MemoryMarshal.Cast<System.Numerics.Vector3, Vector3>(CollectionsMarshal.AsSpan(m.Positions)),
             MemoryMarshal.Cast<System.Numerics.Vector3, Vector3>(CollectionsMarshal.AsSpan(m.Normals)), colours.AsSpan(0, m.Colors.Count),
             MemoryMarshal.Cast<System.Numerics.Vector2, Vector2>(CollectionsMarshal.AsSpan(m.Uvs)), CollectionsMarshal.AsSpan(m.Indices),
             trims.AsSpan(0, m.Trims.Count));
         ArrayPool<Color>.Shared.Return(colours);
-        ArrayPool<Vector2>.Shared.Return(trims);
+        ArrayPool<float>.Shared.Return(trims);
         return mesh;
     }
 
     private ArrayMesh? Build(Level level, MeshKind kind, Span<Vector3> positions, Span<Vector3> normals, Span<Color> colours,
-        Span<Vector2> uvs, Span<int> indices, Span<Vector2> trims)
+        Span<Vector2> uvs, Span<int> indices, Span<float> trims)
     {
         AwaitRoom(positions.Length);
         using var arrays = new Godot.Collections.Array();
@@ -629,10 +630,16 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         arrays[(int)Mesh.ArrayType.Normal] = Variant.CreateFrom(normals);
         arrays[(int)Mesh.ArrayType.Color] = Variant.CreateFrom(colours);
         arrays[(int)Mesh.ArrayType.TexUV] = Variant.CreateFrom(uvs);
-        if (trims.Length > 0) arrays[(int)Mesh.ArrayType.TexUV2] = Variant.CreateFrom(trims);
+        // the trim of a facade is one number: as a custom float it takes half of a second UV
+        var format = default(Mesh.ArrayFormat);
+        if (trims.Length > 0)
+        {
+            arrays[(int)Mesh.ArrayType.Custom0] = Variant.CreateFrom(trims);
+            format = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
+        }
         arrays[(int)Mesh.ArrayType.Index] = Variant.CreateFrom(indices);
         var mesh = new ArrayMesh();
-        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles, arrays, flags: format);
         if (mesh.GetSurfaceCount() == 0)
         {
             mesh.Dispose();
@@ -705,7 +712,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         var normals = ArrayPool<Vector3>.Shared.Rent(room);
         var colours = ArrayPool<Color>.Shared.Rent(room);
         var uvs = ArrayPool<Vector2>.Shared.Rent(room);
-        var trims = ArrayPool<Vector2>.Shared.Rent(room);
+        var trims = ArrayPool<float>.Shared.Rent(room);
         local.AsSpan(0, n).Fill(-1);
         var (vertices, corners) = (0, 0);
         for (var t = 0; t < m.Indices.Count; t += 3)
@@ -721,7 +728,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
                     normals[at] = Convert(m.Normals[v]);
                     colours[at] = Colour(m.Colors[v]);
                     uvs[at] = new Vector2(m.Uvs[v].X, m.Uvs[v].Y);
-                    if (trimmed) trims[at] = new Vector2(m.Trims[v], 0);
+                    if (trimmed) trims[at] = m.Trims[v];
                 }
                 indices[corners++] = local[v];
             }
@@ -738,7 +745,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         ArrayPool<Vector3>.Shared.Return(normals);
         ArrayPool<Color>.Shared.Return(colours);
         ArrayPool<Vector2>.Shared.Return(uvs);
-        ArrayPool<Vector2>.Shared.Return(trims);
+        ArrayPool<float>.Shared.Return(trims);
     }
 
     /// <summary>The baked meshes that reach into a box of the scene; they are no nodes, a film cannot find them itself.</summary>
