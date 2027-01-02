@@ -163,8 +163,10 @@ public sealed partial class Accessibility : Node
             _checked.Add(control.GetInstanceId());
             if (control.AccessibilityName.Length == 0) _found.Add($"nameless {control.GetClass()} of {Owner_(control)}, beside \"{Around(control)}\"");
         }
-        // twice in a row: a screen gets its focus a frame after it opens
-        var lost = all.Count > 0 && GetViewport().GuiGetFocusOwner()?.IsVisibleInTree() != true;
+        // twice in a row: a screen gets its focus a frame after it opens. What only a screen reader can focus, like
+        // the subtitle during play, asks no focus of anybody.
+        var lost = all.Any(c => c.GetFocusModeWithOverride() != Control.FocusModeEnum.Accessibility)
+            && GetViewport().GuiGetFocusOwner()?.IsVisibleInTree() != true;
         if (lost && _lost) _found.Add($"nofocus {Owner_(all[0])}");
         _lost = lost;
         if (GetViewport().GuiGetFocusOwner() is not { } start || !start.IsVisibleInTree()) return;
