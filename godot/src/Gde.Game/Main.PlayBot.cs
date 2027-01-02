@@ -530,6 +530,11 @@ public partial class Main
         }
     }
 
+    // plans only what stands near: planning every building ever read fills the plan cache with the whole journey (#1919)
+    private IEnumerable<Gde.Interiors.InteriorPlan?> PlansNearby(Gde.Game.Interiors.BuildingIndex buildings) =>
+        buildings.All.Where(b => new WorldPos(b.Ring[0].X, b.Ring[0].Y).DistanceTo(Focus with { Height = 0 }) < 700)
+            .Select(b => buildings.Plan(b.Id)).Where(p => p is not null && p.Door.DistanceTo(Focus) < 600);
+
     // a few kinds of building and the halls, seen from inside
     private IEnumerable<bool> Visits()
     {
@@ -539,7 +544,7 @@ public partial class Main
         foreach (var place in new[] { new WorldPos(190, 30), new WorldPos(66, 800) })
         {
             foreach (var f in Jump(place)) yield return f;
-            var near = buildings.All.Select(b => buildings.Plan(b.Id)).Where(p => p is not null && p.Door.DistanceTo(Focus) < 600)
+            var near = PlansNearby(buildings)
                 .Select(p => p!.Key).Distinct().Order().Where(k => !kinds.Contains(k)).Take(6).ToList();
             foreach (var kind in near)
             {
