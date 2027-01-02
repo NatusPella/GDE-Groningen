@@ -476,6 +476,7 @@ webversie zijn geschiedenis; de code daarvan staat in de git-geschiedenis.
 | [LOOPBAAN-KEUZE-STATUS-29-11.md](<LOOPBAAN-KEUZE-STATUS-29-11.md>) | Stand en vervolgstappen voor de koppeling van de keuzemomenten aan story.js en het Overzicht. |
 | [LOOPBAAN-VROEG-29-11.md](<LOOPBAAN-VROEG-29-11.md>) | Vroege loopbaanstart: vanaf welk punt boeren en voetballen nu kunnen, en de vrije keuze vanaf het Loket (M03) met regels, economie en Samen spelen. |
 | [LOOPBAAN-TRIGGER-RAPPORT-29-11.md](<LOOPBAAN-TRIGGER-RAPPORT-29-11.md>) | Rapport van de trigger van de loopbaankeuze in story.js: wat er gekoppeld is en wat nog volgt (bedrijfsmomenten). |
+| [OPENING-DRAAIBOEK-31-12.md](<OPENING-DRAAIBOEK-31-12.md>) | Draaiboek van de nieuwe opening: de vraag van de eigenaar, de shots en de beweging, muziek en dialoog. |
 | [OPENING-DUBBEL-29-11.md](<OPENING-DUBBEL-29-11.md>) | Waarom de opening dubbel speelde en de stem werd afgekapt: tijdlijn voor en na, oorzaken, reparaties en wat niet beluisterd is. |
 | [AUDIO-BUDGET-28-11.md](<AUDIO-BUDGET-28-11.md>) | Audio-opslag en laadbudget: gemeten stand (299 MB, 4.896 stemclips), doorrekening naar 40 en 80 uur, budgetten voor web, installatie en laadlast, en de uitkomst (mp3-terugval op het web tot ca. 53 uur). |
 | [VERFIJNING-22-11-AUDIO.md](<VERFIJNING-22-11-AUDIO.md>) | Verfijnronde geluid, muziek en radio: de randgevallen in de zuivere audiomodules, wat er is vastgezet en wat bewust niet. |

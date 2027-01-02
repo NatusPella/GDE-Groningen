@@ -65,11 +65,12 @@ public static class PortRestSceneTests
     public static void ALineCanBeCutOffPausedOrOverlapped()
     {
         var plain = new Gde.Story.LineDef("a", "b", "stem", null, 2);
-        Check.Equal(2.25, Gde.Story.DialogueForm.UntilNext(plain));
-        Check.Equal(1.0, Gde.Story.DialogueForm.UntilNext(plain with { Cut = 1 }));
-        Check.Equal(2.8, Gde.Story.DialogueForm.UntilNext(plain with { Pause = 0.8 }));
-        Check.Equal(1.5, Gde.Story.DialogueForm.UntilNext(plain with { Overlap = 0.5 }));
-        Check.Equal(2.25, Gde.Story.DialogueForm.UntilNext(plain with { Overlap = 0.5, Clip = "x.mp3" }));
+        double After(Gde.Story.LineDef line, Gde.Story.LineDef? next = null) => Math.Round(Gde.Story.DialogueForm.UntilNext(line, next, line.Seconds), 2);
+        Check.Equal(2.12, After(plain));
+        Check.Equal(1.0, After(plain with { Cut = 1 }));
+        Check.Equal(2.8, After(plain with { Pause = 0.8 }));
+        Check.Equal(1.6, After(plain with { Overlap = 0.5 }, plain), "never more than 0.4 s over each other:");
+        Check.Equal(1.7, After(plain, plain with { Gap = -0.3 }), "the next one talks into it:");
         Check.Equal("Ja maar...", Gde.Story.DialogueForm.Shown(plain with { Cut = 1 }, "Ja maar."));
     }
 }

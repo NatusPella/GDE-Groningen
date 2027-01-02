@@ -60,7 +60,7 @@ public sealed partial class HomeRoomView
             return;
         }
         var lines = scene.Lines;
-        var up = _talkAt.Step(delta, lines.Length, i => DialogueForm.UntilNext(lines[i]));
+        var up = _talkAt.Step(delta, lines.Length, i => DialogueForm.UntilNext(lines[i], i + 1 < lines.Length ? lines[i + 1] : null, VoiceTimes.Speech(lines[i].Clip, lines[i].Seconds)));
         if (up == lines.Length)
         {
             EndTalk(true);

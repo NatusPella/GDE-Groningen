@@ -75,7 +75,7 @@ public partial class Main
     private void SetupWorldViews()
     {
         Models.Prepare(_session.VehicleCatalog);
-        _fleet = new VehicleFleet(this, _session.VehicleCatalog);
+        _fleet = new VehicleFleet(this, _session.VehicleCatalog) { IdleBusText = _texts[new TextKey("economy.bus.idle")] };
         AddChild(_effects = new WorldEffects(_session.World, _session.CoreRoads, _atmosphere));
         AddChild(_policeView = new PoliceView());
         AddChild(_closureView = new ClosureView(_session.Closures));
@@ -308,6 +308,7 @@ public partial class Main
         FrameProbe.Mark(FramePart.Camera);
         var (clock, weather) = PictureSky(_session.Weather.At(FocusX, FocusY));
         _atmosphere.Film = _director?.Light;
+        _atmosphere.Filming = _director?.Playing ?? false;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
             _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
@@ -400,7 +401,11 @@ public partial class Main
         _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
         (_countrysideView.Hour, _countrysideView.Wetness) = (_session.Clock.Hour, weather.Wet);
-        _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
+        _countrysideView.Staged.Clear();
+        _director?.FieldWork(_countrysideView.Staged);
+        // a film looks elsewhere than where the player stands: its machines and their implements are there
+        var (countryX, countryY) = _director?.Elsewhere ?? (FocusX, FocusY);
+        _countrysideView.Update(_originX, _originY, countryX, countryY, delta);
         DrawStreet();
         _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);

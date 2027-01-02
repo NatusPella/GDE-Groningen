@@ -362,7 +362,12 @@ public static class Models
                 if (!far) mesh.Add(CraftShapes.PlaneCockpit());
             }
             if (BusDisplay.Is(spec.Id)) BusDisplay.Finish(mesh, spec.Id, far);
-            if (spec.Id == "maaidorser") WidenHeader(mesh);
+            if (spec.Id == "maaidorser")
+            {
+                WidenHeader(mesh);
+                mesh = OpenCab(mesh, (float)spec.Length / 2);
+            }
+            if (spec.Id is "taxi" or "nachtbraker") MirrorRoofSign(mesh);
             if (spec.Family == VehicleFamily.Boat && !far) mesh.Add(CraftShapes.Gear(spec));
             Lamped(mesh, spec, far);
             return mesh;
@@ -405,6 +410,67 @@ public static class Models
             if (Enumerable.Range(i, 3).Any(k => mesh.Vertices[k].Z < HeaderFrom || mesh.Vertices[k].Y > HeaderTop)) continue;
             for (var k = i; k < i + 3; k++) mesh.Vertices[k] *= new Vector3(HeaderWider, 1, 1);
         }
+    }
+
+    // the cab of the pack is filled with a dark dummy and a block in front of it, which swallow the real driver: out with
+    // them, in with a chair and a column
+    private static MeshData OpenCab(MeshData mesh, float half)
+    {
+        var kept = new MeshData { WheelRadius = mesh.WheelRadius };
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+        {
+            var c = mesh.Colors[i];
+            var middle = (mesh.Vertices[i] + mesh.Vertices[i + 1] + mesh.Vertices[i + 2]) / 3;
+            if (c.R8 == 38 && c.G8 == 46 && c.B8 is 53 or 50 && middle.Y > 2 && Math.Abs(middle.X) < 0.5f) continue;
+            for (var k = i; k < i + 3; k++)
+            {
+                kept.Vertices.Add(mesh.Vertices[k]);
+                kept.Normals.Add(mesh.Normals[k]);
+                kept.Colors.Add(mesh.Colors[k]);
+                kept.Uv.Add(mesh.Uv[k]);
+                kept.Uv2.Add(mesh.Uv2[k]);
+            }
+        }
+        var chair = new MeshBuilder(false);
+        var dark = Color.Color8(38, 46, 53);
+        var seat = half - 1.95f;
+        chair.Box(new Vector3(0.5f, 0.12f, 0.45f), new Vector3(0, 2.4f, seat - 0.05f), dark);
+        chair.Box(new Vector3(0.5f, 0.6f, 0.1f), new Vector3(0, 2.75f, seat - 0.33f), dark);
+        chair.Box(new Vector3(0.1f, 0.7f, 0.1f), new Vector3(0, 2.75f, seat + 0.62f), dark);
+        kept.Add(chair.Data);
+        return kept;
+    }
+
+    // the letters on the front of the pack's roof sign miss half their strokes: the front gets those of the back,
+    // turned half round the middle of the sign
+    private static void MirrorRoofSign(MeshData mesh)
+    {
+        const float Above = 1.45f;
+        var letters = new List<int>();
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+            if ((int)(mesh.Uv[i].X + 0.5f) % 32 == (int)VehicleModels.Surface.Paint &&
+                mesh.Vertices[i].Y > Above && mesh.Vertices[i + 1].Y > Above && mesh.Vertices[i + 2].Y > Above) letters.Add(i);
+        if (letters.Count == 0) return;
+        var depths = letters.SelectMany(i => new[] { mesh.Vertices[i].Z, mesh.Vertices[i + 1].Z, mesh.Vertices[i + 2].Z }).ToArray();
+        var middle = (depths.Min() + depths.Max()) / 2;
+        var kept = new MeshData { WheelRadius = mesh.WheelRadius };
+        void Copy(int k, bool turned)
+        {
+            var (v, n) = (mesh.Vertices[k], mesh.Normals[k]);
+            kept.Vertices.Add(turned ? new Vector3(-v.X, v.Y, 2 * middle - v.Z) : v);
+            kept.Normals.Add(turned ? new Vector3(-n.X, n.Y, -n.Z) : n);
+            kept.Colors.Add(mesh.Colors[k]);
+            kept.Uv.Add(mesh.Uv[k]);
+            kept.Uv2.Add(mesh.Uv2[k]);
+        }
+        var front = letters.Where(i => mesh.Vertices[i].Z > middle).ToHashSet();
+        for (var i = 0; i + 2 < mesh.Vertices.Count; i += 3)
+            if (!front.Contains(i))
+                for (var k = i; k < i + 3; k++) Copy(k, false);
+        foreach (var i in letters.Where(i => !front.Contains(i)))
+            for (var k = i; k < i + 3; k++) Copy(k, true);
+        mesh.Vertices.Clear(); mesh.Normals.Clear(); mesh.Colors.Clear(); mesh.Uv.Clear(); mesh.Uv2.Clear();
+        mesh.Add(kept);
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, LampLayout> Layouts = new();

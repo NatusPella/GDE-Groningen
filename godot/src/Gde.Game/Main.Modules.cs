@@ -363,6 +363,7 @@ public partial class Main
         {
             // a film waits until the world around its place is on screen
             Paused = () => FilmRules.Holds(_ready, _lan?.InLobby ?? false, _hud?.MenuOpen ?? false, _sheet?.Visible ?? false)
+                || Covered
                 || _director!.Elsewhere is { } there && !_streamer.Settled(there.X, there.Y),
             Clear = _session.World.Clear,
             Ground = _session.World.Terrain!.GroundHeight,
@@ -379,10 +380,21 @@ public partial class Main
         };
         _director.Choice = film => _openingCreators.Waiting(film);
         _director.RideHint = () => T("cutscenes.ride.hint");
+        // "this shirt until Thursday" only from somebody who has one on
+        _director.LeftOut = key => key == "story.scene.C00.1b.6" && !Gde.Wardrobe.ClothingRules.WearsShirt(_session.Wardrobe.Catalog,
+            _session.Wardrobe.WornBy(Gde.Wardrobe.Heroes.PlayedBy(Gde.Wardrobe.Hero.Tammo, Me, _session.Wardrobe.HeroOf,
+                _session.Simulation.Players.Where(p => p.Connected).Select(p => p.Id)), Gde.Wardrobe.Hero.Tammo));
+        _director.PromptText = kind =>
+        {
+            var (action, word) = kind == "horn" ? ("vehicle_horn", "cutscenes.prompt.horn") : ("foot_interact", "cutscenes.prompt.answer");
+            var cap = _input.Glyphs.Of(action) is { } glyph ? Gde.Game.Controls.Glyphs.Word(glyph, T) : "";
+            return cap.Length == 0 ? T(word) : cap + "  " + T(word);
+        };
+        _director.MusicRequested += file => _audio?.FilmCue(file);
         _director.RealSet = FilmBuilding;
         _director.Solids = _streamer.Solids;
         _director.RealSetDone = () => { if (_filmCut) { _filmCut = false; _streamer.Cut([], [], 0); _interiors!.Recut(); } };
-        _director.Setup(CutsceneLibrary.Load(data), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
+        _director.Setup(CutsceneLibrary.Load(data, film => _director.Timed(film, _session.StoryContent.Scene)), _texts, _hud!, _dialogue, _audio!, _session.VehicleCatalog,
             () => new CutsceneSpot(FocusX, FocusY, Math.PI / 2 - _heading), () => (_originX, _originY));
         _director.WaitsForKey = () => _hud!.Untimed;
         _director.Skipped += scene => Privacy.GameTelemetry.Track("cutscene_skipped", ("scene", scene));
@@ -396,6 +408,7 @@ public partial class Main
             if (filming) _room?.Abort();
             if (!filming)
             {
+                _audio?.FilmCue("");
                 _camera.MakeCurrent();
                 // behind the player at once: easing from where the camera was left would fly across the map
                 _snapCamera = true;
@@ -551,12 +564,15 @@ public partial class Main
         UpdateForum(delta);
         UpdateMuseum();
         UpdateMarkt();
-        _landmarks!.Update(FocusX, FocusY, _originX, _originY);
+        // a film looks elsewhere than where the player stands: the landmark in its picture is drawn in full
+        var (seenX, seenY) = _director?.Elsewhere ?? (FocusX, FocusY);
+        _landmarks!.Update(seenX, seenY, _originX, _originY);
         DrawHall(delta);
         _guide.Update(Focus, _originX, _originY);
         ShowSideStories();
         _transport!.Update(Focus, onFoot, blocked, (_hud.Settings.LiveTransit && !Guest, _hud.Settings.LiveTrains && !Guest), _originX, _originY, delta, _accumulator / Gde.Core.Simulation.TickSeconds);
         _stage.Draw(_originX, _originY);
+        CarryBox();
         _storyRoom.Draw(_originX, _originY);
         DrawDrachtenCones();
         _sideJobs!.UpdateFrame(delta, _originX, _originY, FocusX, FocusY);

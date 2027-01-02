@@ -22,8 +22,11 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     // The full facades and the small parts are drawn to some 500 m, and are most of the video memory of a near tile:
     // only tiles this close hold them. In from further than they are seen, so that they are there in time.
     private readonly bool _phone = Device.Phone;
-    // short of memory: the rings a phone has on Middel, whatever the graphics level
-    private TileRings Rings => MemoryGuard.Less ? TileRings.Of(true, 1) : TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
+    // filming goes before all; short of memory: the rings a phone has on Middel, whatever the graphics level
+    private TileRings Rings => FilmRender.On ? FilmRings : MemoryGuard.Less ? TileRings.Of(true, 1) : TileRings.Of(_phone, (int)(Lamps?.Quality ?? Atmosphere.QualityName.Hoog));
+    // for recording: full facades, small parts and trees far beyond where they are seen to change; the near tiles
+    // themselves no wider, memory is what a recording runs out of
+    private static readonly TileRings FilmRings = new(1600, 1900, 1100, 1400, 900, 950, 600, 600, 2);
     // where the single trees of a near tile stop (their reach plus 150, see Upload) and the clumps take over
     private double TreeSwitch => Props.Range(InstanceKind.Tree) * Rings.Props + 150;
     private double LoadRadius => Rings.Load;
@@ -103,6 +106,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
 
     /// <summary>A place the camera is going to next: its near tiles are read once the present one has its own.</summary>
     public (double X, double Y)? Ahead { get; set; }
+
+    /// <summary>A film stands still (or in black) until its next place is in: then more per frame than in play.</summary>
+    public bool Rush { get; set; }
+    private const long RushBudget = 60_000;
 
     /// <summary>Where the opening will end: read early and kept in, so that skipping to it waits for little.</summary>
     public (double X, double Y)? Home { get; set; }
@@ -237,6 +244,12 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
     private Point _ahead;
     private ulong _looked;
 
+    /// <summary>Whether a film is on screen, which shows no bicycles lying about.</summary>
+    public bool Tidy
+    {
+        set => _bikes.Tidy = value;
+    }
+
     /// <summary>Where the camera stands, when that is known.</summary>
     public (double X, double Y)? Eye { get; set; }
 
@@ -248,7 +261,7 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         if (loading) _lookAhead.Reset();
         _ahead = _lookAhead.Update(x, y, _looked == 0 ? 0 : (now - _looked) / 1e6, Course.Points, Course.Segment);
         _looked = now;
-        Volatile.Write(ref _meshRoom, !loading ? MeshVerticesPerFrame : _phone ? PhoneLoadingVertices : int.MaxValue);
+        Volatile.Write(ref _meshRoom, !loading && !Rush ? MeshVerticesPerFrame : _phone ? PhoneLoadingVertices : int.MaxValue);
         Unload(x, y);
         FreeDropped(loading);
         for (var i = _reading.Count - 1; i >= 0; i--)
@@ -264,10 +277,10 @@ public sealed class TileStreamer(World3D world, string directory, BakedManifest 
         // behind the loading screen there is no frame to protect; during play a further part only starts while there is
         // half of the budget left, as one part can take longer than all of it
         // (on a phone it has one all the same: a frame of seconds is a game that does not respond)
-        var limit = loading && _phone ? PhoneLoadingBudget : BudgetMicroseconds;
+        var limit = loading && _phone ? PhoneLoadingBudget : Rush ? RushBudget : BudgetMicroseconds;
         while (_uploads.Count > 0 && (loading && !_phone || Time.GetTicksUsec() - started < limit))
         {
-            if (!loading) limit = BudgetMicroseconds / 2;
+            if (!loading) limit = (Rush ? RushBudget : BudgetMicroseconds) / 2;
             var (tile, part) = _uploads.Dequeue();
             if (tile.Gone || part.Detail != 0 && part.Detail != tile.Detail)
             {

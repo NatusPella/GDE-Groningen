@@ -35,7 +35,7 @@ public partial class Main
         var was = _session.Wardrobe.HeroOf(Me);
         var creator = new Creator(_session.Wardrobe.Catalog) { Hero = hero };
         // the second one also asks who of the two is played
-        var screen = new CreatorScreen(creator, _texts) { Single = true, CanGoBack = false, ChoosesWho = hero == Hero.Anita && !_hud.InSession };
+        var screen = new CreatorScreen(creator, _texts) { Single = true, OverFilm = true, CanGoBack = false, ChoosesWho = hero == Hero.Anita && !_hud.InSession };
         _hud.ShowOwnCreator(screen, () =>
         {
             // chosen over a film that holds the world still: it takes effect at once, so the film goes on in those clothes

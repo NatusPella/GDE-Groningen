@@ -102,6 +102,14 @@ public sealed class ParkedBikes(World3D world)
 
     public void Remove(object cell) => _dirty |= _cells.Remove(cell);
 
+    private bool _tidy;
+
+    /// <summary>In a film the bicycles that lie on the ground are left out: in a passing picture they read as a fault.</summary>
+    public bool Tidy
+    {
+        set => (_tidy, _dirty) = (value, _dirty || _tidy != value);
+    }
+
     /// <summary>Something was knocked over or stands again.</summary>
     public void Changed() => _dirty = true;
 
@@ -143,7 +151,7 @@ public sealed class ParkedBikes(World3D world)
             foreach (var bike in bikes)
             {
                 double dx = bike.X - x, dy = bike.Y - y, squared = dx * dx + dy * dy;
-                if (squared > reach * reach || down.Contains(bike.Key)) continue;
+                if (squared > reach * reach || down.Contains(bike.Key) || _tidy && bike.Lying) continue;
                 double ex = bike.X - eye.X, ey = bike.Y - eye.Y;
                 squared = Math.Min(squared, ex * ex + ey * ey);
                 var detail = squared < BikeModels.NearTo * BikeModels.NearTo ? BikeDetail.Near

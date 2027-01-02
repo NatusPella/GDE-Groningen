@@ -93,9 +93,28 @@ public static class OpeningFlowTests
             Check.That(film.Travels, $"{film.Id} does not load the world where it plays");
             Check.That(film.Lines.All(l => l.At + l.Dur <= film.Duration), $"{film.Id} ends before its lines do");
         }
-        // from the seat all the way, but for the one look over the roofs at the tower the driver names
+        // mostly from the seats, with the things that are talked about and the car itself seen from outside (owner 31-12)
         var ride = films.Single(f => f.Interactive).Shots;
-        Check.That(ride.All(s => s.Shot is "seat" or "crane") && ride.Count(s => s.Shot == "crane") == 1, "the ride has one point of view, but for the tower");
+        var seats = ride.Count(s => s.Shot == "seat");
+        Check.That(seats >= 10 && ride.Length - seats >= 6, $"the ride mixes the cab and the outside: {seats} of {ride.Length} from the seats");
+    }
+
+    [Test]
+    public static void TheFirstDriveCanBeSkippedByItsDriverOnly()
+    {
+        var g = Game();
+        var goal = Stage(g, "h1-vismarkt").At!;
+        var car = g.Vehicles.Spawn("mug", goal.X + 900, goal.Y);
+        Stand(g, One, goal.X + 900, goal.Y);
+        g.Do(new Gde.Vehicles.EnterVehicle(One, car.Id), 2);
+        SkipTo(g, One, "h1x-flat");
+        g.Do(new Gde.Vehicles.SkipDrive(One), 2);
+        Check.Equal(true, car.X > goal.X + 800, "skipped outside the first drive:");
+        SkipTo(g, One, "h1-vismarkt");
+        g.Do(new Gde.Vehicles.SkipDrive(Two), 2);
+        Check.Equal(true, car.X > goal.X + 800, "a player who does not drive moved the car:");
+        g.Do(new Gde.Vehicles.SkipDrive(One), 2);
+        Check.Equal(true, Math.Abs(car.X - goal.X) < 5, "the car did not arrive:");
     }
 
     [Test]
