@@ -651,7 +651,8 @@ function cityShots(all) {
   show(
     report,
     report + 4 * quarter,
-    ['outside', [1762, 1416, 5], [1782, 1416, 1], 44, report],
+    // just off the west stand of the stadium: its footprint starts at the front row
+    ['outside', [1766, 1416, 5], [1786, 1416, 1], 44, report],
     ['outside', [-5122, -8340, 7], [-5142, -8364, 1], 46, report + quarter],
     ['outside', [1455, -1340, 60], [1530, -1395, 90], 30, report + 2 * quarter],
     ['outside', [-586, -532, 3], [-600, -548, 1.5], 50, report + 3 * quarter],
