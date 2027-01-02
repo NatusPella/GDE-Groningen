@@ -123,6 +123,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
         session.Craft.Pigeons.Mirror(me, play.Item2);
         session.Craft.Atc.Mirror(me, play.Item3);
         ReadBuses();
+        ReadRealBuses();
         ReadCabin();
         ReadSpikes();
         ReadAir();
@@ -340,6 +341,23 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             if (view.TryLatest(AirSection.Key_, id, out var data, out _)) AirSection.Read(session.Craft.Aviation, id, data);
     }
 
+    private void ReadRealBuses()
+    {
+        if (session.RealBuses is not { } real) return;
+        view.Ids(RealBusSection.Key_, _ids);
+        var states = new List<(BusId, long, WorldPos, double, bool, int, bool)>(_ids.Count);
+        foreach (var id in _ids)
+        {
+            if (!view.TryLatest(RealBusSection.Key_, id, out var data, out _)) continue;
+            var r = new PacketReader(data);
+            var bus = new BusId(r.I32(), r.I32(), r.I32());
+            var vehicle = r.I64();
+            states.Add(vehicle == 0 ? (bus, 0L, default, 0, false, 0, false)
+                : (bus, vehicle, r.Position(), r.F32(), r.Bool(), r.I32(), r.Bool()));
+        }
+        real.Mirror(states);
+    }
+
     private void ReadCabin()
     {
         if (session.Cabin is not { } cabin) return;
@@ -368,7 +386,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
             if (!view.TryLatest(LiveBusSection.Key_, id, out var data, out _)) continue;
             var r = new PacketReader(data);
             var direction = r.Byte() == 1 ? 1 : -1;
-            var bus = new ServiceVehicle(unchecked((int)(uint)id), direction, r.Position(), r.F32(), r.Bool(), r.I32());
+            var bus = new ServiceVehicle(unchecked((int)(uint)id), direction, r.Position(), r.F32(), r.Bool(), r.I32(), Live: r.Bool());
             gone.Remove(id);
             if (!_buses.Seen.TryGetValue(id, out var old)) _buses.Seen[id] = (bus.Position, bus, _buses.Step);
             else if (old.To != bus) _buses.Seen[id] = (old.To.Position, bus, _buses.Step);
@@ -391,6 +409,7 @@ public sealed class GuestMirror(GameSession session, SnapshotView view, Func<Pla
     public void Restore()
     {
         if (_mirroring && session.Buses is { } buses) buses.Live = _own;
+        session.RealBuses?.Mirror(null);
         session.SideJobs.Remote = null;
         if (session.Machinist is { } machinist) machinist.Remote = null;
         session.Countryside.Unmirror();

@@ -76,6 +76,8 @@ public sealed partial class GameSession
     public PlatformRoundSystem? PlatformRounds { get; private set; }
     public MachinistSystem? Machinist { get; private set; }
     public BusSystem? Buses { get; private set; }
+    /// <summary>The buses near players as vehicles of the world (ADR 0136).</summary>
+    public RealBusSystem? RealBuses { get; private set; }
     public LineShiftSystem? LineShifts { get; private set; }
     public BridgeSystem? Bridges { get; private set; }
     public JourneySystem Journeys { get; } = new();
@@ -311,6 +313,9 @@ public sealed partial class GameSession
             (player, wage, context) => Economy.Career.Earn(player, "bus", wage, new TextKey("transit.shift.wage"), context, xp: 8, count: 1));
         LineShifts.Pose = id => Vehicles.Find(id) is { } bus ? (bus.Position, bus.Heading) : null;
         Simulation.Add(LineShifts);
+        RealBuses = new RealBusSystem(Buses, Vehicles, RoadHeight) { Around = AroundBus };
+        Buses.Bodies = RealBuses;
+        Simulation.Add(RealBuses);
         Simulation.Add(Bridges);
         Simulation.Add(Locks);
         Simulation.Add(new TourBoatSystem(transit.Boat, Clock, Bridges));

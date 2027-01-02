@@ -222,11 +222,12 @@ public partial class CutsceneDirector : Node3D
 
     private Vector2 _glance;
 
-    /// <summary>Turns the player's head in a film they sit in; radians to the right and up.</summary>
-    public void Look(float yaw, float pitch)
+    /// <summary>Turns the player's head in a film they sit in, with the signs of looking around on foot (LookSigns).</summary>
+    public void Turn(double yaw, double pitch)
     {
         if (!Riding) return;
-        _glance = new Vector2(Math.Clamp(_glance.X + yaw, -2.4f, 2.4f), Math.Clamp(_glance.Y + pitch, -0.45f, 0.6f));
+        var (right, up) = LookSigns.Head(yaw, pitch);
+        _glance = new Vector2(Math.Clamp(_glance.X + (float)right, -2.4f, 2.4f), Math.Clamp(_glance.Y + (float)up, -0.45f, 0.6f));
     }
 
     /// <summary>Where a travelling film looks, far from the player or not: the world has to be loaded there.</summary>
@@ -541,11 +542,11 @@ public partial class CutsceneDirector : Node3D
             return;
         }
         var (originX, originY) = _origin();
-        if (_film.Interactive)
+        // the right stick of a pad turns the head too
+        if (_film.Interactive && GameInput.Shared is { } pad)
         {
-            // the right stick of a pad turns the head too
-            var stick = new Vector2(Input.GetJoyAxis(0, JoyAxis.RightX), Input.GetJoyAxis(0, JoyAxis.RightY));
-            if (stick.Length() > 0.2f) Look(stick.X * (float)delta * 2.2f, -stick.Y * (float)delta * 1.4f);
+            var (yaw, pitch) = pad.Look(delta);
+            Turn(yaw, pitch);
         }
         _view!.Glance = (_glance.X, _glance.Y);
         Hint();

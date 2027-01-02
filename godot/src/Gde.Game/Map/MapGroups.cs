@@ -24,7 +24,7 @@ public static class MapGroups
             S("tree", "outdoors", "uitkijkpunt", "duif", "sport", "landmark")),
         new("shops", "storefront", S("fork-knife", "food", "horeca", "standplaats"), S("storefront", "stores", "shops", "shopsWapens"),
             S("car", "dealers", "shopsVoertuigen"), S("storefront", "enterable", "betreedbaar"), S("wrench", "garage", "garage"), S("gas-pump", "fuel", "brandstof")),
-        new("travel", "bus", S("bus", "stops", "halte"), S("train", "stations", "trein"), S("anchor-simple", "harbours", "water"),
+        new("travel", "bus", S("bus", "stops", "halte", "buslive"), S("train", "stations", "trein"), S("anchor-simple", "harbours", "water"),
             S("map-pin", "parking", "parkeren"), S("car-profile", "rides", "car")),
         new("help", "first-aid-kit", S("first-aid-kit", "care", "zorg"), S("police-car", "police", "politiebureau"),
             S("camera", "cameras", "flitspaal")),

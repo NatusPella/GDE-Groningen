@@ -19,6 +19,10 @@ public partial class Main
         AddChild(_busView = new BusRideView(_session, Me, BusOf, player => PersonStyle.Of(_session.Wardrobe, player), Translate, Send));
     }
 
+    // the vehicle not to draw while its inside is shown: a driven bus, or the real bus of a run one rides
+    private long HiddenBus => _busView is { HiddenScheduled: not 0 } && _session.Buses is { } buses && buses.Riding(Me) is { } id && buses.Find(id) is { Vehicle: > 0 } bus
+        ? bus.Vehicle : _busView?.HiddenVehicle ?? 0;
+
     /// <summary>The bus somebody rides, where it is drawn on this screen.</summary>
     private BusSeen? BusOf(PlayerId player)
     {
