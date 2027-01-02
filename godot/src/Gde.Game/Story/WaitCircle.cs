@@ -34,7 +34,8 @@ public sealed partial class WaitCircle : Node3D
         ("bank", ["perron", "station", "halte", "bushok"]),
     ];
 
-    private readonly Node3D _things = new();
+    // made on the first dressing: a node made ahead and never added is not freed with the ring
+    private Node3D? _things;
     private string _dressed = "";
 
     /// <summary>Which things fit a wait, going by what the step says (game/js/wachtprops.js); a crate when nothing fits.</summary>
@@ -51,7 +52,7 @@ public sealed partial class WaitCircle : Node3D
     {
         if (text == _dressed) return;
         _dressed = text;
-        if (_things.GetParent() is null) AddChild(_things);
+        if (_things is null) AddChild(_things = new Node3D());
         foreach (var child in _things.GetChildren()) child.QueueFree();
         var mesh = Services.ServiceMeshes.Get(Dressing(text), new Color("2f4a6a"));
         for (var i = 0; i < 3; i++)
