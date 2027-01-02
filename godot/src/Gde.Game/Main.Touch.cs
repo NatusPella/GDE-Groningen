@@ -48,19 +48,21 @@ public partial class Main
     private void AddTouch()
     {
         var layer = _touchLayer = new CanvasLayer { Layer = PlayLayer };
+        layer.AddToGroup(TouchControls.Layers);
         AddChild(layer);
         layer.AddChild(_touch = TouchControls.Create(T));
         _touch.Looked += drag =>
         {
-            // in the taxi or the train of a film the head turns, the world has no camera of its own then
-            if (_director?.Filming ?? false)
+            var (yaw, pitch) = LookSigns.Drag(drag.X, drag.Y);
+            // in the taxi or the train of a film the head turns, indoors the camera of the room does
+            if (_director?.Filming ?? false) _director.Turn(yaw, pitch);
+            else if (_room is { Open: true }) _room.Look(yaw, pitch);
+            else
             {
-                _director.Look(-drag.X * 0.005f, -drag.Y * 0.004f);
-                return;
+                _horizon.Looked();
+                _cameraYaw += yaw;
+                _cameraPitch = Math.Clamp(_cameraPitch + pitch, MinPitch, 1.2);
             }
-            _horizon.Looked();
-            _cameraYaw -= drag.X * 0.005;
-            _cameraPitch = Math.Clamp(_cameraPitch + drag.Y * 0.004, MinPitch, 1.2);
         };
         _touch.Pointed += drag =>
         {
@@ -72,6 +74,7 @@ public partial class Main
         _touch.Tapped = TapGame;
 
         var above = new CanvasLayer { Layer = 29 };
+        above.AddToGroup(TouchControls.Layers);
         AddChild(above);
         var corner = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         above.AddChild(corner);
@@ -107,11 +110,12 @@ public partial class Main
             // indoors one walks too; while the talk in the flat plays there is only the button to skip it
             : _room is { Staging: true } ? TouchControls.Layout.Film
             : playing && _warm <= SettleFrames && !(_credits?.Playing ?? false) && !(_lookout?.Active ?? false) && !(_sheet?.Visible ?? false) && !_counter.IsOpen && _rebind is null
-                && _room is not { Open: true, Walkable: false }
                 ? TouchControls.Layout.Play : TouchControls.Layout.Hidden;
         // the skip button of a film lies over its black fades and loading cards, or nobody finds it
         _touchLayer!.Layer = layout == TouchControls.Layout.Film ? FilmLayer : _touch.SheetOpen || _room is { Open: true } ? SheetLayer : PlayLayer;
         _touch.Mode(layout, _driving || (_transport?.Cab ?? false));
+        // in the tower one leaves by a door; in any other home the menu button is the way out, as Esc is
+        _touch.Leaves = _room is { Open: true, Walkable: false };
         if (layout == TouchControls.Layout.Play) _touch.Offer(TouchGrid(), TouchExtra());
         _touchBack!.Visible = used && layout == TouchControls.Layout.Hidden && !_hud!.PauseOpen && (_hud!.Closable || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)
             || _counter.IsOpen || _photo.Active || (_lookout?.Active ?? false) || _room is { Open: true } || _rebind is not null);
@@ -151,12 +155,15 @@ public partial class Main
     // a finger beside the touch buttons: a button of the game, the minimap or the prompt answers to it
     private string? TapGame(Vector2 at)
     {
-        if (ButtonUnder(GetTree().Root, at) is not null)
+        if (ButtonUnder(GetTree().Root, at) is BaseButton button)
         {
-            // the engine makes no click of a finger while playing; this one does not reach the actions of the game
-            foreach (var down in (ReadOnlySpan<bool>)[true, false])
-                GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at,
-                    Device = (int)InputEvent.DeviceIdEmulation }, true);
+            // the engine makes no click of a finger while playing, and a button of 4.8 does not take a made-up one of an
+            // emulated mouse: it is pressed directly, so the game hears no mouse and stays on touch
+            if (!button.Disabled)
+            {
+                if (button.ToggleMode) button.ButtonPressed = !button.ButtonPressed;
+                button.EmitSignal(BaseButton.SignalName.Pressed);
+            }
             return "";
         }
         if (Under<Map.Minimap>(GetTree().Root, at) is not null)
@@ -179,7 +186,7 @@ public partial class Main
             Input.ParseInputEvent(new InputEventAction { Action = GameInput.ActionName(action), Pressed = down, Strength = down ? 1 : 0 });
     }
 
-    private static Control? ButtonUnder(Node node, Vector2 at) => Under<BaseButton>(node, at);
+    private static BaseButton? ButtonUnder(Node node, Vector2 at) => Under<BaseButton>(node, at);
 
     // the last drawn lies on top
     private static T? Under<T>(Node node, Vector2 at) where T : Control
