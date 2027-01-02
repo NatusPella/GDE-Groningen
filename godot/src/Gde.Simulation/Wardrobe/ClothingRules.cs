@@ -2,7 +2,7 @@ namespace Gde.Wardrobe;
 
 /// <summary>
 /// Rules on a worn map: slot to piece, plus "hair" (style.colour) and "body". One piece per slot; a dress counts for shirt
-/// and trousers; trousers and shoes can be swapped but not taken off; nobody goes out without shirt, jacket or dress.
+/// and trousers, and a swimsuit needs no shirt over it; trousers and shoes can be swapped but not taken off; nobody goes out without shirt, jacket or dress.
 /// </summary>
 public static class ClothingRules
 {
@@ -14,19 +14,23 @@ public static class ClothingRules
     private static bool IsDress(WardrobeCatalog catalog, IReadOnlyDictionary<string, string> worn) =>
         worn.TryGetValue("top", out var top) && catalog.Parse(top)?.Item.Kind == "dress";
 
+    /// <summary>A swimsuit sits in the place of the trousers and covers the trunk too; a shirt may go over it.</summary>
+    public static bool OnePiece(IReadOnlyDictionary<string, string> worn) =>
+        worn.GetValueOrDefault("bottom")?.StartsWith("badpak.", StringComparison.Ordinal) == true;
+
     /// <summary>Whether a shirt shows on the trunk: not with a dress, a swimsuit or only a jacket.</summary>
     public static bool WearsShirt(WardrobeCatalog catalog, IReadOnlyDictionary<string, string> worn) =>
-        worn.ContainsKey("top") && !IsDress(catalog, worn) && !worn.GetValueOrDefault("bottom", "").StartsWith("badpak.", StringComparison.Ordinal);
+        worn.ContainsKey("top") && !IsDress(catalog, worn) && !OnePiece(worn);
 
     public static bool IsDressed(WardrobeCatalog catalog, IReadOnlyDictionary<string, string> worn) =>
-        HasTorso(worn) && (worn.ContainsKey("bottom") || IsDress(catalog, worn)) && worn.ContainsKey("shoes");
+        (HasTorso(worn) || OnePiece(worn)) && (worn.ContainsKey("bottom") || IsDress(catalog, worn)) && worn.ContainsKey("shoes");
 
     /// <summary>Fills what is missing to go out from the start clothes of the character.</summary>
     public static Dictionary<string, string> EnsureDressed(WardrobeCatalog catalog, IReadOnlyDictionary<string, string> worn, Hero hero)
     {
         var result = new Dictionary<string, string>(worn, StringComparer.Ordinal);
         var basis = catalog.Data.DefaultWorn[hero.Id()];
-        if (!HasTorso(result)) result["top"] = basis.GetValueOrDefault("top", "tshirt.wit");
+        if (!HasTorso(result) && !OnePiece(result)) result["top"] = basis.GetValueOrDefault("top", "tshirt.wit");
         if (!result.ContainsKey("bottom") && !IsDress(catalog, result)) result["bottom"] = basis["bottom"];
         if (!result.ContainsKey("shoes")) result["shoes"] = basis["shoes"];
         return result;

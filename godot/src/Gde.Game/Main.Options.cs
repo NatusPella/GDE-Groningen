@@ -85,7 +85,8 @@ public partial class Main
         // --quality is for measuring and screenshots: it wins
         if (!_fixedQuality) _atmosphere.SetQuality((QualityName)(int)settings.Graphics);
         // --edges, like --quality, is for measuring and screenshots
-        if (!_fixedEdges) EdgeSmoothing.Use(settings.Edges, GetViewport());
+        EdgeSmoothing.Eight = settings.Msaa8;
+        EdgeSmoothing.Use(_fixedEdges ? EdgeSmoothing.Mode : settings.Edges, GetViewport());
         _atmosphere.NoFlashes = settings.NoFlashes;
         if (_combat is not null) _combat.NoFlashes = settings.NoFlashes;
         _atmosphere.ColourBlind = settings.Colors != ColorMode.Off;

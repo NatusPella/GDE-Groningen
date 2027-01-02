@@ -281,6 +281,7 @@ public partial class AtmosphereDirector : Node3D
         _machine = Machine(rich && !viewport.UseXR);
         _upscaling.Update(_picture.Upscaling, _machine, DrawScale);
         EdgeSmoothing.Temporal = (_upscaling.Method, rich && _picture.Taa);
+        EdgeSmoothing.Level = (Gde.Settings.GraphicsLevel)(int)Quality;
         EdgeSmoothing.Apply(viewport);
         viewport.Scaling3DScale = DrawScale;
         RenderingServer.GlobalShaderParameterSet("gde_puddles", q.Puddles);

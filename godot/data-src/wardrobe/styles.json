@@ -1,0 +1,11 @@
+{
+  "v": {
+    "items": ["blouse", "jurk", "bikinitop_bandeau", "bikinitop_triangel", "bikinitop_sport", "bh_katoen", "bandeau_top", "sportbh_racerback", "crop_longsleeve", "crop_cami", "halter_bloem", "halter_minijurk", "zomerjurkje_bloem", "blouse_bloem", "blouse_dier", "crop_top_sport", "gebreid_vest_kort", "rok", "badpak", "bikinibroekje", "bikinibroekje_hoog", "hipster", "legging_hoog", "legging_78", "rokje_plooi", "rokje_ruches", "rokje_plooi_lang", "tennisrokje", "ballerinas", "mary_janes", "mules", "jelly_sandalen", "gladiatorsandaal", "ribbelsandaal", "plateau_sneakers", "sjaaltje", "sluier", "haarclip", "haarband", "parels", "pumps_h2", "pumps_h4", "pumps_h6", "pumps_h9", "pumps_h12", "slingback_h2", "slingback_h4", "slingback_h6", "slingback_h9", "blokhaksandaal_h4", "blokhaksandaal_h6", "blokhaksandaal_h9", "naaldhaksandaal_h9", "naaldhaksandaal_h12", "plateau_h6", "plateau_h9", "plateau_h12", "sleehak_h4", "sleehak_h6", "sleehak_h9", "enkellaars_blok_h4", "enkellaars_blok_h6", "enkellaars_blok_h9", "western_h2", "western_h4", "chelsea_h2", "chelsea_h4", "loafer_hak_h2", "loafer_hak_h4", "loafer_hak_h6"],
+    "haarstijl": ["long", "bun", "ponytail", "bob", "pixie", "pigtails", "braid"]
+  },
+  "m": {
+    "items": ["boxershort", "zwembroek_boxer", "zwembroek_board", "overhemd", "linnen_overhemd", "henley", "compressieshirt", "colbert", "pantalon", "nette_schoenen", "bootschoenen", "platpet", "platte_pet_zomer"],
+    "haarstijl": ["short", "buzz", "bald", "quiff", "undercut", "mohawk"],
+    "gezicht": ["stoppels", "volbaard", "snor", "sik"]
+  }
+}

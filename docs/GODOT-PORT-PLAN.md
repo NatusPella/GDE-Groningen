@@ -42,7 +42,7 @@ Voorstel voor de normen (eigenaar bevestigt):
 | --- | --- |
 | Beeldtijd p50 / p99 | 16,7 ms / 20 ms |
 | Beelden boven 50 ms | 0 na het laden |
-| Werkgeheugen totaal | hooguit 2 GB |
+| Werkgeheugen totaal | hooguit 6,5 GB procesgeheugen (was 2 GB; eigenaar 02-01-2027, [ADR 0135](../.specs-fire/standards/adr/0135-geheugennorm-los-en-8x-msaa.md)) |
 | Laden tot bestuurbaar | hooguit 15 s |
 
 ## 4. Architectuur

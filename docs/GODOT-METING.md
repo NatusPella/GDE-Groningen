@@ -136,7 +136,8 @@ Wat blijft:
 
 - in een deel van de warme runs nog één beeld van ongeveer 370 ms met twee specialisatieshaders (ook voor de wijziging,
   384 ms). Vermoedelijk wacht het tekenen op de ene werkdraad (zie hieronder); niet bewezen.
-- Procesgeheugen: de norm van 2 GB is niet gehaald en deze wijziging verandert er niets aan. Piek 3,4 GB werkset, na het
+- Procesgeheugen: de toenmalige norm van 2 GB is niet gehaald en deze wijziging verandert er niets aan. Die norm is op
+  02-01-2027 door de eigenaar losgelaten: nu hooguit 6,5 GB, met behoud van de zichtafstand (ADR 0135). Piek 3,4 GB werkset, na het
   laden 5,6 GB privé, waarvan videogeheugen 2,1 GB en beheerde heap 1,2 GB (`spel.log` noemt die nu per laadstap). Het
   grootste deel zit in de tegels van de wereld en de gegevens voor verkeer en routes; onder 2 GB vraagt een andere opzet
   (korter zicht of andere dataopslag), geen instelling. `GCConserveMemory=7` scheelde ongeveer 50 MB heap.

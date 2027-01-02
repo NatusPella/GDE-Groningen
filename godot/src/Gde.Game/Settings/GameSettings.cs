@@ -17,6 +17,19 @@ public enum GraphicsLevel { Laag, Middel, Hoog, Ultra }
 public enum Upscaler { Off, Fsr1, Fsr2, Auto }
 /// <summary>How jagged edges are smoothed: not, by SMAA alone, or with MSAA 2x or 4x on top.</summary>
 public enum EdgeMode { Off, Soft, Sharp, Extra }
+
+/// <summary>
+/// When "Gladste randen" (8x MSAA, owner 02-01-2027) does something: from graphics level Middel, with edges at Extra and
+/// on a machine that has room for it. A card without 8 samples gets the most it has, Godot sees to that.
+/// </summary>
+public static class EightSamples
+{
+    /// <summary>The text key of why this machine never gets it (a phone, OpenGL, little memory), or null; set by the game.</summary>
+    public static string? Machine { get; set; }
+
+    public static string? Why(EdgeMode edges, GraphicsLevel level) =>
+        Machine ?? (level == GraphicsLevel.Laag ? "ui.why.low_graphics" : edges != EdgeMode.Extra ? "ui.why.eight_edges" : null);
+}
 public enum StreetDensity { Quiet, Normal, Busy }
 public enum ViewDistance { Near, Normal, Far, Max }
 public enum WorldColourMode { Off, Subtle, Print }
@@ -91,6 +104,8 @@ public sealed record GameSettings
     /// <summary>Set from the graphics card, like <see cref="DefaultGraphics"/>.</summary>
     public static EdgeMode DefaultEdges { get; set; } = EdgeMode.Extra;
     public EdgeMode Edges { get; init; } = DefaultEdges;
+    /// <summary>8x MSAA where <see cref="EightSamples"/> allows it; on, also for a settings file from before it.</summary>
+    public bool Msaa8 { get; init; } = true;
     /// <summary>A phone starts lighter (other defaults only; every choice stays open).</summary>
     public static bool Phone { get; set; }
     public ViewDistance ViewDistance { get; init; } = Phone ? ViewDistance.Near : ViewDistance.Normal;
