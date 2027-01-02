@@ -47,6 +47,20 @@ public sealed partial class VehicleSystem(VehicleCatalog catalog, IVehicleWorld 
         return v;
     }
 
+    /// <summary>
+    /// <see cref="Spawn"/> under the number a vehicle that was not saved had before a load: whoever saved that
+    /// number finds it again, and loading hands out no new one. A number that is taken gets a fresh one.
+    /// </summary>
+    internal Vehicle Respawn(EntityId id, string specId, double x, double y, double heading, bool foreign)
+    {
+        if (id.Value <= 0 || Find(id) is not null) return Spawn(specId, x, y, heading, foreign);
+        var next = Math.Max(_nextId, id.Value + 1);
+        _nextId = id.Value;
+        var v = Spawn(specId, x, y, heading, foreign);
+        _nextId = next;
+        return v;
+    }
+
     private Vehicle Make(EntityId id, VehicleSpec spec)
     {
         for (var i = _spare.Count - 1; i >= 0; i--)

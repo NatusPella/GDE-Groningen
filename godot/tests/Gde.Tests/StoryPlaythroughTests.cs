@@ -8,6 +8,7 @@ using Gde.SideJobs;
 using Gde.Story;
 using Gde.Transit;
 using Gde.Vehicles;
+using Gde.Wardrobe;
 using Gde.World;
 using StageDef = Gde.Story.StageDef;
 using Surface = Gde.Vehicles.Surface;
@@ -128,7 +129,7 @@ public static class StoryPlaythroughTests
                 if (_session is null) Sim.Step();
                 else
                 {
-                    ClearCyclists();
+                    ClearTheWay();
                     _session.Step();
                 }
                 foreach (var e in Sim.LastEvents)
@@ -144,10 +145,17 @@ public static class StoryPlaythroughTests
             }
         }
 
-        // a player steers around cyclists, the bot cannot: those just ahead of its car are not there
-        private void ClearCyclists()
+        // a player steers around cyclists and waiting buses, the bot cannot: those just ahead of its car are not there
+        private void ClearTheWay()
         {
             if (Riding is not { } v || v.Spec.Family is not (VehicleFamily.Car or VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor)) return;
+            // a scheduled bus waits for what is in its way (ADR 0136), here for a bot that never gives way
+            for (var i = Vehicles.Vehicles.Count - 1; i >= 0; i--)
+            {
+                var bus = Vehicles.Vehicles[i];
+                if (bus.Passing && bus.Driver is null && bus.Spec.Id == Gde.Transit.RealBusSystem.Model && bus.Position.DistanceTo(v.Position) < 30)
+                    Vehicles.Remove(bus.Id);
+            }
             var bikes = _session!.Traffic.Vehicles;
             for (var i = 0; i < bikes.Length; i++)
                 if (bikes[i].Kind == Gde.Traffic.VehicleKind.Bike && bikes[i].Position.DistanceTo(v.Position) < 30 && _session.Traffic.Remove(bikes[i].Id))
@@ -590,6 +598,9 @@ public static class StoryPlaythroughTests
                 if (step.Kind != StepKind.Mission) { Step(); return; }
                 if (step.Requires.Contains("night")) Night();
                 if (step.Requires.Contains("owns:bike") && Economy.Garage.Find(One, "omafiets") is null) Send(new BuyCommand(One, "fietsen", "omafiets"));
+                // the heist asks for black clothes (#1611); without a wardrobe, as headless, nothing is asked
+                if (_session is not null && step.Requires.Contains(StoryFacts.HeistGearFact) && !_session.Wardrobe.OwnsSet(One, "incognito"))
+                    Send(new BuySetCommand(One, _session.Wardrobe.HeroOf(One).Id() + ":incognito"));
                 Walk(step.Start!.X, step.Start.Y);
                 Step();
                 Send(new StartMission(One, step.Id));

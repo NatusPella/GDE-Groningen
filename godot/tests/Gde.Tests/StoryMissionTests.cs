@@ -249,6 +249,25 @@ public static class StoryMissionTests
         Check.That(Failed(g, "stage2.fail0"), "escaped: " + string.Join(",", g.Failures));
     }
 
+    // M07: the tanker is 750 m from the start, further than the 380 m at which it is lost
+    [Test]
+    public static void TheParkedTankerWaitsForSomebodyOnTheWayToIt()
+    {
+        var g = Game();
+        var run = g.Reach("M07", 2);
+        g.Step(2);
+        var tanker = g.Vehicles.Vehicles.Single(v => v.Spec.Id == "tankwagen");
+        var car = g.Vehicles.VehicleOf(One)!;
+        var (x, y) = (tanker.X, tanker.Y);
+        for (var away = 750.0; away > 50 && g.Failures.Count == 0; away -= 9.5 / 30)
+        {
+            (car.X, car.Y, car.Speed) = (x - away, y, 0);
+            g.Step();
+        }
+        Check.Equal("", string.Join(",", g.Failures));
+        Check.Equal(2, run.Stage);
+    }
+
     [Test]
     public static void ASteamTrainThatRunsThroughTheStationFails()
     {
