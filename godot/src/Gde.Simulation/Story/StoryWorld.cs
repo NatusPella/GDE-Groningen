@@ -68,6 +68,8 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         /// <summary>Side mission rounds hit, or hold lines told.</summary>
         public int Hits;
         public bool Engaged, Close;
+        /// <summary>How far the nearest player was when a parked target was first looked at.</summary>
+        public double? FirstNearest;
         public readonly HashSet<PlayerId> Airborne = [];
         public Hazards Hazards = null!;
         /// <summary>The vehicle that is chased, when it is a real one.</summary>
@@ -269,6 +271,7 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
         state.Stage = run.Stage;
         state.Task = data.Tasks.GetValueOrDefault($"{run.Step.Id}:{run.Stage}");
         (state.Reported, state.Engaged, state.Close, state.Hits) = (false, false, false, 0);
+        state.FirstNearest = null;
         (state.RailSpeed, state.Near, state.Far, state.Along, state.PressedAt) = (0, 0, 0, 0, -1);
         state.Arena = null;
         (state.Shot, state.Blocked, state.CloseFor, state.Misses, state.Landed) = (0, 0, 0, 0, 0);
@@ -616,8 +619,10 @@ public sealed partial class StoryWorld(StorySystem story, StoryWorldData data, V
                 return;
             }
         }
-        // a parked target does not wait for ever (missionrules.js chaseWaitMax)
-        state.Engaged |= nearest <= task.Parked || hurt > 0 || run.StageAge > run.Limit(ParkedWait + Math.Max(0, nearest - task.Parked) / 10);
+        // a parked target does not wait for ever (missionrules.js chaseWaitMax): the time of the drive to it from where
+        // the chase began, not from where the player is now, or it leaves while they are still on their way
+        var start = state.FirstNearest ??= nearest;
+        state.Engaged |= nearest <= task.Parked || hurt > 0 || run.StageAge > run.Limit(ParkedWait + Math.Max(0, start - task.Parked) / 10);
         if (state.Engaged)
         {
             state.Blocked = nearest < BlockReach && Blocking(run, v, context) ? state.Blocked + context.Delta : 0;
