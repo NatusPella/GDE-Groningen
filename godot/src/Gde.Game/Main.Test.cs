@@ -9,7 +9,8 @@ namespace Gde.Game;
 
 /// <summary>
 /// Driving the game from the command line, to check it on screen: --shots=dir with --shot-at=seconds,... ;
-/// --demo holds the throttle; --press=Key@seconds,... presses keys; --open=screen@seconds,... opens a screen
+/// --demo holds the throttle; --press=Key@seconds,... presses keys; --tap=x/y@seconds+seconds,... puts a finger there
+/// (in the units of the screen, as long as the second number) for a run with --touch; --open=screen@seconds,... opens a screen
 /// (visit:plan and room:name show a home or a room of the story, inside:kind or inside:hall/id walks into a building)
 /// (words:name, press:text, quit, menu:tab/part or menu:number, sheet:closet|barber|clothes|business|farm|career|album|errands|pets|help|playlists|cheats, counter:shop or counter:garage, rebind, map, door, host, vote, wanted:stars, mugging, activity:padel); --at=x,y starts on foot there; --eye=x,y,h with --look=x,y,h looks from a camera of its own; --hour=h moves the
 /// clock; --hero=tessa plays them as Tessa; --film=id,... with --shots saves every shot of those films (the middle of it), --film-shots=n only n of each,
@@ -33,7 +34,9 @@ public partial class Main
     private double _demoAfter;
     private double[] _shotAt = [3, 11, 19, 28];
     private readonly List<(double At, Key Key, double Hold)> _presses = [];
-    private int _shot, _press, _open;
+    private int _shot, _press, _open, _tap;
+    private readonly List<(double At, Vector2 Where, double Hold)> _taps = [];
+    private (double At, Vector2 Where)? _lift;
     private FrameStats? _frameCount;
     private readonly List<(double At, string Screen)> _opens = [];
     private Task<IReadOnlyList<Point>?>? _goto;
@@ -96,6 +99,13 @@ public partial class Main
                 when.Length > 1 ? double.Parse(when[1], CultureInfo.InvariantCulture) : 0));
         }
         _presses.Sort((a, b) => a.At.CompareTo(b.At));
+        foreach (var tap in args.GetValueOrDefault("--tap")?.Split(',') ?? [])
+        {
+            var parts = tap.Split('@', '/', '+');
+            var n = parts.Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            _taps.Add((n[2], new Vector2((float)n[0], (float)n[1]), n.Length > 3 ? n[3] : 0.3));
+        }
+        _taps.Sort((a, b) => a.At.CompareTo(b.At));
         static double[]? Triple(string? text) => text?.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
         (_eye, _look) = (Triple(args.GetValueOrDefault("--eye")), Triple(args.GetValueOrDefault("--look")));
         _lookoutArgument = args.GetValueOrDefault("--look-out");
@@ -231,6 +241,9 @@ public partial class Main
         _streamer.Cut(a, b, _testCuts.Count);
     }
 
+    private void Finger(Vector2 where, bool down) =>
+        Input.ParseInputEvent(new InputEventScreenTouch { Position = GetTree().Root.GetFinalTransform() * where, Pressed = down });
+
     private void RunTest()
     {
         if (_wantedHour is { } wanted && _elapsed >= 1)
@@ -260,6 +273,17 @@ public partial class Main
         {
             Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = released, Keycode = released, Pressed = false });
             _releaseKey = null;
+        }
+        if (_lift is var (upAt, up) && _elapsed >= upAt)
+        {
+            Finger(up, false);
+            _lift = null;
+        }
+        if (_lift is null && _tap < _taps.Count && _elapsed >= _taps[_tap].At)
+        {
+            var (_, where, held) = _taps[_tap++];
+            Finger(where, true);
+            _lift = (_elapsed + held, where);
         }
         _demo |= _demoAfter > 0 && _elapsed >= _demoAfter;
         if (_press < _presses.Count && _elapsed >= _presses[_press].At)

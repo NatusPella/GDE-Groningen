@@ -78,8 +78,11 @@ public partial class Main
         AddChild(above);
         var corner = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         above.AddChild(corner);
+        // without this it is only as big as the button, and the button then stands top left over the title
+        corner.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         Ui.SafeArea.Pad(corner, Ui.Inset.Device, 16);
         _touchBack = Ui.UiTheme.Button(T("touch.back"), GoBack);
+        _touchBack.Icon = Ui.Icons.Get(Gde.Ui.TouchSpace.Icons["touch.back"], 32);
         _touchBack.FocusMode = Control.FocusModeEnum.None;
         _touchBack.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         _touchBack.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
@@ -115,7 +118,9 @@ public partial class Main
         _touch.Leaves = _room is { Open: true, Walkable: false };
         if (layout == TouchControls.Layout.Play) _touch.Offer(TouchGrid(), TouchExtra());
         _touchBack!.Visible = used && layout == TouchControls.Layout.Hidden && !_hud!.PauseOpen && (_hud!.Closable || (_nav?.Capturing ?? false) || (_sheet?.Visible ?? false)
-            || _counter.IsOpen || _photo.Active || (_lookout?.Active ?? false) || _room is { Open: true } || _rebind is not null);
+            || _counter.IsOpen || _photo.Active || (_lookout?.Active ?? false) || _room is { Open: true } || _rebind is not null)
+            // the creator has its own buttons where this one would stand
+            && !(GetTree().GetFirstNodeInGroup(TouchControls.OwnWayBack) is Control own && own.IsVisibleInTree());
     }
 
     private (string Action, string Label) TouchButton(string action) =>
@@ -150,7 +155,7 @@ public partial class Main
     }
 
     // a finger beside the touch buttons: a button of the game, the minimap or the prompt answers to it
-    private bool TapGame(Vector2 at)
+    private string? TapGame(Vector2 at)
     {
         if (ButtonUnder(GetTree().Root, at) is BaseButton button)
         {
@@ -161,20 +166,21 @@ public partial class Main
                 if (button.ToggleMode) button.ButtonPressed = !button.ButtonPressed;
                 button.EmitSignal(BaseButton.SignalName.Pressed);
             }
-            return true;
+            return "";
         }
         if (Under<Map.Minimap>(GetTree().Root, at) is not null)
         {
             TapAction("map_toggle");
-            return true;
+            return "";
         }
-        if (_hud?.PromptUnder(at) is not { } word) return false;
+        if (TapPrompt(at) is { } done) return done;
+        if (_hud?.PromptUnder(at) is not { } word) return null;
         var live = TouchContexts();
         var action = _input.Profile.Bindings.Catalog.Actions
             .Where(a => live.Contains(a.Context) && word.Length > 0 && T(TouchWords.Key(a)) == word)
             .Select(a => a.Id).FirstOrDefault();
-        TapAction(action ?? (_driving ? "vehicle_interact" : "foot_interact"));
-        return true;
+        // held, not tapped: some things ask to keep the key down
+        return action ?? (_driving ? "vehicle_interact" : "foot_interact");
     }
 
     private static void TapAction(string action)

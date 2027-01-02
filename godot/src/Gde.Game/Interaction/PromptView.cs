@@ -22,6 +22,17 @@ public sealed partial class PromptView : CanvasLayer
     private Vector2? _anchor;
     private bool _up;
     private double _held;
+    private readonly List<(Control Row, Choice Choice)> _choices = [];
+
+    /// <summary>A finger does what the card says: every choice is then a plate of a finger high, without a key.</summary>
+    public bool Finger { get; set; }
+
+    /// <summary>The choice under a finger on the card, or null beside the card.</summary>
+    public Choice? Under(Vector2 at)
+    {
+        if (!_card.IsVisibleInTree() || !_card.GetGlobalRect().Grow(20).HasPoint(at)) return null;
+        return _choices.OrderBy(c => Math.Abs(c.Row.GetGlobalRect().GetCenter().Y - at.Y)).Select(c => c.Choice).FirstOrDefault();
+    }
 
     public override void _Ready()
     {
@@ -53,7 +64,7 @@ public sealed partial class PromptView : CanvasLayer
             return;
         }
         _id = thing.Id;
-        var said = Said(thing, key, keys, more);
+        var said = Said(thing, key, keys && !Finger, more) + (Finger ? "\ntap" : "");
         if (said == _shown) return;
         _shown = said;
         foreach (var child in _rows.GetChildren())
@@ -61,13 +72,16 @@ public sealed partial class PromptView : CanvasLayer
             _rows.RemoveChild(child);
             child.QueueFree();
         }
+        _choices.Clear();
         if (thing.Name.Length > 0) Line(thing.Name, UiTheme.HelpSize, true, UiTheme.SoftInk);
         foreach (var choice in thing.Choices)
         {
             // a choice without a key of its own waits in the wheel
             var cap = key(choice);
             if (cap.Length == 0 && choice != thing.Choices[0]) continue;
-            var row = HudStyle.Hint(new KeyHint(keys ? cap : "", choice.Verb), UiTheme.TextSize);
+            var row = HudStyle.Hint(new KeyHint(keys && !Finger ? cap : "", choice.Verb), UiTheme.TextSize);
+            if (Finger) row = Plate(row);
+            _choices.Add((row, choice));
             if (!choice.Available) row.Modulate = new Color(1, 1, 1, 0.55f);
             _rows.AddChild(row);
             if (choice.Reason is { } why) Line(why, UiTheme.HelpSize, false, UiTheme.DangerInk);
@@ -106,6 +120,19 @@ public sealed partial class PromptView : CanvasLayer
         _bar.Position = new Vector2((float)x, (float)y + size.Y + 2);
         _bar.Size = new Vector2(size.X, 6);
         _bar.QueueRedraw();
+    }
+
+    private static Control Plate(Control words)
+    {
+        words.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        words.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        var plate = UiTheme.Card(words);
+        var box = UiTheme.Sheet(UiTheme.Paper, 3);
+        (box.ContentMarginTop, box.ContentMarginBottom) = (4, 4);
+        UiTheme.Panel(plate, box);
+        plate.MouseFilter = Control.MouseFilterEnum.Ignore;
+        plate.CustomMinimumSize = new Vector2(Wide, TouchSpace.Tap);
+        return plate;
     }
 
     private void Line(string text, int size, bool condensed, Color color)

@@ -114,7 +114,10 @@ public sealed partial class FilmPlates : Control
     public void Update(bool card)
     {
         _sign.Visible = card;
-        if (GameInput.Shared is not { } input || input.Glyphs.Of("dialogue_skip") is not { } glyph) return;
+        if (GameInput.Shared is not { } input) return;
+        // a finger has its own button for this (Touch/TouchControls), with these words on it
+        _skip.Visible = !input.Touching;
+        if (input.Glyphs.Of("dialogue_skip") is not { } glyph) return;
         var key = Gde.Game.Controls.Glyphs.Word(glyph, k => _texts[new TextKey(k)]);
         if (key == _key) return;
         _key = key;

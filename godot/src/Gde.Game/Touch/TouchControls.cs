@@ -10,6 +10,9 @@ namespace Gde.Game.Touch;
 /// </summary>
 public partial class TouchControls : Control
 {
+    /// <summary>A screen in this group has its own way back: the touch button "Terug" stays away.</summary>
+    public const string OwnWayBack = "touch_own_way_back";
+
     /// <summary>Which buttons stand on the screen: none, those of playing, or only "Overslaan" over a film.</summary>
     public enum Layout { Hidden, Play, Film }
 
@@ -89,8 +92,11 @@ public partial class TouchControls : Control
     /// <summary>What goes on the sheet for those contexts, with its label.</summary>
     public Func<IReadOnlyList<string>, IReadOnlyList<(string Action, string Label)>> Sheet { get; set; } = static _ => [];
 
-    /// <summary>A finger on something of the game that answers to a tap (a button, the prompt, the minimap); true when it did.</summary>
-    public Func<Vector2, bool> Tapped { get; set; } = static _ => false;
+    /// <summary>
+    /// A finger on something of the game that answers to a tap (a button, the prompt, the minimap). Null: nothing there.
+    /// Empty: done. Else the action the finger holds down until it lets go, as on a button here.
+    /// </summary>
+    public Func<Vector2, string?> Tapped { get; set; } = static _ => null;
 
     public static TouchControls Create(Func<string, string> text) => new() { _text = text };
 
@@ -242,7 +248,8 @@ public partial class TouchControls : Control
             if (at.DistanceTo(MenuSpot) < Button) Tap("pause");
             else if (SkipRect.HasPoint(at)) Hold(finger, "dialogue_skip");
             // a film may ask something with a button of its own (pick up the phone, sound the horn)
-            else if (!Tapped(at + GlobalPosition) && _lookFinger < 0) _lookFinger = finger;
+            else if (Tapped(at + GlobalPosition) is not { } word) { if (_lookFinger < 0) _lookFinger = finger; }
+            else if (word.Length > 0) Hold(finger, word);
             return;
         }
         if (at.DistanceTo(MoreSpot) < Button)
@@ -285,7 +292,11 @@ public partial class TouchControls : Control
             QueueRedraw();
             return;
         }
-        if (Tapped(at + GlobalPosition)) return;
+        if (Tapped(at + GlobalPosition) is { } held)
+        {
+            if (held.Length > 0) Hold(finger, held);
+            return;
+        }
         if (at.X < Size.X / 2 && at.Y > Size.Y / 3 && _stickFinger < 0)
         {
             (_stickFinger, _stickAt) = (finger, at);
@@ -358,17 +369,17 @@ public partial class TouchControls : Control
         var font = Ui.UiTheme.Condensed;
         if (_layout == Layout.Film)
         {
-            Knob(font, MenuSpot, _text("touch.menu"), false);
+            Knob(font, MenuSpot, "touch.menu", false);
             Plate(font, SkipRect, _text("touch.skip_hold"), _held.ContainsValue("dialogue_skip"));
             return;
         }
         if (_stickFinger >= 0 || !_covered) DrawStick();
         if (_grid.Count == 0)
-            foreach (var spot in Spots) Knob(font, Centre(spot), _text(spot.Label), _held.ContainsValue(spot.Action));
+            foreach (var spot in Spots) Knob(font, Centre(spot), spot.Label, _held.ContainsValue(spot.Action));
         for (var i = 0; i < _grid.Count; i++) Plate(font, GridCell(i), _grid[i].Label, _held.ContainsValue(_grid[i].Action));
         for (var i = 0; i < _extra.Count; i++) Plate(font, ExtraCell(i), _extra[i].Label, _held.ContainsValue(_extra[i].Action));
-        Knob(font, MenuSpot, _text(_leaves ? "touch.back" : "touch.menu"), false);
-        Knob(font, MoreSpot, _text("touch.more"), _sheetOpen);
+        Knob(font, MenuSpot, _leaves ? "touch.back" : "touch.menu", false);
+        Knob(font, MoreSpot, "touch.more", _sheetOpen);
         if (!_sheetOpen) return;
         for (var i = 0; i < _sheet.Count; i++) Plate(font, Cell(i), _sheet[i].Label, _held.ContainsValue(_sheet[i].Action));
     }
@@ -392,14 +403,26 @@ public partial class TouchControls : Control
         DrawString(font, cell.Position + new Vector2(10, cell.Size.Y / 2 + size * 0.35f), text, HorizontalAlignment.Center, cell.Size.X - 20, size, Ui.UiTheme.Ink);
     }
 
-    private void Knob(Font font, Vector2 at, string text, bool down)
+    private static readonly Dictionary<string, Texture2D> Pictures = [];
+
+    private static Texture2D Picture(string name)
+    {
+        if (Pictures.TryGetValue(name, out var found)) return found;
+        return Pictures[name] = GD.Load<Texture2D>($"res://Ui/icons/{name}.svg");
+    }
+
+    private void Knob(Font font, Vector2 at, string key, bool down)
     {
         // a print button: paper with an ink edge and a hard shadow, yellow while held
         if (!down && !Ui.UiTheme.Calm) DrawCircle(at + new Vector2(4, 4), Button, Ui.UiTheme.Ink, true, -1, true);
         DrawCircle(at, Button, Ui.UiTheme.Ink, true, -1, true);
         DrawCircle(at, Button - 4, down ? Ui.UiTheme.Yellow : Ui.UiTheme.Paper, true, -1, true);
-        var size = (int)(24 * _scale);
+        // the picture above, its word under it; the icons are white, so the ink is a tint
+        var side = Button * 0.85f;
+        DrawTextureRect(Picture(TouchSpace.Icons[key]), new Rect2(at - new Vector2(side / 2, side * 0.82f), new Vector2(side, side)), false, Ui.UiTheme.Ink);
+        var text = _text(key);
+        var size = (int)(21 * _scale);
         var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
-        DrawString(font, at + new Vector2(-width / 2, size * 0.35f), text, HorizontalAlignment.Left, -1, size, Ui.UiTheme.Ink);
+        DrawString(font, at + new Vector2(-width / 2, Button * 0.6f), text, HorizontalAlignment.Left, -1, size, Ui.UiTheme.Ink);
     }
 }
