@@ -48,14 +48,14 @@ public sealed partial class WardrobeSystem
             if (closet.Owned.Contains(piece)) next[slot] = piece;
             else missing.Add(piece);
         }
-        if (!ClothingRules.HasTorso(next) && !ClothingRules.HasTorso(closet.Worn))
+        if (!ClothingRules.HasTorso(next) && !ClothingRules.OnePiece(next) && !ClothingRules.HasTorso(closet.Worn))
         {
             why = Texts.Torso;
             return null;
         }
         foreach (var slot in catalog.Data.RequiredSlots)
             if (!next.ContainsKey(slot) && closet.Worn.TryGetValue(slot, out var keep)) next[slot] = keep;
-        if (!ClothingRules.HasTorso(next))
+        if (!ClothingRules.HasTorso(next) && !ClothingRules.OnePiece(next))
             foreach (var slot in (string[])["top", "outer"])
                 if (closet.Worn.TryGetValue(slot, out var keep)) next[slot] = keep;
         closet.Worn = next;

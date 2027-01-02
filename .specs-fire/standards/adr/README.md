@@ -173,3 +173,5 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0132](0132-foutmeldingen-en-speelgegevens-met-toestemming.md) | Foutmeldingen en speelgegevens naar Sentry en PostHog, alleen met toestemming | besloten |
 | [0133](0133-terugval-op-opengl.md) | Terugval op OpenGL bij een oude videodriver | besloten |
 | [0134](0134-downloadpagina-vanzelf-en-schijfkopie.md) | De downloadpagina ververst vanzelf; op de Mac een schijfkopie | besloten |
+| [0135](0135-geheugennorm-los-en-8x-msaa.md) | Geheugennorm van 2 GB los; 8x MSAA standaard vanaf licht Middel | besloten |
+| [0136](0136-een-lijnbus-dichtbij-is-een-echte-bus.md) | Een lijnbus dichtbij een speler is een echt voertuig, met live-teken | besloten |

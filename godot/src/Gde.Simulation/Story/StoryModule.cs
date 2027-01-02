@@ -50,6 +50,8 @@ public sealed record StoryModule(StorySystem Story, StoryWorld World, StoryConte
         world.Heist = new HeistSystem(story, vehicles);
         simulation.Add(world.Heist);
         vehicles.Reserved = (player, vehicle) => world.Reserved(vehicle.Id, player);
+        // the first drive of the story may be skipped (#2015): to the market it goes, and nowhere else
+        vehicles.SkipTarget = player => story.ActivityOf(player) is { Step.Id: "h1-vismarkt", Stage: 0, Current.At: { } at } ? new WorldPos(at.X, at.Y) : null;
         // the stage must not ask money of somebody who has none: that story could never go on
         economy.Garage.PaintFree = story.WaitsForRespray;
         var sightings = new SideSightings(world.Sides, content);

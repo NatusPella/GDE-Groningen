@@ -71,6 +71,8 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
         public int Next, OnTime, Marks;
         public double Clock, Due, Door, Idle;
         public WorldPos Was;
+        /// <summary>A stolen bus stays in the world when the run is over.</summary>
+        public bool Keep;
     }
 
     private readonly Dictionary<PlayerId, Shift> _shifts = [];
@@ -119,8 +121,9 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
                     context.Publish(new TransitRefused(start.Player, new TextKey("transit.shift.end_of_line")));
                     return;
                 }
+                // a bus that already stands in the world is driven itself, never a second one beside it
+                shift.Vehicle = buses.Bodies?.Claim(start.Bus) ?? spawn(bus.Position, bus.Heading);
                 buses.Hide(start.Bus);
-                shift.Vehicle = spawn(bus.Position, bus.Heading);
                 shift.Due = Leg(bus.Line, bus.Stop, shift.Stops[0]);
                 _shifts[start.Player] = shift;
                 context.Publish(new LineShiftStarted(start.Player, start.Bus, shift.Vehicle, shift.Stops.Count, StopAt(bus.Line, shift.Stops[0])));
@@ -184,13 +187,28 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
         var wage = done * PerStop + shift.OnTime * PunctualBonus;
         if (wage > 0) pay(player, wage, context);
         buses.Show(shift.Bus);
-        if (!remove(shift.Vehicle)) _leftovers.Add(shift.Vehicle);
+        if (!shift.Keep && !remove(shift.Vehicle)) _leftovers.Add(shift.Vehicle);
         context.Publish(new LineShiftEnded(player, shift.Bus, shift.Vehicle, done, shift.OnTime, wage, completed, done > 0 ? (double)shift.Marks / done : 0));
     }
 
     public void On(IEvent happened, SimContext context)
     {
         if (happened is PlayerLeft left) End(left.Player, false, context);
+        else if (happened is RealBusHijacked taken) Adopt(taken, context);
+    }
+
+    // somebody who made off with a bus may drive the rest of its run
+    private void Adopt(RealBusHijacked taken, SimContext context)
+    {
+        if (_shifts.ContainsKey(taken.Player) || context.Find(taken.Player) is not { } player) return;
+        var line = buses.Lines[taken.Bus.Line];
+        var direction = taken.Bus.Direction < 0 ? -1 : 1;
+        var shift = new Shift { Bus = taken.Bus, Vehicle = taken.Vehicle, Was = player.Position, Keep = true };
+        for (var k = taken.Next; k >= 0 && k < line.Stops.Count; k += direction) shift.Stops.Add(k);
+        if (shift.Stops.Count == 0) return;
+        shift.Due = Math.Abs(line.Stops[shift.Stops[0]] - line.Route.Project(player.Position.X, player.Position.Y).Along) / line.Speed + line.Dwell;
+        _shifts[taken.Player] = shift;
+        context.Publish(new LineShiftStarted(taken.Player, taken.Bus, taken.Vehicle, shift.Stops.Count, StopAt(line, shift.Stops[0])));
     }
 
     public void Reset()
@@ -209,7 +227,7 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
             {
                 ["player"] = player.Value, ["line"] = buses.Lines[s.Bus.Line].Id, ["run"] = s.Bus.Run, ["direction"] = s.Bus.Direction,
                 ["vehicle"] = s.Vehicle.Value, ["stops"] = new JsonArray([.. s.Stops.Select(k => (JsonNode)k)]), ["next"] = s.Next,
-                ["onTime"] = s.OnTime, ["marks"] = s.Marks, ["clock"] = s.Clock, ["due"] = s.Due, ["idle"] = s.Idle, ["x"] = s.Was.X, ["y"] = s.Was.Y, ["z"] = s.Was.Height,
+                ["onTime"] = s.OnTime, ["keep"] = s.Keep, ["marks"] = s.Marks, ["clock"] = s.Clock, ["due"] = s.Due, ["idle"] = s.Idle, ["x"] = s.Was.X, ["y"] = s.Was.Y, ["z"] = s.Was.Height,
             });
         return new JsonObject { ["shifts"] = shifts, ["leftovers"] = new JsonArray([.. _leftovers.Select(v => (JsonNode)v.Value)]) };
     }
@@ -229,7 +247,7 @@ public sealed class LineShiftSystem(BusSystem buses, Func<WorldPos, double, Enti
                 {
                     Bus = new BusId(l, n["run"].Int(), n["direction"].Int()), Vehicle = new EntityId(n["vehicle"].Long()), Next = n["next"].Int(),
                     OnTime = n["onTime"].Int(), Marks = n["marks"].Int(), Clock = n["clock"].Num(), Due = n["due"].Num(), Idle = n["idle"].Num(),
-                    Was = new WorldPos(n["x"].Num(), n["y"].Num(), n["z"].Num()),
+                    Was = new WorldPos(n["x"].Num(), n["y"].Num(), n["z"].Num()), Keep = n["keep"].Flag(),
                 };
                 foreach (var k in n["stops"].Items()) shift.Stops.Add(k.Int());
                 if (shift.Next < 0 || shift.Next >= shift.Stops.Count) break;

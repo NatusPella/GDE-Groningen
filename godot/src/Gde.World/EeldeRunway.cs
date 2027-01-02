@@ -28,11 +28,18 @@ public static class EeldeRunway
         return along > -30.5 && along < Strip.Length + 30.5 && Math.Abs(across) < Strip.Width / 2 + 0.5;
     }
 
-    /// <summary>Whether a point lies on the runway or in the free strip beside it: no tree stands there.</summary>
+    /// <summary>How far the approach and departure funnels reach past both ends of the runway: a three degree path is 30 m up there.</summary>
+    public const double Funnel = 600;
+
+    /// <summary>
+    /// Whether nothing tall may stand at a point: on the runway, in the free strip beside it and in the funnels past both
+    /// ends, which widen by 15 in 100. No tree, clump or mast is baked there (a plane landing in a film flew through them).
+    /// </summary>
     public static bool Clear(double x, double y)
     {
         double dx = x - Strip.X, dy = y - Strip.Y, c = Math.Cos(Strip.Heading), s = Math.Sin(Strip.Heading);
         double along = dx * c + dy * s, across = dy * c - dx * s;
-        return along > -90 && along < Strip.Length + 90 && Math.Abs(across) < Strip.Width / 2 + 40;
+        var past = Math.Max(0, Math.Max(-along, along - Strip.Length));
+        return past < Funnel && Math.Abs(across) < Strip.Width / 2 + 40 + 0.15 * past;
     }
 }

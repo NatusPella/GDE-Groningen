@@ -55,6 +55,11 @@ public partial class Main
         // Steam sets this for a game on the Steam Deck: a small screen at arm's length needs larger text
         if (System.Environment.GetEnvironmentVariable("SteamDeck") == "1") Gde.Settings.GameSettings.DefaultTextSize = Gde.Settings.TextSize.Large;
         Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();
+        // 8x costs too much where the samples are resolved on a small chip or memory is short; OpenGL is the fallback for
+        // old cards and drivers
+        Gde.Settings.EightSamples.Machine = Device.Phone || OS.HasFeature("android") ? "ui.why.eight_phone"
+            : RenderingServer.GetCurrentRenderingMethod() != "forward_plus" ? "ui.why.eight_opengl"
+            : MemoryGuard.Less ? "ui.why.eight_memory" : null;
         _fixedEdges = Enum.TryParse<Gde.Settings.EdgeMode>(args.GetValueOrDefault("--edges"), true, out var edges);
         EdgeSmoothing.Use(_fixedEdges ? edges : Gde.Settings.GameSettings.DefaultEdges, GetViewport());
         GetTree().NodeAdded += EdgeSmoothing.Prepare;
@@ -75,7 +80,7 @@ public partial class Main
     private void SetupWorldViews()
     {
         Models.Prepare(_session.VehicleCatalog);
-        _fleet = new VehicleFleet(this, _session.VehicleCatalog);
+        _fleet = new VehicleFleet(this, _session.VehicleCatalog) { IdleBusText = _texts[new TextKey("economy.bus.idle")] };
         AddChild(_effects = new WorldEffects(_session.World, _session.CoreRoads, _atmosphere));
         AddChild(_policeView = new PoliceView());
         AddChild(_closureView = new ClosureView(_session.Closures));
@@ -202,7 +207,7 @@ public partial class Main
         {
             if (Hidden(v) || v.Driver != Me && _session.InHall(v.Position.X, v.Position.Y)) continue;
             // seen from within, the bus has an inside of its own
-            if (_busView?.HiddenVehicle == v.Id.Value) continue;
+            if (HiddenBus == v.Id.Value && HiddenBus != 0) continue;
             // whatever is parked there is not in the room of a step
             if (v.Driver is null && (_storyRoom?.Blocks(v.Position) ?? false)) continue;
             var panels = Gde.Vehicles.VehiclePanels.Code(v, _session.Simulation.Players);
@@ -213,7 +218,7 @@ public partial class Main
             var two = v.Spec.Family is Gde.Vehicles.VehicleFamily.Bicycle or Gde.Vehicles.VehicleFamily.Motorcycle or Gde.Vehicles.VehicleFamily.Scooter;
             // the look belongs to the car of whoever drives it, not to a stolen one of the same model
             var dress = v.StolenBy is null && !v.Passing ? _session.Looks.Of(v.Driver ?? Me, v.Spec.Id) : null;
-            var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : Models.PaintOf(v);
+            var paint = v.Spec.Id == "mug" && v.Paint == 0 ? OwnPaint : v.Passing && v.Spec.Id == Gde.Transit.RealBusSystem.Model ? Transit.TransitScene.Livery : Models.PaintOf(v);
             if (dress is not null) paint = VehicleModels.LookKit.Finished(paint, dress);
             _parts.Panels(v.Id.Value, panels, v.Position, v.Heading, v.Spec, paint);
             _fleet.Set(OwnVehicles + v.Id.Value, v.Spec.Id, v.Position, v.Heading + rattle, paint, v.Speed != 0 ? v.Speed : v.Rolling,
@@ -221,7 +226,7 @@ public partial class Main
                 two && (v.Driver is not null || v.Passing), v.Tuning, Models.ArmCode(v.ArmLift, v.BucketTilt),
                 v.Street && v.Tuning == Gde.Vehicles.TuningParts.None ? Gde.Vehicles.VehicleWear.Code(v.Id.Value, v.Spec) : 0,
                 tilt: (float)v.Bike.Pitch, who: new RiderWho((int)v.Id.Value, v.Driver?.Value ?? 0),
-                panels: panels, loose: (int)v.Dents.Loose(v.Spec), doors: v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
+                panels: panels, loose: (int)v.Dents.Loose(v.Spec), doors: v.DoorsOpen || v.Driver is { } at && _session.SideJobs.BusDoorsOpen(at),
                 look: dress is { Count: > 0 } ? VehicleModels.LookKit.Key(dress) : null, plate: dress?.GetValueOrDefault("plate"),
                 // somebody drives a passing car and a ridden one; one that rolls on by itself is empty
                 crewed: v.Passing || v.Driver is not null, aboard: v.Occupants);
@@ -308,6 +313,7 @@ public partial class Main
         FrameProbe.Mark(FramePart.Camera);
         var (clock, weather) = PictureSky(_session.Weather.At(FocusX, FocusY));
         _atmosphere.Film = _director?.Light;
+        _atmosphere.Filming = _director?.Playing ?? false;
         _atmosphere.Indoors = _inRoom || (!_driving && _interiors is { Indoors: true });
         if (_session.World.Terrain is { } under && GetViewport().GetCamera3D() is { } lens)
             _atmosphere.CameraHeight = (float)(lens.GlobalPosition.Y - under.TerrainHeight(_originX + lens.GlobalPosition.X, _originY + lens.GlobalPosition.Z));
@@ -400,7 +406,11 @@ public partial class Main
         _cityView?.Draw(_walkers.AsSpan(0, _walkerCount), Focus, _originX, _originY, Grounded, delta);
         _countrysideView.Day = _session.Clock.Day;
         (_countrysideView.Hour, _countrysideView.Wetness) = (_session.Clock.Hour, weather.Wet);
-        _countrysideView.Update(_originX, _originY, FocusX, FocusY, delta);
+        _countrysideView.Staged.Clear();
+        _director?.FieldWork(_countrysideView.Staged);
+        // a film looks elsewhere than where the player stands: its machines and their implements are there
+        var (countryX, countryY) = _director?.Elsewhere ?? (FocusX, FocusY);
+        _countrysideView.Update(_originX, _originY, countryX, countryY, delta);
         DrawStreet();
         _province?.Draw(FocusX, FocusY, _originX, _originY, delta);
         DrawMoves(delta);

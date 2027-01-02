@@ -19,7 +19,8 @@ public sealed class FilmCurtain
         foreach (var node in root.FindChildren("*", nameof(CanvasLayer), true, false))
             // the group still votes and waits for each other during a film
             if (node is CanvasLayer { Visible: true, Layer: >= 0 } layer && node is not (VotePanel or LobbyPanel or LoadingScreen)
-                && Array.IndexOf(stay, layer) < 0)
+                // nor do the buttons for the fingers: without them nothing can be done in the room or skipped in the film
+                && !layer.IsInGroup(Gde.Game.Touch.TouchControls.Layers) && Array.IndexOf(stay, layer) < 0)
                 _hidden.Add(layer);
         Hold();
     }

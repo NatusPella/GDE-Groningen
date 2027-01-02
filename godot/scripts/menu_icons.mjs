@@ -51,6 +51,7 @@ const NAMES = [
   'x',
   'taxi',
   'bus',
+  'wifi-high',
   'boat',
   'bicycle',
   'hammer',

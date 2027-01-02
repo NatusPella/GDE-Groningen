@@ -15,7 +15,7 @@ public partial class MapScreen
         ("people", ["medespeler", "home", "missie"]),
         ("work", ["bijbaan", "padel", "car", "trein"]),
         ("services", ["shops", "horeca", "zorg", "brandstof"]),
-        ("minor", ["halte", "parkeren", "uitkijkpunt", "flitspaal"]),
+        ("minor", ["halte", "buslive", "parkeren", "uitkijkpunt", "flitspaal"]),
     ];
 
     private void BuildLegend()

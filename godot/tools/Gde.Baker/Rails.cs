@@ -63,8 +63,13 @@ internal sealed partial class TileBaker
                 else if (MathF.Max(line.Above[i], line.Above[i + 1]) > RailSpans.Raised)
                 {
                     if (overStreet[i])
+                    {
+                        var stone = Style.WithSurface(Concrete, Surface.Brickwork);
                         foreach (var sign in (ReadOnlySpan<float>)[-1, 1])
-                            Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, Style.WithSurface(Concrete, Surface.Brickwork));
+                            Geometry.Wall(mesh, a + sa * 2 * sign, b + sb * 2 * sign, ya - 1, yb - 1, ya, yb, Vector2.Normalize(sa + sb) * sign, stone);
+                        // and closed underneath: the track is a single sheet seen from above
+                        Geometry.Quad(mesh, Geometry.At(a - sa * 2, ya - 1), Geometry.At(b - sb * 2, yb - 1), Geometry.At(b + sb * 2, yb - 1), Geometry.At(a + sa * 2, ya - 1), -Vector3.UnitY, stone);
+                    }
                     else
                     {
                         Embankment(mesh, a, b, sa, sb, ya - 0.02f, yb - 0.02f, 2, line.Above[i], line.Above[i + 1]);

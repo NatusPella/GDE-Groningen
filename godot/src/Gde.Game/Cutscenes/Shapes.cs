@@ -13,8 +13,16 @@ internal static class Shapes
         return new MeshInstance3D { Mesh = new BoxMesh { Size = size }, Position = at, MaterialOverride = material };
     }
 
+    // the Wad is a surface of its own, not a heap of solids: north of the prop's origin lies the sea, as far as one sees
+    private static Node3D Wad() => new MeshInstance3D
+    {
+        Mesh = new PlaneMesh { Size = new Vector2(30000, 19000), CenterOffset = new Vector3(0, 0, -5500), Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Cutscenes/wad.gdshader") } },
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+    };
+
     public static Node3D Prop(string kind, double[]? foot)
     {
+        if (kind == "wadplaat") return Wad();
         var node = new Node3D();
         foreach (var part in PropShapes.Of(kind, foot) ?? [new Part(Solid.Box, 0.3f, 0.3f, 0.3f, 0, 0.15f, 0, 0xb39966)])
             node.AddChild(Mesh(part));

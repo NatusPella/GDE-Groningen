@@ -111,13 +111,15 @@ public sealed class WardrobeCatalog
     /// <summary>What a character has in the wardrobe at the start without wearing it: the jacket stays indoors in summer.</summary>
     public IReadOnlyList<string> AtHome(Hero hero) => Data.StartOwned?.GetValueOrDefault(hero.Id()) ?? [];
 
-    /// <summary>The start clothes and what hangs at home, as one outfit each, for the choices in the creator.</summary>
-    public IEnumerable<IReadOnlyDictionary<string, string>> StartWardrobe() =>
-        Data.DefaultWorn.Values.Cast<IReadOnlyDictionary<string, string>>()
-            .Concat((Data.StartOwned?.Values.SelectMany(p => p) ?? []).Select(p => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { [SlotOf(p)!] = p }))
-            .Concat(Appearance.StartOutfits.Values.SelectMany(l => l).Select(l => (IReadOnlyDictionary<string, string>)l.Worn));
     public AppearanceData Appearance { get; }
     public WardrobeRules Rules => Data.Rules;
+
+    // style hints of the creator's filter: "v" or "m", then the field ("items", "haarstijl", "gezicht") and its ids
+    private Dictionary<string, Dictionary<string, string[]>> _styles = [];
+
+    /// <summary>"m" or "v" where a garment ("items"), hair style or beard is typically that; null for everybody's.
+    /// Only a hint for a filter: everybody can wear everything.</summary>
+    public string? StyleOf(string field, string id) => _styles.FirstOrDefault(s => s.Value.GetValueOrDefault(field)?.Contains(id) == true).Key;
 
     public static WardrobeCatalog Load(string directory)
     {
@@ -127,7 +129,10 @@ public sealed class WardrobeCatalog
             catch (JsonException e) { throw new InvalidDataException($"{file}: {e.Message}", e); }
         }
 
-        return new WardrobeCatalog(Get<ClothingData>("wardrobe.json"), Get<AppearanceData>("appearance.json"));
+        return new WardrobeCatalog(Get<ClothingData>("wardrobe.json"), Get<AppearanceData>("appearance.json"))
+        {
+            _styles = Get<Dictionary<string, Dictionary<string, string[]>>>("styles.json"),
+        };
     }
 
     public ItemDef? Item(string id) => _items.GetValueOrDefault(id);

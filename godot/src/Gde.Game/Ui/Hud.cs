@@ -365,7 +365,8 @@ public partial class Hud : CanvasLayer
         _ownCreator = screen;
         screen.Done += () => { CloseOwnCreator(); done(); };
         screen.Skipped += CloseOwnCreator;
-        _closeSheet = CloseOwnCreator;
+        // back goes through the screen, which asks before it throws anything away
+        _closeSheet = screen.Back;
         _root.AddChild(screen);
         MenuChanged();
     }

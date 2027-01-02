@@ -143,9 +143,9 @@ public partial class Main
         {
             if (!MouseGrab.Looking) return;
             var (yaw, pitch) = _input.Look(motion);
-            // as in the game itself: the mouse to the right looks to the right
-            _director!.Look(-(float)yaw, (float)pitch * -1);
+            _director!.Turn(yaw, pitch);
         }
+        else if (_input.Pressed(happened, "foot_interact") || _input.Pressed(happened, "vehicle_horn")) _director!.Act();
         else if (_input.Pressed(happened, "vehicle_radio_next")) _audio?.StepChannel(1);
         else if (_input.Pressed(happened, "vehicle_radio_prev")) _audio?.StepChannel(-1);
     }

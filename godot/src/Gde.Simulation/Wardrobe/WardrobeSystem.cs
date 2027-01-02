@@ -208,11 +208,11 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         context.Publish(new OutfitChanged(c.Player));
     }
 
-    /// <summary>At the start only garments of the start outfits, in any of their colours.</summary>
-    private bool IsStartChoice(string slot, string piece) =>
-        catalog.Parse(piece) is { } p && p.Item.Slot == slot
-        && catalog.StartWardrobe()
-            .Any(w => w.TryGetValue(slot, out var other) && catalog.Parse(other)!.Value.Item == p.Item);
+    /// <summary>
+    /// The creator offers everything the wardrobe knows, without price or unlock; only what is on becomes the
+    /// player's own. The face follows the appearance.
+    /// </summary>
+    private bool IsStartChoice(string slot, string piece) => slot != "face" && catalog.Parse(piece) is { } p && p.Item.Slot == slot;
 
     private bool Closed(PlayerId player, SimContext context)
     {
@@ -416,6 +416,9 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         {
             var before = new Dictionary<string, string>(closet.Worn, StringComparer.Ordinal);
             closet.Worn[slot] = piece;
+            // out of a swimsuit there has to be a shirt again
+            if (!ClothingRules.HasTorso(closet.Worn) && !ClothingRules.OnePiece(closet.Worn))
+                closet.Worn = ClothingRules.EnsureDressed(catalog, closet.Worn, s.Hero);
             Changed(player, s, before, context);
         }
     }
@@ -426,7 +429,7 @@ public sealed partial class WardrobeSystem(WardrobeCatalog catalog, IWallet wall
         var worn = Get(player).Closet.Worn;
         if (!worn.ContainsKey(slot)) return Texts.Empty;
         if (catalog.Data.RequiredSlots.Contains(slot)) return slot == "shoes" ? Texts.Shoes : Texts.Bottom;
-        if (slot == "top" && !worn.ContainsKey("outer") || slot == "outer" && !worn.ContainsKey("top")) return Texts.Torso;
+        if (!ClothingRules.OnePiece(worn) && (slot == "top" && !worn.ContainsKey("outer") || slot == "outer" && !worn.ContainsKey("top"))) return Texts.Torso;
         return null;
     }
 

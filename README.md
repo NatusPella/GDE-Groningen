@@ -18,8 +18,6 @@
 
 <h2 align="center">Een zomer in Grunn. Kon minder.</h2>
 
-<p align="center"><b>Download het spel:</b> <a href="https://natuspella.github.io/GDE-Groningen/">Windows, macOS, Linux en Android</a>.</p>
-
 <p align="center">
   <a href="https://natuspella.github.io/GDE-Groningen/"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
   <a href="../../issues/new/choose"><b>🐞 Fout of idee? Meld het</b></a>
@@ -159,7 +157,7 @@ Op Windows, macOS en Linux download je de launcher: een klein programma dat het 
 Android is het de APK. De programma's zijn niet ondertekend, dus je systeem waarschuwt de eerste keer; de downloadpagina
 zegt wat je dan doet. Voortgang uit de oude versie (tot en met 0.74) exporteer je daar eerst en lees je in bij
 Opgeslagen spellen. Systeemeisen en installatiehulp staan in de [spelersgids](docs/SPELERSGIDS.md). Zelf bouwen kan
-ook: zie [godot/README.md](godot/README.md). Oudere versies staan bij de [releases](../../releases).
+ook: zie [godot/README.md](godot/README.md).
 
 ## Documentatie, hulp en dit project
 

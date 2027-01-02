@@ -245,7 +245,7 @@ public static class StoryTests
     public static void OneLineIsLinkedToItsRecording()
     {
         // the radio in the taxi, after the trailer voice that lives outside the banks
-        var line = Data().Scene("C00.2")!.Lines[8];
+        var line = Data().Scene("C00.2")!.Lines.Last(l => l.Channel == "radio");
         Check.Equal("Rikus", Texts()[line.Speaker]);
         Check.That(line.Clip!.StartsWith("audio/voicelines/lines/"), line.Clip);
         Check.Equal("radio", line.Channel);

@@ -1,11 +1,12 @@
 // The edit of the trailer, cut with FilmCraft on the beat of Moi Grunn, 90s Trailer Edit (100 BPM: a beat is 0.6 s, a bar 2.4 s).
 // The song is entered where its beat drops (9.58 s), so its chorus lands on the road shots and its return on the end card.
-// Usage: node edit.mjs --clips=<dir of record.mjs> --cards=<dir of cards.mjs> --out=<mp4> [--filmcraft=<cli>] [--no-export]
+// Usage: node edit.mjs --clips=<dir of record.mjs> --cards=<dir of cards.mjs> --out=<mp4> [--filmcraft=<cli>] [--music=<file>] [--no-export]
 // Writes <out>.jsonl (the whole edit, replayable) and <out>.fcproj. A re-recorded shot keeps its name: run this again.
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { groups } from './shots.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..', '..');
@@ -22,74 +23,76 @@ const voice = (path) => audio(`voicelines/${path}`);
 
 // [shot, in point in the clip, seconds, gain of the game sound in dB]
 const picture = [
-  // the hook
-  ['chase', 1.0, 4.8, -5],
-  // the setting
-  ['martini', 2.0, 4.8, -18],
-  ['grotemarkt', 1.0, 1.2, -16],
-  ['forum', 1.5, 1.2, -16],
-  ['museum', 1.5, 1.2, -16],
-  ['vismarkt', 1.5, 1.2, -16],
-  // the story, with the films' own voices
-  ['bank', 0.0, 8.4, 2],
-  ['elfhoog', 0.0, 8.4, 2],
-  // the chorus: on the road, on the land, on the water, in the air
+  // cold: the city, wide, with the police line running over it; the chase it announces follows on the beat at 3 s
+  ['martini', 2.0, 3.0, -18],
+  ['chase', 1.0, 4.2, -5],
+  // act one, the city: wide, closer, wide, closer
+  ['grotemarkt', 1.0, 1.8, -16],
+  ['fietsers', 1.5, 1.8, -12],
+  ['forum', 1.5, 1.8, -16],
+  ['vismarkt', 1.5, 1.8, -16],
+  // act two, the story: only the arrival and the one joke, eight seconds with the films' own voices
+  ['aankomst', 0.4, 3.0, 3],
+  ['krentenbol', 0.3, 4.8, 3],
+  // act three, on the chorus. Road and land: head-on first, then travelling to the right
   ['auto', 1.0, 2.4, -7],
-  ['bus', 1.0, 1.2, -7],
-  ['fietsers', 1.5, 1.2, -10],
-  ['motor', 1.0, 1.2, -8],
-  ['trekker', 1.5, 2.4, -10],
-  ['oogst', 1.5, 1.2, -10],
+  ['bus', 2.0, 1.2, -7],
+  ['motor', 2.0, 1.2, -8],
+  ['oogst', 1.5, 2.4, -10],
+  // water: the place first (the museum on its canal), then the boats on it, both travelling to the left
+  ['museum', 1.5, 1.8, -16],
   ['rondvaart', 1.5, 2.4, -12],
-  ['speedboot', 1.0, 1.2, -10],
+  ['speedboot', 1.0, 1.8, -10],
+  // air
   ['heli', 1.0, 3.6, -12],
   // weather
   ['nachtrit', 1.5, 2.4, -7],
   ['onweer', 1.0, 2.4, -7],
-  // together
+  // together, then the police again, ending on the square of act one
   ['scooters', 1.0, 2.4, -9],
-  ['plein', 1.0, 2.4, -12],
-  // the province, into the break of the song
+  ['chase', 5.0, 1.2, -4, 'weer-chase'],
+  ['plein', 2.6, 3.0, -12],
+  // the province: one place from the air and the harbour, no run of aerials
   ['bourtange', 1.0, 2.4, -18],
-  ['winsum', 1.0, 1.2, -18],
-  ['appingedam', 1.0, 1.2, -18],
-  ['zoutkamp', 1.0, 1.2, -18],
-  ['lauwersoog', 1.0, 1.2, -18],
-  // the end card, on the return of the chorus
-  ['avond', 2.0, 7.2, -24],
+  ['lauwersoog', 1.0, 2.4, -18],
+  // the end card, on the return of the chorus: back to the city of the first shot
+  ['avond', 2.0, 4.8, -24],
 ];
 // [card, from shot (its index in the picture), seconds after its start, seconds, moved down by pixels, pops in]
 const titles = [
-  ['hook', 'chase', 2.4, 2.4, 0, true],
-  ['grunn', 'martini', 1.2, 3.6, 0],
-  ['vrienden', 'elfhoog', 0.0, 2.4, -800],
+  ['grunn', 'martini', 0.6, 2.4, 0],
+  ['hook', 'chase', 0.6, 2.4, 0, true],
+  ['vrienden', 'krentenbol', 3.6, 1.2, -640],
   ['rijd', 'auto', 0.0, 2.4, 0, true],
-  ['boer', 'trekker', 0.0, 2.4, 0, true],
-  ['vaar', 'rondvaart', 0.0, 2.4, 0, true],
+  ['boer', 'oogst', 0.0, 2.4, 0, true],
+  ['vaar', 'rondvaart', 0.0, 2.4, -620, true],
   ['vlieg', 'heli', 0.0, 2.4, 0, true],
   ['weer', 'nachtrit', 0.6, 3.6, 0],
-  ['samen', 'scooters', 0.6, 4.2, 0, true],
+  ['samen', 'scooters', 0.6, 1.8, -620, true],
   ['provincie', 'bourtange', 0.6, 4.2, 0],
-  ['einde', 'end', 0.0, 7.2, 0],
+  ['einde', 'end', 0.0, 4.8, 0],
 ];
-// [file, shot it belongs to, seconds after its start, gain dB]
+// [file, shot it belongs to, seconds after its start, gain dB, part of the file {from, seconds}]
+// Voices go on A3 and effects on A4; checkLines refuses an edit in which anything cuts or covers a spoken line.
 const sounds = [
-  [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'chase', 0.15, 3],
-  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 2.4, -2],
-  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'martini', 0.6, 3],
+  [voice('lines/anita/er_komt_een_politieauto_aan_inst_4ede8b87.mp3'), 'martini', 0.15, 3],
+  // on the cut to the chase, just after the police line: its last word is "Instappen"
+  [audio('sfx/cutscene_hit_0.ogg'), 'chase', 0.0, -2],
+  [voice('lines/rikus/grunn_tweehonderdduizend_mensen__a6911acd.mp3'), 'grotemarkt', 0.3, -1],
   [voice('banter/si-storm_0_t_2b4a77.mp3'), 'nachtrit', 0.3, 2],
-  [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.2, 3],
-  [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 0.0, -4],
+  [voice('banter/si-storm_1_a_504fc5.mp3'), 'nachtrit', 2.1, 3],
+  [audio('sfx/donder_dichtbij_0.ogg'), 'onweer', 1.8, -4, { from: 0.48, seconds: 2.4 }],
+  [audio('sfx/cutscene_hit_0.ogg'), 'weer-chase', 0.0, -3],
   [audio('sfx/ui_endcard_whoosh_0.ogg'), 'end', -0.2, -4],
-  [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 5.0, 4],
+  [voice('lines/tammo/kon_minder_a00feb0f.mp3'), 'end', 2.4, 4],
 ];
-// where the music steps back for a voice, in seconds of the trailer: filled from the sounds and the films
+// the level of the music, and under a voice
 const MUSIC = -4,
   UNDER = -11;
 
 let at = 0;
-const shots = picture.map(([shot, from, seconds, gain], i) => {
-  const entry = { shot, from, seconds, gain, at, key: i === picture.length - 1 ? 'end' : shot };
+const shots = picture.map(([shot, from, seconds, gain, key], i) => {
+  const entry = { shot, from, seconds, gain, at, key: key ?? (i === picture.length - 1 ? 'end' : shot) };
   at += seconds;
   return entry;
 });
@@ -106,13 +109,32 @@ const probe = (file) =>
       encoding: 'utf8',
     }).stdout,
   );
+// footage drawn smaller and stretched looks soft; the film's own size does not tell, the sidecar of record.mjs does
+const small = picture
+  .map(([shot]) => {
+    const file = join(clips, `${shot}.mp4`);
+    const note = join(clips, `${shot}.json`);
+    const [width, height] = spawnSync(
+      'ffprobe',
+      ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file],
+      { encoding: 'utf8' },
+    )
+      .stdout.split(',')
+      .map(Number);
+    const drawn = existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : {};
+    return width >= 1920 && height >= 1080 && drawn.width >= 1920 && drawn.height >= 1080 ? null : shot;
+  })
+  .filter(Boolean);
+if (small.length) throw new Error(`not drawn at 1920x1080 or larger, record again: ${small.join(' ')}`);
+
 const files = [];
 const item = (file) => {
   if (!existsSync(file)) throw new Error(`missing ${file}`);
   if (!files.includes(file)) files.push(file);
-  return 8 + files.indexOf(file); // ids follow the sequence (7) in import order
+  return 9 + files.indexOf(file); // ids follow the sequence (8, every track takes one) in import order
 };
-const music = audio('trailer/trailer_gameplay.mp3');
+// --music takes the original of the same song (the owner's download), with the same timing
+const music = slash(opt('music', audio('trailer/trailer_gameplay.mp3')));
 const cmd = (id, params) => ({ id, params });
 
 const places = [];
@@ -150,23 +172,91 @@ places.push(
     item: item(music),
     track: 'A2',
     seconds: 0,
-    sourceIn: { seconds: 9.58 },
+    // the end card stays on the return of the chorus: 74.38 s into the song, and a whole number of bars earlier in
+    sourceIn: { seconds: 74.38 - startOf('end') },
     duration: { seconds: length },
   }),
 );
-const spoken = [];
-for (const [file, shot, after] of sounds) {
+// from the first to the last audible sample of a file, in seconds
+const speech = (file) => {
+  const pcm = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], {
+    maxBuffer: 1 << 26,
+  }).stdout;
+  let first = -1;
+  let last = -1;
+  for (let i = 0; i + 1 < pcm.length; i += 2)
+    if (Math.abs(pcm.readInt16LE(i)) > 400) {
+      if (first < 0) first = i / 2;
+      last = i / 2 + 1;
+    }
+  if (first < 0) throw new Error(`silent voice file ${file}`);
+  return [first / 8000, last / 8000];
+};
+// the lines the films speak themselves (they are in the sound of the film shots), mapped to trailer time
+const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+const cutscenes = json('godot/data-src/cutscenes/cutscenes.act0.json').cutscenes;
+const texts = json('godot/text/story.nl.json');
+const plain = (text) => text.replace(/["“”]/g, '');
+const recorded = Object.entries(json('game/audio/voicelines/lines/manifest.json'));
+const filmLines = () => {
+  const found = [];
+  for (const s of shots) {
+    const film = groups.films.find((f) => f.id === s.shot)?.film;
+    if (!film) continue;
+    const first = film.from + s.from; // film time of the first frame of the shot
+    const last = first + s.seconds;
+    for (const line of cutscenes.find((c) => c.id === film.id).lines) {
+      const text = plain(texts[`story.scene.${line.scene}.${line.line}`]);
+      const entry = recorded.find(([key]) => plain(key.slice(key.indexOf('|') + 1)) === text);
+      if (!entry) throw new Error(`no voice for ${line.scene} line ${line.line}`);
+      const [from, to] = speech(voice(`lines/${entry[1].src}`)).map((t) => line.at + t);
+      if (to <= first || from >= last) continue;
+      // the game sound fades over 8 frames at both ends of a shot
+      if (from < first + 8 / 60 || to > last - 8 / 60)
+        throw new Error(`${s.shot} cuts a film line (${text}): film ${from.toFixed(2)}-${to.toFixed(2)}, shot ${first}-${last}`);
+      const file = voice(`lines/${entry[1].src}`);
+      const fileStart = s.at + line.at - first;
+      found.push({ name: text, file, fileStart, voice: true, track: 'A1', start: s.at + from - first, end: s.at + to - first });
+    }
+  }
+  return found;
+};
+
+const heard = sounds.map(([file, shot, after, , part]) => {
   const start = startOf(shot) + after;
-  const seconds = probe(file);
-  places.push(cmd('timeline.place', { item: item(file), track: 'A3', seconds: start }));
-  if (file.includes('voicelines')) spoken.push([start, start + seconds]);
-}
-// the lines inside the films
-spoken.push([startOf('bank') + 0.4, startOf('bank') + 7.5], [startOf('elfhoog') + 0.3, startOf('elfhoog') + 7.9]);
+  const isVoice = file.includes('voicelines');
+  const seconds = part?.seconds ?? probe(file);
+  places.push(
+    cmd('timeline.place', {
+      item: item(file),
+      track: isVoice ? 'A3' : 'A4',
+      seconds: start,
+      ...(part && { sourceIn: { seconds: part.from }, duration: { seconds: part.seconds } }),
+    }),
+  );
+  return { name: file.split('/').at(-1), file, fileStart: start, voice: isVoice, track: isVoice ? 'A3' : 'A4', start, end: start + seconds };
+});
+// a later item on a track overwrites what is there, and an effect on another track can still mask a word
+const checkLines = (all) => {
+  for (const a of all)
+    for (const b of all) {
+      if (a === b || a.start >= b.end - 1e-6 || b.start >= a.end - 1e-6) continue;
+      if (a.voice) throw new Error(`voice line ${a.name} is overlapped by ${b.name}`);
+      if (a.track === b.track) throw new Error(`${a.name} and ${b.name} overlap on track ${a.track}`);
+    }
+  for (const a of all)
+    if (a.voice && a.end > length) throw new Error(`voice line ${a.name} runs past the end of the trailer`);
+};
+const lines = [...heard, ...filmLines()];
+checkLines(lines);
+// where the music steps back for a voice
+const spoken = lines.filter((l) => l.voice).map((l) => [l.start, l.end]);
+if (process.argv.includes('--print-lines'))
+  console.log(JSON.stringify(lines.filter((l) => l.voice)));
 
 const head = [
   cmd('file.newProject', { name: 'GDE trailer' }),
-  cmd('file.newSequence', { name: 'trailer', width: 1920, height: 1080, fps: 60, video: 3, audio: 3 }),
+  cmd('file.newSequence', { name: 'trailer', width: 1920, height: 1080, fps: 60, video: 3, audio: 4 }),
 ];
 const script = `${out}.jsonl`;
 const run = (commands) => {
@@ -208,7 +298,7 @@ sounds.forEach(([, , , db], i) => {
 });
 // a little warmer and richer: the picture of the game is soft
 shots.forEach((s, i) => {
-  if (['bank', 'elfhoog'].includes(s.shot)) return;
+  if (['aankomst', 'krentenbol'].includes(s.shot)) return;
   edit.push(cmd('effects.apply', { clips: [videoId[i]], effect: 'lumetri' }));
   for (const [param, value] of [
     ['contrast', 14],
@@ -216,6 +306,10 @@ shots.forEach((s, i) => {
     ['temperature', 4],
   ])
     edit.push(cmd('effects.setParam', { clip: videoId[i], effect: 'lumetri', param, value }));
+});
+shots.forEach((s, i) => {
+  if (groups.films.some((f) => f.id === s.shot))
+    edit.push(cmd('effects.setParam', { clip: videoId[i], effect: 'motion', param: 'scale', value: 112.5 }));
 });
 titles.forEach(([, shot, after, seconds, down, pops], i) => {
   const start = startOf(shot) + after;
@@ -285,9 +379,7 @@ edit.push(
 );
 
 // the music: full, a step back under voices, out at the end
-// the last line falls in the breakdown, where the song fades out anyway
 const merged = spoken
-  .filter(([from]) => from < length - 2.6)
   .sort((a, b) => a[0] - b[0])
   .reduce((all, s) => {
     const last = all.at(-1);
@@ -300,7 +392,8 @@ for (const [from, to] of merged) {
   if (from >= 0.5) keys.push([from - 0.3, MUSIC], [from, UNDER]);
   keys.push([to, UNDER], [to + 0.4, MUSIC]);
 }
-keys.push([length - 2.6, MUSIC], [length - 2.4, UNDER], [length - 0.05, -60]);
+// the song sounds to the last frame: only a short fade
+keys.push([length - 0.6, merged.at(-1)?.[1] > length - 1 ? UNDER : MUSIC], [length - 0.02, -30]);
 for (const [t, value] of keys)
   edit.push(cmd('mixer.setKeyframe', { strip: 'A2', lane: 'volume', time: Math.round(t * TICKS), value }));
 edit.push(cmd('mixer.setStrip', { strip: 'A2', mode: 'Read' }));

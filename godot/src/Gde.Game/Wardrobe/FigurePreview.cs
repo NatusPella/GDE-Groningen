@@ -30,6 +30,9 @@ public sealed partial class FigurePreview : SubViewportContainer
     /// <summary>On the spot, to see how the clothes move.</summary>
     public bool Walking { get; set; }
 
+    /// <summary>The figure fills more of the height (the character creator).</summary>
+    public bool Close { get; set; }
+
     internal FigurePreview(IFigurePages pages) => _pages = pages;
 
     public FigurePreview() => throw new NotSupportedException();
@@ -76,7 +79,7 @@ public sealed partial class FigurePreview : SubViewportContainer
         view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.6f, 0.5f, 0), LightEnergy = 1.1f });
         // a warm light from behind and aside, so that the outline stands off the card
         view.AddChild(new DirectionalLight3D { Rotation = new Vector3(-0.35f, 2.5f, 0), LightEnergy = 0.7f, LightColor = new Color(1, 0.86f, 0.66f) });
-        _camera = new Camera3D { Fov = 34, Position = new Vector3(0, 0.93f, 3.7f) };
+        _camera = new Camera3D { Fov = 34, Position = new Vector3(0, 0.93f, Close ? 3.4f : 3.7f) };
         view.AddChild(_camera);
         view.AddChild(_people = CharacterRenderer.Create());
     }

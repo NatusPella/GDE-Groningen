@@ -10,11 +10,11 @@ namespace Gde.Game.Countryside;
 /// </summary>
 public static class CropMeshes
 {
-    public const int StubbleStage = 4, PloughedStage = 5;
+    public const int StubbleStage = 4, PloughedStage = 5, SownStage = 6, SwathStage = 7, CutStage = 8, FurrowStage = 9;
     private static Material? _material;
 
     /// <summary>Metres across the rows and along them, and the size of a plant (farmcrops3d.js LAYOUT).</summary>
-    public static (float Across, float Along, float Size) Layout(string crop, int stage) => stage == PloughedStage ? (1.4f, 4f, 1f) : crop switch
+    public static (float Across, float Along, float Size) Layout(string crop, int stage) => stage is PloughedStage or SownStage or CutStage or FurrowStage ? (1.4f, 4f, 1f) : crop switch
     {
         "aardappelen" => (1.3f, 1.8f, 1.35f),
         "bieten" or "uien" => (1.3f, 1.8f, 1.3f),
@@ -54,7 +54,7 @@ public static class CropMeshes
     public static Mesh? Mass(string crop, int stage)
     {
         Prepare();
-        if (stage is StubbleStage or PloughedStage || stage == 0) return null;
+        if (stage >= StubbleStage || stage == 0) return null;
         var (height, colour) = crop switch
         {
             "mais" => (new[] { 0f, 0.9f, 1.8f, 2.2f }[stage], stage == 3 ? 0xb4ae4c : 0x6aa24c),
@@ -82,10 +82,68 @@ public static class CropMeshes
 
     private static void Ball(PlantMesh m, Vector3 at, Vector3 radius, Color color) => m.Lump(at, radius, false, 0.1f, color, at.Y * 0.2f, 0);
 
+    // a patch of bare ground just above the field, the length of a row piece
+    private static void Flat(PlantMesh m, float half, Color colour)
+    {
+        Vector3 a = new(-1.96f, 0.03f, -half), b = new(1.96f, 0.03f, -half), c = new(1.96f, 0.03f, half), d = new(-1.96f, 0.03f, half);
+        Vector2 still = Vector2.Zero;
+        m.Triangle(a, b, c, colour, still, still, still, Vector3.Zero);
+        m.Triangle(a, c, d, colour, still, still, still, Vector3.Zero);
+    }
+
     private static Vector3 Around(int i, float distance, float y) => new(MathF.Cos(i * 1.256f) * distance, y, MathF.Sin(i * 1.256f) * distance);
 
     private static void Build(PlantMesh m, string crop, int stage)
     {
+        if (stage == SwathStage)
+        {
+            // what the machine leaves in its track: a low heap of straw, or of grass that has to dry
+            var straw = crop == "gras" ? 0x93a545 : 0xd3b765;
+            for (var i = 0; i < 7; i++)
+            {
+                var at = new Vector3(-0.9f + i * 0.3f, 0.07f, (i * 5 % 3 - 1) * 0.17f);
+                Ball(m, at, new Vector3(0.28f, 0.1f + i % 3 * 0.03f, 0.24f), PlantMesh.Rgb(straw - i % 2 * 0x0c0c08));
+                Cone(m, at, at + new Vector3((i % 2 - 0.5f) * 0.7f, 0.16f, (i % 3 - 1) * 0.35f), 0.03f, 3, PlantMesh.Rgb(straw));
+            }
+            return;
+        }
+        if (stage == CutStage)
+        {
+            // straw coloured ground over the green of the field, with the stubble in lines
+            Flat(m, 0.62f, PlantMesh.Rgb(0xb39a5c));
+            foreach (var line in (ReadOnlySpan<float>)[-0.4f, -0.13f, 0.14f, 0.41f])
+                for (var i = 0; i < 11; i++)
+                {
+                    var at = new Vector3(-1.85f + i * 0.37f + (i * 7 % 5 - 2) * 0.03f, 0, line + (i * 3 % 5 - 2) * 0.02f);
+                    Cone(m, at, at + new Vector3(0, 0.13f, 0), 0.04f, 3, PlantMesh.Rgb(i % 3 == 0 ? 0xe0c878 : 0xcdb166));
+                }
+            return;
+        }
+        if (stage == FurrowStage)
+        {
+            Flat(m, 0.62f, PlantMesh.Rgb(0x4d3827));
+            foreach (var side in (ReadOnlySpan<float>)[-0.32f, 0.3f])
+            {
+                var earth = PlantMesh.Rgb(0x66492f);
+                Vector3 a = new(-1.95f, 0.03f, side - 0.24f), b = new(1.95f, 0.03f, side - 0.24f), c = new(1.95f, 0.2f, side), d = new(-1.95f, 0.2f, side);
+                Vector3 e = new(-1.95f, 0.03f, side + 0.24f), f = new(1.95f, 0.03f, side + 0.24f);
+                Vector2 none = Vector2.Zero;
+                m.Triangle(a, b, c, earth, none, none, none, Vector3.Zero);
+                m.Triangle(a, c, d, earth, none, none, none, Vector3.Zero);
+                m.Triangle(d, c, f, earth, none, none, none, Vector3.Zero);
+                m.Triangle(d, f, e, earth, none, none, none, Vector3.Zero);
+            }
+            return;
+        }
+        if (stage == SownStage)
+        {
+            // flat drilled earth with the sprouts in two neat lines
+            Flat(m, 0.62f, PlantMesh.Rgb(0x6b503a));
+            foreach (var line in (ReadOnlySpan<float>)[-0.22f, 0.22f])
+                for (var i = 0; i < 12; i++)
+                    Cone(m, new Vector3(-1.8f + i * 0.33f, 0, line), new Vector3(-1.8f + i * 0.33f, 0.12f, line), 0.04f, 3, PlantMesh.Rgb(0x6aa24c));
+            return;
+        }
         if (stage == PloughedStage)
         {
             // a low ridge of earth along the row

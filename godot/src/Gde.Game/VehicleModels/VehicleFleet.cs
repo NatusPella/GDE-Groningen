@@ -33,7 +33,7 @@ public interface IRiderSink
 public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
 {
     /// <summary>Beyond this distance from the camera the far mesh is used.</summary>
-    public float FarDistance { get; set; } = 90;
+    public float FarDistance { get; set; } = 90 * FilmRender.Far;
     /// <summary>Beyond this distance a vehicle is not drawn.</summary>
     public float MaxDistance { get; set; } = 900;
     /// <summary>Draws the riders nearby as people; without it, and farther away, the baked rider of the model is used.</summary>
@@ -77,6 +77,9 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
     private TrafficInsides? _insides;
     private readonly CrewDraw _crew = new();
     private PlateDraw? _plates;
+    private IdleBusSigns? _idle;
+    /// <summary>What the front display of a bus of this fleet says; empty leaves it dark.</summary>
+    public string IdleBusText { get; init; } = "";
     private BikeQuirks? _quirks;
     private RotorBlur? _blur;
 
@@ -127,7 +130,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
             if (spec.Family == VehicleFamily.Boat) continue;
             var tall = spec.Family is VehicleFamily.Truck or VehicleFamily.Bus or VehicleFamily.Tractor or VehicleFamily.Trailer;
             into[count++] = new Solid(state.Position.X, state.Position.Y, state.Heading, spec.Length / 2 * state.Size, spec.Radius * state.Size,
-                state.Position.Height, state.Position.Height + (tall ? 2.8 : 1.6));
+                state.Position.Height, state.Position.Height + (spec.Family == VehicleFamily.Bus ? 3.5 : tall ? 2.8 : 1.6));
         }
         return count;
     }
@@ -158,6 +161,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         foreach (var batch in _leaves.Values) batch.Count = 0;
         (_insides ??= new TrafficInsides(parent)).Begin();
         _plates?.Begin();
+        _idle?.Begin();
         _quirks?.Begin();
         _blur?.Begin();
         _spinNext.Clear();
@@ -291,6 +295,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
                 leaf.Count++;
             }
             if (distance < PlateDraw.Distance * PlateDraw.Distance && PlateDraw.Carries(spec)) (_plates ??= new(parent)).Add(id, spec, pose, now.Plate);
+            if (IdleBusText.Length > 0 && distance < IdleBusSigns.Distance * IdleBusSigns.Distance && BusDisplay.Is(now.Model)) (_idle ??= new(parent, IdleBusText)).Add(now.Model, pose);
             if (spec.Id == "barrel" && distance < PlateDraw.Distance * PlateDraw.Distance) (_quirks ??= new(parent)).Add(id, pose);
             // two wheelers carry their rider, everything else has its people on chairs (and a quad on its saddle)
             if (!spec.TwoWheeled)
@@ -333,6 +338,7 @@ public sealed class VehicleFleet(Node parent, VehicleCatalog catalog)
         _airliners?.End();
         _insides.End();
         _plates?.End();
+        _idle?.End();
         (_spin, _spinNext) = (_spinNext, _spin);
         (_drawnAt, _drawnNext) = (_drawnNext, _drawnAt);
         (_ajar, _ajarNext) = (_ajarNext, _ajar);

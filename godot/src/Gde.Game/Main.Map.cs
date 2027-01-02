@@ -174,7 +174,15 @@ public partial class Main
         foreach (var camera in _session.Police.Cameras)
             pins.Add(new MapPin("flitspaal", camera.Position.X, camera.Position.Y, Fill("map.pin.camera", Math.Round(camera.LimitKmh))));
         if (_session.Buses is { } buses)
+            {
             foreach (var stop in buses.Stops) pins.Add(new MapPin("halte", stop.Position.X, stop.Position.Y, Fill("map.pin.stop", stop.Place)));
+            if (_session.Simulation.Find(Me) is { } here)
+            {
+                var count = buses.Near(here.Position, 5000, _busesNear);
+                for (var i = 0; i < count; i++)
+                    if (_busesNear[i] is { Live: true } bus) pins.Add(new MapPin("buslive", bus.Position.X, bus.Position.Y, Fill("map.pin.livebus", bus.Line.Ref)));
+            }
+        }
         foreach (var spot in _session.Business.Catalog.Wagon.Spots)
         {
             if (!_session.Gate.Open(Me, "snackwagen") && _session.Business.Wagons.Of(Me) is null) break;

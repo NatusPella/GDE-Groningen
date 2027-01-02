@@ -7,7 +7,7 @@ using Godot;
 namespace Gde.Game.Wardrobe;
 
 /// <summary>What of the figure a picture shows.</summary>
-public enum Crop { Full, Head, Torso, Legs, Feet }
+public enum Crop { Full, Head, Torso, Legs, Feet, Neck, Back, Hands, Shins }
 
 /// <summary>A button of the column beside the mirror.</summary>
 public sealed record Place(string Id, string Icon, string Name);
@@ -90,11 +90,16 @@ public abstract class FigurePages(WardrobeSystem wardrobe, Func<TextKey, string>
         return Styled(worn);
     }
 
-    protected static Crop CropOf(string slot) => slot switch
+    /// <summary>The part of the figure that shows what is worn in a slot.</summary>
+    internal static Crop CropOf(string slot) => slot switch
     {
-        "hat" or "glasses" or "face" or "neck" => Crop.Head,
-        "top" or "outer" or "jewel" or "back" or "wrist" or "hands" => Crop.Torso,
-        "bottom" or "legs" or "guard" => Crop.Legs,
+        "hat" or "glasses" or "face" => Crop.Head,
+        "neck" or "jewel" => Crop.Neck,
+        "top" or "outer" => Crop.Torso,
+        "back" => Crop.Back,
+        "wrist" or "hands" => Crop.Hands,
+        "legs" or "guard" => Crop.Shins,
+        "bottom" => Crop.Legs,
         "shoes" => Crop.Feet,
         _ => Crop.Full,
     };

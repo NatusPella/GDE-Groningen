@@ -153,6 +153,36 @@ internal sealed class AirSection(GameSession session) : ISnapshotSection
 }
 
 /// <summary>
+/// The scheduled buses that are vehicles of the world or were taken (<see cref="RealBusSystem"/>): a guest leaves the
+/// timetable bus of those runs out and knows which vehicle is which run, and whether it is live.
+/// </summary>
+internal sealed class RealBusSection(GameSession session) : ISnapshotSection
+{
+    public const string Key_ = "game.realbuses";
+
+    public string Key => Key_;
+
+    public void Capture(RecordWriter records)
+    {
+        if (session.RealBuses is not { } real) return;
+        foreach (var bus in real.States())
+        {
+            var w = records.Begin((long)bus.Id.Line << 40 | (long)(uint)bus.Id.Run << 1 | (bus.Id.Direction > 0 ? 1L : 0));
+            w.I32(bus.Id.Line);
+            w.I32(bus.Id.Run);
+            w.I32(bus.Id.Direction);
+            w.I64(bus.Vehicle);
+            if (bus.Vehicle == 0) continue;
+            w.Position(bus.At);
+            w.F32((float)bus.Heading);
+            w.Bool(bus.AtStop);
+            w.I32(bus.Stop);
+            w.Bool(bus.Live);
+        }
+    }
+}
+
+/// <summary>
 /// The live buses the host shows (constitution 4f: one player per session asks the public source, the others get it
 /// from that one). Only the lines near a player, once a second; unchanged records are not sent again.
 /// </summary>
@@ -163,7 +193,7 @@ internal sealed class LiveBusSection(GameSession session) : ISnapshotSection
 
     private readonly ServiceVehicle[] _buffer = new ServiceVehicle[64];
     // id and contents as they were last looked up; a line that is covered has a record of its own below zero
-    private readonly List<(long Id, int Direction, WorldPos At, double Heading, bool AtStop, int Stop)> _last = [];
+    private readonly List<(long Id, int Direction, WorldPos At, double Heading, bool AtStop, int Stop, bool Live)> _last = [];
     private long _at = long.MinValue;
 
     public string Key => Key_;
@@ -189,6 +219,7 @@ internal sealed class LiveBusSection(GameSession session) : ISnapshotSection
             w.F32((float)bus.Heading);
             w.Bool(bus.AtStop);
             w.I32(bus.Stop);
+            w.Bool(bus.Live);
         }
     }
 
@@ -198,7 +229,7 @@ internal sealed class LiveBusSection(GameSession session) : ISnapshotSection
         for (var line = 0; line < buses.Lines.Count; line++)
         {
             if (!live.Covers(line)) continue;
-            _last.Add((-line - 1, 0, default, 0, false, 0));
+            _last.Add((-line - 1, 0, default, 0, false, 0, false));
             var count = live.Of(line, _buffer);
             for (var i = 0; i < count; i++)
             {
@@ -206,7 +237,7 @@ internal sealed class LiveBusSection(GameSession session) : ISnapshotSection
                 foreach (var player in session.Simulation.Players)
                 {
                     if (!player.Connected || player.Position.DistanceTo(v.Position) > Reach) continue;
-                    _last.Add(((long)line << 32 | (uint)v.Run, v.Direction, v.Position, v.Heading, v.AtStop, v.Stop));
+                    _last.Add(((long)line << 32 | (uint)v.Run, v.Direction, v.Position, v.Heading, v.AtStop, v.Stop, v.Live));
                     break;
                 }
             }

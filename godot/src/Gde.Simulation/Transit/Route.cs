@@ -66,7 +66,10 @@ public sealed class Route
 }
 
 /// <summary>Where a scheduled bus or boat is now.</summary>
-public readonly record struct ServiceVehicle(int Run, int Direction, WorldPos Position, double Heading, bool AtStop, int Stop);
+/// <param name="Along">Metres along the route.</param>
+/// <param name="Live">This is where the bus really is now (<see cref="LiveBuses"/>).</param>
+public readonly record struct ServiceVehicle(int Run, int Direction, WorldPos Position, double Heading, bool AtStop, int Stop,
+    double Along = 0, bool Live = false);
 
 /// <summary>
 /// A line with stops that leaves every <see cref="Interval"/> day seconds (game/js/scheduledline.js and
@@ -146,7 +149,7 @@ public sealed class ServiceLine
     private ServiceVehicle Make(int run, int direction, double s, bool atStop, int stop)
     {
         var (position, heading) = Route.At(s, 9);
-        return new ServiceVehicle(run, direction, position, direction > 0 ? heading : heading + Math.PI, atStop, stop);
+        return new ServiceVehicle(run, direction, position, direction > 0 ? heading : heading + Math.PI, atStop, stop, s);
     }
 
     /// <summary>Fills <paramref name="vehicles"/> with what drives now. A line that is not a loop runs both ways.</summary>

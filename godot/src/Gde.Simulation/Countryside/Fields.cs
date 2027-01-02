@@ -4,7 +4,7 @@ namespace Gde.Countryside;
 /// What stands on a field and who works there: a pure function of the parcel, the day and the hour, so every machine in a
 /// session sees the same without a message or a save.
 /// </summary>
-public sealed class Fields(CountrysideData data)
+public sealed partial class Fields(CountrysideData data)
 {
     public const double WorkFrom = 7, WorkUntil = 19, RowSpacing = 7, WetLimit = 0.45;
 

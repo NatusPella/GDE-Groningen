@@ -165,7 +165,12 @@ public sealed class Choreography
         if (c.Gaze.ValueKind != JsonValueKind.Undefined)
             k.Gazes.Add((c.T, c.Gaze.ValueKind == JsonValueKind.Null ? null : c.Gaze.Deserialize<Ref>()));
         if (c.Face is not null) k.Faces.Add(new Key(c.T, c.Face, 0));
-        if (c.Carry is not null) k.Carries.Add((c.T, c.Carry));
+        if (c.Carry is not null)
+        {
+            // empty hands until the cue: without this the first thing taken up is held from the start
+            if (k.Carries.Count == 0) k.Carries.Add((0, null));
+            k.Carries.Add((c.T, c.Carry));
+        }
         if (c.Drop is not null) k.Carries.Add((c.T, null));
         if (c.Sit is { } sit) k.Sits.Add((c.T, sit));
         if (c.Show is not null) k.Visible.Add((c.T, true));
@@ -385,7 +390,7 @@ public sealed class Choreography
         var carrying = Last(k.Carries, t) is not null;
         var anim = Last(k.Anims, t)!;
         // a wave or a cheer happens once: it does not hang until the next cue (#1515, #1520)
-        if (anim is "wave" or "cheer" && t - k.Anims.FindLast(a => a.T <= t + 1e-9).T > Gesture) anim = "idle";
+        if (anim is "wave" or "cheer" or "nod" or "shake" or "shrug" or "point" or "laugh" or "punch" && t - k.Anims.FindLast(a => a.T <= t + 1e-9).T > (anim == "punch" ? 1.0 : Gesture)) anim = "idle";
         if (walk is not null) anim = walk.Ride ? "ride" : walk.Run ? "run" : "walk";
         else if (speaking && anim == "idle") anim = "talk";
         if (carrying && walk is null && anim == "idle") anim = "carry";
@@ -424,7 +429,18 @@ public sealed class Choreography
         if (k.Def.On is not { } on || !_propIndex.TryGetValue(on, out var p)) return null;
         var prop = Prop(p, t);
         var at = k.Def.At;
-        return (Offset(prop, at[0], at[1], at.Length > 2 ? at[2] : 0), prop.Facing + (k.Def.Face.Degrees ?? 0) * Math.PI / 180);
+        return (Offset(prop, at[0], at[1], at.Length > 2 ? at[2] : 0), prop.Facing + Turned(k, t));
+    }
+
+    // somebody in a seat turns in it: in the opening the face cues hold there too (to the window, to the neighbour)
+    private double Turned(ActorTrack k, double t)
+    {
+        var seated = (k.Def.Face.Degrees ?? 0) * Math.PI / 180;
+        if (!_def.Id.StartsWith("opening-", StringComparison.Ordinal)) return seated;
+        var (from, to, since) = (seated, seated, 0.0);
+        foreach (var key in k.Faces)
+            if (key.T > 0 && key.T <= t && key.Face?.Degrees is { } degrees) (from, to, since) = (to, degrees * Math.PI / 180, key.T);
+        return from + Turn(from, to) * Smooth((t - since) / 0.6);
     }
 
     // [forward, right, up] from a thing, as the staging counts it

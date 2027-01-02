@@ -11,7 +11,6 @@ public partial class GameInput : Node
 {
     private const string Prefix = "gde_";
     private const float TriggerEdge = 0.5f;
-    private const double LookYawRate = 2.6, LookPitchRate = 1.8, MouseRadians = 0.003;
 
     private readonly string _file;
     private readonly DeviceTracker _tracker = new();
@@ -216,17 +215,12 @@ public partial class GameInput : Node
     {
         if (_suppressed) return default;
         var (x, y) = RightStick();
-        var o = Profile.Options;
-        var flip = o.InvertY ^ o.InvertPadY ? -1 : 1;
-        return (-x * LookYawRate * o.LookSensitivity * delta, y * flip * LookPitchRate * o.LookSensitivity * delta);
+        return LookSigns.Stick(x, y, Profile.Options, delta);
     }
 
     /// <summary>Camera turn from a mouse movement.</summary>
-    public (double Yaw, double Pitch) Look(InputEventMouseMotion motion)
-    {
-        var o = Profile.Options;
-        return (-motion.Relative.X * MouseRadians * o.MouseSensitivity, motion.Relative.Y * MouseRadians * o.MouseSensitivity * (o.InvertY ? -1 : 1));
-    }
+    public (double Yaw, double Pitch) Look(InputEventMouseMotion motion) =>
+        LookSigns.Mouse(motion.Relative.X, motion.Relative.Y, Profile.Options);
 
     private (double X, double Y) Stick(JoyAxis x, JoyAxis y) =>
         Feel.Stick(Input.GetJoyAxis(_pad, x), Input.GetJoyAxis(_pad, y), Profile.Options.Deadzone);

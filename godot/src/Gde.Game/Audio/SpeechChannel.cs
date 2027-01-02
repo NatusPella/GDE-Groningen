@@ -11,7 +11,7 @@ public sealed class SpeechChannel
 {
     public const double RadioQuiet = 2.5;
     private const double Tail = 0.15, ClipMax = 90;
-    private static readonly double[] Gap = [2.5, 1.0, 0.5, 0.3, 0.3, 0, 0, 0];
+    private static readonly double[] Gap = [2.5, 1.0, 0.5, 0.3, 0, 0, 0, 0];
 
     private int _id, _nextId = 1;
     private SpeechClass _class;
@@ -29,18 +29,19 @@ public sealed class SpeechChannel
         return _id != 0;
     }
 
-    public bool CanSpeak(SpeechClass speech, double now)
+    /// <param name="continues">The next line of the talk that is on: it needs no pause and may come in before the end.</param>
+    public bool CanSpeak(SpeechClass speech, double now, bool continues = false)
     {
-        if (speech == SpeechClass.Story) return true;
+        if (speech == SpeechClass.Story || continues && (!Active(now) || _class == speech)) return true;
         if (!Active(now)) return now - _lastEnd >= Gap[(int)speech];
         // a bijbaan line or higher cuts a lower one (anything cuts the radio), but never a phone call or above
         return speech > _class && (speech >= SpeechClass.Job || _class == SpeechClass.Radio) && _class < SpeechClass.Call;
     }
 
     /// <summary>Grants the channel; returns a token, or 0 when the line may not play now.</summary>
-    public int Begin(SpeechClass speech, double duration, double now, Action? stop = null)
+    public int Begin(SpeechClass speech, double duration, double now, Action? stop = null, bool continues = false)
     {
-        if (!CanSpeak(speech, now)) return 0;
+        if (!CanSpeak(speech, now, continues)) return 0;
         if (Active(now))
         {
             var cut = _stop;

@@ -1,0 +1,44 @@
+[
+ {
+  "key": "Tammo|Moi. De bank?",
+  "speaker": "Tammo",
+  "text": "Moi. De bank?",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Moi. De bank?",
+  "file": "tammo/moi_de_bank_4497e8ad.mp3",
+  "voice": "Orus",
+  "who": "",
+  "tag": "Nederlands gesproken; verbaasd, vragend.",
+  "style": "Dutch (nl-NL) speech from start to finish, Dutch vowels and consonants. spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend."
+ },
+ {
+  "key": "Tammo|…Moi.",
+  "speaker": "Tammo",
+  "text": "…Moi.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "…Moi.",
+  "file": "tammo/moi_72f38cea.mp3",
+  "voice": "Orus",
+  "who": "",
+  "tag": "Nederlands gesproken; aarzelend, zacht.",
+  "style": "Dutch (nl-NL) speech from start to finish, Dutch vowels and consonants. spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aarzelend, zacht."
+ },
+ {
+  "key": "Anita|Moi.",
+  "speaker": "Anita",
+  "text": "Moi.",
+  "group": "opening",
+  "out": "lines",
+  "lang": "own",
+  "say": "Moi.",
+  "file": "anita/moi_3f8a9d26.mp3",
+  "voice": "Callirrhoe",
+  "who": "",
+  "tag": "Nederlands gesproken; plagend, zelfverzekerd.",
+  "style": "Dutch (nl-NL) speech from start to finish, Dutch vowels and consonants. spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd."
+ }
+]
