@@ -23,7 +23,8 @@ namespace Gde.Game;
 /// (province, rooms and endurance only when asked for; Main.Endurance.cs),
 /// --playbot-steps=n missions (0 is all), --playbot-trips=n walks and rides, --playbot-fuzz=seconds, --playbot-seconds=n
 /// the most it may take, --playbot-job=id,id picks side jobs, --playbot-seed=n, --playbot-name=text, --playbot-shots adds a picture to each finding (only with
-/// a window). With --host: --playbot-code=file writes the room code there and --playbot-guests=n waits for them.
+/// a window). With --host: --playbot-code=file writes the room code there and --playbot-guests=n waits for them; --bind=address
+/// keeps the session on that address (127.0.0.1: this computer only).
 /// It saves into the report directory; the settings are those of the user directory, so give it one of its own.
 /// Run it with scripts/playbot.sh.
 /// </summary>
@@ -107,6 +108,7 @@ public partial class Main
             Watch(frame);
         QaPerf(frame);
             QaFrame();
+            EnduranceFrame();
             var running = _botClock < _botSeconds2 && _chores!.MoveNext();
             if (!running) FinishPlayBot();
         }

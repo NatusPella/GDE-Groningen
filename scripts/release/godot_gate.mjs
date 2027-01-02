@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { BUDGET } from './endurance.mjs';
 import { mergeVerdict, STAGES } from './stages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -143,12 +144,12 @@ function testStage(dir, endurance) {
   const out = path.join(dir, 'duurtest');
   const r = run(
     process.execPath,
-    ['scripts/release/endurance.mjs', `--out=${out}`],
+    ['scripts/release/endurance.mjs', `--out=${out}`, `--spelers=${BUDGET.spelersInDeGate}`],
     path.join(dir, 'duurtest.log'),
     {},
     120,
   );
-  return judged(r.code === 0 ? [] : ['duurtest (zie duurtest.log)'], `${tests.detail}, duurtest groen`);
+  return judged(r.code === 0 ? [] : ['duurtest (zie duurtest.log)'], `${tests.detail}, duurtest groen (${BUDGET.spelersInDeGate} spelers)`);
 }
 
 function perfStage(dir, window) {
