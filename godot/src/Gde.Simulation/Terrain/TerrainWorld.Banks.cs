@@ -11,6 +11,8 @@ public sealed partial class TerrainWorld
 {
     /// <summary>So near in height a way is the one that lies on the bank, and carries who stands there itself.</summary>
     private const double OnBank = 0.6;
+    /// <summary>This far under the top of a bank a way runs below it (Gde.Baker, Roads.BankOnLane), with so much beside it.</summary>
+    private const double Below = 0.5, Beside = 0.15;
 
     /// <summary>
     /// The top of the bank at a point, or null where there is none. <paramref name="paved"/> is true where a road or path on
@@ -36,10 +38,11 @@ public sealed partial class TerrainWorld
             foreach (var n in tile.RoadGrid.At(x, y))
             {
                 ref readonly var s = ref tile.Segments[n];
-                if (s.Tunnel || !On(s, x, y, out var z)) continue;
-                if (Math.Abs(z - best) <= OnBank) paved = true;
-                // no bank over the lanes of a lower road (the baker leaves it out there)
-                else if (z < best && s.Cars && !s.Deck) return null;
+                if (s.Tunnel || !On(s with { Half = s.Half + Beside }, x, y, out var z)) continue;
+                if (Math.Abs(z - best) <= OnBank && On(s, x, y, out _)) paved = true;
+                // no bank over what runs below it: the lanes of a lower road, and further down its pavement and the
+                // paths too (the baker cuts the slope there)
+                else if (!s.Deck && (z < best - OnBank && s.Cars && On(s, x, y, out _) || z < best - Below)) return null;
             }
         }
         return best;
