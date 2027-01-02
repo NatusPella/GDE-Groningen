@@ -55,6 +55,11 @@ public partial class Main
         // Steam sets this for a game on the Steam Deck: a small screen at arm's length needs larger text
         if (System.Environment.GetEnvironmentVariable("SteamDeck") == "1") Gde.Settings.GameSettings.DefaultTextSize = Gde.Settings.TextSize.Large;
         Gde.Settings.GameSettings.DefaultEdges = EdgeSmoothing.Recommended();
+        // 8x costs too much where the samples are resolved on a small chip or memory is short; OpenGL is the fallback for
+        // old cards and drivers
+        Gde.Settings.EightSamples.Machine = Device.Phone || OS.HasFeature("android") ? "ui.why.eight_phone"
+            : RenderingServer.GetCurrentRenderingMethod() != "forward_plus" ? "ui.why.eight_opengl"
+            : MemoryGuard.Less ? "ui.why.eight_memory" : null;
         _fixedEdges = Enum.TryParse<Gde.Settings.EdgeMode>(args.GetValueOrDefault("--edges"), true, out var edges);
         EdgeSmoothing.Use(_fixedEdges ? edges : Gde.Settings.GameSettings.DefaultEdges, GetViewport());
         GetTree().NodeAdded += EdgeSmoothing.Prepare;

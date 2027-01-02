@@ -12,6 +12,11 @@ public static class EdgeSmoothing
 {
     public static EdgeMode Mode { get; private set; } = EdgeMode.Extra;
 
+    /// <summary>The player's "Gladste randen", and the graphics level it goes with.</summary>
+    public static bool Eight { get; set; } = true;
+
+    public static GraphicsLevel Level { get; set; } = GraphicsLevel.Hoog;
+
     /// <summary>Without a choice: a card of its own has the room for MSAA, anything else keeps to SMAA.</summary>
     public static EdgeMode Recommended() =>
         // the tiled graphics of a phone smooth 2x nearly for free; see Apply
@@ -51,6 +56,8 @@ public static class EdgeSmoothing
         viewport.UseTaa = taa && !temporal;
         if (temporal) viewport.Msaa3D = Viewport.Msaa.Disabled;
         if (temporal || taa) viewport.ScreenSpaceAA = Viewport.ScreenSpaceAAEnum.Disabled;
+        // the main view only (the small views stay at 4x), and not on top of smoothing over time
+        if (Eight && !temporal && !taa && EightSamples.Why(Mode, Level) is null) viewport.Msaa3D = Viewport.Msaa.Msaa8X;
     }
 
     /// <summary>For every node that enters the tree: signs and names seen at a slant stay readable.</summary>
