@@ -689,3 +689,14 @@ jobs:
           else
             echo "geen collaborators te lezen met dit token; melden op #116 overgeslagen"
           fi
+
+  pages:
+    name: Downloadpagina bijwerken
+    needs: [plan, publiceren]
+    # the github-pages environment only deploys from main
+    if: github.actor == github.repository_owner && !cancelled() && needs.publiceren.result == 'success' && needs.plan.outputs.soort == 'echt' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/pages-deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
