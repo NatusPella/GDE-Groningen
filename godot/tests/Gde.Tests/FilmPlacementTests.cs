@@ -113,7 +113,7 @@ public static class FilmPlacementTests
                 vehicles.Add((def.Props[i].Id, (x, y), ux, uy, size.Long, size.Wide, moving));
                 // a film on a field or a square has no road near its anchor either
                 if (kind is not ("stoptrein" or "botsauto" or "frituuraanhanger" or "snackwagen") && NearRoad(world, place.X, place.Y, 30)
-                    && !NearRoad(world, x, y, 18))
+                    && !NearRoad(world, x, y, 18) && !OnOwnForecourt(def, film, t, pose.At))
                     Fault($"{def.Props[i].Id} far from any road", t);
                 for (var a = -1; a <= 1; a++)
                 for (var b = -1; b <= 1; b++)
@@ -154,6 +154,23 @@ public static class FilmPlacementTests
             }
         }
         return found.Select(f => $"{f.Key} (from {f.Value:0.0} s)");
+    }
+
+    // Eelde: the airfield has no road in the built world, so the film lays its own under its taxis and parked cars
+    // (the prop "eeldeplein", PropShapes.Forecourt in the game). Only its road and its parking bays count, in the
+    // metres of that shape: across is sideways from the middle of the road, along is down the road
+    private static bool OnOwnForecourt(CutsceneDef def, Choreography film, double t, Gde.Cutscenes.Point at)
+    {
+        var i = Array.FindIndex(def.Props, p => p.Kind == "eeldeplein");
+        if (i < 0) return false;
+        var plein = film.Prop(i, t);
+        if (!plein.Visible) return false;
+        var (sin, cos) = Math.SinCos(plein.Facing);
+        double f = at.F - plein.At.F, s = at.S - plein.At.S;
+        double along = f * cos + s * sin, across = s * cos - f * sin;
+        var road = Math.Abs(across) <= 2.2 && along is >= -500 and <= 900;
+        var bays = across is >= -17 and <= -5 && along is >= 11 and <= 39;
+        return road || bays;
     }
 
     private static bool NearRoad(TerrainWorld world, double x, double y, double reach) =>
